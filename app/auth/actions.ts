@@ -1,0 +1,325 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import type { AuthActionState } from "@/components/auth/action-state";
+import {
+  buildAuthCallbackUrl,
+} from "@/lib/supabase/config";
+import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  claimPendingScanForUser,
+  clearPendingScanCookie,
+  getAuthNextParam,
+  getAuthErrorRedirect,
+  requireUser,
+  syncProfileFromUser,
+} from "@/lib/auth";
+import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
+
+function asText(formData: FormData, key: string) {
+  return String(formData.get(key) ?? "").trim();
+}
+
+function errorState(message: string): AuthActionState {
+  return { status: "error", message };
+}
+
+function successState(message: string): AuthActionState {
+  return { status: "success", message };
+}
+
+function isValidEmail(email: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validatePassword(password: string) {
+  return password.length >= 8;
+}
+
+function normalizeName(value: string) {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+function validateName(value: string) {
+  return value.length >= 1 && value.length <= 80;
+}
+
+function readNext(formData: FormData, fallback = "/app") {
+  return getAuthNextParam(asText(formData, "next"), fallback);
+}
+
+export async function signUpAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const firstName = normalizeName(asText(formData, "firstName"));
+  const lastName = normalizeName(asText(formData, "lastName"));
+  const email = asText(formData, "email").toLowerCase();
+  const password = asText(formData, "password");
+  const next = readNext(formData);
+
+  if (!validateName(firstName)) {
+    return errorState("Enter your first name.");
+  }
+
+  if (!validateName(lastName)) {
+    return errorState("Enter your last name.");
+  }
+
+  if (!isValidEmail(email)) {
+    return errorState("Enter a valid email address.");
+  }
+
+  if (!validatePassword(password)) {
+    return errorState("Use at least 8 characters for your password.");
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        full_name: `${firstName} ${lastName}`.trim(),
+      },
+      emailRedirectTo: buildAuthCallbackUrl(next),
+    },
+  });
+
+  if (error) {
+    return errorState(error.message);
+  }
+
+  if (data.user && data.session) {
+    await syncProfileFromUser(data.user);
+    await claimPendingScanForUser(data.user.id);
+    redirect(next);
+  }
+
+  redirect(
+    `/auth/verify-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`,
+  );
+}
+
+export async function signInAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const email = asText(formData, "email").toLowerCase();
+  const password = asText(formData, "password");
+  const next = readNext(formData);
+
+  if (!isValidEmail(email)) {
+    return errorState("Enter the same email you used for your account.");
+  }
+
+  if (!password) {
+    return errorState("Enter your password.");
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    return errorState(error.message);
+  }
+
+  if (data.user) {
+    await syncProfileFromUser(data.user);
+    await claimPendingScanForUser(data.user.id);
+  }
+
+  redirect(next);
+}
+
+export async function signInWithGoogleAction(formData: FormData) {
+  const supabase = await createServerSupabaseClient();
+  const next = getAuthNextParam(asText(formData, "next"), "/app");
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: buildAuthCallbackUrl(next),
+      queryParams: {
+        access_type: "offline",
+        prompt: "consent",
+      },
+    },
+  });
+
+  if (error || !data.url) {
+    redirect("/auth/error?message=Google%20sign-in%20could%20not%20start.");
+  }
+
+  try {
+    const response = await fetch(data.url, {
+      method: "GET",
+      redirect: "manual",
+      headers: {
+        accept: "text/html,application/json",
+      },
+    });
+
+    if (response.status >= 400) {
+      const body = await response.text();
+      const message = body.includes("Unsupported provider")
+        ? "Google sign-in is not enabled in Supabase yet. Enable the Google provider for this project, then try again."
+        : "Google sign-in could not be started right now.";
+      redirect(getAuthErrorRedirect(message));
+    }
+
+    const location = response.headers.get("location");
+    if (location) {
+      redirect(location);
+    }
+  } catch {
+    // If the preflight check fails, fall back to the Supabase URL below.
+  }
+
+  redirect(data.url);
+}
+
+export async function resendVerificationAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const email = asText(formData, "email").toLowerCase();
+  const next = readNext(formData);
+
+  if (!isValidEmail(email)) {
+    return errorState("Enter the email address you signed up with.");
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: {
+      emailRedirectTo: buildAuthCallbackUrl(next),
+    },
+  });
+
+  if (error) {
+    return errorState(error.message);
+  }
+
+  return successState("A fresh verification link is on the way.");
+}
+
+export async function forgotPasswordAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const email = asText(formData, "email").toLowerCase();
+
+  if (!isValidEmail(email)) {
+    return errorState("Enter a valid email address.");
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: buildAuthCallbackUrl("/auth/update-password"),
+  });
+
+  if (error) {
+    return errorState(error.message);
+  }
+
+  return successState("Password reset link sent. Check your inbox.");
+}
+
+async function updatePassword(password: string, confirmPassword: string) {
+  if (!validatePassword(password)) {
+    return errorState("Use at least 8 characters for your new password.");
+  }
+
+  if (password !== confirmPassword) {
+    return errorState("Passwords do not match.");
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return errorState("This link is no longer active. Request a new reset email.");
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password,
+  });
+
+  if (error) {
+    return errorState(error.message);
+  }
+
+  return null;
+}
+
+export async function updatePasswordAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const password = asText(formData, "password");
+  const confirmPassword = asText(formData, "confirmPassword");
+
+  const error = await updatePassword(password, confirmPassword);
+  if (error) return error;
+
+  return successState("Password updated. Your account is ready.");
+}
+
+export async function changePasswordAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const password = asText(formData, "password");
+  const confirmPassword = asText(formData, "confirmPassword");
+
+  const error = await updatePassword(password, confirmPassword);
+  if (error) return error;
+
+  return successState("Password updated.");
+}
+
+export async function signOutAction() {
+  const supabase = await createServerSupabaseClient();
+  await supabase.auth.signOut();
+  await clearPendingScanCookie();
+  redirect("/");
+}
+
+export async function deleteAccountAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const confirmation = asText(formData, "confirmation");
+
+  if (confirmation !== "DELETE") {
+    return errorState('Type "DELETE" to confirm account removal.');
+  }
+
+  if (!hasServiceRole()) {
+    return errorState("SUPABASE_SERVICE_ROLE_KEY is required to delete accounts.");
+  }
+
+  const user = await requireUser("/app/account");
+  const admin = createAdminClient();
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+
+  if (error) {
+    return errorState(error.message);
+  }
+
+  const supabase = await createServerSupabaseClient();
+  await supabase.auth.signOut();
+  await clearPendingScanCookie();
+
+  redirect("/auth/sign-in?deleted=1");
+}

@@ -1,85 +1,62 @@
-export interface QuestionResult {
-  question: string;
-  aiResponse: string;
-  mentioned: boolean;
-  position: number | null; // 1-based rank, null if not mentioned
-  competitorsMentioned: string[];
-}
-
-export interface ScanResult {
-  businessName: string;
-  industry: string;
-  competitors: string[];
-  score: number;
-  shareOfVoice: Record<string, number>;
-  questions: QuestionResult[];
-  summary: { visible: number; invisible: number; avgPosition: number | null };
+function matchesBrand(text: string, brandName: string): boolean {
+  if (!text || !brandName) return false;
+  const escaped = brandName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(?<![a-zA-Z0-9])${escaped}(?![a-zA-Z0-9])`, "i");
+  return re.test(text);
 }
 
 export function detectMention(
   response: string,
   brandName: string
 ): { mentioned: boolean; position: number | null } {
-  const lower = response.toLowerCase();
-  const brand = brandName.toLowerCase();
-
-  if (!lower.includes(brand)) {
+  if (!matchesBrand(response, brandName)) {
     return { mentioned: false, position: null };
   }
 
-  const lines = response.split("\n").filter((l) => l.trim().length > 0);
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].toLowerCase().includes(brand)) {
-      const numMatch = lines[i].match(/^(\d+)/);
-      if (numMatch) return { mentioned: true, position: parseInt(numMatch[1]) };
-      return { mentioned: true, position: i + 1 };
-    }
+  for (const line of response.split("\n")) {
+    const trimmed = line.trim();
+    if (!matchesBrand(trimmed, brandName)) continue;
+
+    const cleaned = trimmed.replace(/\*+/g, "").replace(/^[-*+]\s*/, "").trim();
+    const numMatch = cleaned.match(/^(\d+)[.)]/);
+    if (numMatch) return { mentioned: true, position: parseInt(numMatch[1], 10) };
   }
 
   return { mentioned: true, position: null };
 }
 
-export function scoreQuestion(position: number | null, mentioned: boolean): number {
-  if (!mentioned) return 0;
-  if (position === 1) return 100;
-  if (position !== null && position <= 3) return 70;
-  if (position !== null) return 40;
-  return 30;
-}
-
-export function calculateScore(questions: QuestionResult[]): number {
-  if (questions.length === 0) return 0;
-  const total = questions.reduce(
-    (sum, q) => sum + scoreQuestion(q.position, q.mentioned),
-    0
-  );
-  return Math.round(total / questions.length);
-}
-
-export function calculateShareOfVoice(
-  questions: QuestionResult[],
-  businessName: string,
+export function detectCompetitorMentions(
+  response: string,
   competitors: string[]
-): Record<string, number> {
-  const all = [businessName, ...competitors];
-  const counts: Record<string, number> = {};
+): string[] {
+  return competitors.filter((c) => matchesBrand(response, c));
+}
 
-  for (const name of all) counts[name] = 0;
+/**
+ * Trakkr-style position scoring:
+ * #1=10, #2=9, ..., #10=1, #11+=0
+ * Raw = sum(positionPoints) / (totalQuestions × 10) × 100
+ * Score = 100 × √(raw / 100)
+ *
+ * The square-root curve rewards any presence — going from 0→10 matters
+ * more than going from 80→90, which matches the real-world value of
+ * appearing in AI answers at all.
+ */
+export function calculateVisibilityScore(
+  questions: { mentioned: boolean; position: number | null }[]
+): number {
+  if (questions.length === 0) return 0;
 
+  let totalPoints = 0;
   for (const q of questions) {
-    if (q.mentioned) counts[businessName] = (counts[businessName] || 0) + 1;
-    for (const comp of competitors) {
-      if (q.competitorsMentioned.includes(comp)) {
-        counts[comp] = (counts[comp] || 0) + 1;
-      }
+    if (!q.mentioned) continue;
+    if (q.position !== null && q.position >= 1 && q.position <= 10) {
+      totalPoints += 11 - q.position;
+    } else if (q.mentioned) {
+      totalPoints += 2;
     }
   }
 
-  const totalMentions = Object.values(counts).reduce((a, b) => a + b, 0);
-  const sov: Record<string, number> = {};
-  for (const name of all) {
-    sov[name] = totalMentions > 0 ? Math.round((counts[name] / totalMentions) * 100) : 0;
-  }
-
-  return sov;
+  const raw = (totalPoints / (questions.length * 10)) * 100;
+  return Math.round(100 * Math.sqrt(raw / 100));
 }

@@ -6,54 +6,294 @@
   inherits: false;
 }
 
+@property --sweep {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   1 · RAW SEMANTIC TOKENS — single source of truth.
+   Every existing bg-[var(--surface)] in the app resolves
+   against these names, so rewriting this block alone flips
+   the entire product to dark with zero component edits.
+   ═══════════════════════════════════════════════════════════ */
 :root {
-  /* Warm-neutral light palette — premium, trustworthy, flat */
-  --bg: #FCFCFA;
-  --surface: #FFFFFF;
-  --surface-alt: #F5F5F2;
-  --ink: #1C1B18;
-  --ink-secondary: #5F5C55;
-  --ink-muted: #A6A299;
-  --border: #E8E8E3;
-  --border-strong: #D6D6CF;
-  --accent: #0F766E;
-  --accent-hover: #115E59;
-  --accent-2: #059669;
-  --accent-soft: rgba(15, 118, 110, 0.06);
-  --accent-medium: rgba(15, 118, 110, 0.14);
-  --score-high: #0E9F6E;
-  --score-mid: #B45309;
-  --score-low: #DC2626;
-  --shadow-sm: 0 1px 2px rgba(28, 27, 24, 0.04);
-  --shadow-md: 0 1px 2px rgba(28, 27, 24, 0.04), 0 4px 12px rgba(28, 27, 24, 0.04);
-  --shadow-lg: 0 1px 2px rgba(28, 27, 24, 0.04), 0 8px 30px rgba(28, 27, 24, 0.07);
-  --radius: 16px;
-  --radius-sm: 10px;
+  color-scheme: dark;
+
+  /* Ground → surfaces. Elevation is a 4-step ladder, never a shadow.
+     #08090A is where the dark-first tier actually lands (Linear #08090a,
+     Raycast #07080a, Profound #0d0d0d) — #000 causes halation and OLED
+     black-smear, and a lighter ground reads as "grey UI" rather than
+     instrument. */
+  --bg: #08090a;
+  --bg-sunken: #060708;
+  --surface: #0f1012;
+  --surface-alt: #131416;
+  --surface-raised: #191b1d;
+
+  /* hairlines are ALPHA white — they composite correctly on every surface */
+  --border: rgb(255 255 255 / 0.055);
+  --border-strong: rgb(255 255 255 / 0.1);
+  --border-loud: rgb(255 255 255 / 0.16);
+
+  /* Alpha ink ramp. Alphas are chosen from COMPOSITED contrast against --bg,
+     not from how they read as numbers: 17.8 / 9.7 / 6.2 / 4.5 : 1. */
+  --ink: #f2f3f4;
+  --ink-secondary: rgb(242 243 244 / 0.74);
+  --ink-muted: rgb(242 243 244 / 0.58);
+  --ink-faint: rgb(242 243 244 / 0.48);
+
+  /* CHROME IS MONOCHROME. The primary action is white on black — the most
+     confident button on a dark ground, and what the dark-first tier
+     actually ships (Profound's hero CTA, Linear, Vercel).
+
+     This also buys optionality: the logo and product name aren't locked, so
+     committing the interface to a brand hue now would be premature. When the
+     brand lands, --accent is the one token that changes. */
+  --action: #f2f3f4;
+  --action-hover: #ffffff;
+  --action-ink: #08090a;
+
+  /* ONE accent, used sparingly: eyebrows, links, active states, "present".
+     Cool blue rather than green — blue is the trust colour, it reads as
+     measurement rather than "success", and it sits calmly against a near-
+     black ground where a saturated green tends to glow. */
+  --accent: #7aa2f7;
+  --accent-hover: #9dbaf9;
+  --accent-ink: #060d1a; /* text ON accent, if ever used as a fill */
+  --accent-soft: rgb(122 162 247 / 0.08);
+  --accent-medium: rgb(122 162 247 / 0.2);
+  --accent-glow: rgb(122 162 247 / 0.32);
+  --accent-2: #7aa2f7; /* legacy alias — collapses to the single accent */
+
+  /* SIGNAL STRENGTH — one hue, three chroma steps, replacing the old
+     red/amber/green traffic light.
+
+     Two reasons this is better here. Practically, red/green fails for ~8% of
+     men and a saturated red on near-black vibrates badly. Conceptually, a
+     traffic light says "good/bad" while an instrument says "strong/weak" —
+     and weak signal is exactly what a low score means. Contrast climbs with
+     strength (5.0 → 6.8 → 10.4 : 1) so intensity is legible even in
+     greyscale, and the verdict label carries the semantics regardless. */
+  --signal-low: #6379a3;
+  --signal-mid: #6c93db;
+  --signal-high: #7aa2f7;
+
+  /* The only warm colour in the system, and it is reserved for form
+     validation errors. It never appears in a report. */
+  --danger: #e8836f;
+
+  /* legacy aliases — every remaining --score-* reference now resolves into
+     the single-hue ramp instead of the traffic light */
+  --score-high: var(--signal-high);
+  --score-mid: var(--signal-mid);
+  --score-low: var(--signal-low);
+
+  /* on dark, elevation = top inner highlight + deep ambient */
+  --shadow-sm: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+  --shadow-md:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 24px 64px -16px rgb(0 0 0 / 0.72);
+
+  /* Square corners. A rounded card reads as an app surface; a hard 90°
+     corner reads as an instrument panel, which is the whole design
+     direction. It also lets adjacent panels sit on a shared grid line
+     instead of leaving crescent gaps between them.
+
+     Micro-shapes — status dots, progress bars, avatar rings — stay round
+     via explicit rounded-full; those are marks, not containers. */
+  --radius: 0px;
+
+  /* ⚠ These two shadow Tailwind's own --radius-sm / --ease-out. Intentional
+     during migration so existing utilities keep the custom values; delete
+     both once every var(--radius-sm) / var(--ease-out) reference is gone. */
+  --radius-sm: 0px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ═══════════════════════════════════════════════════════════
+   2 · TAILWIND BRIDGE — `inline` so both bg-[var(--surface)]
+   and bg-surface resolve to the same variable, and so opacity
+   modifiers (bg-surface/60) work.
+   ═══════════════════════════════════════════════════════════ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-sunken: var(--bg-sunken);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-raised: var(--surface-raised);
+
+  /* named `hairline`, not `border` — --color-border would emit `border-border` */
+  --color-hairline: var(--border);
+  --color-hairline-strong: var(--border-strong);
+  --color-hairline-loud: var(--border-loud);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-medium: var(--accent-medium);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+
+  --color-signal-low: var(--signal-low);
+  --color-signal-mid: var(--signal-mid);
+  --color-signal-high: var(--signal-high);
+  --color-danger: var(--danger);
+  /* legacy names, same single-hue ramp */
+  --color-high: var(--signal-high);
+  --color-mid: var(--signal-mid);
+  --color-low: var(--signal-low);
+
+  --radius-card: var(--radius);
+  --radius-field: 0px;
+  --radius-panel: 0px;
+
+  --ease-signal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-instrument: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-crisp: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --shadow-hair: var(--shadow-sm);
+  --shadow-panel: var(--shadow-md);
+  --shadow-float: var(--shadow-lg);
+
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans--font-feature-settings: "cv01" 1, "cv03" 1, "cv04" 1, "ss03" 1;
+  --font-mono:
+    var(--font-mono-var), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    monospace;
+  --font-mono--font-feature-settings: "zero" 1, "tnum" 1, "cv01" 1;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   3 · TYPE SCALE — Inter's Dynamic Metrics curve.
+   Each step bundles size + line-height + tracking + a
+   non-round weight. Never use a /leading modifier on these:
+   Tailwind silently drops tracking and weight when you do.
+   ═══════════════════════════════════════════════════════════ */
+@theme {
+  --text-display-72: clamp(2.75rem, 1.6rem + 4.6vw, 4.5rem);
+  --text-display-72--line-height: 0.94;
+  --text-display-72--letter-spacing: -0.0223em;
+  --text-display-72--font-weight: 590;
+
+  --text-display-64: clamp(2.5rem, 1.6rem + 3.9vw, 4rem);
+  --text-display-64--line-height: 0.98;
+  --text-display-64--letter-spacing: -0.0223em;
+  --text-display-64--font-weight: 590;
+
+  --text-display-48: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  --text-display-48--line-height: 1.02;
+  --text-display-48--letter-spacing: -0.0215em;
+  --text-display-48--font-weight: 590;
+
+  --text-title-32: clamp(1.625rem, 1.3rem + 1.4vw, 2rem);
+  --text-title-32--line-height: 1.12;
+  --text-title-32--letter-spacing: -0.0203em;
+  --text-title-32--font-weight: 590;
+
+  --text-title-24: 1.5rem;
+  --text-title-24--line-height: 1.2;
+  --text-title-24--letter-spacing: -0.019em;
+  --text-title-24--font-weight: 510;
+
+  --text-title-20: 1.25rem;
+  --text-title-20--line-height: 1.3;
+  --text-title-20--letter-spacing: -0.017em;
+  --text-title-20--font-weight: 510;
+
+  --text-body-17: 1.0625rem;
+  --text-body-17--line-height: 1.55;
+  --text-body-17--letter-spacing: -0.0125em;
+  --text-body-17--font-weight: 450;
+
+  --text-body-15: 0.9375rem;
+  --text-body-15--line-height: 1.6;
+  --text-body-15--letter-spacing: -0.0095em;
+  --text-body-15--font-weight: 450;
+
+  --text-body-13: 0.8125rem;
+  --text-body-13--line-height: 1.5;
+  --text-body-13--letter-spacing: -0.0045em;
+  --text-body-13--font-weight: 450;
+
+  --text-mono-12: 0.75rem;
+  --text-mono-12--line-height: 1.35;
+  --text-mono-12--letter-spacing: 0em;
+  --text-mono-12--font-weight: 450;
+
+  --text-mono-11: 0.6875rem;
+  --text-mono-11--line-height: 1.3;
+  --text-mono-11--letter-spacing: 0.01em;
+  --text-mono-11--font-weight: 500;
+}
+
+/* font-feature-settings can't ride along in a --text-* token, so the two
+   bundles that need it are utilities. Both restate the FULL feature list:
+   font-feature-settings overrides font-variant-numeric when they collide. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-feature-settings: "cv01" 1, "ss03" 1, "tnum" 1, "zero" 1;
+}
+
+@utility numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "cv01" 1, "ss03" 1, "tnum" 1, "zero" 1;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   4 · BASE
+   ═══════════════════════════════════════════════════════════ */
+
 html {
-  scroll-behavior: smooth;
+  font-optical-sizing: auto;
+  /* no scroll-behavior: smooth — Lenis owns scrolling and the two double-ease */
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Film grain — the subtle texture that makes flat design feel expensive */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Film grain. On dark this modulates rather than adds — a straight white
+   noise overlay raises the perceived black point and reads as screen dirt.
+   z-40 keeps it under the z-50 navbar and any future modal. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 40;
   pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.038;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -61,89 +301,259 @@ body::before {
   color: var(--ink);
 }
 
-/* Refined focus ring — soft indigo halo */
-:where(input, button, a):focus-visible {
+:where(input, button, a, summary, [tabindex]):focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--accent-medium);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-medium);
 }
 
-/* ---------- Signature pieces ---------- */
+/* ═══════════════════════════════════════════════════════════
+   5 · SIGNATURE PIECES
+   These live outside @layer, so they beat Tailwind utilities
+   in the cascade — which is how .btn-gradient's colour wins
+   over any text-white left on a button.
+   ═══════════════════════════════════════════════════════════ */
 
-/* Primary gradient button (indigo → violet) */
-.btn-gradient {
-  background-image: linear-gradient(135deg, #0f766e 0%, #059669 100%);
-  box-shadow:
-    0 1px 2px rgba(15, 118, 110, 0.35),
-    0 6px 16px rgba(15, 118, 110, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+/* Primary action — solid white on black. A two-hue gradient CTA is the most
+   recognisable generic-template tell and no top-tier product ships one;
+   white is the most confident fill available on a dark ground. */
+.btn-gradient,
+.btn-primary {
+  background-color: var(--action);
+  background-image: none;
+  color: var(--action-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
   transition:
-    filter 0.2s var(--ease-out),
-    transform 0.2s var(--ease-out),
-    box-shadow 0.2s var(--ease-out);
+    background-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out),
+    transform 0.18s var(--ease-out);
 }
-.btn-gradient:hover {
-  filter: brightness(1.09);
+.btn-gradient:hover,
+.btn-primary:hover {
+  background-color: var(--action-hover);
   box-shadow:
-    0 1px 2px rgba(15, 118, 110, 0.35),
-    0 10px 24px rgba(15, 118, 110, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 0 32px -8px rgb(255 255 255 / 0.35);
+}
+.btn-gradient:active,
+.btn-primary:active {
+  transform: translateY(0.5px);
+}
+.btn-gradient:disabled,
+.btn-primary:disabled {
+  background-color: var(--surface-raised);
+  color: var(--ink-muted);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
-/* Shimmering gradient headline text */
+/* Secondary — hairline ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  transition:
+    background-color 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out);
+}
+.btn-ghost:hover {
+  background: var(--surface-raised);
+  border-color: var(--border-loud);
+}
+
+/* Legacy shimmer headline. Neutralised — animated gradient text is a named
+   generic tell and it fights text-wrap: balance. Kept as a no-op so any
+   remaining .text-shimmer renders as plain ink instead of transparent. */
 .text-shimmer {
-  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 45%, var(--accent) 90%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 7s linear infinite;
+  color: var(--ink);
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  animation: none;
 }
 
-/* Hero blueprint grid, fading out radially */
-.bg-grid {
+/* ── AMBIENT FIELD ────────────────────────────────────────────────
+   The page's background. Fixed layers behind everything: a drifting
+   two-scale hairline grid, a wide raking light that sweeps across it, a
+   horizon glow, and a bloom that follows the cursor.
+
+   Deliberately brand-NEUTRAL geometry — no rings, no sweep wedge, nothing
+   that reads as a specific mark. The logo and product name aren't final,
+   so the background can't depend on either. It reads as a precision data
+   surface, which stays true whatever the brand becomes.
+
+   All transform/opacity, so it composites on the GPU and costs no layout. */
+
+.field-grid {
   background-image:
-    linear-gradient(to right, rgba(28, 27, 24, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(28, 27, 24, 0.04) 1px, transparent 1px);
-  background-size: 54px 54px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black 25%, transparent 72%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black 25%, transparent 72%);
-}
-
-/* Radar — concentric rings + rotating sweep */
-.radar-rings {
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle,
-    transparent 0,
-    transparent 89px,
-    rgba(15, 118, 110, 0.09) 89px,
-    rgba(15, 118, 110, 0.09) 90px
+    linear-gradient(to right, rgb(255 255 255 / 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.028) 1px, transparent 1px);
+  background-size: 68px 68px;
+  /* an unmasked grid always reads cheap; the mask is what makes it ambient */
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 70% at 50% 38%,
+    black 0%,
+    transparent 78%
   );
-  -webkit-mask-image: radial-gradient(circle, black 0%, transparent 71%);
-  mask-image: radial-gradient(circle, black 0%, transparent 71%);
-}
-.radar-cross {
-  background:
-    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(15, 118, 110, 0.07) 50%, transparent calc(50% + 0.5px)),
-    linear-gradient(to right, transparent calc(50% - 0.5px), rgba(15, 118, 110, 0.07) 50%, transparent calc(50% + 0.5px));
-  -webkit-mask-image: radial-gradient(circle, black 0%, transparent 71%);
-  mask-image: radial-gradient(circle, black 0%, transparent 71%);
-}
-.radar-sweep {
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(15, 118, 110, 0.16) 0deg,
-    rgba(15, 118, 110, 0.05) 55deg,
-    transparent 90deg
+  mask-image: radial-gradient(
+    ellipse 90% 70% at 50% 38%,
+    black 0%,
+    transparent 78%
   );
-  -webkit-mask-image: radial-gradient(circle, black 0%, transparent 71%);
-  mask-image: radial-gradient(circle, black 0%, transparent 71%);
-  animation: radar-rotate 9s linear infinite;
   will-change: transform;
 }
 
-/* Animated conic gradient border (scan card) — falls back to static gracefully */
+/* the finer grid, offset — two scales reads as depth, one reads as graph paper */
+.field-grid-fine {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.016) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.016) 1px, transparent 1px);
+  background-size: 17px 17px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 55% 40% at 50% 22%,
+    black 0%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 55% 40% at 50% 22%,
+    black 0%,
+    transparent 72%
+  );
+  will-change: transform;
+}
+
+/* Raking light — a wide, soft, angled band that travels across the grid.
+   Light moving over a surface, not a sweep around an origin: it carries the
+   same "alive instrument" feel with none of the mark-specific geometry. */
+.field-rake {
+  background: linear-gradient(
+    104deg,
+    transparent 34%,
+    rgb(122 162 247 / 0.05) 46%,
+    rgb(255 255 255 / 0.028) 50%,
+    rgb(122 162 247 / 0.05) 54%,
+    transparent 66%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 60% at 50% 34%,
+    black 0%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 60% at 50% 34%,
+    black 0%,
+    transparent 80%
+  );
+  will-change: transform;
+  contain: paint;
+}
+
+/* cursor bloom — --bx/--by are written directly on the node, never through
+   React state, so only this element repaints */
+.field-bloom {
+  background: radial-gradient(
+    460px circle at var(--bx, 50%) var(--by, 30%),
+    rgb(122 162 247 / 0.06),
+    transparent 62%
+  );
+  transition: opacity 0.6s linear;
+}
+
+/* Edge vignette. The single cheapest thing that makes a dark page read as
+   depth rather than as a flat black rectangle — it pulls the eye to the
+   centre column and stops the grid dying abruptly at the viewport edge. */
+.field-vignette {
+  background: radial-gradient(
+    ellipse 118% 88% at 50% 32%,
+    transparent 38%,
+    rgb(0 0 0 / 0.42) 78%,
+    rgb(0 0 0 / 0.62) 100%
+  );
+}
+
+.field-horizon {
+  background: radial-gradient(
+    closest-side,
+    rgb(122 162 247 / 0.11),
+    transparent 74%
+  );
+}
+
+/* ── mode switch ──────────────────────────────────────────────────────
+   BOTH layers start invisible. Earlier the CSS floor was shown by default
+   and swapped out once the shader started, which meant every reload
+   flashed roughly a second of a visibly different background before the
+   canvas took over. Starting from nothing costs nothing: the page opens on
+   the flat --bg ground, which is already the correct colour, and whichever
+   field wins fades in over it. No flash, no swap.
+
+   The trade is that a no-JS visitor would see the flat ground — the
+   <noscript> rule in layout.tsx restores the CSS floor for them. */
+.field-canvas,
+.field-css {
+  opacity: 0;
+  transition: opacity 450ms linear;
+}
+[data-field="gl"] .field-canvas {
+  opacity: 1;
+}
+[data-field="css"] .field-css {
+  opacity: 1;
+}
+
+/* Section "rooms" — VEILS, not grounds. They were at 78–82% opacity, which is
+   effectively solid: the field died wherever a section sat on top of it,
+   so the background changed character from band to band and the page read
+   as stacked panels rather than one continuous surface. Combined with a
+   backdrop-blur on each section — which softened the field in some bands
+   and not others — the mismatch was obvious at a glance.
+
+   At these strengths the field runs unbroken through the whole page and
+   the sections keep only a faint tonal identity, which is all they need.
+   Do not raise these; the field is quiet enough that nothing needs to be
+   masked for legibility. */
+.plate {
+  background: color-mix(in oklab, var(--surface) 30%, transparent);
+}
+.plate-alt {
+  background: color-mix(in oklab, var(--surface-alt) 32%, transparent);
+}
+.plate-sunken {
+  background: color-mix(in oklab, var(--bg-sunken) 34%, transparent);
+}
+
+/* Corner registration ticks — the finishing detail for key panels.
+
+   With every container squared off, the corner is where an instrument
+   shows its precision, and four short ticks read as a viewfinder or a
+   technical drawing's crop marks. They belong to the same family as the
+   dot lattice behind them: measurement marks, not ornament. Used only on
+   the one or two panels that carry a page — apply them everywhere and
+   they stop meaning anything.
+
+   Eight gradients on a single pseudo-element, so no extra DOM and nothing
+   to keep in sync with the panel's size. */
+.ticks {
+  position: relative;
+}
+.ticks::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  --t: var(--border-loud);
+  background:
+    linear-gradient(var(--t) 0 0) 0 0 / 1px 11px,
+    linear-gradient(var(--t) 0 0) 0 0 / 11px 1px,
+    linear-gradient(var(--t) 0 0) 100% 0 / 1px 11px,
+    linear-gradient(var(--t) 0 0) 100% 0 / 11px 1px,
+    linear-gradient(var(--t) 0 0) 0 100% / 1px 11px,
+    linear-gradient(var(--t) 0 0) 0 100% / 11px 1px,
+    linear-gradient(var(--t) 0 0) 100% 100% / 1px 11px,
+    linear-gradient(var(--t) 0 0) 100% 100% / 11px 1px;
+  background-repeat: no-repeat;
+}
+
+/* Animated conic border (scan console) */
 .glow-border {
   position: relative;
 }
@@ -152,13 +562,13 @@ body::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 1px;
   background: conic-gradient(
     from var(--angle),
-    rgba(15, 118, 110, 0) 0%,
-    rgba(15, 118, 110, 0.55) 10%,
-    rgba(5, 150, 105, 0.35) 18%,
-    rgba(15, 118, 110, 0) 30%
+    rgb(122 162 247 / 0) 0%,
+    rgb(122 162 247 / 0.85) 9%,
+    rgb(122 162 247 / 0.25) 17%,
+    rgb(122 162 247 / 0) 30%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -172,7 +582,8 @@ body::before {
   pointer-events: none;
 }
 
-/* Mouse-follow spotlight (cards) */
+/* Cursor spotlight. Dark needs two stops — a single accent wash reads as a
+   smudge. White inner lifts the surface, accent ring carries the hue. */
 .spotlight {
   position: relative;
 }
@@ -181,63 +592,80 @@ body::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(15, 118, 110, 0.075),
-    transparent 70%
-  );
+  background:
+    radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(255 255 255 / 0.035),
+      transparent 60%
+    ),
+    radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(122 162 247 / 0.09),
+      transparent 68%
+    );
   opacity: 0;
   transition: opacity 0.35s var(--ease-out);
   pointer-events: none;
 }
-.spotlight:hover::before {
-  opacity: 1;
+@media (pointer: fine) {
+  .spotlight:hover::before {
+    opacity: 1;
+  }
 }
 
-/* Infinite marquee */
+/* Infinite marquee — the edge mask is what separates this from a cheap one */
 .marquee {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
 }
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 30s linear infinite;
+  animation: marquee 42s linear infinite;
   will-change: transform;
 }
 .marquee:hover .marquee-track {
   animation-play-state: paused;
 }
 
-/* ---------- Animations ---------- */
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Hairline rule that fades at both ends */
+.rule-fade {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--border-strong) 15%,
+    var(--border-strong) 85%,
+    transparent
+  );
 }
+
+/* ═══════════════════════════════════════════════════════════
+   6 · ANIMATIONS
+   ═══════════════════════════════════════════════════════════ */
 
 @keyframes ping-soft {
   0% {
     transform: scale(1);
-    opacity: 0.6;
+    opacity: 0.7;
   }
   80%,
   100% {
     transform: scale(2.4);
     opacity: 0;
-  }
-}
-
-@keyframes radar-rotate {
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -247,34 +675,38 @@ body::before {
   }
 }
 
-@keyframes shimmer {
-  to {
-    background-position: 200% center;
-  }
-}
-
 @keyframes marquee {
   to {
     transform: translateX(-50%);
   }
 }
 
-/* Scroll reveal — hidden state applied only after hydration via data attr */
+@keyframes bloom {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+/* Legacy IntersectionObserver reveal — superseded by components/motion/Reveal.
+   Kept until the last consumer is migrated. */
 .reveal {
   opacity: 0;
   transform: translateY(16px);
   transition:
     opacity 0.6s var(--ease-out),
     transform 0.6s var(--ease-out);
-  will-change: opacity, transform;
 }
-
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Badge dot / radar blip with soft expanding ring */
 .dot-ping {
   position: relative;
 }
@@ -293,7 +725,6 @@ body::before {
   animation-delay: 1.4s;
 }
 
-/* Nav link underline slide */
 .nav-link {
   position: relative;
 }
@@ -313,7 +744,6 @@ body::before {
   transform: scaleX(1);
 }
 
-/* Card hover lift */
 .card-lift {
   transition:
     transform 0.25s var(--ease-out),
@@ -326,6 +756,13 @@ body::before {
   border-color: var(--border-strong);
 }
 
+/* ═══════════════════════════════════════════════════════════
+   7 · REDUCED MOTION
+   The blanket 0.01ms rule alone is a trap: it makes looping
+   animations COMPLETE instantly rather than stop, so a 42s
+   marquee lands at translateX(-50%) — visibly half-scrolled.
+   Each looping element needs an explicit off switch.
+   ═══════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -334,6 +771,27 @@ body::before {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+  .field-rake,
+  .field-grid,
+  .field-grid-fine {
+    animation: none !important;
+    transform: none !important;
+  }
+  .field-bloom {
+    display: none;
+  }
+  .glow-border::before {
+    animation: none !important;
+    background: linear-gradient(
+      135deg,
+      rgb(122 162 247 / 0.35),
+      rgb(122 162 247 / 0.08)
+    );
   }
   .dot-ping::after {
     animation: none;

@@ -11,6 +11,9 @@
 # env files
 .env*.local
 
+# local codex logs
+.codex-dev*.log
+
 # debug
 npm-debug.log*
 
