@@ -105,13 +105,11 @@ export default function SourceTable({
         );
       })}
 
-      {/* Trakkr keeps locked rows in place rather than hiding them — the
-          empty slot is what asks the question a marketing page can't */}
       {hidden > 0 && (
         <li className="flex items-center gap-2 px-4 py-2.5 sm:px-5">
           <span className="label-mono flex items-center gap-1.5 text-ink-faint">
             <Lock />
-            {hidden} more {hidden === 1 ? "source" : "sources"}
+            {hidden} more {hidden === 1 ? "source" : "sources"} — coming soon
           </span>
         </li>
       )}

@@ -1,12 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Table, Th, Td, WeightCell } from "@/components/ui/DataTable";
 import { DEMO_SCAN } from "@/lib/demo-data";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const ROWS = DEMO_SCAN.sourceList;
 const MAX = Math.max(...ROWS.map((r) => r.citationCount));
@@ -16,46 +11,6 @@ const MAX = Math.max(...ROWS.map((r) => r.citationCount));
    the answer. Scrubbing it to scroll makes the reader walk the list rather
    than skim it. */
 export default function Gatekeepers() {
-  const scope = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mm = gsap.matchMedia(scope);
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const rows = gsap.utils.toArray<HTMLElement>("[data-gk-row]", scope.current);
-
-      gsap.set(rows, { opacity: 0.18 });
-      gsap.to(rows, {
-        opacity: 1,
-        stagger: 0.5,
-        ease: "none",
-        scrollTrigger: {
-          trigger: scope.current,
-          start: "top 72%",
-          end: "bottom 78%",
-          scrub: 0.6,
-        },
-      });
-
-      gsap.from("[data-gk-bar]", {
-        scaleX: 0,
-        transformOrigin: "left",
-        stagger: 0.5,
-        ease: "none",
-        scrollTrigger: {
-          trigger: scope.current,
-          start: "top 72%",
-          end: "bottom 78%",
-          scrub: 0.6,
-        },
-      });
-    });
-
-    /* revert() also kills the ScrollTriggers created inside — required for
-       React 19 StrictMode's double-invoked effects. */
-    return () => mm.revert();
-  }, []);
-
   return (
     <section className="relative px-6 py-28 sm:py-32">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-20">
@@ -83,7 +38,7 @@ export default function Gatekeepers() {
 
         {/* the ledger — a real table, not a card stack. This is the form the
             data already has, and it reads as measured rather than marketed. */}
-        <div ref={scope}>
+        <div>
           <Table>
             <thead>
               <tr>
@@ -101,7 +56,6 @@ export default function Gatekeepers() {
               {ROWS.map((r, i) => (
                 <tr
                   key={r.domain}
-                  data-gk-row
                   className="transition-colors duration-200 hover:bg-white/[0.022]"
                 >
                   <Td className="w-8 pr-2">
@@ -124,7 +78,6 @@ export default function Gatekeepers() {
                       max={MAX}
                       bar={
                         <span
-                          data-gk-bar
                           className="block h-full rounded-full bg-ink-faint"
                           style={{
                             transform: `scaleX(${r.citationCount / MAX})`,

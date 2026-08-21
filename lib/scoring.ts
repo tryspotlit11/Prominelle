@@ -32,16 +32,6 @@ export function detectCompetitorMentions(
   return competitors.filter((c) => matchesBrand(response, c));
 }
 
-/**
- * Trakkr-style position scoring:
- * #1=10, #2=9, ..., #10=1, #11+=0
- * Raw = sum(positionPoints) / (totalQuestions × 10) × 100
- * Score = 100 × √(raw / 100)
- *
- * The square-root curve rewards any presence — going from 0→10 matters
- * more than going from 80→90, which matches the real-world value of
- * appearing in AI answers at all.
- */
 export function calculateVisibilityScore(
   questions: { mentioned: boolean; position: number | null }[]
 ): number {
@@ -59,4 +49,23 @@ export function calculateVisibilityScore(
 
   const raw = (totalPoints / (questions.length * 10)) * 100;
   return Math.round(100 * Math.sqrt(raw / 100));
+}
+
+export interface SplitScore {
+  overall: number;
+  broad: number;
+  category: number;
+}
+
+export function calculateSplitScore(
+  questions: { mentioned: boolean; position: number | null; slot?: string }[]
+): SplitScore {
+  const broadQs = questions.filter(q => q.slot === "discovery");
+  const categoryQs = questions.filter(q => q.slot && q.slot !== "discovery" && q.slot !== "branded");
+
+  const broad = calculateVisibilityScore(broadQs);
+  const category = calculateVisibilityScore(categoryQs);
+  const overall = calculateVisibilityScore(questions);
+
+  return { overall, broad, category };
 }

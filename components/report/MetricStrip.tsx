@@ -1,19 +1,16 @@
 import type { ReactNode } from "react";
-
-/* Trakkr, Peec and Otterly all open on the same object: a horizontal row of
-   hairline-divided cells, tiny uppercase label over a large number. Not one
-   product in the category uses a gauge — a plain number reads as measured,
-   a speedometer reads as a quiz result.
-
-   Locked cells stay in the row rather than being hidden. Seeing "—" where a
-   number should be is what makes the missing data feel missing. */
+import Link from "next/link";
+import InfoHint from "@/components/ui/InfoHint";
 
 export interface Metric {
   label: string;
   value: string;
   sub: string;
+  /** Plain-English meaning of the metric. Every metric should carry one. */
+  hint?: string;
   locked?: boolean;
   emphasis?: boolean;
+  upgradeFeature?: string;
 }
 
 function Lock() {
@@ -36,34 +33,50 @@ function Lock() {
 }
 
 function Cell({ m }: { m: Metric }) {
-  return (
-    <div className="bg-surface px-4 py-4 sm:px-5">
-      <p className="label-mono text-ink-faint">{m.label}</p>
+  const inner = (
+    <>
+      <p className="label-mono flex items-center gap-1.5 text-ink-faint">
+        {m.label}
+        {m.hint && <InfoHint text={m.hint} />}
+      </p>
       <p
-        className={`numeric mt-2 text-title-32 ${
-          m.locked
-            ? "text-ink-faint/50"
-            : m.emphasis
-              ? "text-accent"
-              : "text-ink"
+        className={`numeric mt-2.5 text-title-32 ${
+          m.locked ? "text-ink-faint/40" : m.emphasis ? "text-accent" : "text-ink"
         }`}
       >
         {m.locked ? "—" : m.value}
       </p>
       <p
-        className={`label-mono mt-1 inline-flex items-center gap-1 ${
+        className={`label-mono mt-1.5 inline-flex items-center gap-1 ${
           m.locked ? "text-ink-faint" : "text-ink-muted"
         }`}
       >
         {m.locked && <Lock />}
-        {m.sub}
+        {m.locked && m.upgradeFeature ? (
+          <span className="text-accent/60 transition-colors group-hover:text-accent">
+            early access
+          </span>
+        ) : (
+          m.sub
+        )}
       </p>
-    </div>
+    </>
   );
+
+  if (m.locked && m.upgradeFeature) {
+    return (
+      <Link
+        href={`/app/upgrade?feature=${m.upgradeFeature}`}
+        className="group bg-surface px-4 py-4 transition-colors hover:bg-surface-alt sm:px-5"
+      >
+        {inner}
+      </Link>
+    );
+  }
+
+  return <div className="bg-surface px-4 py-4 sm:px-5">{inner}</div>;
 }
 
-/* Written out rather than interpolated — Tailwind only ships classes it can
-   see as literals in the source. */
 const COLS: Record<number, string> = {
   3: "sm:grid-cols-3",
   4: "sm:grid-cols-4",
@@ -71,6 +84,8 @@ const COLS: Record<number, string> = {
   6: "sm:grid-cols-3 lg:grid-cols-6",
 };
 
+/* No overflow-hidden: the radius is 0 so it bought nothing, and it clipped
+   the hint tooltips off the bottom of the strip. */
 export default function MetricStrip({
   metrics,
   children,
@@ -80,7 +95,7 @@ export default function MetricStrip({
 }) {
   return (
     <div
-      className={`grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline ${
+      className={`grid grid-cols-2 gap-px border border-hairline bg-hairline ${
         COLS[metrics.length] ?? "sm:grid-cols-4"
       }`}
     >

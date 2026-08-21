@@ -15,10 +15,18 @@ import { fetchSiteSignal, signalText, type SiteSignal } from "./site";
 export interface BrandInfo {
   brandName: string;
   category: string;
-  /** who the site says it's for — "small business", "marketing agencies" */
+  /** complete noun phrase that needs nothing appended — "thermal receipt paper", "email marketing software" */
+  nounPhrase: string;
+  /** true for physical goods — blocks software vocabulary in templates */
+  isPhysicalProduct: boolean;
+  /** who the site says it's for — "small business owners", "marketing agencies" */
   audience: string;
-  /** the product's own vocabulary — "backlink analysis", "rank tracking" */
-  feature: string;
+  /** two concrete applications — "point of sale", "credit card terminals" */
+  useCases: [string, string];
+  /** a distinguishing adjective — "high quality", "enterprise-grade" */
+  attribute: string;
+  /** the setting or segment — "small businesses", "remote teams" */
+  context: string;
   /** true when the homepage answered; false means we fell back to search */
   fromSite: boolean;
 }
@@ -97,26 +105,40 @@ async function extractWithLlm(
   try {
     const { ungroundedQuery } = await import("./gemini");
 
-    const prompt = `You are reading a company's own website copy. Extract four fields.
+    const prompt = `You are reading a company's own website copy. Extract these fields.
 
 ${context}
 
 Respond with ONLY this JSON, no other text:
-{"brandName":"...","category":"...","audience":"...","feature":"..."}
+{"brandName":"...","category":"...","nounPhrase":"...","isPhysicalProduct":false,"audience":"...","useCases":["...","..."],"attribute":"...","context":"..."}
 
 Rules:
 - brandName: the product name people say out loud, not the domain.
-- category: the specific product category, 2-4 words. It must be narrow
-  enough that a buyer could shortlist competitors from it.
-  BAD: "software", "tools", "marketing", "SaaS" — these are too broad.
-  GOOD: "SEO tools", "email marketing", "project management", "CRM".
-  Example: for ahrefs.com the answer is "SEO tools", NOT "software".
-- audience: who the site says it serves, 2-5 words, phrased as a buyer
-  would ("small business owners", "marketing agencies", "remote engineering
-  teams"). If the site does not say, use "small businesses".
-- feature: one concrete capability the product leads with, 1-4 words, taken
-  from the site's own wording ("backlink analysis", "email automation").
-  If unclear, repeat the category.`;
+- category: the specific product category, 2-4 words. Must be narrow enough
+  that a buyer could shortlist competitors from it.
+  BAD: "software", "tools", "marketing", "SaaS" — too broad.
+  GOOD: "email marketing software", "project management", "CRM",
+        "thermal receipt paper", "commercial LED lighting".
+- nounPhrase: the COMPLETE noun phrase for what they sell. This must read
+  naturally after "best" with NO word appended. For software companies
+  include "software" or "platform" in the phrase. For physical products use
+  the product's real name.
+  GOOD: "email marketing software" (not "email marketing"),
+        "thermal receipt paper" (not "thermal paper"),
+        "backlink analysis tool" (not "backlink analysis").
+  TEST: "best {nounPhrase} 2026" must sound like a real search query.
+- isPhysicalProduct: true if the company sells a physical/tangible product
+  (paper, hardware, equipment, food, clothing). false for software/SaaS/digital.
+- audience: who the site says it serves, 2-5 words ("small business owners",
+  "marketing agencies"). Default: "small businesses".
+- useCases: two specific applications or scenarios the product is used for,
+  taken from the site's own wording. Each 2-5 words.
+  Example: ["point of sale", "credit card terminals"] or
+           ["link building", "competitor research"].
+- attribute: one distinguishing quality, 1-3 words ("high quality",
+  "enterprise-grade", "affordable"). Taken from the site's own claims.
+- context: the business setting or market segment, 2-4 words
+  ("small businesses", "enterprise teams", "retail stores").`;
 
     const raw = await ungroundedQuery(prompt);
     const json = raw.match(/\{[\s\S]*\}/);
@@ -127,18 +149,26 @@ Rules:
     const category = str(parsed.category);
     if (!brandName || !category) return null;
 
-    /* the model still hands back "software" sometimes — reject rather than
-       ship a question about "the best software tools" */
     if (isGeneric(category)) return null;
+
+    const nounPhrase = str(parsed.nounPhrase).toLowerCase() || category.toLowerCase();
+    const useCasesRaw = Array.isArray(parsed.useCases) ? parsed.useCases : [];
+    const useCases: [string, string] = [
+      str(useCasesRaw[0]).toLowerCase() || category.toLowerCase(),
+      str(useCasesRaw[1]).toLowerCase() || str(parsed.audience).toLowerCase() || "general use",
+    ];
 
     return {
       brandName,
       category: category.toLowerCase(),
+      nounPhrase,
+      isPhysicalProduct: parsed.isPhysicalProduct === true,
       audience: str(parsed.audience).toLowerCase() || "small businesses",
-      feature: str(parsed.feature).toLowerCase() || category.toLowerCase(),
+      useCases,
+      attribute: str(parsed.attribute).toLowerCase() || "top rated",
+      context: str(parsed.context).toLowerCase() || "small businesses",
     };
   } catch {
-    /* no LLM key configured, or it returned something unparseable */
     return null;
   }
 }
@@ -281,10 +311,21 @@ function extractHeuristically(
       ),
   );
 
+  const catLower = category.toLowerCase();
+  const isPhysical = /\b(paper|hardware|equipment|food|clothing|furniture|material|supplies|parts|devices?)\b/i.test(context);
+  const nounPhrase = isPhysical ? catLower : (catLower + (catLower.match(/\b(software|platform|tool|app)\b/) ? "" : " software"));
+
   return {
     brandName,
-    category: category.toLowerCase(),
+    category: catLower,
+    nounPhrase,
+    isPhysicalProduct: isPhysical,
     audience,
-    feature: (navFeature || category).toLowerCase(),
+    useCases: [
+      (navFeature || catLower).toLowerCase(),
+      audience,
+    ],
+    attribute: "top rated",
+    context: audience,
   };
 }

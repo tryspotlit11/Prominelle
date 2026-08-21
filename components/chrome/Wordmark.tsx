@@ -1,10 +1,8 @@
-/* Type-only wordmark. The icon is intentionally absent: the mark and even
-   the product name are still unsettled, and a placeholder glyph would leak
-   into screenshots, favicons and OG images long before it's earned.
+import ReachRadarMark from "@/components/chrome/ReachRadarMark";
 
-   A wordmark set with real intent — tight tracking, a non-round weight, a
-   tonal break between the two halves — reads deliberate rather than
-   unfinished, and it costs nothing to replace later. */
+/* The evidence-window mark represents two independent source frames aligning
+   around one detected signal. Keeping it in this shared component updates the
+   public site, authenticated app, auth screens and footer together. */
 export default function Wordmark({
   className = "",
   size = "text-[17px]",
@@ -16,10 +14,13 @@ export default function Wordmark({
     <a
       href="/"
       aria-label="ReachRadar home"
-      className={`inline-flex items-baseline font-[590] tracking-[-0.03em] text-ink transition-opacity hover:opacity-80 ${size} ${className}`}
+      className={`inline-flex items-center gap-[0.48em] font-[590] tracking-[-0.03em] text-ink transition-opacity hover:opacity-80 ${size} ${className}`}
     >
-      Reach
-      <span className="text-ink-muted">Radar</span>
+      <ReachRadarMark className="h-[1.18em] w-[1.18em] shrink-0" />
+      <span className="inline-flex items-baseline">
+        Reach
+        <span className="text-ink-muted">Radar</span>
+      </span>
     </a>
   );
 }

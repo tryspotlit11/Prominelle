@@ -63,10 +63,15 @@ uniform float uScroll;     // scroll offset in px, drives lattice drift
    the dark rather than belonging to it, and the system already says chrome
    is monochrome with one accent used sparingly. Nudged very slightly cool
    so the greys read as silver, not muddy warm grey. */
-const vec3  GROUND  = vec3(0.031, 0.035, 0.039); // #08090A
-const vec3  DOT_DIM = vec3(0.580, 0.610, 0.660); // the lattice
-const vec3  DOT_HOT = vec3(0.820, 0.850, 0.900); // nodes and packets
-const vec3  AMBIENT = vec3(0.420, 0.460, 0.540); // wide glows, barely tinted
+/* GROUND must track --bg EXACTLY. The canvas covers the whole viewport, so
+   any drift between the two shows as a seam wherever the shader has not
+   faded in yet — and on first paint that is the entire page. The lattice
+   greys sit on the palette's H=268 as well, so the field reads as part of
+   the same material as the interface rather than as a separate grey. */
+const vec3  GROUND  = vec3(0.035, 0.043, 0.059); // #090B0F, == --bg
+const vec3  DOT_DIM = vec3(0.570, 0.600, 0.670); // the lattice
+const vec3  DOT_HOT = vec3(0.815, 0.845, 0.910); // nodes and packets
+const vec3  AMBIENT = vec3(0.410, 0.450, 0.560); // wide glows, barely tinted
 
 const float CELL          = 0.0220; // pitch, ~15.8px at a 720px viewport
 const float R_DOT         = 0.0580; // CONSTANT. Never modulated.

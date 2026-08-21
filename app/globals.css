@@ -21,28 +21,65 @@
 :root {
   color-scheme: dark;
 
-  /* Ground → surfaces. Elevation is a 4-step ladder, never a shadow.
-     #08090A is where the dark-first tier actually lands (Linear #08090a,
-     Raycast #07080a, Profound #0d0d0d) — #000 causes halation and OLED
-     black-smear, and a lighter ground reads as "grey UI" rather than
-     instrument. */
-  --bg: #08090a;
-  --bg-sunken: #060708;
-  --surface: #0f1012;
-  --surface-alt: #131416;
-  --surface-raised: #191b1d;
+  /* Ground → surfaces. Elevation is a 4-step ladder, never a drop shadow.
+     #000 causes halation and OLED black-smear; a lighter ground reads as
+     "grey UI" rather than instrument.
 
-  /* hairlines are ALPHA white — they composite correctly on every surface */
-  --border: rgb(255 255 255 / 0.055);
-  --border-strong: rgb(255 255 255 / 0.1);
-  --border-loud: rgb(255 255 255 / 0.16);
+     Two properties separate the premium dark tier (Linear, Vercel, Profound)
+     from a default dark theme, and the previous ramp had neither:
 
-  /* Alpha ink ramp. Alphas are chosen from COMPOSITED contrast against --bg,
-     not from how they read as numbers: 17.8 / 9.7 / 6.2 / 4.5 : 1. */
-  --ink: #f2f3f4;
-  --ink-secondary: rgb(242 243 244 / 0.74);
-  --ink-muted: rgb(242 243 244 / 0.58);
-  --ink-faint: rgb(242 243 244 / 0.48);
+     1 · The neutrals carry a SLIGHT COOL HUE. Dead-neutral grey (R=G=B)
+         reads as an unstyled default — the eye can't tell it was chosen.
+
+     2 · The ladder STEPS ARE VISIBLE, so a card inside a card actually
+         reads as a card inside a card.
+
+     Both were true of the previous ramp by eye; measuring it in OKLCH showed
+     three things still off, and every value below is now generated rather
+     than hand-picked:
+
+     · ONE HUE, H=268, for every neutral AND the accent. The old ramp drifted
+       265–273, and a hue that wanders is what stops a palette feeling like
+       one material lit by one light.
+     · CHROMA RISES MONOTONICALLY with lightness, 0.008 → 0.020. It used to
+       dip at --bg (0.0078 → 0.0067 → 0.0127), so the ground was fractionally
+       greyer than the thing below it — backwards.
+     · EVEN PERCEPTUAL STEPS: ΔL* is 3.4 all the way up, where it used to run
+       2.11 / 3.30 / 2.73 / 3.44. Composited contrast now climbs cleanly
+       1.05 → 1.13 → 1.24 → 1.37.
+
+     #000 is still avoided — it causes halation and OLED black-smear. */
+  --bg: #090b0f;
+  --bg-sunken: #050609;
+  --surface: #101218;
+  --surface-alt: #171a21;
+  --surface-raised: #1e222b;
+  --surface-overlay: #262a35;
+
+  /* Hairlines are ALPHA white — they composite correctly on every surface.
+     Raised from 0.055/0.10/0.16: at 0.055 the hairline sat *below* the film
+     grain's own amplitude, so panel edges dissolved into noise and the
+     "instrument panel" crispness the whole direction depends on was being
+     eaten by the texture meant to support it. */
+  --border: rgb(255 255 255 / 0.075);
+  --border-strong: rgb(255 255 255 / 0.13);
+  --border-loud: rgb(255 255 255 / 0.2);
+
+  /* Alpha ink ramp on a near-white base rather than #f2f3f4 — the extra 8
+     points of headroom sharpen headings without touching the greys below.
+     Alphas are chosen from COMPOSITED contrast against --bg, not from how
+     they read as numbers: 18.9 / 10.1 / 6.4 / 4.7 : 1. --ink-faint carries
+     11px uppercase mono, so it holds above 4.5 even though it looks like a
+     candidate for going dimmer.
+
+     Pulled onto the family hue too. #fafafb measured H=286 with essentially
+     no chroma — 18° off every surface it sits on, and the largest area of
+     colour on the page. It now carries the same H=268 at C=0.0045: still
+     reads as white, but as THIS palette's white. */
+  --ink: #f9fafd;
+  --ink-secondary: rgb(249 250 253 / 0.72);
+  --ink-muted: rgb(249 250 253 / 0.56);
+  --ink-faint: rgb(249 250 253 / 0.46);
 
   /* CHROME IS MONOCHROME. The primary action is white on black — the most
      confident button on a dark ground, and what the dark-first tier
@@ -51,21 +88,35 @@
      This also buys optionality: the logo and product name aren't locked, so
      committing the interface to a brand hue now would be premature. When the
      brand lands, --accent is the one token that changes. */
-  --action: #f2f3f4;
+  --action: #f9fafd;
   --action-hover: #ffffff;
-  --action-ink: #08090a;
+  --action-ink: #090b0f;
 
   /* ONE accent, used sparingly: eyebrows, links, active states, "present".
      Cool blue rather than green — blue is the trust colour, it reads as
      measurement rather than "success", and it sits calmly against a near-
-     black ground where a saturated green tends to glow. */
-  --accent: #7aa2f7;
-  --accent-hover: #9dbaf9;
+     black ground where a saturated green tends to glow.
+
+     Sits on H=268, the SAME hue as every neutral — the accent is the family
+     at full chroma, not a separate colour dropped in.
+
+     The hover fixes a real bug. It used to go #82a8ff → #a2c0ff, which in
+     OKLCH is chroma 0.133 → 0.096: hovering made the accent *duller*. The
+     cause is that sRGB's blue gamut ceiling falls steeply with lightness
+     (at H=268, max chroma is 0.145 at L*72 but only 0.117 at L*77), so
+     over-brightening a blue necessarily desaturates it. Landing the hover at
+     L*78 instead of L*81 keeps it clearly brighter while holding 0.106. */
+  --accent: #88a7fb;
+  --accent-hover: #9ab5fc;
   --accent-ink: #060d1a; /* text ON accent, if ever used as a fill */
-  --accent-soft: rgb(122 162 247 / 0.08);
-  --accent-medium: rgb(122 162 247 / 0.2);
-  --accent-glow: rgb(122 162 247 / 0.32);
-  --accent-2: #7aa2f7; /* legacy alias — collapses to the single accent */
+  --accent-soft: rgb(136 167 251 / 0.09);
+  --accent-medium: rgb(136 167 251 / 0.22);
+  --accent-glow: rgb(136 167 251 / 0.34);
+  --accent-2: #88a7fb; /* legacy alias — collapses to the single accent */
+
+  /* Focus ring. Its own token so a future brand change moves it with the
+     accent instead of leaving a stale blue behind. */
+  --focus: #88a7fb;
 
   /* SIGNAL STRENGTH — one hue, three chroma steps, replacing the old
      red/amber/green traffic light.
@@ -74,11 +125,16 @@
      men and a saturated red on near-black vibrates badly. Conceptually, a
      traffic light says "good/bad" while an instrument says "strong/weak" —
      and weak signal is exactly what a low score means. Contrast climbs with
-     strength (5.0 → 6.8 → 10.4 : 1) so intensity is legible even in
-     greyscale, and the verdict label carries the semantics regardless. */
-  --signal-low: #6379a3;
-  --signal-mid: #6c93db;
-  --signal-high: #7aa2f7;
+     strength (4.4 → 6.1 → 8.4 : 1) so intensity is legible even in
+     greyscale, and the verdict label carries the semantics regardless.
+
+     Regenerated on H=268 with EVEN perceptual steps: L* 57 → 65.5 → 74, a
+     constant 8.5 apart. The old ramp stepped 9.0 then 5.4, so "mid" sat
+     visibly closer to "high" than to "low" and the three grades did not read
+     as one scale. --signal-high is the accent itself, by construction. */
+  --signal-low: #6075ad;
+  --signal-mid: #728dd7;
+  --signal-high: #88a7fb;
 
   /* The only warm colour in the system, and it is reserved for form
      validation errors. It never appears in a report. */
@@ -90,12 +146,15 @@
   --score-mid: var(--signal-mid);
   --score-low: var(--signal-low);
 
-  /* on dark, elevation = top inner highlight + deep ambient */
-  --shadow-sm: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+  /* On dark, elevation = top inner highlight + deep ambient. The highlight is
+     what sells a panel as a physical surface catching light from above; the
+     ambient alone just looks blurry. Both nudged up alongside the hairlines
+     so the two read as one system. */
+  --shadow-sm: inset 0 1px 0 0 rgb(255 255 255 / 0.055);
   --shadow-md:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+    inset 0 1px 0 0 rgb(255 255 255 / 0.07), 0 8px 24px -8px rgb(0 0 0 / 0.66);
   --shadow-lg:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 24px 64px -16px rgb(0 0 0 / 0.72);
+    inset 0 1px 0 0 rgb(255 255 255 / 0.085), 0 24px 64px -16px rgb(0 0 0 / 0.76);
 
   /* Square corners. A rounded card reads as an app surface; a hard 90°
      corner reads as an instrument panel, which is the whole design
@@ -124,6 +183,7 @@
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
   --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
 
   /* named `hairline`, not `border` — --color-border would emit `border-border` */
   --color-hairline: var(--border);
@@ -142,6 +202,7 @@
   --color-accent-medium: var(--accent-medium);
   --color-action: var(--action);
   --color-action-ink: var(--action-ink);
+  --color-focus: var(--focus);
 
   --color-signal-low: var(--signal-low);
   --color-signal-mid: var(--signal-mid);
@@ -284,14 +345,19 @@ p {
 
 /* Film grain. On dark this modulates rather than adds — a straight white
    noise overlay raises the perceived black point and reads as screen dirt.
-   z-40 keeps it under the z-50 navbar and any future modal. */
+   z-40 keeps it under the z-50 navbar and any future modal.
+
+   Dropped from 0.038: on a near-black ground that amplitude sat at roughly
+   the same level as a 0.055 hairline, so the texture was competing with the
+   panel edges instead of sitting under them. Grain should be felt at arm's
+   length and invisible at reading distance. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  opacity: 0.038;
+  opacity: 0.02;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -651,6 +717,76 @@ body::before {
     var(--border-strong) 85%,
     transparent
   );
+}
+
+/* ── DATA TABLE ────────────────────────────────────────────────────
+   One treatment for every tabular panel in the app.
+
+   Tables are the DEFAULT presentation here, not a fallback. The product's
+   entire output is rows of evidence — cited sources, buyer prompts, ranked
+   competitors — and a row grid is the only shape that survives being
+   scanned rather than read. Bespoke card layouts per panel is how a
+   dashboard ends up looking busy while saying less.
+
+   The header restates label-mono's declarations rather than composing it:
+   an @utility can't be reached from inside a plain rule. */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table thead th {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-feature-settings: "cv01" 1, "ss03" 1, "tnum" 1, "zero" 1;
+  color: var(--ink-faint);
+  text-align: left;
+  white-space: nowrap;
+  padding: 0.625rem 1.25rem;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody td {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: -0.0045em;
+  color: var(--ink-secondary);
+}
+
+.data-table tbody tr {
+  transition: background-color 0.14s var(--ease-out);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background: color-mix(in oklab, var(--surface-alt) 60%, transparent);
+}
+
+/* Numeric columns right-align with tabular figures, so digits stack into a
+   readable column instead of ragging. */
+.data-table .col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "cv01" 1, "ss03" 1, "tnum" 1, "zero" 1;
+  color: var(--ink);
+}
+
+/* The viewer's own row inside a ranking. Holds through hover — losing the
+   highlight on hover is what makes "where am I?" tables hard to use. */
+.data-table tbody tr[data-you="true"],
+.data-table tbody tr[data-you="true"]:hover {
+  background: var(--accent-soft);
 }
 
 /* ═══════════════════════════════════════════════════════════

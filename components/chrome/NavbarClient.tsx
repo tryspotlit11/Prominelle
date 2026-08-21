@@ -3,17 +3,23 @@
 import { useEffect, useState } from "react";
 import { useLenis } from "lenis/react";
 import Wordmark from "@/components/chrome/Wordmark";
+import AvatarMenu from "@/components/chrome/AvatarMenu";
 
 const NAV_LINKS = [
   { label: "How it works", href: "/#how-it-works" },
   { label: "Sample report", href: "/report/demo" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "About", href: "/about" },
 ];
 
 export default function NavbarClient({
   isAuthenticated,
+  profileName,
+  email,
 }: {
   isAuthenticated: boolean;
+  profileName?: string | null;
+  email?: string | null;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -33,6 +39,7 @@ export default function NavbarClient({
   const primaryLabel = isAuthenticated ? "Dashboard" : "Create account";
   const secondaryHref = isAuthenticated ? "/app/account" : "/auth/sign-in";
   const secondaryLabel = isAuthenticated ? "Account" : "Sign in";
+  const visibleLinks = isAuthenticated ? NAV_LINKS.slice(0, 2) : NAV_LINKS;
 
   return (
     <nav
@@ -46,7 +53,7 @@ export default function NavbarClient({
         <Wordmark />
 
         <div className="hidden items-center gap-8 sm:flex">
-          {NAV_LINKS.map((link) => (
+          {visibleLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -56,17 +63,21 @@ export default function NavbarClient({
             </a>
           ))}
           <a
-            href={secondaryHref}
-            className="text-body-13 font-[510] text-ink-secondary transition-colors hover:text-ink"
-          >
-            {secondaryLabel}
-          </a>
-          <a
             href={primaryHref}
             className="btn-primary px-4 py-1.5 text-body-13 font-[510]"
           >
             {primaryLabel}
           </a>
+          {isAuthenticated ? (
+            <AvatarMenu name={profileName} email={email} />
+          ) : (
+            <a
+              href={secondaryHref}
+              className="text-body-13 font-[510] text-ink-secondary transition-colors hover:text-ink"
+            >
+              {secondaryLabel}
+            </a>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5 sm:hidden">
@@ -107,7 +118,7 @@ export default function NavbarClient({
       >
         <div className="min-h-0">
           <div className="px-6 pb-4">
-            {NAV_LINKS.map((link) => (
+            {visibleLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -117,13 +128,15 @@ export default function NavbarClient({
                 {link.label}
               </a>
             ))}
-            <a
-              href={secondaryHref}
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center border-b border-hairline py-3 text-body-15 text-ink-secondary transition-colors hover:text-ink"
-            >
-              {secondaryLabel}
-            </a>
+            {!isAuthenticated && (
+              <a
+                href={secondaryHref}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center border-b border-hairline py-3 text-body-15 text-ink-secondary transition-colors hover:text-ink"
+              >
+                {secondaryLabel}
+              </a>
+            )}
           </div>
         </div>
       </div>

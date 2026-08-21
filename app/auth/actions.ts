@@ -126,7 +126,12 @@ export async function signInAction(
   });
 
   if (error) {
-    return errorState(error.message);
+    const isCredentials = error.message.toLowerCase().includes("invalid login credentials");
+    return errorState(
+      isCredentials
+        ? "Incorrect email or password. If you signed up with Google, use that option above. Otherwise click 'Forgot password?' to set one."
+        : error.message,
+    );
   }
 
   if (data.user) {
@@ -184,6 +189,49 @@ export async function signInWithGoogleAction(formData: FormData) {
   redirect(data.url);
 }
 
+/* ── OTP verification ────────────────────────────────────────────────────
+   Called after the user enters the 6-digit code from their email.
+   The Supabase email template must include {{ .Token }} for the code to
+   appear — update it in: Authentication → Email Templates → Confirm signup. */
+export async function verifyOtpAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const email = asText(formData, "email").toLowerCase();
+  const token = asText(formData, "token");
+  const next = readNext(formData);
+
+  if (!isValidEmail(email)) {
+    return errorState("Email address is invalid.");
+  }
+
+  if (!/^\d{6}$/.test(token)) {
+    return errorState("Enter the 6-digit code from your email.");
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: "signup",
+  });
+
+  if (error) {
+    return errorState(
+      error.message.toLowerCase().includes("token")
+        ? "That code is wrong or has expired. Request a new one below."
+        : error.message,
+    );
+  }
+
+  if (data.user) {
+    await syncProfileFromUser(data.user);
+    await claimPendingScanForUser(data.user.id);
+  }
+
+  redirect(next);
+}
+
 export async function resendVerificationAction(
   _prevState: AuthActionState,
   formData: FormData,
@@ -196,6 +244,8 @@ export async function resendVerificationAction(
   }
 
   const supabase = await createServerSupabaseClient();
+  /* emailRedirectTo intentionally omitted — OTP entry is the primary path.
+     The Supabase email template should show {{ .Token }}, not a link. */
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
@@ -208,7 +258,7 @@ export async function resendVerificationAction(
     return errorState(error.message);
   }
 
-  return successState("A fresh verification link is on the way.");
+  return successState("A fresh verification link is on the way. Check your inbox.");
 }
 
 export async function forgotPasswordAction(

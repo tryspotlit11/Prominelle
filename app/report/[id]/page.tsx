@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ReportView from "@/components/report/ReportView";
-import { getCurrentClaims } from "@/lib/auth";
+import {
+  claimScanForUserById,
+  getCurrentClaims,
+  getCurrentProfile,
+} from "@/lib/auth";
 import { getScan } from "@/lib/store";
 
 type Params = { params: Promise<{ id: string }> };
@@ -27,9 +31,22 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ReportPage({ params }: Params) {
   const { id } = await params;
+  const claims = await getCurrentClaims();
+  const viewer = claims?.sub ? await getCurrentProfile() : null;
+
+  if (viewer?.user.id) {
+    await claimScanForUserById(id, viewer.user.id);
+  }
+
   const data = await getScan(id);
   if (!data) notFound();
-  const claims = await getCurrentClaims();
 
-  return <ReportView data={data} isAuthenticated={Boolean(claims?.sub)} />;
+  return (
+    <ReportView
+      data={data}
+      isAuthenticated={Boolean(claims?.sub)}
+      profileName={viewer?.profile?.full_name ?? null}
+      email={viewer?.user.email ?? null}
+    />
+  );
 }

@@ -13,5 +13,12 @@ export default async function AppLayout({
     redirect("/auth/sign-in?next=/app");
   }
 
-  return <AppChrome email={viewer.user.email ?? "Account"}>{children}</AppChrome>;
+  return (
+    <AppChrome
+      email={viewer.user.email ?? "Account"}
+      fullName={viewer.profile?.full_name ?? null}
+    >
+      {children}
+    </AppChrome>
+  );
 }

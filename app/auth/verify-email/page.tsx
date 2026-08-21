@@ -20,7 +20,7 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
       variant="centered"
       eyebrow="auth / verify email"
       title="Check your inbox to unlock the app"
-      description="Email verification is the last public step before dashboard access. Once the link is opened, we route the user straight back into ReachRadar."
+      description="Email verification is the last step before dashboard access. Click the link in the email and we will bring you straight back into ReachRadar."
       points={[
         {
           label: "clean handoff",
@@ -28,11 +28,11 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
         },
         {
           label: "report continuity",
-          body: "If this account was created after a free scan, that scan can be claimed automatically on return.",
+          body: "If this account was created after a free scan, that scan attaches automatically on return.",
         },
         {
-          label: "trust signal",
-          body: "Branded verification and a predictable redirect make the flow feel legitimate and safe.",
+          label: "check spam",
+          body: "If the email hasn't arrived in 60 seconds, check your spam folder or resend below.",
         },
       ]}
     >
@@ -40,7 +40,13 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
         <p className="label-mono text-ink-faint">verify email</p>
         <h2 className="mt-3 text-title-24 text-ink">Open the link we sent</h2>
         <p className="mt-2 text-body-15 text-ink-secondary">
-          We sent a verification email to your address. After you confirm it, we will bring you straight into the app.
+          We sent a verification email to{" "}
+          {email ? (
+            <span className="font-[510] text-ink">{email}</span>
+          ) : (
+            "your address"
+          )}
+          . Click the link inside and we will bring you straight into the app.
         </p>
 
         {email ? <ResendVerificationForm email={email} next={next} /> : null}

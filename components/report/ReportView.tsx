@@ -27,10 +27,14 @@ export default function ReportView({
   data,
   isDemo = false,
   isAuthenticated = false,
+  profileName,
+  email,
 }: {
   data: ScanData & { id: string };
   isDemo?: boolean;
   isAuthenticated?: boolean;
+  profileName?: string | null;
+  email?: string | null;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -66,7 +70,11 @@ export default function ReportView({
 
   return (
     <>
-      <NavbarClient isAuthenticated={isAuthenticated} />
+      <NavbarClient
+        isAuthenticated={isAuthenticated}
+        profileName={profileName}
+        email={email}
+      />
 
       {/* Wide, not centred-column: this is an instrument readout, and every
           product in the category presents it as a grid of panels rather than
@@ -160,23 +168,45 @@ export default function ReportView({
             <MetricStrip
               metrics={[
                 {
-                  label: "visibility",
-                  value: String(data.score),
-                  sub: band.label,
-                  emphasis: data.score > 0,
+                  label: "broad",
+                  value: String(data.broadScore ?? data.score),
+                  sub: "category leaders",
+                  hint: "Can you appear alongside the top brands in your category? Most smaller brands score 0 here — that's expected and honest.",
+                  emphasis: (data.broadScore ?? data.score) > 0,
                 },
-                { label: "named in", value: `${named}/${total}`, sub: "answers" },
+                {
+                  label: "category",
+                  value: String(data.categoryScore ?? data.score),
+                  sub: band.label,
+                  hint: "Your visibility where you actually compete — use-case, audience, and comparison questions. This is the number worth tracking.",
+                  emphasis: (data.categoryScore ?? data.score) > 0,
+                },
+                {
+                  label: "named in",
+                  value: `${named}/${total}`,
+                  sub: "answers",
+                  hint: "How many of the AI answers in this report mentioned your brand by name.",
+                },
                 {
                   label: "sources",
                   value: `${onSources}/${data.sourceList.length}`,
                   sub: "you're on",
+                  hint: "Of the websites AI cited, how many already mention you. The rest are your gap list.",
                 },
                 {
                   label: "outranked by",
                   value: String(ahead),
                   sub: ahead === 1 ? "brand" : "brands",
+                  hint: "How many competitors in this scan scored higher than you.",
                 },
-                { label: "sentiment", value: "", sub: "unlock", locked: true },
+                {
+                  label: "sentiment",
+                  value: "",
+                  sub: "unlock",
+                  hint: "Whether AI recommends you or merely lists you. Available on a paid plan.",
+                  locked: true,
+                  upgradeFeature: "sentiment",
+                },
               ]}
             />
           </Reveal>
@@ -225,27 +255,183 @@ export default function ReportView({
                 flush
                 className="lg:col-span-5"
               >
-                <UnlockCta isDemo={isDemo} />
+                <UnlockCta isDemo={isDemo} isAuthenticated={isAuthenticated} />
               </Panel>
             </div>
           </Reveal>
 
-          {/* ── Method ──
-              Stated plainly because the claim we can defend is narrower than
-              the one this category usually makes. We run live web search and
-              generate an answer from it — the same retrieve-then-answer shape
-              a consumer AI uses — but this is our run, not a transcript of
-              ChatGPT's. */}
-          <Reveal delay={180} className="mt-6">
+          {/* ── Variants (blind spots) ────────────────────────── */}
+          {data.variants && data.variants.length > 0 && (
+            <Reveal delay={180} className="mt-4">
+              <Panel
+                label="phrasing variants"
+                meta="blind spot detection"
+                flush
+              >
+                <div className="divide-y divide-hairline">
+                  {data.variants.map((vr) => (
+                    <div key={vr.slot} className="px-5 py-4">
+                      <p className="text-body-13 font-[590] text-ink">
+                        {vr.originalQuestion}
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {vr.variants.map((v, i) => (
+                          <span
+                            key={i}
+                            title={v.phrasing}
+                            className={[
+                              "inline-block h-2.5 w-2.5 rounded-full",
+                              v.dot === "green"
+                                ? "bg-emerald-500"
+                                : v.dot === "grey"
+                                  ? "bg-ink-faint/40"
+                                  : "bg-red-500",
+                            ].join(" ")}
+                          />
+                        ))}
+                        {vr.blindSpots > 0 && (
+                          <span className="label-mono ml-1.5 text-red-500">
+                            {vr.blindSpots} blind {vr.blindSpots === 1 ? "spot" : "spots"}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-2 flex flex-col gap-1">
+                        {vr.variants.map((v, i) => (
+                          <p
+                            key={i}
+                            className={[
+                              "text-body-13",
+                              v.dot === "green"
+                                ? "text-emerald-600"
+                                : v.dot === "grey"
+                                  ? "text-ink-muted"
+                                  : "text-red-500",
+                            ].join(" ")}
+                          >
+                            <span className="mr-1.5">{v.dot === "green" ? "●" : v.dot === "grey" ? "○" : "●"}</span>
+                            {v.phrasing}
+                            {v.position && <span className="label-mono ml-1.5">#{v.position}</span>}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t border-hairline px-5 py-3">
+                  <p className="text-body-13 text-ink-faint">
+                    Same sources, different phrasings. A red dot means this wording never named you — a blind spot worth investigating.
+                    Generation-side variance only; retrieval was shared.
+                  </p>
+                </div>
+              </Panel>
+            </Reveal>
+          )}
+
+          {/* ── Diagnostics — why you weren't named ──────────── */}
+          {data.diagnostics && (
+            <Reveal delay={210} className="mt-4">
+              <Panel
+                label="why you weren't named"
+                meta={`${data.diagnostics.checks.length} checks`}
+                flush
+              >
+                <div className="divide-y divide-hairline">
+                  {data.diagnostics.checks.map((check) => (
+                    <div key={check.id} className="px-5 py-4">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={[
+                            "inline-block h-2 w-2 rounded-full",
+                            check.status === "pass"
+                              ? "bg-emerald-500"
+                              : check.status === "fail"
+                                ? "bg-red-500"
+                                : check.status === "warn"
+                                  ? "bg-amber-500"
+                                  : "bg-ink-faint/40",
+                          ].join(" ")}
+                        />
+                        <p className="text-body-13 font-[590] text-ink">{check.label}</p>
+                      </div>
+                      <p className="mt-1.5 pl-4 text-body-13 text-ink-secondary">
+                        {check.hypothesis}
+                      </p>
+                      <p className="mt-1 pl-4 text-body-13 text-ink-muted">
+                        {check.evidence}
+                      </p>
+                      {check.couldNotCheck && (
+                        <p className="mt-1 pl-4 text-body-13 italic text-ink-faint">
+                          Could not check: {check.couldNotCheck}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                  {data.diagnostics.citationGapSummary && (
+                    <div className="px-5 py-4">
+                      <p className="text-body-13 font-[590] text-ink">Citation gap</p>
+                      <p className="mt-1.5 text-body-13 text-ink-secondary">
+                        {data.diagnostics.citationGapSummary}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </Panel>
+            </Reveal>
+          )}
+
+          {/* ── Cold-knowledge poll ──────────────────────────── */}
+          {data.coldKnowledge && (
+            <Reveal delay={240} className="mt-4">
+              <Panel
+                label="does ai know you at all?"
+                meta="training-data check"
+                flush
+              >
+                <div className="px-5 py-4">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={[
+                        "inline-block h-2 w-2 rounded-full",
+                        data.coldKnowledge.known ? "bg-emerald-500" : "bg-red-500",
+                      ].join(" ")}
+                    />
+                    <p className="text-body-13 font-[590] text-ink">
+                      {data.coldKnowledge.known ? "Known to AI" : "Not in training data"}
+                    </p>
+                  </div>
+                  <p className="mt-1.5 pl-4 text-body-13 text-ink-secondary">
+                    {data.coldKnowledge.summary}
+                  </p>
+                  {data.coldKnowledge.rawResponse && (
+                    <div className="mt-3 pl-4">
+                      <details>
+                        <summary className="cursor-pointer text-body-13 text-ink-faint hover:text-ink-muted">
+                          What AI said (without web search)
+                        </summary>
+                        <p className="mt-2 whitespace-pre-line text-body-13 text-ink-muted">
+                          {data.coldKnowledge.rawResponse}
+                        </p>
+                      </details>
+                    </div>
+                  )}
+                </div>
+              </Panel>
+            </Reveal>
+          )}
+
+          {/* ── Method ── */}
+          <Reveal delay={270} className="mt-6">
             <p className="max-w-[92ch] text-body-13 text-ink-faint">
               <span className="label-mono mr-2 text-ink-faint">method</span>
               We asked {total} buyer questions through live web search and AI
               answer generation — the same retrieve-then-answer path a consumer
-              AI assistant uses. These are our runs, not a transcript of any one
-              product, and AI answers vary between runs, so treat this as a
-              snapshot rather than a ranking. Research puts brand-owned domains
-              at roughly 3–18% of AI citations, which is why this report leads
-              with the sources.
+              AI assistant uses. Phrasing variants share the same retrieved
+              sources but vary the question wording — this measures generation-side
+              variance only. Diagnostic checks use direct HTTP requests, not AI.
+              The cold-knowledge check asks AI without web search to separate
+              &ldquo;not in training data&rdquo; from &ldquo;known but not
+              retrieved.&rdquo; AI answers vary between runs — treat this as a
+              snapshot.
             </p>
           </Reveal>
         </div>

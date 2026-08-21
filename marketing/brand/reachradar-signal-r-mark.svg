@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>ReachRadar signal R mark</title>
+  <path
+    fill="#F2F3F4"
+    d="M8 4h21c14.7 0 25 8.6 25 21.2 0 8-4.1 14.6-11.9 18.7l-6.3-8.4c5.3-2.7 8-6.2 8-10.3 0-7.3-5.5-11.7-14.8-11.7H18.2V60H8V4Z"
+  />
+  <path fill="#F2F3F4" d="M22.2 34.1h13.5L56 60H42.6L22.2 34.1Z" />
+  <circle cx="29" cy="25" r="4.4" fill="#7AA2F7" />
+</svg>

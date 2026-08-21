@@ -1,18 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuid } from "uuid";
 import { tavilySearch } from "@/lib/tavily";
+import type { TavilyResult } from "@/lib/tavily";
 import { deriveBrandInfo, cleanDomain } from "@/lib/derive";
 import { extractBrands } from "@/lib/brands";
 import {
   categoryQuestions,
   brandQuestions,
   discoveryQuestion,
+  type ScanQuestion,
 } from "@/lib/prompts";
 import { buildSourceList, findGaps } from "@/lib/citations";
 import { getCategoryCache, setCategoryCache } from "@/lib/cache";
-import { detectMention, calculateVisibilityScore } from "@/lib/scoring";
+import {
+  detectMention,
+  calculateVisibilityScore,
+  calculateSplitScore,
+} from "@/lib/scoring";
 import { saveScan, type QuestionData } from "@/lib/store";
-import { setPendingScanCookie } from "@/lib/auth";
+import { getCurrentUser, setPendingScanCookie } from "@/lib/auth";
+import { runVariants } from "@/lib/variants";
+import { runDiagnostics } from "@/lib/diagnostics";
+import { runColdPoll } from "@/lib/cold-poll";
 import type { Citation } from "@/lib/gemini";
 
 export const maxDuration = 300;
@@ -21,7 +30,9 @@ interface Answer {
   question: string;
   text: string;
   citations: Citation[];
+  results: TavilyResult[];
   latencyMs: number;
+  scanQ: ScanQuestion;
 }
 
 export async function POST(req: NextRequest) {
@@ -45,40 +56,40 @@ export async function POST(req: NextRequest) {
 
     const host = cleanDomain(domain);
 
-    /* ── 1 · Read the brand's own site ──────────────────────────
-       Costs no Tavily credit on the happy path — the homepage states the
-       category, who it's for and what it does, which is what the questions
-       below need in order to be specific. */
+    /* ── 1 · Read the brand's own site ──────────────────────────── */
     const brand = await deriveBrandInfo(host);
 
-    const ask = async (question: string, depth: "basic" | "advanced") => {
+    const ask = async (q: ScanQuestion, depth: "basic" | "advanced"): Promise<Answer> => {
       const start = Date.now();
-      const search = await tavilySearch(question, 10, depth);
+      const search = await tavilySearch(q.question, 10, depth);
       return {
-        question,
+        question: q.question,
         text: search.answer,
         citations: search.citations,
+        results: search.results,
         latencyMs: Date.now() - start,
-      } satisfies Answer;
+        scanQ: q,
+      };
     };
 
-    /* ── 2 · Discovery question, first and alone ────────────────
-       Broad and keyword-shaped so it names as many brands as possible —
-       this single answer is where the competitor set comes from. Cached per
-       category because it contains nothing brand-specific. */
-    const discoveryQ = discoveryQuestion(brand.category);
-    const cached = await getCategoryCache(brand.category);
+    /* ── 2 · Discovery question — cached per nounPhrase ─────────── */
+    const discoveryQ = discoveryQuestion(brand.nounPhrase);
+    const cacheKey = brand.nounPhrase;
+    const cached = await getCategoryCache(cacheKey);
     const cachedDiscovery = cached?.responses.find(
       (r) => r.question === discoveryQ,
     );
 
+    const allCategoryQs = categoryQuestions(brand);
+    const discoverySlot = allCategoryQs.find(q => q.slot === "discovery")!;
+
     let discovery: Answer;
     if (cachedDiscovery) {
-      discovery = { ...cachedDiscovery, latencyMs: 0 };
+      discovery = { ...cachedDiscovery, results: [], latencyMs: 0, scanQ: discoverySlot };
     } else {
-      discovery = await ask(discoveryQ, "basic");
+      discovery = await ask(discoverySlot, "basic");
       await setCategoryCache(
-        brand.category,
+        cacheKey,
         discovery.citations,
         [discoveryQ],
         [
@@ -91,49 +102,42 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /* ── 3 · Competitors, harvested rather than recalled ────────
-       A name can only enter this set if the model actually printed it, so
-       there is no room for the invented-rival failure that asking an LLM
-       "who are this brand's competitors?" produced. */
+    /* ── 3 · Competitors ────────────────────────────────────────── */
     const competitors = extractBrands(
       discovery.text,
       [brand.brandName, brand.category, host, host.replace(/\.\w+$/, "")],
       5,
     ).map((b) => b.name);
 
-    /* ── 4 · The remaining questions ────────────────────────────
-       Two more unbranded (use-case and feature), then one branded. The
-       branded one runs on "advanced" depth because it's the answer we quote
-       on the report. */
-    const [, ...restCategoryQs] = categoryQuestions(
-      brand.category,
-      brand.audience,
-      brand.feature,
-    );
+    /* ── 4 · Remaining category questions ───────────────────────── */
+    const restCategoryQs = allCategoryQs.filter(q => q.slot !== "discovery");
 
     const categoryAnswers: Answer[] = [discovery];
     for (const q of restCategoryQs) {
-      categoryAnswers.push(await ask(q.question, "basic"));
+      categoryAnswers.push(await ask(q, "basic"));
     }
 
+    /* ── 5 · Branded question ───────────────────────────────────── */
     const brandAnswers: Answer[] = [];
-    for (const q of brandQuestions(brand.brandName, brand.category, competitors)) {
-      brandAnswers.push(await ask(q.question, "advanced"));
+    for (const q of brandQuestions(brand.brandName, brand.nounPhrase, competitors)) {
+      brandAnswers.push(await ask(q, "advanced"));
     }
 
-    /* ── 5 · Sources ────────────────────────────────────────────*/
+    /* ── 6 · Sources ────────────────────────────────────────────── */
     const allCitations = [...categoryAnswers, ...brandAnswers].flatMap(
       (r) => r.citations,
     );
     const sourceList = buildSourceList(allCitations, host);
     const gaps = findGaps(sourceList, host);
 
-    /* ── 6 · Mentions ───────────────────────────────────────────*/
-    const toQuestion = (r: Answer, type: "category" | "brand"): QuestionData => {
+    /* ── 7 · Mentions ───────────────────────────────────────────── */
+    const toQuestion = (r: Answer): QuestionData => {
       const { mentioned, position } = detectMention(r.text, brand.brandName);
       return {
         question: r.question,
-        type,
+        type: r.scanQ.type,
+        slot: r.scanQ.slot,
+        intent: r.scanQ.intent,
         text: r.text,
         citations: r.citations,
         mentioned,
@@ -142,16 +146,13 @@ export async function POST(req: NextRequest) {
       };
     };
 
-    const categoryQs = categoryAnswers.map((r) => toQuestion(r, "category"));
-    const brandQs = brandAnswers.map((r) => toQuestion(r, "brand"));
+    const categoryQs = categoryAnswers.map(toQuestion);
+    const brandQs = brandAnswers.map(toQuestion);
     const questions = [...categoryQs, ...brandQs];
 
-    /* ── 7 · Score, from unbranded answers only ─────────────────
-       A question containing the brand name almost always mentions the
-       brand, so folding it into the score measures our own prompt rather
-       than the brand's visibility. The branded answer stays in the report
-       as evidence; it just doesn't get a vote. */
-    const score = calculateVisibilityScore(categoryQs);
+    /* ── 8 · Split score ────────────────────────────────────────── */
+    const splitScore = calculateSplitScore(categoryQs);
+    const score = splitScore.overall;
 
     const competitorScores: Record<string, number> = {};
     for (const comp of competitors) {
@@ -166,12 +167,54 @@ export async function POST(req: NextRequest) {
     ].sort((a, b) => b.score - a.score);
     const rank = allScores.findIndex((s) => s.name === brand.brandName) + 1;
 
+    /* ── 9 · W3: Phrasing variants on winnable questions ─────────
+       Run 5 variants on usecase_a, usecase_b, comparison — the
+       questions where a small brand can actually win. Shares Tavily
+       results (0 extra credits), only LLM calls (free-tier). */
+    const VARIANT_SLOTS = ["usecase_a", "usecase_b", "comparison"];
+    const variantAnswers = categoryAnswers.filter(
+      a => a.scanQ.slot && VARIANT_SLOTS.includes(a.scanQ.slot),
+    );
+
+    const variantResults = await Promise.all(
+      variantAnswers.map(a => {
+        const modifier = a.scanQ.slot === "comparison"
+          ? brand.useCases[0]
+          : a.scanQ.slot === "usecase_a"
+            ? brand.useCases[0]
+            : brand.useCases[1];
+        return runVariants(
+          a.question,
+          a.scanQ.slot,
+          brand.nounPhrase,
+          modifier,
+          a.results,
+          brand.brandName,
+          5,
+        );
+      }),
+    );
+
+    /* ── 10 · W4: Diagnostic checks (parallel, mostly HTTP) ────── */
+    const diagnostics = await runDiagnostics(
+      host,
+      brand.brandName,
+      sourceList,
+      competitors,
+    );
+
+    /* ── 11 · W5: Cold-knowledge poll (1 LLM call, no search) ──── */
+    const coldKnowledge = await runColdPoll(brand.brandName, brand.nounPhrase);
+
     const scanData = {
       domain: host,
       brandName: brand.brandName,
       category: brand.category,
+      nounPhrase: brand.nounPhrase,
       competitors,
       score,
+      broadScore: splitScore.broad,
+      categoryScore: splitScore.category,
       competitorScores,
       rank,
       totalInCategory: allScores.length,
@@ -179,10 +222,14 @@ export async function POST(req: NextRequest) {
       gaps,
       fanOutQueries: [...new Set(questions.map((q) => q.question))],
       questions,
+      variants: variantResults,
+      diagnostics,
+      coldKnowledge,
     };
 
     const id = uuid();
-    await saveScan(id, scanData);
+    const currentUser = await getCurrentUser();
+    await saveScan(id, scanData, { userId: currentUser?.id ?? null });
     await setPendingScanCookie(id);
 
     return NextResponse.json({ id, ...scanData });

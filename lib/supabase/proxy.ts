@@ -11,6 +11,11 @@ export async function updateSession(request: NextRequest) {
     getSupabaseUrl(),
     getSupabasePublishableKey(),
     {
+      auth: {
+        experimental: {
+          appendPkceFlowIdToRedirects: true,
+        },
+      },
       cookies: {
         getAll() {
           return request.cookies.getAll();

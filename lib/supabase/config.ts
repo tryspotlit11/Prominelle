@@ -48,8 +48,8 @@ export function sanitizeRedirectPath(
   return value;
 }
 
-export function buildAuthCallbackUrl(next = "/app") {
-  const url = new URL("/auth/callback", getSiteUrl());
+export function buildAuthCallbackUrl(next = "/app", siteUrl = getSiteUrl()) {
+  const url = new URL("/auth/callback", siteUrl);
   url.searchParams.set("next", sanitizeRedirectPath(next));
   return url.toString();
 }

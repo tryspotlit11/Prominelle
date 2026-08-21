@@ -7,25 +7,32 @@ const COLUMNS = [
       { label: "Run a scan", href: "/#checker" },
       { label: "Sample report", href: "/report/demo" },
       { label: "How it works", href: "/#how-it-works" },
-    ],
-  },
-  {
-    title: "Understand",
-    links: [
       { label: "What we measure", href: "/#method" },
       { label: "FAQ", href: "/#faq" },
     ],
   },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+    ],
+  },
 ];
 
-/* The old footer carried a newsletter input that only ever set local state —
-   a form that collects an address and drops it. Removed rather than faked.
-   The /privacy and /terms links went with it: neither route exists. */
 export default function Footer() {
   return (
     <footer className="plate-sunken border-t border-hairline">
       <div className="mx-auto max-w-6xl px-6 py-14">
-        <div className="grid gap-10 sm:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-[2fr_1fr_1fr_1fr]">
           <div>
             <Wordmark className="mb-3" />
             <p className="max-w-[34ch] text-body-15 text-ink-secondary">

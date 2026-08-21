@@ -86,6 +86,31 @@ export async function claimPendingScanForUser(userId: string) {
   return data?.id ?? null;
 }
 
+export async function claimScanForUserById(scanId: string, userId: string) {
+  if (!scanId || !userId || !hasServiceRole()) {
+    return null;
+  }
+
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("scans")
+    .update({
+      user_id: userId,
+      claimed_at: new Date().toISOString(),
+    })
+    .eq("id", scanId)
+    .or(`user_id.is.null,user_id.eq.${userId}`)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not claim scan by id:", error);
+    return null;
+  }
+
+  return data?.id ?? null;
+}
+
 export async function getCurrentUser() {
   const supabase = await createServerSupabaseClient();
   const {

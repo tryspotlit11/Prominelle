@@ -1,14 +1,21 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "./auth";
 import type { Citation } from "./gemini";
 import type { SourceEntry } from "./citations";
+import type { VariantResult } from "./variants";
+import type { DiagnosticsResult } from "./diagnostics";
+import type { ColdKnowledgeResult } from "./cold-poll";
 
 export interface ScanData {
   domain: string;
   brandName: string;
   category: string;
+  nounPhrase?: string;
   competitors: string[];
   score: number;
+  broadScore?: number;
+  categoryScore?: number;
   competitorScores: Record<string, number>;
   rank: number;
   totalInCategory: number;
@@ -16,12 +23,17 @@ export interface ScanData {
   gaps: SourceEntry[];
   fanOutQueries: string[];
   questions: QuestionData[];
+  variants?: VariantResult[];
+  diagnostics?: DiagnosticsResult;
+  coldKnowledge?: ColdKnowledgeResult;
   createdAt?: string;
 }
 
 export interface QuestionData {
   question: string;
   type: "category" | "brand";
+  slot?: string;
+  intent?: string;
   text: string;
   citations: Citation[];
   mentioned: boolean;
@@ -29,10 +41,15 @@ export interface QuestionData {
   latencyMs: number;
 }
 
-export async function saveScan(id: string, data: ScanData): Promise<void> {
+export async function saveScan(
+  id: string,
+  data: ScanData,
+  options?: { userId?: string | null },
+): Promise<void> {
   const supabase = createAdminClient();
   const { error } = await supabase.from("scans").insert({
     id,
+    user_id: options?.userId ?? null,
     domain: data.domain,
     business_name: data.brandName,
     industry: data.category,
@@ -154,12 +171,16 @@ export interface SavedScanSummary {
 }
 
 export async function listSavedScans(): Promise<SavedScanSummary[]> {
-  const supabase = await createServerSupabaseClient();
+  const user = await getCurrentUser();
+  if (!user) return [];
+
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("scans")
     .select(
       "id, business_name, domain, category, score, rank, total_in_category, created_at",
     )
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(24);
 
@@ -176,5 +197,48 @@ export async function listSavedScans(): Promise<SavedScanSummary[]> {
     rank: row.rank || 0,
     totalInCategory: row.total_in_category || 0,
     createdAt: row.created_at,
+  }));
+}
+
+export interface DashboardScanSummary extends SavedScanSummary {
+  competitors: string[];
+  competitorScores: Record<string, number>;
+  sourceList: SourceEntry[];
+  gaps: SourceEntry[];
+  questions: QuestionData[];
+}
+
+export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
+  const user = await getCurrentUser();
+  if (!user) return [];
+
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("scans")
+    .select(
+      "id, business_name, domain, category, score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions",
+    )
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(24);
+
+  if (error || !data) {
+    return [];
+  }
+
+  return data.map((row) => ({
+    id: row.id,
+    businessName: row.business_name,
+    domain: row.domain || "",
+    category: row.category || "",
+    score: row.score || 0,
+    rank: row.rank || 0,
+    totalInCategory: row.total_in_category || 0,
+    createdAt: row.created_at,
+    competitors: row.competitors || [],
+    competitorScores: row.competitor_scores || {},
+    sourceList: row.source_list || [],
+    gaps: row.gaps || [],
+    questions: row.questions || [],
   }));
 }
