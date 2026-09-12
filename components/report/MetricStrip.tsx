@@ -82,6 +82,7 @@ const COLS: Record<number, string> = {
   4: "sm:grid-cols-4",
   5: "sm:grid-cols-3 lg:grid-cols-5",
   6: "sm:grid-cols-3 lg:grid-cols-6",
+  7: "sm:grid-cols-3 lg:grid-cols-7",
 };
 
 /* No overflow-hidden: the radius is 0 so it bought nothing, and it clipped

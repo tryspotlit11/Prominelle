@@ -1,5 +1,6 @@
 import { tavilySearch } from "./tavily";
 import { fetchSiteSignal, signalText, type SiteSignal } from "./site";
+import { assertPublicHost } from "./net-guard";
 
 /* What we need to ask good questions about a brand.
 
@@ -15,19 +16,13 @@ import { fetchSiteSignal, signalText, type SiteSignal } from "./site";
 export interface BrandInfo {
   brandName: string;
   category: string;
-  /** complete noun phrase that needs nothing appended — "thermal receipt paper", "email marketing software" */
   nounPhrase: string;
-  /** true for physical goods — blocks software vocabulary in templates */
   isPhysicalProduct: boolean;
-  /** who the site says it's for — "small business owners", "marketing agencies" */
   audience: string;
-  /** two concrete applications — "point of sale", "credit card terminals" */
   useCases: [string, string];
-  /** a distinguishing adjective — "high quality", "enterprise-grade" */
+  problems: [string, string];
   attribute: string;
-  /** the setting or segment — "small businesses", "remote teams" */
   context: string;
-  /** true when the homepage answered; false means we fell back to search */
   fromSite: boolean;
 }
 
@@ -65,6 +60,10 @@ export function cleanDomain(domain: string): string {
 
 export async function deriveBrandInfo(domain: string): Promise<BrandInfo> {
   const host = cleanDomain(domain);
+
+  /* Refuse internal/private targets before we fetch anything on behalf of
+     a caller who may be anonymous. */
+  await assertPublicHost(host);
 
   /* 1 · the brand's own homepage — free, and it already states the answer */
   const site = await fetchSiteSignal(host);
@@ -110,7 +109,7 @@ async function extractWithLlm(
 ${context}
 
 Respond with ONLY this JSON, no other text:
-{"brandName":"...","category":"...","nounPhrase":"...","isPhysicalProduct":false,"audience":"...","useCases":["...","..."],"attribute":"...","context":"..."}
+{"brandName":"...","category":"...","nounPhrase":"...","isPhysicalProduct":false,"audience":"...","useCases":["...","..."],"problems":["...","..."],"attribute":"...","context":"..."}
 
 Rules:
 - brandName: the product name people say out loud, not the domain.
@@ -131,12 +130,27 @@ Rules:
   (paper, hardware, equipment, food, clothing). false for software/SaaS/digital.
 - audience: who the site says it serves, 2-5 words ("small business owners",
   "marketing agencies"). Default: "small businesses".
-- useCases: two specific applications or scenarios the product is used for,
-  taken from the site's own wording. Each 2-5 words.
-  Example: ["point of sale", "credit card terminals"] or
-           ["link building", "competitor research"].
+- useCases: two specific jobs the product is hired to do, each written as a
+  NOUN PHRASE a buyer would type into Google. 2-4 words. No verbs.
+  GOOD: ["point of sale", "credit card terminals"],
+        ["link building", "competitor research"],
+        ["brand monitoring", "citation tracking"].
+  BAD:  "answer ai gives", "brand ai trusts", "helps you grow" — these are
+        fragments of marketing sentences, not things anyone searches for.
+  TEST: "best {nounPhrase} for {useCase}" must read as a real search query.
+  Never copy a phrase containing a verb (gives, trusts, helps, makes, drives).
+- problems: two specific jobs-to-be-done phrased the way a BUYER would ask
+  a question. These come from the site's headings and feature descriptions.
+  Write each as a verb phrase a person would complete after "How do I…" or
+  "What tools help me…".
+  GOOD: ["find which websites ChatGPT cites", "track brand mentions in AI answers"]
+  BAD:  "AI-powered monitoring", "visibility intelligence" — those are
+        marketing headlines, not things a buyer types.
+  TEST: "How do I {problem}?" must read as a natural question someone asks.
 - attribute: one distinguishing quality, 1-3 words ("high quality",
   "enterprise-grade", "affordable"). Taken from the site's own claims.
+  Never "leading", "best" or "top" — those already appear in the templates
+  and would produce "best leading X".
 - context: the business setting or market segment, 2-4 words
   ("small businesses", "enterprise teams", "retail stores").`;
 
@@ -153,9 +167,20 @@ Rules:
 
     const nounPhrase = str(parsed.nounPhrase).toLowerCase() || category.toLowerCase();
     const useCasesRaw = Array.isArray(parsed.useCases) ? parsed.useCases : [];
+
+    /* An unusable modifier becomes an empty string rather than a bad one.
+       The template then renders a question the validator drops — fewer good
+       questions beats eight broken ones, and a dropped question is also a
+       Tavily credit we don't spend. */
     const useCases: [string, string] = [
-      str(useCasesRaw[0]).toLowerCase() || category.toLowerCase(),
-      str(useCasesRaw[1]).toLowerCase() || str(parsed.audience).toLowerCase() || "general use",
+      sanitizeModifier(str(useCasesRaw[0])) || sanitizeModifier(category),
+      sanitizeModifier(str(useCasesRaw[1])) || sanitizeModifier(str(parsed.audience)),
+    ];
+
+    const problemsRaw = Array.isArray(parsed.problems) ? parsed.problems : [];
+    const problems: [string, string] = [
+      sanitizeProblem(str(problemsRaw[0])),
+      sanitizeProblem(str(problemsRaw[1])),
     ];
 
     return {
@@ -163,10 +188,11 @@ Rules:
       category: category.toLowerCase(),
       nounPhrase,
       isPhysicalProduct: parsed.isPhysicalProduct === true,
-      audience: str(parsed.audience).toLowerCase() || "small businesses",
+      audience: sanitizeModifier(str(parsed.audience)) || "small businesses",
       useCases,
-      attribute: str(parsed.attribute).toLowerCase() || "top rated",
-      context: str(parsed.context).toLowerCase() || "small businesses",
+      problems,
+      attribute: sanitizeAttribute(str(parsed.attribute)),
+      context: sanitizeModifier(str(parsed.context)) || "small businesses",
     };
   } catch {
     return null;
@@ -175,6 +201,49 @@ Rules:
 
 function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
+}
+
+/* Marketing copy is written in sentences; question templates need noun
+   phrases. A modifier lifted straight out of a headline passes every
+   structural check the validator runs and still produces a question no
+   human would type. Both of these are real — they came off athenahq.ai
+   and shipped into a live scan:
+
+     best aeo and geo platform for answer ai gives
+     best aeo and geo platform for brand ai trusts
+
+   The site says "the answers AI gives" and "the brands AI trusts"; the
+   extractor kept the fragment. A verb anywhere in the phrase is the tell. */
+const CONTAINS_VERB =
+  /\b(gives?|trusts?|helps?|makes?|drives?|builds?|grows?|wins?|gets?|takes?|turns?|brings?|lets?|works?|uses?|does|do|is|are|was|were|has|have|can|will|want|needs?|find|finds)\b/i;
+
+function sanitizeModifier(raw: string): string {
+  const s = raw.trim().toLowerCase().replace(/[.,;:!?]+$/, "");
+  if (!s) return "";
+  if (s.length < 3 || s.length > 32) return "";
+  const words = s.split(/\s+/).filter(Boolean);
+  if (words.length === 0 || words.length > 4) return "";
+  if (CONTAINS_VERB.test(s)) return "";
+  return s;
+}
+
+/* The attribute slot renders as "best {attribute} {nounPhrase}". A
+   superlative there reads "best leading …" or "best top rated …", which is
+   how the live scan produced "best leading aeo and geo platform". Return
+   empty and let the validator drop that one question. */
+const SUPERLATIVE = /\b(best|top|leading|premier|ultimate|greatest|finest|number one)\b/i;
+
+function sanitizeAttribute(raw: string): string {
+  const s = sanitizeModifier(raw);
+  if (!s || SUPERLATIVE.test(s)) return "";
+  return s;
+}
+
+function sanitizeProblem(raw: string): string {
+  const s = raw.trim().toLowerCase().replace(/[.,;:!?]+$/, "");
+  if (!s || s.length < 8 || s.length > 60) return "";
+  if (!/\s/.test(s)) return "";
+  return s;
 }
 
 function isGeneric(category: string): boolean {
@@ -322,10 +391,11 @@ function extractHeuristically(
     isPhysicalProduct: isPhysical,
     audience,
     useCases: [
-      (navFeature || catLower).toLowerCase(),
-      audience,
+      sanitizeModifier(navFeature || catLower),
+      sanitizeModifier(audience),
     ],
-    attribute: "top rated",
+    problems: ["", ""],
+    attribute: "",
     context: audience,
   };
 }

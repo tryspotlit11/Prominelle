@@ -4,14 +4,15 @@ export type QuestionSlot =
   | "discovery"
   | "audience"
   | "usecase_a"
-  | "usecase_b"
-  | "attribute"
+  | "problem_a"
+  | "problem_b"
   | "comparison"
   | "alternatives"
   | "branded";
 
 export type QuestionIntent =
   | "commercial"
+  | "natural"
   | "transactional"
   | "branded";
 
@@ -26,12 +27,19 @@ export interface BrandProfile {
   nounPhrase: string;
   audience: string;
   useCases: [string, string];
+  problems: [string, string];
   attribute: string;
   context: string;
 }
 
-function buildUnbranded(p: BrandProfile): ScanQuestion[] {
-  return [
+function buildCategoryQuestions(
+  p: BrandProfile,
+  competitors: string[],
+): ScanQuestion[] {
+  const comp1 = competitors[0] || "";
+  const comp2 = competitors[1] || "";
+
+  const questions: ScanQuestion[] = [
     {
       question: `best ${p.nounPhrase} 2026`,
       type: "category",
@@ -39,7 +47,7 @@ function buildUnbranded(p: BrandProfile): ScanQuestion[] {
       intent: "commercial",
     },
     {
-      question: `top rated ${p.nounPhrase} for ${p.audience}`,
+      question: `best ${p.nounPhrase} for ${p.audience}`,
       type: "category",
       slot: "audience",
       intent: "commercial",
@@ -50,31 +58,45 @@ function buildUnbranded(p: BrandProfile): ScanQuestion[] {
       slot: "usecase_a",
       intent: "commercial",
     },
-    {
-      question: `best ${p.nounPhrase} for ${p.useCases[1]}`,
+  ];
+
+  if (p.problems[0]) {
+    questions.push({
+      question: `How do I ${p.problems[0]}?`,
       type: "category",
-      slot: "usecase_b",
-      intent: "commercial",
-    },
-    {
-      question: `best ${p.attribute} ${p.nounPhrase} for ${p.context}`,
+      slot: "problem_a",
+      intent: "natural",
+    });
+  }
+
+  if (p.problems[1]) {
+    questions.push({
+      question: `What tools help me ${p.problems[1]}?`,
       type: "category",
-      slot: "attribute",
-      intent: "commercial",
-    },
-    {
-      question: `compare leading ${p.nounPhrase} for ${p.useCases[0]}`,
+      slot: "problem_b",
+      intent: "natural",
+    });
+  }
+
+  if (comp1 && comp2) {
+    questions.push({
+      question: `${comp1} vs ${comp2} for ${p.useCases[0]}`,
       type: "category",
       slot: "comparison",
       intent: "commercial",
-    },
-    {
-      question: `top alternatives for ${p.nounPhrase} in ${p.context}`,
+    });
+  }
+
+  if (comp1) {
+    questions.push({
+      question: `alternatives to ${comp1} for ${p.context}`,
       type: "category",
       slot: "alternatives",
       intent: "transactional",
-    },
-  ];
+    });
+  }
+
+  return questions;
 }
 
 /* ── Validator ──────────────────────────────────────────────────
@@ -109,14 +131,19 @@ export function validateQuestions(
       continue;
     }
 
+    if (/\b(for|in|with|about|to)\s*$/i.test(text.trim())) {
+      rejected.push({ question: text, reason: "modifier missing" });
+      continue;
+    }
+
     const words = text.split(/\s+/);
     if (words.every(w => GENERIC_ONLY.test(w))) {
       rejected.push({ question: text, reason: "all generic words" });
       continue;
     }
 
-    if (text.length < 20 || text.length > 90) {
-      rejected.push({ question: text, reason: `length ${text.length} outside 20-90` });
+    if (text.length < 15 || text.length > 100) {
+      rejected.push({ question: text, reason: `length ${text.length} outside 15-100` });
       continue;
     }
 
@@ -140,14 +167,18 @@ export function profileFromBrand(brand: BrandInfo): BrandProfile {
     nounPhrase: brand.nounPhrase,
     audience: brand.audience,
     useCases: brand.useCases,
+    problems: brand.problems,
     attribute: brand.attribute,
     context: brand.context,
   };
 }
 
-export function categoryQuestions(brand: BrandInfo): ScanQuestion[] {
+export function categoryQuestions(
+  brand: BrandInfo,
+  competitors: string[] = [],
+): ScanQuestion[] {
   const profile = profileFromBrand(brand);
-  const raw = buildUnbranded(profile);
+  const raw = buildCategoryQuestions(profile, competitors);
   const { valid, rejected } = validateQuestions(raw);
 
   if (rejected.length > 0) {

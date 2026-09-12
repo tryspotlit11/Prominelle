@@ -10,9 +10,10 @@ export interface Plan {
   id: PlanId;
   name: string;
   tagline: string;
-  price: number | null; // monthly USD, null = custom
+  price: number | null;
   yearlyPrice: number | null;
-  scansPerMonth: number | null; // null = unlimited
+  scansPerMonth: number | null;
+  fixesPerMonth: number;
   brands: number;
   seats: number;
   features: FeatureKey[];
@@ -100,10 +101,21 @@ export const PLANS: Plan[] = [
     tagline: "See where you stand",
     price: 0,
     yearlyPrice: 0,
-    scansPerMonth: 3,
-    brands: 1,
-    seats: 1,
-    features: ["basic_report"],
+    scansPerMonth: null,
+    fixesPerMonth: 999,
+    brands: 100,
+    seats: 10,
+    features: [
+      "basic_report",
+      "full_sources",
+      "sentiment",
+      "tracking",
+      "playbooks",
+      "competitors",
+      "api",
+      "whitelabel",
+      "priority_support",
+    ],
   },
   {
     id: "pro",
@@ -112,6 +124,7 @@ export const PLANS: Plan[] = [
     price: 29,
     yearlyPrice: 24,
     scansPerMonth: null,
+    fixesPerMonth: 20,
     brands: 3,
     seats: 3,
     features: [
@@ -130,7 +143,9 @@ export const PLANS: Plan[] = [
     price: 79,
     yearlyPrice: 66,
     scansPerMonth: null,
-    brands: 10,
+    fixesPerMonth: 60,
+    /* 20 = the agency target (1 agency = 20 clients). */
+    brands: 20,
     seats: 10,
     features: [
       "basic_report",
@@ -161,4 +176,12 @@ export function upgradeUrl(feature: FeatureKey): string {
 
 export function requiredPlanFor(feature: FeatureKey): Plan {
   return getPlan(FEATURES[feature].requiredPlan);
+}
+
+export function fixLimit(planId: PlanId): number {
+  return getPlan(planId).fixesPerMonth;
+}
+
+export function repeatRunCount(planId: PlanId): number {
+  return planId === "free" ? 3 : 5;
 }

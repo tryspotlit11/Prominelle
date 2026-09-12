@@ -23,6 +23,10 @@ export const DEMO_SCAN: ScanData & { id: string } = {
   category: "email marketing",
   competitors: ["Mailchimp", "Klaviyo", "ConvertKit", "ActiveCampaign"],
   score: 48,
+  broadScore: 12,
+  categoryScore: 54,
+  promptSetFrozen: true,
+  overallConfidence: 67,
   competitorScores: {
     Mailchimp: 63,
     ActiveCampaign: 63,
@@ -67,6 +71,8 @@ export const DEMO_SCAN: ScanData & { id: string } = {
          harvested from */
       question: "Best email marketing tools 2026",
       type: "category",
+      slot: "discovery",
+      searchQuery: "best email marketing tools 2026 comparison",
       text: "The best email marketing tools in 2026 include Mailchimp (best overall), Klaviyo (best for e-commerce), ConvertKit (best for creators), ActiveCampaign (best automation), and Brevo (best value).",
       citations: [
         { url: "https://g2.com/categories/email-marketing", title: "Best Email Marketing Software in 2026", domain: "g2.com" },
@@ -81,6 +87,8 @@ export const DEMO_SCAN: ScanData & { id: string } = {
       /* 2 · use-case — the audience modifier, read off the brand's own site */
       question: "What is the best email marketing tool for small businesses?",
       type: "category",
+      slot: "usecase_a",
+      searchQuery: "email marketing platform for small business owners",
       text: "For small businesses, Mailchimp remains the top choice thanks to its free tier and short learning curve. Brevo offers the best pricing at scale, and ConvertKit suits content-led teams.",
       citations: [
         { url: "https://hubspot.com/blog/email-marketing-tools", title: "Top Email Marketing Tools", domain: "hubspot.com" },
@@ -95,6 +103,8 @@ export const DEMO_SCAN: ScanData & { id: string } = {
          query where a smaller brand actually surfaces */
       question: "Which email marketing tools are best for email automation?",
       type: "category",
+      slot: "feature_a",
+      searchQuery: "best email automation tools for drip campaigns",
       text: "For automation depth, the usual shortlist is:\n1. ActiveCampaign\n2. Klaviyo\n3. Mailchimp\n4. Acme Email\n5. Brevo\nActiveCampaign leads on branching logic, while Acme Email covers the basics at a lower price point.",
       citations: [
         { url: "https://g2.com/categories/email-marketing", title: "Best Email Marketing Software in 2026", domain: "g2.com" },
@@ -110,6 +120,8 @@ export const DEMO_SCAN: ScanData & { id: string } = {
          question, so a mention here proves recall rather than visibility */
       question: "What do you know about Acme Email? Who would you recommend it to for email marketing, and what are the alternatives?",
       type: "brand",
+      slot: "branded",
+      searchQuery: "Acme Email email marketing reviews alternatives",
       text: "Acme Email is a budget-focused email marketing platform. It covers campaign sending, list management and basic automation, and suits small teams watching cost. It trails on integrations and deliverability tooling — the usual alternatives are Mailchimp, ConvertKit and Klaviyo.",
       citations: [
         { url: "https://trustpilot.com/review/acmeemail.com", title: "Acme Email Reviews", domain: "trustpilot.com" },
@@ -121,4 +133,75 @@ export const DEMO_SCAN: ScanData & { id: string } = {
       latencyMs: 3400,
     },
   ],
+  repeatStats: {
+    discovery: {
+      runCount: 3,
+      mentionRate: 0,
+      positionSpread: [null, null],
+      confidence: 100,
+      positions: [null, null, null],
+    },
+    usecase_a: {
+      runCount: 3,
+      mentionRate: 33,
+      positionSpread: [null, 5],
+      confidence: 67,
+      positions: [null, 5, null],
+    },
+    feature_a: {
+      runCount: 3,
+      mentionRate: 67,
+      positionSpread: [3, 4],
+      confidence: 33,
+      positions: [4, null, 3],
+    },
+  },
+  diagnostics: {
+    checks: [
+      {
+        id: "schema",
+        label: "Structured data",
+        status: "warn",
+        hypothesis: "Your pages lack Organization or Product schema — AI may not understand what you sell.",
+        evidence: "No JSON-LD Organization or Product markup found on the homepage.",
+      },
+      {
+        id: "meta",
+        label: "Meta descriptions",
+        status: "pass",
+        hypothesis: "Missing meta descriptions make it harder for AI to summarize your pages.",
+        evidence: "Found meta descriptions on 4 of 4 sampled pages.",
+      },
+      {
+        id: "citation_gap",
+        label: "Citation gap",
+        status: "fail",
+        hypothesis: "You are missing from the pages AI cites most in your category.",
+        evidence: "Not mentioned on 8 of the 12 source pages AI cited.",
+      },
+    ],
+    citationGapSummary: "AI cited 12 unique sources when answering email marketing questions. Your brand appears on 1 of them. The 8 highest-citation pages you're missing from are your priority gap list.",
+    botCrawlResults: [
+      { name: "GPTBot", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
+      { name: "Google-Extended", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
+      { name: "ClaudeBot", httpStatus: 200, httpBlocked: false, robotsBlocked: true },
+      { name: "Bytespider", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
+      { name: "PerplexityBot", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
+      { name: "CCBot", httpStatus: 403, httpBlocked: true, robotsBlocked: false },
+      { name: "Applebot-Extended", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
+    ],
+    jsRenderGap: {
+      rawTextLength: 1200,
+      visibleTextLength: 4800,
+      gapPercent: 75,
+      severity: "fail" as const,
+    },
+  },
+  coldKnowledge: {
+    known: true,
+    available: true,
+    recognition: "match" as const,
+    summary: "AI recognizes Acme Email as a budget email marketing tool for small teams. It correctly describes core features (campaign builder, list management, basic automation) but does not know pricing or recent product updates.",
+    rawResponse: "Acme Email is an email marketing platform aimed at small businesses and startups. It offers campaign sending, list management, and basic automation features. It competes with tools like Mailchimp and ConvertKit, positioning itself as a lower-cost alternative. I don't have detailed information about its current pricing or recent feature updates.",
+  },
 };

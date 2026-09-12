@@ -16,10 +16,14 @@ export default function NavbarClient({
   isAuthenticated,
   profileName,
   email,
+  whitelabelName,
+  whitelabelLogo,
 }: {
   isAuthenticated: boolean;
   profileName?: string | null;
   email?: string | null;
+  whitelabelName?: string | null;
+  whitelabelLogo?: string | null;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,7 +54,22 @@ export default function NavbarClient({
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
-        <Wordmark />
+        {whitelabelName ? (
+          <span className="flex items-center gap-2.5">
+            {whitelabelLogo && (
+              <img
+                src={whitelabelLogo}
+                alt=""
+                className="h-6 w-auto"
+              />
+            )}
+            <span className="text-body-15 font-[650] tracking-tight text-ink">
+              {whitelabelName}
+            </span>
+          </span>
+        ) : (
+          <Wordmark />
+        )}
 
         <div className="hidden items-center gap-8 sm:flex">
           {visibleLinks.map((link) => (

@@ -1,4 +1,5 @@
 import type { Citation } from "./gemini";
+import { matchesBrand } from "./scoring";
 
 export interface SourceEntry {
   domain: string;
@@ -41,7 +42,9 @@ function cleanUrl(url: string): string {
 
 export function buildSourceList(
   allCitations: Citation[],
-  brandDomain: string
+  brandDomain: string,
+  brandName?: string,
+  contentByUrl?: Map<string, string>,
 ): SourceEntry[] {
   const normalized = normalizeCitations(allCitations);
   const byDomain = new Map<string, { urls: Set<string>; titles: Set<string>; count: number }>();
@@ -58,12 +61,28 @@ export function buildSourceList(
 
   const entries: SourceEntry[] = [];
   for (const [domain, data] of byDomain) {
+    const isOwnDomain = domain.toLowerCase() === cleanBrand;
+    let present = isOwnDomain;
+
+    if (!present && brandName) {
+      for (const title of data.titles) {
+        if (matchesBrand(title, brandName)) { present = true; break; }
+      }
+    }
+
+    if (!present && brandName && contentByUrl) {
+      for (const url of data.urls) {
+        const content = contentByUrl.get(url);
+        if (content && matchesBrand(content, brandName)) { present = true; break; }
+      }
+    }
+
     entries.push({
       domain,
       urls: [...data.urls],
       titles: [...data.titles],
       citationCount: data.count,
-      brandPresent: domain.toLowerCase() === cleanBrand,
+      brandPresent: present,
     });
   }
 

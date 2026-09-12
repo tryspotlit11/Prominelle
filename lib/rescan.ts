@@ -1,0 +1,171 @@
+/* ── Weekly rescan ───────────────────────────────────────────────────────
+   Candidates are driven by clients.tracking_enabled, not "any domain we
+   ever scanned". Three things the earlier version got wrong:
+
+     · no opt-in    — it would rescan and email people who never asked
+     · no plan gate — tracking is a Pro feature (lib/plans.ts)
+     · no batch cap — a serial loop under maxDuration=300 at ~30-60s per
+                      scan completes ~5-8 domains, then the function is
+                      killed and the rest are silently skipped forever
+
+   The cap plus oldest-first ordering turns that into a drain queue: each
+   weekly run takes the most stale clients, so nothing is starved.
+   ───────────────────────────────────────────────────────────────────── */
+
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { PlanId } from "@/lib/plans";
+
+/** Per-invocation cap. Vercel gives us 300s; a scan takes ~30-60s. */
+export const RESCAN_BATCH_SIZE = 5;
+
+/** How stale a client must be before it is eligible again. */
+const RESCAN_INTERVAL_DAYS = 7;
+
+export interface RescanCandidate {
+  clientId: string;
+  userId: string;
+  domain: string;
+  email: string;
+  planId: PlanId;
+  lastRescanAt: string | null;
+}
+
+export async function getRescanCandidates(
+  limit: number = RESCAN_BATCH_SIZE,
+): Promise<RescanCandidate[]> {
+  const supabase = createAdminClient();
+
+  const cutoff = new Date(
+    Date.now() - RESCAN_INTERVAL_DAYS * 24 * 60 * 60 * 1000,
+  ).toISOString();
+
+  /* Oldest-first so a long queue drains instead of starving the tail.
+     `last_rescan_at is null` sorts first under nullsFirst, which is what
+     we want: a client that has never been rescanned is the most stale. */
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, owner_id, domain, last_rescan_at")
+    .eq("tracking_enabled", true)
+    .eq("status", "active")
+    .or(`last_rescan_at.is.null,last_rescan_at.lt.${cutoff}`)
+    .order("last_rescan_at", { ascending: true, nullsFirst: true })
+    .limit(limit * 3); // over-fetch; plan gate below removes some
+
+  if (error || !data || data.length === 0) return [];
+
+  const userIds = [...new Set(data.map(c => c.owner_id))];
+
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id, email, plan")
+    .in("id", userIds);
+
+  const byId = new Map<string, { email: string | null; plan: PlanId }>();
+  for (const p of profiles ?? []) {
+    byId.set(p.id, {
+      email: p.email ?? null,
+      plan: (p.plan as PlanId) || "free",
+    });
+  }
+
+  const candidates: RescanCandidate[] = [];
+
+  for (const c of data) {
+    if (candidates.length >= limit) break;
+
+    const profile = byId.get(c.owner_id);
+    if (!profile?.email) continue;
+
+    /* Weekly tracking is a paid feature. A free user who somehow has
+       tracking_enabled set is skipped rather than served for free. */
+    if (profile.plan === "free") continue;
+
+    candidates.push({
+      clientId: c.id,
+      userId: c.owner_id,
+      domain: c.domain,
+      email: profile.email,
+      planId: profile.plan,
+      lastRescanAt: c.last_rescan_at,
+    });
+  }
+
+  return candidates;
+}
+
+export type RescanStatus = "scanned" | "scanned_emailed" | "error" | "skipped";
+
+export async function recordRescanRun(entry: {
+  clientId: string;
+  userId: string;
+  scanId?: string | null;
+  status: RescanStatus;
+  scoreDelta?: number | null;
+  error?: string | null;
+}): Promise<void> {
+  const supabase = createAdminClient();
+
+  await supabase.from("rescan_runs").insert({
+    client_id: entry.clientId,
+    user_id: entry.userId,
+    scan_id: entry.scanId ?? null,
+    status: entry.status,
+    score_delta: entry.scoreDelta ?? null,
+    error: entry.error ?? null,
+  });
+
+  /* Stamped even on failure — otherwise a permanently broken domain is
+     retried first on every run and blocks the rest of the queue. */
+  await supabase
+    .from("clients")
+    .update({ last_rescan_at: new Date().toISOString() })
+    .eq("id", entry.clientId);
+}
+
+export interface RescanRun {
+  id: string;
+  clientId: string;
+  scanId: string | null;
+  status: RescanStatus;
+  scoreDelta: number | null;
+  error: string | null;
+  createdAt: string;
+}
+
+export async function listRescanRuns(
+  userId: string,
+  clientId?: string,
+  limit = 20,
+): Promise<RescanRun[]> {
+  const supabase = createAdminClient();
+
+  let query = supabase
+    .from("rescan_runs")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (clientId) query = query.eq("client_id", clientId);
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+
+  return data.map(r => ({
+    id: r.id,
+    clientId: r.client_id,
+    scanId: r.scan_id,
+    status: r.status as RescanStatus,
+    scoreDelta: r.score_delta,
+    error: r.error,
+    createdAt: r.created_at,
+  }));
+}
+
+/** Next run date for display: last rescan + interval, or "next cron run". */
+export function nextRescanDate(lastRescanAt: string | null): Date | null {
+  if (!lastRescanAt) return null;
+  const d = new Date(lastRescanAt);
+  d.setDate(d.getDate() + RESCAN_INTERVAL_DAYS);
+  return d;
+}

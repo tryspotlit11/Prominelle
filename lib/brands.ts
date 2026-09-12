@@ -41,9 +41,53 @@ const CALENDAR = new Set(
     .filter(Boolean),
 );
 
+/* Capitalised phrases that are never a competitor, however often an answer
+   prints them. Measured on a live athenahq.ai scan, five of the six
+   harvested "competitors" came from this list — the report ranked the brand
+   against SOC, RBAC and Type II, and the dashboard called SOC its toughest
+   competitor. Three families, all of them vocabulary rather than products:
+
+     · compliance and security boilerplate, from enterprise trust copy
+     · the category's own acronyms, which every answer repeats
+     · the AI models under discussion — the subject of the answer, not
+       rivals in it                                                       */
+const NON_BRANDS = new Set(
+  `soc soc2 rbac sso saml scim gdpr hipaa iso pci ccpa dpa sla mfa 2fa
+   typei typeii type1 type2 ferpa fedramp nist owasp
+   aeo geo seo sem geo/aeo aeo/geo gso llmo aio sxo eeat
+   chatgpt gpt gpt4 gpt5 openai claude anthropic gemini bard perplexity
+   copilot deepseek grok llama mistral sonnet haiku opus
+   google bing serp serps overviews aioverviews
+   api sdk ui ux kpi roi crm cms cdp erp
+   pros cons faq faqs tldr`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
 function isStop(token: string): boolean {
   const t = token.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return !t || STOP.has(t) || CALENDAR.has(t);
+  return !t || STOP.has(t) || CALENDAR.has(t) || NON_BRANDS.has(t);
+}
+
+/* A phrase is junk when every word in it is. "SOC 2 Type II" survives the
+   per-token check because "2" is not a stopword, so test the phrase too. */
+function isNonBrandPhrase(name: string): boolean {
+  const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (NON_BRANDS.has(key)) return true;
+
+  const words = name
+    .split(/\s+/)
+    .map((w) => w.toLowerCase().replace(/[^a-z0-9]/g, ""))
+    .filter(Boolean);
+
+  if (words.length === 0) return true;
+
+  /* numerals and roman numerals are qualifiers, never the brand itself:
+     "SOC 2", "Type II", "ISO 27001" */
+  const meaningful = words.filter((w) => !/^\d+$/.test(w) && !/^(i{1,3}|iv|v)$/.test(w));
+  if (meaningful.length === 0) return true;
+
+  return meaningful.every((w) => NON_BRANDS.has(w));
 }
 
 function normalizeKey(name: string): string {
@@ -54,6 +98,20 @@ function normalizeKey(name: string): string {
    Mailchimp · HubSpot · SEMrush · ClickUp · GA4 */
 const TOKEN = "[A-Z][A-Za-z0-9]*(?:[.'’-][A-Za-z0-9]+)*";
 const CANDIDATE = new RegExp(`\\b(${TOKEN}(?:\\s+${TOKEN}){0,2})\\b`, "g");
+
+/* An answer shaped as a ranked list — which is what we now generate and
+   grade against — puts every product name at the start of its own line.
+   The sentence-opener rule below treats a leading capitalised word as
+   ambiguous grammar, so on a list it discarded all eight entries and kept
+   the description words instead: "Data", "Explore", "Prompt" in place of
+   Profound, Evertune and Otterly.AI. A list marker is the opposite of
+   ambiguous, so entry heads are read structurally and trusted outright. */
+const LIST_MARKER = /^\s*(?:\d+[.)]|[-*+•])\s+/;
+const HEAD_SPLIT = /\s+[—–]\s+|\s+-\s+|:\s+/;
+
+function stripMarkdown(s: string): string {
+  return s.replace(/[*_`]+/g, "").replace(/^\[|\]$/g, "").trim();
+}
 
 export interface BrandHit {
   name: string;
@@ -87,48 +145,98 @@ export function extractBrands(
      So collect every candidate first, then only trust a sentence-opening
      single word if that same name also appeared mid-sentence somewhere.
      Real brands almost always do; sentence openers almost never do. */
-  const candidates: { key: string; name: string; atStart: boolean }[] = [];
+  const candidates: {
+    key: string;
+    name: string;
+    atStart: boolean;
+    fromHead: boolean;
+  }[] = [];
 
-  for (const sentence of text.split(/(?<=[.!?:\n])\s+/)) {
-    const trimmed = sentence.replace(/^[\s*\-•\d.)]+/, "");
-    let first = true;
+  const push = (raw: string, atStart: boolean, fromHead = false) => {
+    /* trim stopwords off both ends: "Both Semrush And" → "Semrush" */
+    const words = raw.trim().split(/\s+/).filter(Boolean);
+    while (words.length > 1 && isStop(words[words.length - 1])) words.pop();
+    while (words.length > 1 && isStop(words[0])) words.shift();
 
-    for (const m of trimmed.matchAll(CANDIDATE)) {
-      const atStart = first && m.index === 0;
-      first = false;
+    const name = words.join(" ");
+    if (name.length < 3 || name.length > 32) return;
+    if (words.every(isStop)) return;
+    if (isNonBrandPhrase(name)) return;
 
-      /* trim stopwords off both ends: "Both Semrush And" → "Semrush" */
-      const words = m[1].trim().split(/\s+/);
-      while (words.length > 1 && isStop(words[words.length - 1])) words.pop();
-      while (words.length > 1 && isStop(words[0])) words.shift();
+    const key = normalizeKey(name);
+    if (!key || blocked.has(key)) return;
 
-      const name = words.join(" ");
-      if (name.length < 3 || name.length > 32) continue;
-      if (words.every(isStop)) continue;
+    /* a multi-word name at a sentence start is safe — grammar doesn't
+       capitalise two words in a row */
+    candidates.push({
+      key,
+      name,
+      atStart: atStart && words.length === 1,
+      fromHead,
+    });
+  };
 
-      const key = normalizeKey(name);
-      if (!key || blocked.has(key)) continue;
-
-      /* a multi-word name at a sentence start is safe — grammar doesn't
-         capitalise two words in a row */
-      candidates.push({ key, name, atStart: atStart && words.length === 1 });
+  const scanProse = (chunk: string) => {
+    for (const sentence of chunk.split(/(?<=[.!?:])\s+/)) {
+      const trimmed = sentence.replace(/^[\s*\-•\d.)]+/, "");
+      let first = true;
+      for (const m of trimmed.matchAll(CANDIDATE)) {
+        const atStart = first && m.index === 0;
+        first = false;
+        push(m[1], atStart);
+      }
     }
+  };
+
+  for (const line of text.split("\n")) {
+    const marker = line.match(LIST_MARKER);
+
+    if (marker) {
+      const body = line.slice(marker[0].length);
+      const [rawHead, ...tail] = body.split(HEAD_SPLIT);
+      const head = stripMarkdown(rawHead ?? "");
+
+      /* the head of a list entry is the product name, not grammar */
+      if (head && /^[A-Za-z0-9]/.test(head) && /[A-Z]/.test(head)) {
+        push(head, false, true);
+        scanProse(tail.join(" "));
+        continue;
+      }
+    }
+
+    scanProse(line);
   }
 
   const confirmed = new Set(
     candidates.filter((c) => !c.atStart).map((c) => c.key),
   );
 
-  const counts = new Map<string, { name: string; count: number }>();
+  const counts = new Map<
+    string,
+    { name: string; count: number; fromHead: boolean }
+  >();
   for (const c of candidates) {
     if (c.atStart && !confirmed.has(c.key)) continue;
     const existing = counts.get(c.key);
-    if (existing) existing.count++;
-    else counts.set(c.key, { name: c.name, count: 1 });
+    if (existing) {
+      existing.count++;
+      existing.fromHead ||= c.fromHead;
+    } else {
+      counts.set(c.key, { name: c.name, count: 1, fromHead: c.fromHead });
+    }
   }
 
+  /* A name the answer ranked as a list entry outranks one that merely
+     appeared inside a description. Without this, "LinkedIn" — lifted from
+     one product's feature line — ties with Profound and Evertune, because
+     in a list every real brand is named exactly once. */
   return [...counts.values()]
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .sort(
+      (a, b) =>
+        Number(b.fromHead) - Number(a.fromHead) ||
+        b.count - a.count ||
+        a.name.localeCompare(b.name),
+    )
     .slice(0, limit)
     .map(({ name, count }) => ({ name, count }));
 }

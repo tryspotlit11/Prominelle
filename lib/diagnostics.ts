@@ -1,4 +1,5 @@
 import type { SourceEntry } from "./citations";
+import { assertPublicHost } from "./net-guard";
 
 export interface DiagnosticCheck {
   id: string;
@@ -9,9 +10,18 @@ export interface DiagnosticCheck {
   couldNotCheck?: string;
 }
 
+export interface BotCrawlResult {
+  name: string;
+  httpStatus: number;
+  httpBlocked: boolean;
+  robotsBlocked: boolean;
+}
+
 export interface DiagnosticsResult {
   checks: DiagnosticCheck[];
   citationGapSummary: string | null;
+  botCrawlResults?: BotCrawlResult[];
+  jsRenderGap?: { rawTextLength: number; visibleTextLength: number; gapPercent: number; severity: "pass" | "warn" | "fail" };
 }
 
 async function fetchWithBot(
@@ -43,7 +53,7 @@ async function checkRobotsTxt(
     if (!res.ok) return { exists: false, blockedBots: [] };
     const text = await res.text();
 
-    const AI_BOTS = ["GPTBot", "ClaudeBot", "PerplexityBot", "OAI-SearchBot", "Google-Extended"];
+    const AI_BOTS = ["GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Googlebot", "Google-Extended"];
     const blockedBots: string[] = [];
 
     for (const bot of AI_BOTS) {
@@ -62,16 +72,19 @@ async function checkRobotsTxt(
   }
 }
 
-async function checkCrawlerAccess(domain: string): Promise<DiagnosticCheck> {
-  const BOTS: { name: string; ua: string }[] = [
-    { name: "GPTBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (compatible; GPTBot/1.0)" },
-    { name: "ClaudeBot", ua: "Mozilla/5.0 (compatible; ClaudeBot/1.0)" },
-    { name: "PerplexityBot", ua: "Mozilla/5.0 (compatible; PerplexityBot/1.0)" },
-  ];
+const CRAWL_BOTS: { name: string; ua: string }[] = [
+  { name: "GPTBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (compatible; GPTBot/1.0)" },
+  { name: "ChatGPT-User", ua: "Mozilla/5.0 AppleWebKit/537.36 (compatible; ChatGPT-User/1.0)" },
+  { name: "OAI-SearchBot", ua: "Mozilla/5.0 (compatible; OAI-SearchBot/1.0)" },
+  { name: "ClaudeBot", ua: "Mozilla/5.0 (compatible; ClaudeBot/1.0)" },
+  { name: "PerplexityBot", ua: "Mozilla/5.0 (compatible; PerplexityBot/1.0)" },
+  { name: "Googlebot", ua: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
+];
 
+async function checkCrawlerAccess(domain: string): Promise<{ check: DiagnosticCheck; botResults: BotCrawlResult[] }> {
   const url = `https://${domain}`;
   const results = await Promise.all(
-    BOTS.map(async (bot) => {
+    CRAWL_BOTS.map(async (bot) => {
       const r = await fetchWithBot(url, bot.name, bot.ua);
       return { ...bot, ...r };
     }),
@@ -79,26 +92,40 @@ async function checkCrawlerAccess(domain: string): Promise<DiagnosticCheck> {
 
   const robots = await checkRobotsTxt(domain);
 
-  const httpBlocked = results.filter(r => r.blocked).map(r => r.name);
-  const robotsBlocked = robots.blockedBots;
-  const allBlocked = [...new Set([...httpBlocked, ...robotsBlocked])];
+  const botResults: BotCrawlResult[] = results.map(r => ({
+    name: r.name,
+    httpStatus: r.status,
+    httpBlocked: r.blocked,
+    robotsBlocked: robots.blockedBots.includes(r.name),
+  }));
+
+  const allBlocked = botResults.filter(b => b.httpBlocked || b.robotsBlocked).map(b => b.name);
+  const passed = botResults.filter(b => !b.httpBlocked && !b.robotsBlocked).map(b => b.name);
 
   if (allBlocked.length === 0) {
     return {
-      id: "crawler_access",
-      label: "AI crawler access",
-      status: "pass",
-      hypothesis: "AI crawlers can reach your site.",
-      evidence: `Tested ${BOTS.map(b => b.name).join(", ")} — all returned 200. ${robots.exists ? "robots.txt exists, no AI bots blocked." : "No robots.txt found."}`,
+      check: {
+        id: "crawler_access",
+        label: "AI crawler access",
+        status: "pass",
+        hypothesis: "All AI crawlers can reach your site.",
+        evidence: `Tested ${CRAWL_BOTS.map(b => b.name).join(", ")} — all accessible. ${robots.exists ? "robots.txt exists, no AI bots blocked." : "No robots.txt found."}`,
+      },
+      botResults,
     };
   }
 
   return {
-    id: "crawler_access",
-    label: "AI crawler access",
-    status: "fail",
-    hypothesis: "Your site blocks AI crawlers, which may prevent AI models from indexing your content.",
-    evidence: `Blocked: ${allBlocked.join(", ")}. ${httpBlocked.length > 0 ? `HTTP 403 for: ${httpBlocked.join(", ")}. ` : ""}${robotsBlocked.length > 0 ? `robots.txt disallows: ${robotsBlocked.join(", ")}.` : ""}`,
+    check: {
+      id: "crawler_access",
+      label: "AI crawler access",
+      status: allBlocked.length >= CRAWL_BOTS.length ? "fail" : "warn",
+      hypothesis: allBlocked.length >= CRAWL_BOTS.length
+        ? "Your site blocks all AI crawlers — AI models cannot index your content."
+        : `${allBlocked.length} of ${CRAWL_BOTS.length} AI crawlers blocked. Allowed: ${passed.join(", ")}.`,
+      evidence: `Blocked: ${allBlocked.join(", ")}.${botResults.filter(b => b.httpBlocked).length > 0 ? ` HTTP 403: ${botResults.filter(b => b.httpBlocked).map(b => b.name).join(", ")}.` : ""}${robots.blockedBots.length > 0 ? ` robots.txt disallows: ${robots.blockedBots.join(", ")}.` : ""}`,
+    },
+    botResults,
   };
 }
 
@@ -337,6 +364,99 @@ async function checkStaleCitedPages(
   };
 }
 
+async function checkJsRenderGap(
+  domain: string,
+): Promise<{ check: DiagnosticCheck; gap: { rawTextLength: number; visibleTextLength: number; gapPercent: number; severity: "pass" | "warn" | "fail" } | undefined }> {
+  try {
+    const res = await fetch(`https://${domain}`, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; ReachRadar/1.0)",
+        Accept: "text/html",
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      return {
+        check: {
+          id: "js_render",
+          label: "Content visibility to crawlers",
+          status: "unknown",
+          hypothesis: "Could not check — site returned an error.",
+          evidence: `HTTP ${res.status}`,
+          couldNotCheck: "Site was unreachable.",
+        },
+        gap: undefined,
+      };
+    }
+
+    const html = (await res.text()).slice(0, 400_000);
+
+    const rawTextLength = html
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim().length;
+
+    const noscriptMatch = html.match(/<noscript[\s\S]*?<\/noscript>/gi);
+    const hasReactRoot = /id=["'](?:__next|root|app)["']/.test(html) || /"__NEXT_DATA__"/.test(html);
+    const hasMinimalBody = rawTextLength < 500 && html.length > 10_000;
+
+    if (hasReactRoot && hasMinimalBody) {
+      return {
+        check: {
+          id: "js_render",
+          label: "Content visibility to crawlers",
+          status: "fail",
+          hypothesis: "Your site is a JavaScript app with very little server-rendered text. Most AI crawlers cannot execute JavaScript — they see an almost empty page.",
+          evidence: `Raw HTML has ${rawTextLength} chars of visible text in a ${Math.round(html.length / 1000)}KB page. ${noscriptMatch ? "A <noscript> fallback exists." : "No <noscript> fallback found."}`,
+        },
+        gap: { rawTextLength, visibleTextLength: html.length, gapPercent: 100 - Math.round((rawTextLength / Math.max(html.length, 1)) * 100), severity: "fail" as const },
+      };
+    }
+
+    if (hasReactRoot) {
+      const gapPercent = 100 - Math.round((rawTextLength / Math.max(html.length, 1)) * 100);
+      const severity = gapPercent > 80 ? "warn" as const : "pass" as const;
+      return {
+        check: {
+          id: "js_render",
+          label: "Content visibility to crawlers",
+          status: severity,
+          hypothesis: gapPercent > 80
+            ? "Your site uses a JS framework but renders some content server-side. AI crawlers see partial content."
+            : "Your site renders content server-side. AI crawlers can read your page.",
+          evidence: `${rawTextLength} chars of visible text in raw HTML (${100 - gapPercent}% of page size). Framework detected: likely React/Next.js.`,
+        },
+        gap: { rawTextLength, visibleTextLength: html.length, gapPercent, severity },
+      };
+    }
+
+    return {
+      check: {
+        id: "js_render",
+        label: "Content visibility to crawlers",
+        status: "pass",
+        hypothesis: "Your site serves content as HTML — AI crawlers can read it directly.",
+        evidence: `${rawTextLength} chars of visible text in raw HTML. No JS framework detected.`,
+      },
+      gap: undefined,
+    };
+  } catch {
+    return {
+      check: {
+        id: "js_render",
+        label: "Content visibility to crawlers",
+        status: "unknown",
+        hypothesis: "Could not fetch the site to check rendering.",
+        evidence: "Request timed out or failed.",
+        couldNotCheck: "Site was unreachable.",
+      },
+      gap: undefined,
+    };
+  }
+}
+
 function buildCitationGapSummary(
   sourceList: SourceEntry[],
   competitors: string[],
@@ -360,18 +480,26 @@ export async function runDiagnostics(
   sourceList: SourceEntry[],
   competitors: string[],
 ): Promise<DiagnosticsResult> {
-  const [crawlerCheck, schemaCheck, llmsCheck, staleCheck] = await Promise.all([
+  /* Single gate for every fetch below — they all target this one host.
+     Without it, "scan this domain" is a request to make our server hit
+     any address a stranger names, including cloud metadata. */
+  await assertPublicHost(domain);
+
+  const [crawlerResult, schemaCheck, llmsCheck, staleCheck, jsResult] = await Promise.all([
     checkCrawlerAccess(domain),
     checkSchema(domain),
     checkLlmsTxt(domain),
     checkStaleCitedPages(sourceList, brandName),
+    checkJsRenderGap(domain),
   ]);
 
   const footprintCheck = checkCitationFootprint(sourceList, brandName);
   const citationGapSummary = buildCitationGapSummary(sourceList, competitors);
 
   return {
-    checks: [crawlerCheck, schemaCheck, llmsCheck, footprintCheck, staleCheck],
+    checks: [crawlerResult.check, schemaCheck, llmsCheck, jsResult.check, footprintCheck, staleCheck],
     citationGapSummary,
+    botCrawlResults: crawlerResult.botResults,
+    jsRenderGap: jsResult.gap,
   };
 }

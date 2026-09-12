@@ -316,4 +316,122 @@ _Updated 2026-08-19. All workstreams built._
 | Report UI | **DONE** | `components/report/ReportView.tsx` — 3 new panels |
 | Store types | **DONE** | `lib/store.ts` — variants, diagnostics, coldKnowledge fields |
 
-My recommendation: **answer #1, then build steps 1–4 as one change.** The rest follows cleanly.
+---
+
+## Part 8 — Post-build defects, found by scanning athenahq.ai
+
+_2026-08-22. The engine was built and still returned 0 on a real company._
+
+Five defects, each proven against a live scan rather than reasoned about.
+
+### D1 · We graded the search API's summary, not an answer _(the 80%)_
+
+`tavilySearch()` returns an `answer` field. Measured live it is **one
+sentence, 483–758 characters, naming four to six products.** A consumer
+assistant answering the same question names fifteen to twenty.
+
+The proof, run on `best aeo and geo platform 2026`:
+
+| Surface | Names AthenaHQ? |
+|---|---|
+| Tavily `answer` summary | **no** |
+| The 10 pages Tavily retrieved | **yes** — on evertune.ai |
+| An LLM reading those same 10 pages | **yes, at #9 of 20** |
+
+The brand was in the retrieval the whole time. Grading the summary
+manufactured the zero.
+
+**Fix:** `ask()` now calls `generateAnswer()` on the retrieved results and
+scores that. Same search credit, an answer shaped like the thing we claim to
+measure. Falls back to the summary if the LLM fails.
+
+### D2 · Competitors were compliance jargon
+
+Live harvest for the same question: `AEO, GEO, RBAC, Scrunch, SOC, Type II`
+— **five of six not companies.** The dashboard read _"Toughest competitor:
+SOC — ahead by 75 on average."_
+
+Three families, all vocabulary rather than products: compliance boilerplate
+(SOC 2, RBAC, SSO), the category's own acronyms (AEO, GEO), and the AI
+models under discussion (ChatGPT, Claude, Gemini).
+
+**Fix:** `NON_BRANDS` set + `isNonBrandPhrase()` in `lib/brands.ts`.
+
+### D3 · `extractBrands()` could not read a list
+
+Latent until D1 made every answer a list — then catastrophic. On a
+numbered list it recovered **0 of 7** real brands and kept the description
+words instead: _Data, Explore, LinkedIn, Prompt_. The sentence-opener rule
+treated every entry head as ambiguous grammar.
+
+**Fix:** list-aware parsing — a `1.` marker means the head is the product
+name. Recovery went 0/7 → **7/7**, and head-derived names outrank
+description noise.
+
+### D4 · Questions were built from the company's own marketing copy
+
+Shipped into a live scan:
+
+```
+best aeo and geo platform for answer ai gives     ← site says "the answers AI gives"
+best aeo and geo platform for brand ai trusts     ← site says "the brands AI trusts"
+best leading aeo and geo platform for …           ← attribute was "leading"
+```
+
+The validator passed all three — they have no repeated word, no empty slot,
+and correct length. Structure was never the problem; the modifiers were
+sentence fragments.
+
+**Fix:** `sanitizeModifier()` rejects any phrase containing a verb;
+`sanitizeAttribute()` rejects superlatives; the validator rejects a dangling
+preposition. Now produces `for brand monitoring`, `for citation tracking`.
+
+### D5 · Failed calls were reported as findings about the brand
+
+Two silent liars:
+
+- A failed variant call became a **red blind-spot dot**. One scan showed 13.
+- A failed cold poll became **"AI has never heard of you"** — with
+  `rawResponse: ""` sitting right there in the payload.
+
+Root cause of the cold-poll failure is worth recording: the prompt told the
+model to reply with a scripted denial — `say "I don't have information about
+X."` — and Gemini returned **`completion_tokens: 0` every time.** Asked the
+same question plainly it answers in ~420 tokens.
+
+**Fix:** `"unknown"` dot state and `available: boolean`; retry with a
+429-aware backoff; cold poll moved before the variants so it isn't last in
+the rate-limit queue; variants 5 → 3.
+
+**Bonus finding from the rewrite:** the model *does* know "AthenaHQ" — as a
+Philippines-based executive-assistant firm. Name collision, not absence. Now
+reported as its own state, `recognition: "mismatch"`, because the fix it
+implies is the opposite of the one a low ranking implies.
+
+### D6 · The category cache served pre-fix answers
+
+Keyed on `nounPhrase` with a 7-day TTL, so the discovery question kept
+returning old summary-shaped answers — and a `broad` score of 0 — after the
+pipeline started generating lists.
+
+**Fix:** `CACHE_VERSION` prefix in the cache key.
+
+### Result — athenahq.ai, same domain, before and after
+
+| | Before | After |
+|---|---|---|
+| broad visibility | 0 | **32** |
+| category visibility | 0 | **50** |
+| named in | 1/8 | **5/8** |
+| competitors | SOC, RBAC, Type II | AirOps, Bluefish, Conductor, Evertune |
+| rank | #4 of 5 _(behind SOC and RBAC)_ | **#2 of 6** |
+| entries per answer | 0 | **7–20** |
+| fake blind spots | 13 | **0** |
+| cold poll | silently failing | `mismatch` — namesake found |
+
+### Still open
+
+Multi-model. We run one retrieve-then-answer path; the competitors query
+ChatGPT, Perplexity and Google AI Overviews directly and show a per-model
+breakdown. That is a real parity gap — but it was never the reason for the
+zeros.

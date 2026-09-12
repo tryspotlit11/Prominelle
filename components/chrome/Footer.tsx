@@ -5,6 +5,7 @@ const COLUMNS = [
     title: "Product",
     links: [
       { label: "Run a scan", href: "/#checker" },
+      { label: "Free tools", href: "/tools" },
       { label: "Sample report", href: "/report/demo" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "What we measure", href: "/#method" },
@@ -14,6 +15,7 @@ const COLUMNS = [
   {
     title: "Company",
     links: [
+      { label: "Research", href: "/research" },
       { label: "About", href: "/about" },
       { label: "Pricing", href: "/pricing" },
       { label: "Contact", href: "/contact" },

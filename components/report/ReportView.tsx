@@ -11,16 +11,15 @@ import EvidencePanel from "@/components/report/EvidencePanel";
 import BrandRanking from "@/components/report/BrandRanking";
 import SourceTable from "@/components/report/SourceTable";
 import UnlockCta from "@/components/report/UnlockCta";
+import ConfidencePanel from "@/components/report/ConfidencePanel";
 import {
   scoreBand,
   buildEvidence,
   buildRanking,
-  aheadOfYou,
 } from "@/lib/verdict";
 import type { ScanData } from "@/lib/store";
+import type { WhitelabelConfig } from "@/lib/whitelabel";
 
-/* Eight rows is where a source list stops being evidence and starts being a
-   data dump. The rest is the most honest thing we have to gate. */
 const SOURCE_LIMIT = 8;
 
 export default function ReportView({
@@ -29,21 +28,23 @@ export default function ReportView({
   isAuthenticated = false,
   profileName,
   email,
+  whitelabel,
 }: {
   data: ScanData & { id: string };
   isDemo?: boolean;
   isAuthenticated?: boolean;
   profileName?: string | null;
   email?: string | null;
+  whitelabel?: WhitelabelConfig | null;
 }) {
   const [copied, setCopied] = useState(false);
 
   const band = scoreBand(data.score);
+  const categoryBand = scoreBand(data.categoryScore ?? data.score);
   const named = data.questions.filter((q) => q.mentioned).length;
   const total = data.questions.length;
 
   const ranking = buildRanking(data.questions, data.brandName, data.competitors);
-  const ahead = aheadOfYou(ranking);
   const evidence = buildEvidence(
     data.questions,
     data.brandName,
@@ -68,17 +69,33 @@ export default function ReportView({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const hasRepeatStats = data.repeatStats && Object.keys(data.repeatStats).length > 0;
+  const repeatEntries = hasRepeatStats
+    ? Object.values(data.repeatStats!).filter(s => s.runCount > 0)
+    : [];
+  const repeatSlotCount = repeatEntries.length;
+  const repeatRunCount = repeatEntries.length > 0 ? repeatEntries[0].runCount : 0;
+
+  const confidenceSentence = hasRepeatStats && repeatSlotCount > 0
+    ? ` We asked the ${repeatSlotCount} highest-value question${repeatSlotCount > 1 ? "s" : ""} ${repeatRunCount} times each — you appeared in ${repeatEntries.filter(s => s.mentionRate > 0).length === repeatSlotCount ? "all runs" : `${repeatEntries.filter(s => s.mentionRate > 0).length} of ${repeatSlotCount}`}.`
+    : "";
+
+  const overallConfidence = data.overallConfidence ?? 0;
+
+  const accentOverride = whitelabel?.color
+    ? ({ "--accent": whitelabel.color, "--accent-soft": `${whitelabel.color}14` } as React.CSSProperties)
+    : undefined;
+
   return (
-    <>
+    <div style={accentOverride}>
       <NavbarClient
         isAuthenticated={isAuthenticated}
         profileName={profileName}
         email={email}
+        whitelabelName={whitelabel?.name}
+        whitelabelLogo={whitelabel?.logo}
       />
 
-      {/* Wide, not centred-column: this is an instrument readout, and every
-          product in the category presents it as a grid of panels rather than
-          a scrolling document. The whole report lands in about one screen. */}
       <main className="relative px-5 pt-24 pb-16 sm:px-6">
         <div className="relative mx-auto max-w-7xl">
           {isDemo && (
@@ -100,15 +117,14 @@ export default function ReportView({
             </Reveal>
           )}
 
-          {/* ── Title bar ────────────────────────────────────────
-              Trakkr's top strip: identity on the left, provenance and
-              actions on the right. The sample-size line is the cheapest
-              trust signal available and every credible tool states it. */}
+          {/* ── Title bar ── */}
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-hairline pb-4">
               <div className="min-w-0">
                 <p className="label-mono mb-2 text-ink-faint">
-                  ai visibility report
+                  {whitelabel
+                    ? `${whitelabel.name} · ai visibility report`
+                    : "ai visibility report"}
                 </p>
                 <h1 className="text-title-32 text-ink">{data.brandName}</h1>
                 <p className="numeric mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-13 text-ink-muted">
@@ -122,6 +138,14 @@ export default function ReportView({
                 <span className="label-mono numeric text-ink-faint">
                   {total} questions · {data.sourceList.length} sources
                   {dateLabel && ` · ${dateLabel}`}
+                  {data.promptSetFrozen && (
+                    <span
+                      className="ml-1 cursor-help border-b border-dashed border-ink-faint/50"
+                      title="These 8 questions were fixed on your first scan and never change. That is what makes your score comparable over time."
+                    >
+                      · questions locked
+                    </span>
+                  )}
                 </span>
                 {!isDemo && (
                   <button
@@ -135,11 +159,7 @@ export default function ReportView({
             </div>
           </Reveal>
 
-          {/* ── Verdict ──────────────────────────────────────────
-              A bare 0 reads as a grade. The band label turns the same number
-              into a diagnosis, which is both kinder and more accurate — no
-              signal in an AI answer means no data exists yet, not that the
-              brand was judged and rejected. */}
+          {/* ── Verdict + confidence sentence ── */}
           <Reveal delay={60} className="mt-5">
             <p className="text-title-24 text-ink">
               {named === 0 ? (
@@ -158,46 +178,58 @@ export default function ReportView({
               )}{" "}
               <span className="text-ink-muted">
                 {band.note}
-                {ahead > 0 &&
-                  ` ${ahead} ${ahead === 1 ? "brand was" : "brands were"} named more often.`}
+                {data.rank > 1 &&
+                  ` ${data.rank - 1} ${data.rank - 1 === 1 ? "brand" : "brands"} scored higher.`}
+                {confidenceSentence}
               </span>
             </p>
           </Reveal>
 
+          {/* ── MetricStrip — now with confidence + broad ── */}
           <Reveal delay={90} className="mt-5">
             <MetricStrip
               metrics={[
                 {
+                  label: "visibility",
+                  value: String(data.score),
+                  sub: overallConfidence > 0
+                    ? `${band.label} · ±${100 - overallConfidence}% variance`
+                    : band.label,
+                  hint: "Your overall AI visibility score — combines broad category presence and category-specific answers.",
+                  emphasis: data.score > 0,
+                },
+                {
                   label: "broad",
-                  value: String(data.broadScore ?? data.score),
-                  sub: "category leaders",
-                  hint: "Can you appear alongside the top brands in your category? Most smaller brands score 0 here — that's expected and honest.",
-                  emphasis: (data.broadScore ?? data.score) > 0,
+                  value: String(data.broadScore ?? 0),
+                  sub: "general presence",
+                  hint: "How visible you are in broad category questions — discovery and general-purpose searches.",
+                  emphasis: (data.broadScore ?? 0) > 0,
                 },
                 {
                   label: "category",
                   value: String(data.categoryScore ?? data.score),
-                  sub: band.label,
+                  sub: categoryBand.label,
                   hint: "Your visibility where you actually compete — use-case, audience, and comparison questions. This is the number worth tracking.",
                   emphasis: (data.categoryScore ?? data.score) > 0,
                 },
                 {
-                  label: "named in",
+                  label: "mentions",
                   value: `${named}/${total}`,
-                  sub: "answers",
+                  sub: "questions naming you",
                   hint: "How many of the AI answers in this report mentioned your brand by name.",
                 },
                 {
                   label: "sources",
                   value: `${onSources}/${data.sourceList.length}`,
-                  sub: "you're on",
+                  sub: "citations you're on",
                   hint: "Of the websites AI cited, how many already mention you. The rest are your gap list.",
                 },
                 {
-                  label: "outranked by",
-                  value: String(ahead),
-                  sub: ahead === 1 ? "brand" : "brands",
-                  hint: "How many competitors in this scan scored higher than you.",
+                  label: "rank",
+                  value: `#${data.rank}/${data.totalInCategory}`,
+                  sub: "against competitors",
+                  hint: "Your position against the competitors in this scan. Rank 1 means AI named you most often.",
+                  emphasis: data.rank === 1,
                 },
                 {
                   label: "sentiment",
@@ -211,9 +243,23 @@ export default function ReportView({
             />
           </Reveal>
 
-          {/* ── The grid ─────────────────────────────────────────
-              Two rows of two panels. Evidence and rankings answer "am I
-              there?"; sources and the gate answer "what now?". */}
+          {/* ── ★ HOW SURE ARE WE — the hero panel ── */}
+          {hasRepeatStats && (
+            <Reveal delay={110} className="mt-4">
+              <Panel
+                label="how sure are we"
+                meta={`${repeatSlotCount} question${repeatSlotCount > 1 ? "s" : ""} · ${repeatRunCount} runs each`}
+                flush
+              >
+                <ConfidencePanel
+                  repeatStats={data.repeatStats!}
+                  questions={data.questions}
+                />
+              </Panel>
+            </Reveal>
+          )}
+
+          {/* ── Evidence + Ranking grid ── */}
           <Reveal delay={120} className="mt-4">
             <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
               {evidence.length > 0 && (
@@ -223,7 +269,7 @@ export default function ReportView({
                   flush
                   className="lg:col-span-7"
                 >
-                  <EvidencePanel items={evidence} />
+                  <EvidencePanel items={evidence} brandName={data.brandName} questions={data.questions} />
                 </Panel>
               )}
 
@@ -238,6 +284,7 @@ export default function ReportView({
             </div>
           </Reveal>
 
+          {/* ── Sources + Unlock grid ── */}
           <Reveal delay={150} className="mt-4">
             <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
               <Panel
@@ -260,185 +307,25 @@ export default function ReportView({
             </div>
           </Reveal>
 
-          {/* ── Variants (blind spots) ────────────────────────── */}
-          {data.variants && data.variants.length > 0 && (
-            <Reveal delay={180} className="mt-4">
-              <Panel
-                label="phrasing variants"
-                meta="blind spot detection"
-                flush
-              >
-                <div className="divide-y divide-hairline">
-                  {data.variants.map((vr) => (
-                    <div key={vr.slot} className="px-5 py-4">
-                      <p className="text-body-13 font-[590] text-ink">
-                        {vr.originalQuestion}
-                      </p>
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {vr.variants.map((v, i) => (
-                          <span
-                            key={i}
-                            title={v.phrasing}
-                            className={[
-                              "inline-block h-2.5 w-2.5 rounded-full",
-                              v.dot === "green"
-                                ? "bg-emerald-500"
-                                : v.dot === "grey"
-                                  ? "bg-ink-faint/40"
-                                  : "bg-red-500",
-                            ].join(" ")}
-                          />
-                        ))}
-                        {vr.blindSpots > 0 && (
-                          <span className="label-mono ml-1.5 text-red-500">
-                            {vr.blindSpots} blind {vr.blindSpots === 1 ? "spot" : "spots"}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-2 flex flex-col gap-1">
-                        {vr.variants.map((v, i) => (
-                          <p
-                            key={i}
-                            className={[
-                              "text-body-13",
-                              v.dot === "green"
-                                ? "text-emerald-600"
-                                : v.dot === "grey"
-                                  ? "text-ink-muted"
-                                  : "text-red-500",
-                            ].join(" ")}
-                          >
-                            <span className="mr-1.5">{v.dot === "green" ? "●" : v.dot === "grey" ? "○" : "●"}</span>
-                            {v.phrasing}
-                            {v.position && <span className="label-mono ml-1.5">#{v.position}</span>}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="border-t border-hairline px-5 py-3">
-                  <p className="text-body-13 text-ink-faint">
-                    Same sources, different phrasings. A red dot means this wording never named you — a blind spot worth investigating.
-                    Generation-side variance only; retrieval was shared.
-                  </p>
-                </div>
-              </Panel>
-            </Reveal>
-          )}
-
-          {/* ── Diagnostics — why you weren't named ──────────── */}
-          {data.diagnostics && (
-            <Reveal delay={210} className="mt-4">
-              <Panel
-                label="why you weren't named"
-                meta={`${data.diagnostics.checks.length} checks`}
-                flush
-              >
-                <div className="divide-y divide-hairline">
-                  {data.diagnostics.checks.map((check) => (
-                    <div key={check.id} className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={[
-                            "inline-block h-2 w-2 rounded-full",
-                            check.status === "pass"
-                              ? "bg-emerald-500"
-                              : check.status === "fail"
-                                ? "bg-red-500"
-                                : check.status === "warn"
-                                  ? "bg-amber-500"
-                                  : "bg-ink-faint/40",
-                          ].join(" ")}
-                        />
-                        <p className="text-body-13 font-[590] text-ink">{check.label}</p>
-                      </div>
-                      <p className="mt-1.5 pl-4 text-body-13 text-ink-secondary">
-                        {check.hypothesis}
-                      </p>
-                      <p className="mt-1 pl-4 text-body-13 text-ink-muted">
-                        {check.evidence}
-                      </p>
-                      {check.couldNotCheck && (
-                        <p className="mt-1 pl-4 text-body-13 italic text-ink-faint">
-                          Could not check: {check.couldNotCheck}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                  {data.diagnostics.citationGapSummary && (
-                    <div className="px-5 py-4">
-                      <p className="text-body-13 font-[590] text-ink">Citation gap</p>
-                      <p className="mt-1.5 text-body-13 text-ink-secondary">
-                        {data.diagnostics.citationGapSummary}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </Panel>
-            </Reveal>
-          )}
-
-          {/* ── Cold-knowledge poll ──────────────────────────── */}
-          {data.coldKnowledge && (
-            <Reveal delay={240} className="mt-4">
-              <Panel
-                label="does ai know you at all?"
-                meta="training-data check"
-                flush
-              >
-                <div className="px-5 py-4">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={[
-                        "inline-block h-2 w-2 rounded-full",
-                        data.coldKnowledge.known ? "bg-emerald-500" : "bg-red-500",
-                      ].join(" ")}
-                    />
-                    <p className="text-body-13 font-[590] text-ink">
-                      {data.coldKnowledge.known ? "Known to AI" : "Not in training data"}
-                    </p>
-                  </div>
-                  <p className="mt-1.5 pl-4 text-body-13 text-ink-secondary">
-                    {data.coldKnowledge.summary}
-                  </p>
-                  {data.coldKnowledge.rawResponse && (
-                    <div className="mt-3 pl-4">
-                      <details>
-                        <summary className="cursor-pointer text-body-13 text-ink-faint hover:text-ink-muted">
-                          What AI said (without web search)
-                        </summary>
-                        <p className="mt-2 whitespace-pre-line text-body-13 text-ink-muted">
-                          {data.coldKnowledge.rawResponse}
-                        </p>
-                      </details>
-                    </div>
-                  )}
-                </div>
-              </Panel>
-            </Reveal>
-          )}
-
-          {/* ── Method ── */}
-          <Reveal delay={270} className="mt-6">
-            <p className="max-w-[92ch] text-body-13 text-ink-faint">
-              <span className="label-mono mr-2 text-ink-faint">method</span>
-              We asked {total} buyer questions through live web search and AI
-              answer generation — the same retrieve-then-answer path a consumer
-              AI assistant uses. Phrasing variants share the same retrieved
-              sources but vary the question wording — this measures generation-side
-              variance only. Diagnostic checks use direct HTTP requests, not AI.
-              The cold-knowledge check asks AI without web search to separate
-              &ldquo;not in training data&rdquo; from &ldquo;known but not
-              retrieved.&rdquo; AI answers vary between runs — treat this as a
-              snapshot.
-            </p>
-          </Reveal>
         </div>
       </main>
 
-      <Footer />
-    </>
+      {whitelabel ? (
+        <footer className="plate-sunken border-t border-hairline">
+          <div className="mx-auto max-w-6xl px-6 py-8 text-center">
+            <p className="label-mono text-ink-faint">
+              Report by{" "}
+              <span className="text-ink-secondary">{whitelabel.name}</span>
+            </p>
+            <p className="mt-1 text-[11px] text-ink-faint">
+              Powered by ReachRadar
+            </p>
+          </div>
+        </footer>
+      ) : (
+        <Footer />
+      )}
+    </div>
   );
 }
 

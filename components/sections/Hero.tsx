@@ -26,15 +26,15 @@ export default function Hero({ stats }: { stats: LedgerStats | null }) {
           className="text-display-72 text-center text-ink"
           delay={0.15}
         >
-          Twelve domains decide whether AI recommends you.
+          AI has already eaten your traffic. Find out how much.
         </SplitHeadline>
 
         <Reveal delay={520} className="mt-7">
           <p className="mx-auto max-w-[52ch] text-center text-body-17 text-ink-secondary">
-            AI doesn&apos;t read your website to answer questions about your
-            category. It reads a short list of other people&apos;s pages.
-            ReachRadar shows you that list — and which entries you&apos;re
-            missing from.
+            When someone asks ChatGPT about your category, it reads twelve
+            other sites — not yours. Every answer without your name is a
+            customer you already lost. ReachRadar shows you exactly which
+            pages to get on.
           </p>
         </Reveal>
 

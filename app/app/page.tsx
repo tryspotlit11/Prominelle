@@ -1,55 +1,29 @@
 import Link from "next/link";
 import MetricStrip from "@/components/report/MetricStrip";
 import { Panel, PanelHeader, PanelBody, EmptyNote } from "@/components/app/Panel";
-import EarlyAccessButton from "@/components/ui/EarlyAccessButton";
+import DeltaBanner from "@/components/app/DeltaBanner";
+import DeltaTabs from "@/components/report/DeltaTabs";
+import RecommendationsPanel from "@/components/app/RecommendationsPanel";
+import FixMeter from "@/components/app/FixMeter";
+import UsageMeter from "@/components/app/UsageMeter";
+import Leaderboard from "@/components/report/Leaderboard";
 import { listDashboardScans } from "@/lib/store";
+import { getCurrentUser } from "@/lib/auth";
+import { getEntitlements } from "@/lib/entitlements";
 import {
   buildDashboardStats,
   formatShortDate,
   getCompetitorBoard,
   getRecentPrompts,
 } from "@/lib/app-dashboard";
-
-const UPGRADES = [
-  {
-    feature: "tracking",
-    title: "Weekly tracking",
-    detail: "See what changed since last week: new, gained, lost.",
-  },
-  {
-    feature: "sentiment",
-    title: "Sentiment",
-    detail: "Is AI recommending you, or just listing your name?",
-  },
-  {
-    feature: "playbooks",
-    title: "Fix playbooks",
-    detail: "Step-by-step: how to get listed on the sources that matter.",
-  },
-] as const;
-
-function LockSmall() {
-  return (
-    <svg
-      width="9"
-      height="9"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="shrink-0 text-ink-faint"
-      aria-hidden
-    >
-      <rect x="4" y="11" width="16" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </svg>
-  );
-}
+import { scoreBand } from "@/lib/verdict";
 
 export default async function DashboardPage() {
-  const scans = await listDashboardScans();
+  const [scans, user] = await Promise.all([
+    listDashboardScans(),
+    getCurrentUser(),
+  ]);
+  const entitlements = user ? await getEntitlements(user.id) : null;
 
   if (scans.length === 0) {
     return (
@@ -76,6 +50,25 @@ export default async function DashboardPage() {
   const board = getCompetitorBoard(scans);
   const prompts = getRecentPrompts(scans, 6);
   const scoreHistory = scans.map((scan) => scan.score).reverse();
+
+  /* Latest-scan metrics — mirrors the exact labels and numbers from the
+     report page so the dashboard reads as the same instrument. */
+  const latest = scans[0];
+  const latestNamed = latest
+    ? latest.questions.filter((q) => q.mentioned).length
+    : 0;
+  const latestTotal = latest ? latest.questions.length : 0;
+  const latestOnSources = latest
+    ? latest.sourceList.filter((s) => s.brandPresent).length
+    : 0;
+  const latestTotalSources = latest ? latest.sourceList.length : 0;
+  const latestBand = scoreBand(latest?.score ?? 0);
+  const latestAhead = latest
+    ? Object.values(latest.competitorScores || {}).filter(
+        (s) => (s as number) > latest.score,
+      ).length
+    : 0;
+  const latestConfidence = latest?.overallConfidence ?? 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,36 +98,43 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Metrics ───────────────────────────────────────────────────── */}
+      {/* ── Usage meter ── */}
+      {entitlements && <UsageMeter entitlements={entitlements} />}
+
+      {/* ── Metrics — dashboard vocabulary, latest-scan values ── */}
       <MetricStrip
         metrics={[
           {
             label: "visibility",
-            value: String(stats.avgScore),
-            sub: "avg overall",
-            hint: "Your average visibility across every saved report. This combines broad (category leaders) and category (where you compete) scores.",
-            emphasis: stats.avgScore > 0,
+            value: String(latest?.score ?? 0),
+            sub: latestConfidence > 0
+              ? `${latestBand.label} · ±${100 - latestConfidence}% variance`
+              : latestBand.label,
+            hint: "Your overall AI visibility score from the latest scan — the headline number that combines broad category presence and category-specific answers.",
+            emphasis: (latest?.score ?? 0) > 0,
           },
           {
             label: "mentions",
-            value: `${stats.namedPrompts}/${stats.totalPrompts}`,
-            sub: "prompts naming you",
-            hint: "Of all the buyer questions we ran, how many produced an AI answer that actually named your brand.",
-            emphasis: stats.namedPrompts > 0,
+            value: `${latestNamed}/${latestTotal}`,
+            sub: "questions naming you",
+            hint: "Of all the buyer questions AI answered in the latest scan, how many produced an answer that named your brand.",
+            emphasis: latestNamed > 0,
           },
           {
             label: "rank",
-            value: stats.bestRankLabel,
-            sub: "best report",
-            hint: "Your strongest position against the competitors in a single report — position out of total brands compared.",
-            emphasis: true,
+            value: latest
+              ? `#${latest.rank}/${latest.totalInCategory || 0}`
+              : "—",
+            sub: "against competitors",
+            hint: "Your position against the competitors in the latest scan. Rank 1 means AI named you most often.",
+            emphasis: latest?.rank === 1,
           },
           {
             label: "sources",
-            value: `${stats.avgSourceCoverage}%`,
-            sub: "cited sites naming you",
-            hint: "Share of the websites AI cited that already mention your brand. The remaining share is your gap list.",
-            emphasis: stats.avgSourceCoverage >= 20,
+            value: `${latestOnSources}/${latestTotalSources}`,
+            sub: "citations you're on",
+            hint: "Of the websites AI cited in the latest scan, how many already mention your brand. The ones you're missing are your gap list.",
+            emphasis: latestOnSources >= 1,
           },
           {
             label: "sentiment",
@@ -154,6 +154,9 @@ export default async function DashboardPage() {
           },
         ]}
       />
+
+      {/* ── Delta banner (scan-over-scan changes) ─────────────────────── */}
+      {latest?.delta && <DeltaBanner delta={latest.delta} />}
 
       {/* ── Ranking + movement ────────────────────────────────────────── */}
       <div className="grid gap-4 xl:grid-cols-12">
@@ -370,34 +373,62 @@ export default async function DashboardPage() {
         </Panel>
 
         <Panel className="xl:col-span-5">
-          <PanelHeader label="coming soon" title="Early access" />
-          <div className="flex flex-col">
-            {UPGRADES.map((item) => (
-              <div
-                key={item.feature}
-                className="flex items-start gap-4 border-b border-hairline px-5 py-4 last:border-0"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-body-13 font-[590] text-ink">
-                    <LockSmall />
-                    {item.title}
-                  </p>
-                  <p className="mt-1 pl-4 text-body-13 text-ink-secondary">
-                    {item.detail}
-                  </p>
-                </div>
-                <EarlyAccessButton feature={item.feature} className="shrink-0" />
+          <PanelHeader
+            label="fix playbook"
+            title="Recommendations"
+            hint="Pages AI cites in your category where your brand is missing. Get listed on these to improve visibility."
+          />
+          {latest ? (
+            <>
+              <RecommendationsPanel domain={latest.domain} />
+              <div className="border-t border-hairline">
+                <FixMeter />
               </div>
-            ))}
-          </div>
-          <div className="border-t border-hairline px-5 py-3">
-            <Link
-              href="/app/upgrade"
-              className="label-mono text-ink-faint transition-colors hover:text-ink"
-            >
-              see all coming features →
-            </Link>
-          </div>
+            </>
+          ) : (
+            <PanelBody>
+              <EmptyNote>
+                Run a scan to get fix recommendations based on your citation gaps.
+              </EmptyNote>
+            </PanelBody>
+          )}
+        </Panel>
+      </div>
+
+      {/* ── Delta tabs + Category leaderboard ────────────────────────────── */}
+      <div className="grid gap-4 xl:grid-cols-12">
+        <Panel className="xl:col-span-7">
+          <PanelHeader
+            label="changes"
+            title="Source movement"
+            hint="How the sources AI cites have changed between your last two scans. Lost sources are the ones to act on first."
+          />
+          {latest?.delta ? (
+            <DeltaTabs delta={latest.delta} />
+          ) : (
+            <PanelBody>
+              <EmptyNote>
+                Run a second scan on the same domain to see what changed — which sources appeared, which disappeared.
+              </EmptyNote>
+            </PanelBody>
+          )}
+        </Panel>
+
+        <Panel className="xl:col-span-5">
+          <PanelHeader
+            label="leaderboard"
+            title="Category ranking"
+            hint="Your position against every brand scanned in your category. More scans from other brands = more data."
+          />
+          {latest?.category ? (
+            <Leaderboard category={latest.category} domain={latest.domain} />
+          ) : (
+            <PanelBody>
+              <EmptyNote>
+                Run a scan to see where you rank in your category.
+              </EmptyNote>
+            </PanelBody>
+          )}
         </Panel>
       </div>
     </div>

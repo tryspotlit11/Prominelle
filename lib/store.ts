@@ -1,11 +1,14 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "./auth";
+import { getActiveClientId } from "./active-client";
 import type { Citation } from "./gemini";
 import type { SourceEntry } from "./citations";
-import type { VariantResult } from "./variants";
+import type { VariantResult, RepeatStats } from "./variants";
 import type { DiagnosticsResult } from "./diagnostics";
 import type { ColdKnowledgeResult } from "./cold-poll";
+import type { ScanQuestion } from "./prompts";
+import type { ScanDelta } from "./deltas";
 
 export interface ScanData {
   domain: string;
@@ -26,6 +29,11 @@ export interface ScanData {
   variants?: VariantResult[];
   diagnostics?: DiagnosticsResult;
   coldKnowledge?: ColdKnowledgeResult;
+  promptSet?: ScanQuestion[];
+  repeatStats?: Record<string, RepeatStats>;
+  promptSetFrozen?: boolean;
+  overallConfidence?: number;
+  delta?: ScanDelta;
   createdAt?: string;
 }
 
@@ -39,23 +47,28 @@ export interface QuestionData {
   mentioned: boolean;
   position: number | null;
   latencyMs: number;
+  searchQuery?: string;
 }
 
 export async function saveScan(
   id: string,
   data: ScanData,
-  options?: { userId?: string | null },
+  options?: { userId?: string | null; clientId?: string | null },
 ): Promise<void> {
   const supabase = createAdminClient();
   const { error } = await supabase.from("scans").insert({
     id,
     user_id: options?.userId ?? null,
+    client_id: options?.clientId ?? null,
     domain: data.domain,
     business_name: data.brandName,
     industry: data.category,
     category: data.category,
+    noun_phrase: data.nounPhrase ?? null,
     competitors: data.competitors,
     score: data.score,
+    broad_score: data.broadScore ?? 0,
+    category_score: data.categoryScore ?? 0,
     competitor_scores: data.competitorScores,
     rank: data.rank,
     total_in_category: data.totalInCategory,
@@ -63,6 +76,14 @@ export async function saveScan(
     gaps: data.gaps,
     fan_out_queries: data.fanOutQueries,
     questions: data.questions,
+    variants: data.variants ?? [],
+    diagnostics: data.diagnostics ?? null,
+    cold_knowledge: data.coldKnowledge ?? null,
+    prompt_set: data.promptSet ?? null,
+    repeat_stats: data.repeatStats ?? null,
+    prompt_set_frozen: data.promptSetFrozen ?? false,
+    overall_confidence: data.overallConfidence ?? 0,
+    delta: data.delta ?? null,
   });
 
   if (error) {
@@ -131,6 +152,38 @@ export async function getLedgerStats(): Promise<LedgerStats | null> {
   }
 }
 
+export async function getPromptSetForDomain(
+  domain: string,
+): Promise<ScanQuestion[] | null> {
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from("scans")
+      .select("prompt_set")
+      .eq("domain", domain)
+      .not("prompt_set", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+
+    if (error || !data?.prompt_set) return null;
+    const set = data.prompt_set as ScanQuestion[];
+    return Array.isArray(set) && set.length > 0 ? set : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getScanOwnerId(id: string): Promise<string | null> {
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from("scans")
+    .select("user_id")
+    .eq("id", id)
+    .single();
+  return (data?.user_id as string) ?? null;
+}
+
 export async function getScan(id: string): Promise<(ScanData & { id: string }) | null> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
@@ -146,8 +199,11 @@ export async function getScan(id: string): Promise<(ScanData & { id: string }) |
     domain: data.domain || "",
     brandName: data.business_name,
     category: data.category || "",
+    nounPhrase: data.noun_phrase || undefined,
     competitors: data.competitors || [],
     score: data.score || 0,
+    broadScore: data.broad_score || 0,
+    categoryScore: data.category_score || 0,
     competitorScores: data.competitor_scores || {},
     rank: data.rank || 0,
     totalInCategory: data.total_in_category || 0,
@@ -155,8 +211,69 @@ export async function getScan(id: string): Promise<(ScanData & { id: string }) |
     gaps: data.gaps || [],
     fanOutQueries: data.fan_out_queries || [],
     questions: data.questions || [],
+    variants: data.variants || undefined,
+    diagnostics: data.diagnostics || undefined,
+    coldKnowledge: data.cold_knowledge || undefined,
+    repeatStats: data.repeat_stats || undefined,
+    promptSetFrozen: data.prompt_set_frozen ?? false,
+    overallConfidence: data.overall_confidence ?? 0,
+    promptSet: data.prompt_set || undefined,
+    delta: data.delta || undefined,
     createdAt: data.created_at,
   };
+}
+
+export async function getPreviousScan(
+  domain: string,
+  excludeId?: string,
+): Promise<(ScanData & { id: string }) | null> {
+  try {
+    const supabase = createAdminClient();
+    let query = supabase
+      .from("scans")
+      .select("*")
+      .eq("domain", domain)
+      .not("category", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (excludeId) {
+      query = query.neq("id", excludeId);
+    }
+
+    const { data, error } = await query.single();
+    if (error || !data) return null;
+
+    return {
+      id: data.id,
+      domain: data.domain || "",
+      brandName: data.business_name,
+      category: data.category || "",
+      nounPhrase: data.noun_phrase || undefined,
+      competitors: data.competitors || [],
+      score: data.score || 0,
+      broadScore: data.broad_score || 0,
+      categoryScore: data.category_score || 0,
+      competitorScores: data.competitor_scores || {},
+      rank: data.rank || 0,
+      totalInCategory: data.total_in_category || 0,
+      sourceList: data.source_list || [],
+      gaps: data.gaps || [],
+      fanOutQueries: data.fan_out_queries || [],
+      questions: data.questions || [],
+      variants: data.variants || undefined,
+      diagnostics: data.diagnostics || undefined,
+      coldKnowledge: data.cold_knowledge || undefined,
+      repeatStats: data.repeat_stats || undefined,
+      promptSetFrozen: data.prompt_set_frozen ?? false,
+      overallConfidence: data.overall_confidence ?? 0,
+      promptSet: data.prompt_set || undefined,
+      delta: data.delta || undefined,
+      createdAt: data.created_at,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export interface SavedScanSummary {
@@ -201,26 +318,39 @@ export async function listSavedScans(): Promise<SavedScanSummary[]> {
 }
 
 export interface DashboardScanSummary extends SavedScanSummary {
+  broadScore: number;
+  categoryScore: number;
   competitors: string[];
   competitorScores: Record<string, number>;
   sourceList: SourceEntry[];
   gaps: SourceEntry[];
   questions: QuestionData[];
+  delta?: ScanDelta;
+  overallConfidence?: number;
+  promptSetFrozen?: boolean;
 }
 
 export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
   const user = await getCurrentUser();
   if (!user) return [];
 
+  const activeClientId = await getActiveClientId();
+
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("scans")
     .select(
-      "id, business_name, domain, category, score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions",
+      "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(24);
+
+  if (activeClientId) {
+    query = query.eq("client_id", activeClientId);
+  }
+
+  const { data, error } = await query;
 
   if (error || !data) {
     return [];
@@ -235,10 +365,15 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
     rank: row.rank || 0,
     totalInCategory: row.total_in_category || 0,
     createdAt: row.created_at,
+    broadScore: row.broad_score || 0,
+    categoryScore: row.category_score || 0,
     competitors: row.competitors || [],
     competitorScores: row.competitor_scores || {},
     sourceList: row.source_list || [],
     gaps: row.gaps || [],
     questions: row.questions || [],
+    delta: row.delta || undefined,
+    overallConfidence: row.overall_confidence ?? 0,
+    promptSetFrozen: row.prompt_set_frozen ?? false,
   }));
 }

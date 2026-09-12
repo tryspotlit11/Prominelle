@@ -6,7 +6,8 @@ import {
   getCurrentClaims,
   getCurrentProfile,
 } from "@/lib/auth";
-import { getScan } from "@/lib/store";
+import { getScan, getScanOwnerId } from "@/lib/store";
+import { getWhitelabelForUser } from "@/lib/whitelabel";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -41,12 +42,16 @@ export default async function ReportPage({ params }: Params) {
   const data = await getScan(id);
   if (!data) notFound();
 
+  const ownerId = await getScanOwnerId(id);
+  const whitelabel = ownerId ? await getWhitelabelForUser(ownerId) : null;
+
   return (
     <ReportView
       data={data}
       isAuthenticated={Boolean(claims?.sub)}
       profileName={viewer?.profile?.full_name ?? null}
       email={viewer?.user.email ?? null}
+      whitelabel={whitelabel}
     />
   );
 }

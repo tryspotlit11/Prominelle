@@ -1,12 +1,17 @@
 import Card from "@/components/ui/Card";
 import ChangePasswordForm from "@/components/auth/ChangePasswordForm";
 import DeleteAccountForm from "@/components/auth/DeleteAccountForm";
+import UsageMeter from "@/components/app/UsageMeter";
 import { getCurrentProfile } from "@/lib/auth";
+import { getEntitlements } from "@/lib/entitlements";
 
 export default async function AccountPage() {
   const viewer = await getCurrentProfile();
   const fullName = viewer?.profile?.full_name;
   const email = viewer?.user.email;
+  const entitlements = viewer?.user
+    ? await getEntitlements(viewer.user.id)
+    : null;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -17,6 +22,9 @@ export default async function AccountPage() {
           Manage your profile, password, and account access.
         </p>
       </div>
+
+      {/* Usage */}
+      {entitlements && <UsageMeter entitlements={entitlements} className="mb-2" />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Profile */}

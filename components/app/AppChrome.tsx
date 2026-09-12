@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Wordmark from "@/components/chrome/Wordmark";
+import ClientSwitcher from "@/components/app/ClientSwitcher";
+import type { ClientOption } from "@/components/app/ClientSwitcher";
 import { signOutAction } from "@/app/auth/actions";
 
 /* ── Nav definition ─────────────────────────────────────────────────────── */
@@ -22,10 +24,30 @@ const NAV = [
     ],
   },
   {
-    group: "coming soon",
+    group: "reach",
     items: [
-      { href: "/app/upgrade?feature=tracking", label: "Tracking", locked: true },
-      { href: "/app/upgrade?feature=playbooks", label: "Fix playbooks", locked: true },
+      { href: "/app/audit", label: "Can AI reach you" },
+      { href: "/app/audit/pages", label: "Can AI read you" },
+      { href: "/app/audit/fan-out", label: "What AI asks" },
+    ],
+  },
+  {
+    group: "act",
+    items: [
+      { href: "/app/fix", label: "Your next fix" },
+    ],
+  },
+  {
+    group: "record",
+    items: [
+      { href: "/app/record", label: "What changed after" },
+    ],
+  },
+  {
+    group: "monitor",
+    items: [
+      { href: "/app/schedule", label: "What we watch" },
+      { href: "/app/clients", label: "Your brands" },
     ],
   },
 ];
@@ -102,10 +124,14 @@ function Avatar({ name, email }: { name?: string | null; email: string }) {
 export default function AppChrome({
   email,
   fullName,
+  clients,
+  activeClientId,
   children,
 }: {
   email: string;
   fullName?: string | null;
+  clients?: ClientOption[];
+  activeClientId?: string | null;
   children: ReactNode;
 }) {
   const displayName = fullName?.trim() || null;
@@ -122,6 +148,16 @@ export default function AppChrome({
             <div className="shrink-0 border-b border-hairline px-5 py-5">
               <Wordmark />
             </div>
+
+            {/* Client switcher — above the nav, visible only with 2+ brands */}
+            {clients && clients.length > 1 && (
+              <div className="shrink-0 border-b border-hairline pt-3">
+                <ClientSwitcher
+                  clients={clients}
+                  activeId={activeClientId ?? null}
+                />
+              </div>
+            )}
 
             {/* Nav — fills remaining space, scrollable if overflow */}
             <nav className="flex-1 overflow-y-auto px-3 py-4">

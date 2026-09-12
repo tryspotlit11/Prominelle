@@ -27,6 +27,25 @@ export interface PromptRow {
 }
 
 export function buildDashboardStats(scans: DashboardScanSummary[]): DashboardStats {
+  if (scans.length === 0) {
+    return {
+      avgScore: 0,
+      namedPrompts: 0,
+      totalPrompts: 0,
+      avgSourceCoverage: 0,
+      bestRankLabel: "#0/0",
+      categoryCount: 0,
+      topScore: 0,
+      strongestLabel: "",
+      topReports: [],
+      topDomains: [],
+      topCategory: "",
+      topCategoryCount: 0,
+      topCompetitor: "",
+      topCompetitorLead: 0,
+    };
+  }
+
   const totalScore = scans.reduce((sum, scan) => sum + scan.score, 0);
   const avgScore = Math.round(totalScore / scans.length);
 
@@ -112,6 +131,7 @@ export function buildDashboardStats(scans: DashboardScanSummary[]): DashboardSta
     topScore: Math.max(...scans.map((scan) => scan.score)),
     strongestLabel: scans.reduce((best, scan) =>
       scan.score > best.score ? scan : best,
+      scans[0],
     ).businessName,
     topReports: [...scans].sort((a, b) => b.score - a.score).slice(0, 7),
     topDomains: [...domainCounts.entries()]
