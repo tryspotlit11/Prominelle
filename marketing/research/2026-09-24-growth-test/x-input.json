@@ -1,0 +1,6 @@
+{
+  "searchTerms": ["(\"AI visibility\" OR \"AI search\") (agency OR citations OR traffic) lang:en -filter:retweets since:2026-09-21", "(\"AI agents\" OR \"AI agent\") (marketing OR SEO) lang:en -filter:retweets since:2026-09-21", "(\"AI Overviews\" OR \"AI Mode\") (traffic OR clicks) lang:en -filter:retweets since:2026-09-21", "ReachRadar"],
+  "maxItems": 25,
+  "queryType": "Top",
+  "lang": "en"
+}

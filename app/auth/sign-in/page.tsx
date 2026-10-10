@@ -1,6 +1,7 @@
 import AuthShell from "@/components/auth/AuthShell";
 import SignInForm from "@/components/auth/SignInForm";
 import { getAuthNextParam, redirectIfAuthenticated } from "@/lib/auth";
+import { scanDomainFromNext } from "@/lib/scan-setup";
 
 type Props = {
   searchParams: Promise<{
@@ -12,10 +13,11 @@ type Props = {
 };
 
 export default async function SignInPage({ searchParams }: Props) {
-  await redirectIfAuthenticated("/app");
-
   const params = await searchParams;
   const next = getAuthNextParam(params.next);
+  await redirectIfAuthenticated(next);
+
+  const scanDomain = scanDomainFromNext(next);
 
   const notice = params.reset
     ? "Password updated. Sign in with your new password."
@@ -25,30 +27,12 @@ export default async function SignInPage({ searchParams }: Props) {
 
   return (
     <AuthShell
-      variant="centered"
-      eyebrow="auth / sign in"
-      title="ReachRadar account access"
-      description="Clean sign-in now, protected reports and dashboard access next. The experience should feel simple, fast, and trustworthy."
-      points={[
-        {
-          label: "saved ownership",
-          body: "Any scan you create on this device can attach to your account after sign-in.",
-        },
-        {
-          label: "secure sessions",
-          body: "Cookies are refreshed on the server, not trusted blindly in the browser.",
-        },
-        {
-          label: "premium simplicity",
-          body: "Minimal inputs, clear states, and the same product language as your landing and report screens.",
-        },
-      ]}
+      variant="split"
+      scanDomain={scanDomain}
+      title="Welcome back."
+      subtitle={scanDomain ? "Sign in and your scan starts." : "Your reports are where you left them."}
     >
-      <SignInForm
-        next={next}
-        defaultEmail={params.email ?? ""}
-        notice={notice}
-      />
+      <SignInForm next={next} defaultEmail={params.email ?? ""} notice={notice} />
     </AuthShell>
   );
 }

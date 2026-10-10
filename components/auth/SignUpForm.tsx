@@ -7,11 +7,19 @@ import {
   signUpAction,
 } from "@/app/auth/actions";
 import AuthStatusMessage from "./AuthStatusMessage";
-import GoogleAuthButton from "./GoogleAuthButton";
+import GoogleAuthButton, { AuthDivider } from "./GoogleAuthButton";
 import PasswordField from "./PasswordField";
 import SubmitButton from "./SubmitButton";
+import TextField from "./TextField";
 
-export default function SignUpForm({ next }: { next: string }) {
+export default function SignUpForm({
+  next,
+  scanDomain = null,
+}: {
+  next: string;
+  /** Set when the scan flow sent the visitor here; the scan runs next. */
+  scanDomain?: string | null;
+}) {
   const [state, formAction] = useActionState(
     signUpAction,
     INITIAL_AUTH_ACTION_STATE,
@@ -19,10 +27,9 @@ export default function SignUpForm({ next }: { next: string }) {
 
   return (
     <div>
-      <p className="label-mono text-ink-faint">create account</p>
-      <h2 className="mt-3 text-title-24 text-ink">Create your ReachRadar account</h2>
+      <h1 className="text-title-24 text-ink">Create your account</h1>
       <p className="mt-2 text-body-15 text-ink-secondary">
-        Clean access for saved reports, locked insights, and the dashboard that comes next.
+        {scanDomain ? `Then we scan ${scanDomain}.` : "Takes 10 seconds."}
       </p>
 
       <div className="mt-6">
@@ -32,78 +39,58 @@ export default function SignUpForm({ next }: { next: string }) {
         />
       </div>
 
-      <div className="my-5 rule-fade" />
+      <AuthDivider />
 
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="space-y-5">
         <input type="hidden" name="next" value={next} />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="label-mono mb-2 block text-ink-muted">first name</span>
-            <input
-              id="firstName"
-              name="firstName"
-              type="text"
-              autoComplete="given-name"
-              required
-              maxLength={80}
-              placeholder="First name"
-              className="w-full appearance-none border border-hairline-strong bg-bg px-4 py-3 text-body-15 text-ink shadow-none transition-colors duration-200 placeholder:text-ink-faint hover:border-hairline-loud focus:border-accent focus:outline-none focus:ring-0"
-            />
-          </label>
+        <TextField
+          id="name"
+          name="name"
+          label="Name"
+          type="text"
+          autoComplete="name"
+          required
+          maxLength={80}
+        />
 
-          <label className="block">
-            <span className="label-mono mb-2 block text-ink-muted">last name</span>
-            <input
-              id="lastName"
-              name="lastName"
-              type="text"
-              autoComplete="family-name"
-              required
-              maxLength={80}
-              placeholder="Last name"
-              className="w-full appearance-none border border-hairline-strong bg-bg px-4 py-3 text-body-15 text-ink shadow-none transition-colors duration-200 placeholder:text-ink-faint hover:border-hairline-loud focus:border-accent focus:outline-none focus:ring-0"
-            />
-          </label>
-        </div>
-
-        <label className="block">
-          <span className="label-mono mb-2 block text-ink-muted">email</span>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            placeholder="you@company.com"
-            className="w-full appearance-none border border-hairline-strong bg-bg px-4 py-3 text-body-15 text-ink shadow-none transition-colors duration-200 placeholder:text-ink-faint hover:border-hairline-loud focus:border-accent focus:outline-none focus:ring-0"
-          />
-        </label>
+        <TextField
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          required
+          placeholder="you@company.com"
+          describedBy="sign-up-status"
+        />
 
         <PasswordField
           id="password"
           name="password"
-          label="password"
+          label="Password"
           autoComplete="new-password"
-          placeholder="At least 8 characters"
+          placeholder="Create a password"
+          hint="At least 8 characters."
+          describedBy="sign-up-status"
         />
 
-        <p className="text-body-13 text-ink-muted">
-          We will send a verification link before first access.
-        </p>
+        <AuthStatusMessage state={state} id="sign-up-status" />
 
-        <AuthStatusMessage state={state} />
-
-        <SubmitButton pendingLabel="Creating account..." className="w-full">
+        <SubmitButton pendingLabel="Creating account…" className="w-full">
           Create account
         </SubmitButton>
+
+        <p className="text-center text-body-13 text-ink-muted">
+          We’ll email you a link to confirm. Google skips this.
+        </p>
       </form>
 
-      <p className="mt-5 text-body-13 text-ink-muted">
+      <p className="mt-6 border-t border-white/[0.06] pt-5 text-center text-body-13 text-ink-muted">
         Already have an account?{" "}
         <Link
           href={`/auth/sign-in?next=${encodeURIComponent(next)}`}
-          className="text-ink hover:text-accent"
+          className="rounded-md font-[500] text-ink underline-offset-4 hover:text-accent hover:underline"
         >
           Sign in
         </Link>

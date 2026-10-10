@@ -1,80 +1,142 @@
-import Card from "@/components/ui/Card";
-import {
-  buildDashboardStats,
-  getGapDomains,
-} from "@/lib/app-dashboard";
-import { listDashboardScans } from "@/lib/store";
+import type { Metadata } from "next";
+import Link from "next/link";
+import PageHeader from "@/components/app/PageHeader";
+import BrandHeader from "@/components/app/report/BrandHeader";
+import Card from "@/components/app/report/Card";
+import CitationChanges from "@/components/app/report/CitationChanges";
+import Kpi from "@/components/app/report/Kpi";
+import { CitationRank, ContentTypes, citationRank } from "@/components/app/report/SourceInsights";
+import SourcesTable from "@/components/app/report/SourcesTable";
+import Verdict from "@/components/app/report/Verdict";
+import { BTN_PRIMARY, EmptyState, LINK } from "@/components/app/features/ui";
+import { loadBrandReport } from "@/lib/brand-report";
+import { isGap } from "@/lib/report-metrics";
 
-export default async function SourcesPage() {
-  const scans = await listDashboardScans();
-  const stats = buildDashboardStats(scans);
-  const gaps = getGapDomains(scans);
+export const metadata: Metadata = { title: "Sources" };
+
+/* Visibility · Sources — "Where does AI read, and where am I missing?"
+   What kinds of site AI trusts and who leads each kind, where your own site
+   ranks among them, every site and page (with the filters that are really
+   actions), the gaps best-first, and what moved since the last scan. */
+export default async function SourcesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const report = await loadBrandReport(params);
+
+  if (!report) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Sources" description="The web pages AI answers are built from, and the ones that don't mention your brand yet." />
+        <EmptyState
+          title="No sources yet"
+          action={
+            <Link href="/scan" className={BTN_PRIMARY}>
+              Run your first scan
+            </Link>
+          }
+        >
+          When a scan runs, we record every page the AI answers cited. They show
+          here, typed, so you can see exactly where to get listed.
+        </EmptyState>
+      </div>
+    );
+  }
+
+  const { model } = report;
+  const others = model.domains.filter((d) => d.kind !== "owned" && d.kind !== "competitor");
+  const onYourSide = others.filter((d) => d.mentionsYou).length;
+  const gaps = model.domains.filter(isGap).sort((a, b) => b.gapScore - a.gapScore);
+  const rank = citationRank(model.domains);
+  const top10 = others.slice(0, 10);
+  const top10Missing = top10.filter((d) => !d.mentionsYou).length;
+  const prompts = Object.fromEntries(model.prompts.map((p) => [p.key, p.question]));
+  const tab = params.tab === "gaps" || params.tab === "pages" ? params.tab : "domains";
+  const sideShare = others.length ? onYourSide / others.length : 0;
 
   return (
-    <div className="grid gap-4">
-      <Card variant="plate" className="p-5 sm:p-6">
-        <p className="label-mono text-accent">intelligence / sources</p>
-        <h1 className="mt-3 text-title-32 text-ink">Source and gap intelligence</h1>
-        <p className="mt-3 max-w-3xl text-body-15 text-ink-secondary">
-          Competitor products treat citations and source health as their own
-          layer. This section brings that same structure into ReachRadar using
-          the report evidence we already collect.
-        </p>
-      </Card>
+    <div className="flex flex-col gap-6">
+      <BrandHeader report={report} page="Sources" />
 
-      <div className="grid gap-4 xl:grid-cols-12">
-        <Card variant="plate" className="overflow-hidden xl:col-span-6">
-          <div className="border-b border-hairline px-5 py-4">
-            <p className="label-mono text-ink-faint">citation leaders</p>
-            <h2 className="mt-2 text-title-24 text-ink">Most cited domains</h2>
-          </div>
+      <Verdict
+        tone={sideShare >= 0.6 ? "good" : sideShare >= 0.3 ? "mid" : "bad"}
+        badge={rank.place ? `#${rank.place}` : `${onYourSide}`}
+        badgeSub={rank.place ? `of ${rank.of}` : `of ${others.length}`}
+        headline={
+          <>
+            AI read {model.citations.length} pages on {model.domains.length} sites.{" "}
+            {top10Missing === 0 ? "The top sites all mention you." : `${top10Missing} of the top ${top10.length} don't mention you.`}
+          </>
+        }
+        sub={
+          gaps[0] ? (
+            <>
+              Biggest gap: <span className="text-ink">{gaps[0].domain}</span>, cited {gaps[0].cited} {gaps[0].cited === 1 ? "time" : "times"} across {gaps[0].prompts}{" "}
+              {gaps[0].prompts === 1 ? "prompt" : "prompts"}.{" "}
+              <Link href="/app/sources?tab=gaps" className={LINK}>
+                See every gap
+              </Link>
+            </>
+          ) : (
+            <>No gaps: every cited site already mentions you.</>
+          )
+        }
+      />
 
-          <div className="grid gap-2 px-5 py-4">
-            {stats.topDomains.map((domain) => (
-              <div
-                key={domain.domain}
-                className="flex items-center justify-between border border-hairline px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-body-13 font-[590] text-ink">
-                    {domain.domain}
-                  </p>
-                  <p className="label-mono mt-1 text-ink-faint">active source</p>
-                </div>
-                <p className="numeric text-body-13 text-ink-secondary">
-                  {domain.citationCount}
-                </p>
-              </div>
-            ))}
-          </div>
+      <div className="rr-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi label="Pages cited" hint="Distinct web pages the AI answers in this range were built from." value={model.citations.length} unit={`· ${model.totalCitations} citations`} />
+        <Kpi label="Sites" hint="Distinct websites behind those pages." value={model.domains.length} />
+        <Kpi
+          label="Sites on your side"
+          hint="Cited websites (not counting your own or a rival's) where your brand appears. Being on the sites AI already trusts is the most direct way into its answers."
+          value={onYourSide}
+          unit={`of ${others.length}`}
+        />
+        <Kpi
+          label="Your citation rank"
+          hint="Where your own website ranks among every site AI cited, by how often it was cited."
+          value={rank.place}
+          prefix="#"
+          unit={rank.place ? `of ${rank.of} sites` : "not cited yet"}
+        />
+      </div>
+
+      <div className="rr-stagger grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <Card id="content-types" title="What AI reads" hint="Citations grouped by kind of site, with the most-cited sites of each kind. The kind tells you how to get on it.">
+          <ContentTypes domains={model.domains} total={model.totalCitations} />
         </Card>
-
-        <Card variant="plate" className="overflow-hidden xl:col-span-6">
-          <div className="border-b border-hairline px-5 py-4">
-            <p className="label-mono text-ink-faint">gap map</p>
-            <h2 className="mt-2 text-title-24 text-ink">Domains we are missing</h2>
-          </div>
-
-          <div className="grid gap-2 px-5 py-4">
-            {gaps.map((gap) => (
-              <div
-                key={gap.domain}
-                className="flex items-center justify-between border border-hairline px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-body-13 font-[590] text-ink">
-                    {gap.domain}
-                  </p>
-                  <p className="label-mono mt-1 text-ink-faint">gap pressure</p>
-                </div>
-                <p className="numeric text-body-13 text-ink-secondary">
-                  {gap.citations}
-                </p>
-              </div>
-            ))}
-          </div>
+        <Card id="citation-rank" title="Your citation rank" hint="Your own website among every site AI cited, by citations. The top five are shown above you." bodyClassName="pb-2">
+          <CitationRank domains={model.domains} yourDomain={model.you.domain} />
         </Card>
       </div>
+
+      <SourcesTable
+        domains={model.domains}
+        pages={model.citations}
+        prompts={prompts}
+        initialTab={tab}
+      />
+
+      <Card
+        id="citation-changes"
+        title="What moved"
+        hint="Sites AI leaned on more, less, or not at all compared with the previous scan."
+        description={model.changedSince ? `Since the scan on ${new Date(model.changedSince).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : undefined}
+      >
+        {model.changes ? (
+          <CitationChanges changes={model.changes} limit={10} full />
+        ) : (
+          <p className="px-5 pb-6 pt-1 text-body-13 text-ink-muted sm:px-6">
+            Movement appears after the second scan of this brand. Turn on weekly{" "}
+            <Link href="/app/schedule" className={LINK}>
+              tracking
+            </Link>{" "}
+            to see it every week.
+          </p>
+        )}
+      </Card>
     </div>
   );
 }

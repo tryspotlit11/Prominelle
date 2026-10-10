@@ -5,6 +5,7 @@ import { fetchBotMatrix, type PageFetchSummary } from "./fetch";
 import { parseHtml, type PageStructure } from "./parse";
 import { safeFetch } from "@/lib/net-guard";
 import { BOT_REGISTRY } from "./bots";
+import { blockedAnswerBots } from "./summary";
 import {
   runAccessChecks,
   type AuditCheck,
@@ -219,7 +220,7 @@ export async function executeSiteAudit(
     const { ok, body: html } = await safeFetch(homepageUrl, {
       timeoutMs: 10_000,
       maxBytes: 2_000_000,
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; ReachRadar/1.0)", Accept: "text/html" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)", Accept: "text/html" },
     });
 
     const pageStructure = ok ? parseHtml(html) : parseHtml("");
@@ -251,7 +252,7 @@ export async function executeSiteAudit(
         const { ok: pageOk, body: pageHtml } = await safeFetch(page.url, {
           timeoutMs: 10_000,
           maxBytes: 1_000_000,
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; ReachRadar/1.0)", Accept: "text/html" },
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)", Accept: "text/html" },
         });
 
         const pgStruct = pageOk ? parseHtml(pageHtml) : parseHtml("");
@@ -400,6 +401,65 @@ export async function executeSiteAudit(
 
     throw err;
   }
+}
+
+// ── Site check freshness ───────────────────────────────────────────────
+/* The site check runs on its own: after a scan, and when the Site check
+   page opens with nothing fresh. A result is kept for a week — robots.txt
+   rarely changes, and visiting a site as 16 bots over and over can get us
+   blocked. "Check again" still forces a new run. */
+
+export const SITE_CHECK_MAX_AGE_DAYS = 7;
+/* A run still "running" after this long died with its function. */
+const STUCK_MINUTES = 10;
+
+export function siteCheckState(run: AuditRun | null, now = Date.now()): "fresh" | "running" | "stale" {
+  if (!run) return "stale";
+  if (run.status === "queued" || run.status === "running") {
+    const started = new Date(run.startedAt ?? run.finishedAt ?? 0).getTime();
+    return started && now - started < STUCK_MINUTES * 60_000 ? "running" : "stale";
+  }
+  if (run.status !== "done" || !run.finishedAt) return "stale";
+  return now - new Date(run.finishedAt).getTime() < SITE_CHECK_MAX_AGE_DAYS * 86_400_000 ? "fresh" : "stale";
+}
+
+/* Run the site check for a brand unless a fresh one exists. Never throws:
+   it is called in the background after a scan. */
+export async function refreshSiteCheck(clientId: string, ownerId: string, domain: string): Promise<void> {
+  try {
+    const site = (await getAuditSiteByDomain(ownerId, domain)) ?? (await ensureAuditSite(clientId, ownerId, domain));
+    if (!site) return;
+    if (siteCheckState(await getLatestRun(site.id)) !== "stale") return;
+    const runId = await queueAuditRun(site.id, "scan");
+    if (runId) await executeSiteAudit(site.id, runId);
+  } catch (err) {
+    console.error("[site-check] background run failed:", err instanceof Error ? err.message : err);
+  }
+}
+
+/* For the Overview alert: the AI answer crawlers blocked on a brand's site
+   in its latest finished check, or null when there is no finished check. */
+/* The newest check that finished: what the page shows, even while a new
+   one runs. */
+export async function getLatestFinishedRun(siteId: string): Promise<AuditRun | null> {
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from("audit_runs")
+    .select("*")
+    .eq("site_id", siteId)
+    .eq("status", "done")
+    .order("created_at", { ascending: false })
+    .limit(1);
+  return data?.[0] ? toAuditRun(data[0]) : null;
+}
+
+export async function getSiteBlockers(ownerId: string, domain: string): Promise<{ bots: string[]; checkedAt: string } | null> {
+  const site = await getAuditSiteByDomain(ownerId, domain);
+  if (!site) return null;
+  const run = await getLatestFinishedRun(site.id);
+  if (!run) return null;
+  const { checks } = await getRunChecks(run.id);
+  return { bots: blockedAnswerBots(checks), checkedAt: run.finishedAt ?? "" };
 }
 
 // ── Score calculation ──────────────────────────────────────────────────

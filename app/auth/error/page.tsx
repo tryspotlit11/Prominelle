@@ -12,48 +12,48 @@ export default async function AuthErrorPage({ searchParams }: Props) {
   const isGoogleSetupError = message.toLowerCase().includes("google sign-in is not enabled");
 
   return (
-    <AuthShell
-      variant="centered"
-      eyebrow="auth / error"
-      title="This auth step could not be completed"
-      description="When a link expires or a callback breaks, the product should explain it plainly and point the user to the next correct move."
-      points={[
-        {
-          label: "expired links happen",
-          body: "Verification and reset links can time out, especially after a delay or multiple opens.",
-        },
-        {
-          label: "clear recovery path",
-          body: "The right fix is usually simple: sign in again or request a fresh email.",
-        },
-        {
-          label: "no dead end",
-          body: "Auth errors should still feel like part of the product, not a generic crash page.",
-        },
-      ]}
-    >
+    <AuthShell variant="centered">
       <div>
-        <p className="label-mono text-danger">authentication error</p>
-        <h2 className="mt-3 text-title-24 text-ink">Link could not be used</h2>
-        <p className="mt-2 text-body-15 text-ink-secondary">{message}</p>
+        <span
+          className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-white/[0.06] text-ink"
+          aria-hidden
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1 1" />
+            <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1-1" />
+            <path d="M4 4l16 16" />
+          </svg>
+        </span>
+        <h1 className="mt-5 text-title-24 text-ink">That link didn&apos;t work</h1>
+        <p className="mt-2 text-body-15 text-ink-secondary">
+          Sign-in and reset links expire, and each one works only once. Here&apos;s
+          what we got back:
+        </p>
+        <p
+          role="alert"
+          className="mt-4 rounded-[12px] border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-body-13 text-ink"
+        >
+          {message}
+        </p>
         {isGoogleSetupError ? (
-          <div className="mt-4 border border-hairline bg-surface-alt px-4 py-3 text-body-13 text-ink-secondary">
-            ReachRadar email/password access still works. To use Google, enable the Google provider and redirect URLs in your Supabase project settings.
-          </div>
+          <p className="mt-3 text-body-13 text-ink-muted">
+            Email and password sign-in still works. To use Google, enable the
+            Google provider and redirect URLs in your Supabase project settings.
+          </p>
         ) : null}
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-7 grid gap-3 sm:grid-cols-2">
           <a
             href="/auth/sign-in"
-            className="btn-primary rounded-field px-4 py-3 text-body-15 font-[590]"
+            className="btn-primary inline-flex min-h-11 items-center justify-center rounded-[12px] px-5 py-3 text-body-15 font-[500]"
           >
             Go to sign in
           </a>
           <a
             href={isGoogleSetupError ? "/auth/sign-up" : "/auth/forgot-password"}
-            className="btn-ghost rounded-field px-4 py-3 text-body-15 font-[510]"
+            className="btn-ghost inline-flex min-h-11 items-center justify-center rounded-[12px] px-5 py-3 text-body-15 font-[500]"
           >
-            {isGoogleSetupError ? "Use email signup" : "Reset password"}
+            {isGoogleSetupError ? "Sign up with email" : "Reset password"}
           </a>
         </div>
       </div>

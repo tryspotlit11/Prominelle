@@ -1,0 +1,14 @@
+{
+  "searchQueries": [
+    "\"AI visibility\"",
+    "\"AI search\"",
+    "\"generative engine optimization\"",
+    "\"AI agents\" marketing"
+  ],
+  "maxPosts": 15,
+  "postedLimit": "24h",
+  "sortBy": "date",
+  "profileScraperMode": "short",
+  "scrapeComments": false,
+  "scrapeReactions": false
+}

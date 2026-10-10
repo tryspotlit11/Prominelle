@@ -10,7 +10,7 @@ export default function GoogleAuthButton({
   return (
     <a
       href={href}
-      className="btn-ghost flex w-full items-center justify-center gap-3 rounded-field px-4 py-3 text-body-15 font-[510]"
+      className="btn-ghost flex min-h-11 w-full items-center justify-center gap-3 rounded-[12px] px-4 py-3 text-body-15 font-[500]"
     >
       <svg
         aria-hidden="true"
@@ -38,5 +38,16 @@ export default function GoogleAuthButton({
       </svg>
       <span>{label}</span>
     </a>
+  );
+}
+
+/* "or continue with email" rule between the Google button and the form. */
+export function AuthDivider({ label = "or use your email" }: { label?: string }) {
+  return (
+    <div className="my-6 flex items-center gap-3 text-body-13 text-ink-muted" role="separator" aria-label={label}>
+      <span className="h-px flex-1 bg-white/[0.08]" aria-hidden />
+      <span aria-hidden>{label}</span>
+      <span className="h-px flex-1 bg-white/[0.08]" aria-hidden />
+    </div>
   );
 }

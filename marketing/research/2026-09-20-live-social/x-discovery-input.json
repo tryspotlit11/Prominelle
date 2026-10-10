@@ -1,0 +1,11 @@
+{
+  "searchTerms": [
+    "(\"AI visibility\" OR \"AI search\" OR \"AI SEO\") lang:en -filter:retweets since_time:1789617600",
+    "(\"GEO\" OR \"AEO\") (SEO OR marketing OR citations) lang:en -filter:retweets since_time:1789617600",
+    "(ChatGPT OR Perplexity OR \"AI Mode\") (citations OR traffic OR brands) lang:en -filter:retweets since_time:1789617600",
+    "(\"AI agents\" OR \"vibe coding\" OR \"Claude Code\") (marketing OR websites OR business) lang:en -filter:retweets since_time:1789617600"
+  ],
+  "maxItems": 30,
+  "queryType": "Top",
+  "lang": "en"
+}

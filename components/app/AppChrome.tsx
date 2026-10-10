@@ -1,225 +1,267 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Link from "next/link";
-import type { ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import Wordmark from "@/components/chrome/Wordmark";
-import ClientSwitcher from "@/components/app/ClientSwitcher";
+import Favicon from "@/components/home/Favicon";
 import type { ClientOption } from "@/components/app/ClientSwitcher";
-import { signOutAction } from "@/app/auth/actions";
+import Sidebar from "@/components/app/shell/Sidebar";
+import { Icon } from "@/components/app/shell/icons";
+import { focusRing } from "@/components/app/shell/styles";
 
-/* ── Nav definition ─────────────────────────────────────────────────────── */
+/* The signed-in shell.
 
-const NAV = [
-  {
-    group: "overview",
-    items: [{ href: "/app", label: "Dashboard", exact: true }],
-  },
-  {
-    group: "intelligence",
-    items: [
-      { href: "/app/reports", label: "Your visibility" },
-      { href: "/app/prompts", label: "What AI says" },
-      { href: "/app/sources", label: "Where AI cites" },
-    ],
-  },
-  {
-    group: "reach",
-    items: [
-      { href: "/app/audit", label: "Can AI reach you" },
-      { href: "/app/audit/pages", label: "Can AI read you" },
-      { href: "/app/audit/fan-out", label: "What AI asks" },
-    ],
-  },
-  {
-    group: "act",
-    items: [
-      { href: "/app/fix", label: "Your next fix" },
-    ],
-  },
-  {
-    group: "record",
-    items: [
-      { href: "/app/record", label: "What changed after" },
-    ],
-  },
-  {
-    group: "monitor",
-    items: [
-      { href: "/app/schedule", label: "What we watch" },
-      { href: "/app/clients", label: "Your brands" },
-    ],
-  },
-];
+   Desktop (lg+): a 264px sidebar that folds to a 72px icon rail (button
+   or Ctrl/⌘+B, remembered in the rr_sidebar cookie).
+   Below lg: a slim top bar with a menu button; the same sidebar opens as a
+   modal drawer (focus moves in, Tab is trapped, Escape closes, focus goes
+   back to the button, the page behind is inert and does not scroll).
 
-/* ── Sub-components ─────────────────────────────────────────────────────── */
+   Nothing here animates: the drawer appears and disappears instantly. */
 
-function LockIcon() {
-  return (
-    <svg
-      width="9"
-      height="9"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="shrink-0"
-      aria-hidden
-    >
-      <rect x="4" y="11" width="16" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </svg>
-  );
-}
-
-function NavLink({
-  href,
-  label,
-  exact = false,
-  locked = false,
-}: {
-  href: string;
-  label: string;
-  exact?: boolean;
-  locked?: boolean;
-}) {
-  const pathname = usePathname();
-  const active = exact ? pathname === href : pathname.startsWith(href);
-
-  return (
-    <Link
-      href={href}
-      className={[
-        "flex items-center gap-2 rounded-sm px-3 py-2 text-body-13 transition-colors duration-150",
-        locked
-          ? "text-ink-faint hover:bg-surface-raised hover:text-ink-muted"
-          : active
-            ? "bg-accent/10 font-[510] text-accent"
-            : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
-      ].join(" ")}
-    >
-      {locked && <LockIcon />}
-      {label}
-      {locked && (
-        <span className="label-mono ml-auto text-ink-faint/60">soon</span>
-      )}
-    </Link>
-  );
-}
-
-/* First letter of name; fallback to email initial */
-function Avatar({ name, email }: { name?: string | null; email: string }) {
-  const letter = (name?.trim() || email).charAt(0).toUpperCase();
-  return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-[650] uppercase tracking-wide text-white">
-      {letter}
-    </span>
-  );
-}
-
-/* ── Main component ─────────────────────────────────────────────────────── */
+type RestoreFocus = "button" | "main";
 
 export default function AppChrome({
   email,
   fullName,
   clients,
   activeClientId,
+  initialCollapsed = false,
+  activePath,
   children,
 }: {
   email: string;
   fullName?: string | null;
   clients?: ClientOption[];
   activeClientId?: string | null;
+  /** Desktop sidebar folded to an icon rail (rr_sidebar cookie, read on the server so there is no flash). */
+  initialCollapsed?: boolean;
+  /** Light the nav as if on this path (the homepage sample at /demo shows Overview). */
+  activePath?: string;
   children: ReactNode;
 }) {
-  const displayName = fullName?.trim() || null;
+  const pathname = usePathname();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+
+  const toggleSidebar = useCallback(() => {
+    setCollapsed((c) => {
+      const next = !c;
+      document.cookie = `rr_sidebar=${next ? "collapsed" : "open"};path=/;max-age=31536000;samesite=lax`;
+      return next;
+    });
+  }, []);
+
+  /* Ctrl/⌘ + B folds the sidebar, as in most work tools. */
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "b" || e.shiftKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      e.preventDefault();
+      toggleSidebar();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleSidebar]);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const lastPath = useRef(pathname);
+  const drawerId = useId();
+
+  const brandList = clients ?? [];
+  const activeBrand = brandList.find((c) => c.id === activeClientId) ?? null;
+
+  const restoreRef = useRef<RestoreFocus | null>(null);
+
+  const closeDrawer = useCallback((restore: RestoreFocus = "button") => {
+    restoreRef.current = restore;
+    setDrawerOpen(false);
+  }, []);
+
+  /* The page wrapper is inert while the drawer is open, so focus can only
+     move back once the closed state has been committed to the DOM. */
+  useEffect(() => {
+    if (drawerOpen || !restoreRef.current) return;
+    const target = restoreRef.current;
+    restoreRef.current = null;
+    if (target === "button") menuButtonRef.current?.focus();
+    else mainRef.current?.focus({ preventScroll: true });
+  }, [drawerOpen]);
+
+  /* While open: focus the close button, lock page scroll, and close if the
+     viewport grows to the desktop layout. */
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (wide.matches) setDrawerOpen(false);
+    };
+    wide.addEventListener("change", onChange);
+
+    return () => {
+      root.style.overflow = previousOverflow;
+      wide.removeEventListener("change", onChange);
+    };
+  }, [drawerOpen]);
+
+  /* Any route change (back/forward included) closes the drawer and puts
+     focus on the new page. */
+  const openRef = useRef(drawerOpen);
+  useEffect(() => {
+    openRef.current = drawerOpen;
+  }, [drawerOpen]);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (openRef.current) closeDrawer("main");
+  }, [pathname, closeDrawer]);
+
+  const onDrawerKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeDrawer("button");
+      return;
+    }
+    if (e.key !== "Tab" || !drawerRef.current) return;
+
+    const focusable = Array.from(
+      drawerRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]',
+      ),
+    ).filter((el) => el.tabIndex >= 0);
+    if (focusable.length === 0) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const activeEl = document.activeElement;
+
+    if (e.shiftKey && (activeEl === first || !drawerRef.current.contains(activeEl))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (activeEl === last || !drawerRef.current.contains(activeEl))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  const sidebarProps = {
+    email,
+    fullName,
+    clients: brandList,
+    activeClientId: activeClientId ?? null,
+    activePath,
+  };
 
   return (
     <div className="min-h-screen bg-bg">
-      <div className="grid min-h-screen lg:grid-cols-[248px_minmax(0,1fr)]">
+      <div inert={drawerOpen}>
+        <a
+          href="#main"
+          className={`sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:min-h-10 focus:items-center focus:rounded-[10px] focus:bg-surface-raised focus:px-4 focus:text-body-13 focus:font-[550] focus:text-ink ${focusRing}`}
+        >
+          Skip to content
+        </a>
 
-        {/* ── Sidebar ──────────────────────────────────────────────────── */}
-        <aside className="hidden border-r border-hairline lg:flex lg:flex-col">
-          <div className="sticky top-0 flex h-screen flex-col">
+        {/* ── Mobile top bar ─────────────────────────────────────────── */}
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-white/[0.06] bg-bg px-2 sm:px-4 lg:hidden">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={drawerOpen}
+            aria-controls={drawerOpen ? drawerId : undefined}
+            onClick={() => setDrawerOpen(true)}
+            className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-secondary transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink ${focusRing}`}
+          >
+            <Icon name="menu" size={20} />
+          </button>
+          <Wordmark className={`min-h-10 rounded-md ${focusRing}`} />
+          {activeBrand && (
+            <p className="ml-auto flex min-w-0 items-center gap-2 pl-2 pr-1 text-body-13 text-ink-secondary">
+              <Favicon domain={activeBrand.domain} size={16} />
+              <span className="sr-only">Brand: </span>
+              <span className="truncate">
+                {activeBrand.displayName || activeBrand.brandName || activeBrand.domain}
+              </span>
+            </p>
+          )}
+        </header>
 
-            {/* Logo */}
-            <div className="shrink-0 border-b border-hairline px-5 py-5">
-              <Wordmark />
+        <div
+          className={`lg:grid lg:transition-[grid-template-columns] lg:duration-200 lg:ease-out ${
+            collapsed ? "lg:grid-cols-[72px_minmax(0,1fr)]" : "lg:grid-cols-[264px_minmax(0,1fr)]"
+          }`}
+        >
+          {/* ── Desktop sidebar ──────────────────────────────────────── */}
+          <header className="hidden min-w-0 border-r border-white/[0.06] lg:block">
+            <div className="sticky top-0 h-screen">
+              <Sidebar {...sidebarProps} compact={collapsed} onToggle={toggleSidebar} />
             </div>
+          </header>
 
-            {/* Client switcher — above the nav, visible only with 2+ brands */}
-            {clients && clients.length > 1 && (
-              <div className="shrink-0 border-b border-hairline pt-3">
-                <ClientSwitcher
-                  clients={clients}
-                  activeId={activeClientId ?? null}
-                />
-              </div>
-            )}
-
-            {/* Nav — fills remaining space, scrollable if overflow */}
-            <nav className="flex-1 overflow-y-auto px-3 py-4">
-              <div className="flex flex-col gap-5">
-                {NAV.map((section) => (
-                  <div key={section.group}>
-                    <p className="label-mono mb-1 px-3 text-ink-faint">
-                      {section.group}
-                    </p>
-                    <div className="flex flex-col gap-0.5">
-                      {section.items.map((item) => (
-                        <NavLink key={item.href} {...item} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </nav>
-
-            {/* Bottom: settings + user — always pinned */}
-            <div className="shrink-0 border-t border-hairline">
-              {/* Settings row */}
-              <div className="px-3 pt-2 pb-1">
-                <NavLink href="/app/account" label="Settings" />
-              </div>
-
-              {/* User row */}
-              <div className="flex items-center gap-2.5 px-4 py-3">
-                <Avatar name={displayName} email={email} />
-
-                <div className="min-w-0 flex-1">
-                  {displayName && (
-                    <p className="truncate text-body-13 font-[510] text-ink leading-tight">
-                      {displayName}
-                    </p>
-                  )}
-                  <p className="truncate text-body-13 text-ink-muted leading-tight">
-                    {email}
-                  </p>
-                </div>
-
-                <form action={signOutAction} className="shrink-0">
-                  <button
-                    type="submit"
-                    className="label-mono cursor-pointer text-ink-faint transition-colors hover:text-ink"
-                    title="Sign out"
-                  >
-                    sign out
-                  </button>
-                </form>
-              </div>
-            </div>
-
-          </div>
-        </aside>
-
-        {/* ── Main content ─────────────────────────────────────────────── */}
-        <main className="min-w-0 px-4 py-6 sm:px-5 lg:px-8 lg:py-8">
-          {children}
-        </main>
-
+          {/* ── Page ─────────────────────────────────────────────────── */}
+          <main
+            id="main"
+            ref={mainRef}
+            tabIndex={-1}
+            className="min-w-0 px-4 pb-16 pt-6 outline-none focus:shadow-none! sm:px-6 lg:px-10 lg:pt-10"
+          >
+            <div className="mx-auto w-full max-w-[1180px]">{children}</div>
+          </main>
+        </div>
       </div>
+
+      {/* ── Mobile drawer ────────────────────────────────────────────── */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/70"
+            onClick={() => closeDrawer("button")}
+          />
+          <div
+            ref={drawerRef}
+            id={drawerId}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            onKeyDown={onDrawerKeyDown}
+            className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col border-r border-white/[0.08] bg-bg"
+          >
+            <Sidebar
+              {...sidebarProps}
+              onNavigate={() => closeDrawer("main")}
+              closeButton={
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={() => closeDrawer("button")}
+                  className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-secondary transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink ${focusRing}`}
+                >
+                  <Icon name="close" size={20} />
+                </button>
+              }
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

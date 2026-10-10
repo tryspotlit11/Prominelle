@@ -1,6 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useId, useState } from "react";
+import { ChevronDownIcon } from "@/components/app/features/icons";
+import {
+  BTN_PRIMARY,
+  BTN_QUIET,
+  Change,
+  EmptyState,
+  Group,
+  PANEL,
+  Tag,
+  ToneIcon,
+  formatDate,
+} from "@/components/app/features/ui";
 import type { Recommendation } from "@/lib/recommendations";
 import type { ScanData } from "@/lib/store";
 import type { RepeatStats } from "@/lib/variants";
@@ -11,15 +24,18 @@ interface OutcomeEntry {
   afterScan: (ScanData & { id: string }) | null;
 }
 
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
+const TYPE_LABELS: Record<string, string> = {
+  "json-ld": "Structured data",
+  "robots-txt": "Crawler access",
+  "llms-txt": "AI discovery file",
+  "outreach-pitch": "Outreach",
+  "community-post": "Community post",
+};
 
+/* ── Run-to-run spread ─────────────────────────────────────────────────
+   AI answers vary between runs of the same question. This compares the
+   spread we measured before and after, so a small move isn't mistaken for
+   a result. The comparison logic is unchanged; only the display is new. */
 function NoiseBand({
   beforeStats,
   afterStats,
@@ -30,8 +46,8 @@ function NoiseBand({
   if (!beforeStats || !afterStats) {
     return (
       <p className="text-body-13 text-ink-muted">
-        Not enough data to show the noise band — repeat stats not available for
-        one or both scans.
+        Not enough data to compare the spread. One or both scans didn&apos;t
+        repeat its questions.
       </p>
     );
   }
@@ -72,218 +88,217 @@ function NoiseBand({
   if (entries.length === 0) {
     return (
       <p className="text-body-13 text-ink-muted">
-        No matching questions between both scans to compare variance.
+        The two scans don&apos;t share any questions, so there&apos;s nothing to
+        compare.
       </p>
     );
   }
 
   return (
-    <div className="grid gap-2">
+    <ul className="flex flex-col gap-2">
       {entries.slice(0, 5).map((e) => (
-        <div
-          key={e.key}
-          className="rounded-sm border border-hairline px-3 py-2"
-        >
-          <p className="text-body-13 text-ink-secondary line-clamp-1">
-            {e.key}
+        <li key={e.key} className="rounded-[12px] border border-white/[0.07] px-4 py-3">
+          <p className="line-clamp-2 text-body-13 text-ink">{e.key}</p>
+          <p className="numeric mt-1 text-body-13 text-ink-muted">
+            Named in {e.before.mentionRate}% of runs → {e.after.mentionRate}% ·{" "}
+            {e.before.runCount} → {e.after.runCount} runs
           </p>
-          <div className="mt-1 flex flex-wrap gap-3">
-            <span className="text-[11px] text-ink-faint">
-              mention rate: {e.before.mentionRate}% →{" "}
-              {e.after.mentionRate}%
-            </span>
-            <span className="text-[11px] text-ink-faint">
-              runs: {e.before.runCount}× → {e.after.runCount}×
-            </span>
-          </div>
           <p
-            className={`mt-1 text-body-13 font-[510] ${e.withinVariation ? "text-ink-muted" : "text-accent"}`}
+            className={`mt-1.5 flex items-center gap-1.5 text-body-13 font-[500] ${
+              e.withinVariation ? "text-ink-secondary" : "text-accent"
+            }`}
           >
+            <ToneIcon tone={e.withinVariation ? "neutral" : "good"} size={12} />
             {e.withinVariation
               ? "Within the variation we measured"
               : "Outside the variation we measured on this question"}
           </p>
-        </div>
+        </li>
       ))}
+    </ul>
+  );
+}
+
+/* ── One side of the before/after ──────────────────────────────────────── */
+
+function Side({
+  label,
+  date,
+  score,
+  rank,
+  runs,
+}: {
+  label: string;
+  date: string | undefined;
+  score: number | null;
+  rank: number | null;
+  runs: number | null;
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="text-body-13 text-ink-muted">
+        {label} <span className="text-ink-muted">· {formatDate(date)}</span>
+      </p>
+      <p className="mt-1 flex items-baseline gap-1.5">
+        <span className="numeric text-title-24 text-ink">{score ?? "—"}</span>
+        {score != null && <span className="text-body-13 text-ink-muted">/ 100</span>}
+      </p>
+      <p className="mt-0.5 text-body-13 text-ink-muted">
+        {rank != null ? `Rank #${rank}` : "Rank not recorded"}
+        {runs != null && ` · ${runs} ${runs === 1 ? "run" : "runs"} per question`}
+      </p>
     </div>
   );
 }
 
-function OutcomeCard({ entry }: { entry: OutcomeEntry }) {
-  const [expanded, setExpanded] = useState(true);
+/* ── One finished fix ──────────────────────────────────────────────────── */
+
+function OutcomeCard({
+  entry,
+  defaultOpen,
+}: {
+  entry: OutcomeEntry;
+  defaultOpen: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultOpen);
+  const panelId = useId();
+  const titleId = useId();
   const { recommendation: rec, beforeScan, afterScan } = entry;
 
   const scoreDelta =
     rec.scoreAfter != null && rec.scoreBefore != null
       ? rec.scoreAfter - rec.scoreBefore
       : null;
-  const rankDelta =
-    rec.rankAfter != null && rec.rankBefore != null
-      ? rec.rankBefore - rec.rankAfter
-      : null;
+
+  const runsBefore = beforeScan?.repeatStats
+    ? (Object.values(beforeScan.repeatStats)[0]?.runCount ?? 0)
+    : null;
+  const runsAfter = afterScan?.repeatStats
+    ? (Object.values(afterScan.repeatStats)[0]?.runCount ?? 0)
+    : null;
+
+  const summary = afterScan?.delta?.summary;
+  const moves = summary
+    ? (
+        [
+          ["new", summary.new, "new"],
+          ["increased", summary.increased, "cited more"],
+          ["decreased", summary.decreased, "cited less"],
+          ["lost", summary.lost, "lost"],
+          ["stable", summary.stable, "unchanged"],
+        ] as const
+      ).filter(([, n]) => n > 0)
+    : [];
 
   return (
-    <div className="rounded-card border border-hairline">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left"
-      >
-        <div className="min-w-0 flex-1">
-          <p className="text-body-15 font-[590] text-ink">{rec.action}</p>
-          <p className="mt-0.5 text-body-13 text-ink-muted">
-            Completed {formatDate(rec.completedAt)}
-          </p>
+    <li>
+      <article aria-labelledby={titleId} className={PANEL}>
+        <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+          <div className="min-w-0">
+            <h3 id={titleId} className="text-body-17 font-[550] text-ink">
+              {rec.action}
+            </h3>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-body-13 text-ink-muted">
+              <span>Done {formatDate(rec.completedAt)}</span>
+              {rec.artefactType && <Tag>{TYPE_LABELS[rec.artefactType] || rec.artefactType}</Tag>}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+            <p className="flex items-baseline gap-2 text-body-13 text-ink-muted">
+              <span className="numeric">
+                Score {rec.scoreBefore ?? "—"} → {rec.scoreAfter ?? "—"}
+              </span>
+              {scoreDelta !== null && <Change value={scoreDelta} />}
+            </p>
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              onClick={() => setExpanded((v) => !v)}
+              className={BTN_QUIET}
+            >
+              <ChevronDownIcon size={14} className={expanded ? "rotate-180" : ""} />
+              {expanded ? "Hide details" : "Details"}
+              <span className="sr-only"> for {rec.action}</span>
+            </button>
+          </div>
         </div>
-        {scoreDelta !== null && (
-          <span
-            className={`label-mono mx-3 ${scoreDelta > 0 ? "text-emerald-500" : scoreDelta < 0 ? "text-red-400" : "text-ink-faint"}`}
-          >
-            {scoreDelta > 0 ? "+" : ""}
-            {scoreDelta}
-          </span>
-        )}
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className={`shrink-0 text-ink-faint transition-transform ${expanded ? "rotate-180" : ""}`}
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
 
-      {expanded && (
-        <div className="border-t border-hairline px-5 py-4">
-          <div className="grid gap-4">
-            {/* Block 1: The fix */}
-            <div className="rounded-sm border border-hairline p-3">
-              <p className="label-mono mb-1.5 text-ink-faint">the fix</p>
-              <p className="text-body-13 text-ink">{rec.action}</p>
-              {rec.artefactType && (
-                <span className="label-mono mt-1 inline-block rounded-sm bg-accent-soft px-2 py-0.5 text-accent">
-                  {rec.artefactType}
-                </span>
-              )}
-            </div>
-
-            {/* Block 2: Before / After */}
-            <div className="rounded-sm border border-hairline p-3">
-              <p className="label-mono mb-2 text-ink-faint">before / after</p>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="label-mono text-ink-faint">
-                    before ({formatDate(beforeScan?.createdAt)})
-                  </p>
-                  <p className="mt-1 text-title-24 text-ink">
-                    {rec.scoreBefore ?? "—"}
-                  </p>
-                  {rec.rankBefore != null && (
-                    <p className="text-body-13 text-ink-muted">
-                      Rank #{rec.rankBefore}
-                    </p>
-                  )}
-                  {beforeScan?.repeatStats && (
-                    <p className="mt-0.5 text-[11px] text-ink-faint">
-                      {Object.values(beforeScan.repeatStats)[0]?.runCount ?? 0}{" "}
-                      runs per question
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <p className="label-mono text-ink-faint">
-                    after ({formatDate(afterScan?.createdAt)})
-                  </p>
-                  <p className="mt-1 text-title-24 text-ink">
-                    {rec.scoreAfter ?? "—"}
-                  </p>
-                  {rec.rankAfter != null && (
-                    <p className="text-body-13 text-ink-muted">
-                      Rank #{rec.rankAfter}
-                    </p>
-                  )}
-                  {afterScan?.repeatStats && (
-                    <p className="mt-0.5 text-[11px] text-ink-faint">
-                      {Object.values(afterScan.repeatStats)[0]?.runCount ?? 0}{" "}
-                      runs per question
-                    </p>
-                  )}
-                </div>
+        <div id={panelId} hidden={!expanded} className="border-t border-white/[0.06] px-5 py-5 sm:px-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div>
+              <h4 className="text-body-13 font-[550] text-ink">Before and after</h4>
+              <div className="mt-3 grid grid-cols-2 gap-4 rounded-[12px] border border-white/[0.07] px-4 py-4">
+                <Side
+                  label="Before"
+                  date={beforeScan?.createdAt}
+                  score={rec.scoreBefore}
+                  rank={rec.rankBefore}
+                  runs={runsBefore}
+                />
+                <Side
+                  label="After"
+                  date={afterScan?.createdAt}
+                  score={rec.scoreAfter}
+                  rank={rec.rankAfter}
+                  runs={runsAfter}
+                />
               </div>
-              {scoreDelta !== null && scoreDelta === 0 && rec.scoreBefore === 0 && (
-                <p className="mt-2 text-body-13 text-ink-faint">
-                  Score is 0 — no delta to render.
+              {scoreDelta === 0 && rec.scoreBefore === 0 && (
+                <p className="mt-2 text-body-13 text-ink-muted">
+                  The score was 0 in both scans, so there&apos;s no change to show.
                 </p>
               )}
-            </div>
 
-            {/* Block 3: Noise band */}
-            <div className="rounded-sm border border-hairline p-3">
-              <p className="label-mono mb-1.5 text-ink-faint">
-                run-to-run spread
-              </p>
-              <NoiseBand
-                beforeStats={beforeScan?.repeatStats}
-                afterStats={afterScan?.repeatStats}
-              />
-            </div>
-
-            {/* Block 4: Also changed */}
-            <div className="rounded-sm border border-hairline p-3">
-              <p className="label-mono mb-1.5 text-ink-faint">
-                also changed in the window
-              </p>
+              <h4 className="mt-6 text-body-13 font-[550] text-ink">
+                What else changed between these scans
+              </h4>
               {afterScan?.delta ? (
-                <div className="grid gap-1">
-                  <div className="flex flex-wrap gap-2 text-[11px]">
-                    {afterScan.delta.summary.new > 0 && (
-                      <span className="rounded-sm bg-emerald-500/10 px-2 py-0.5 text-emerald-500">
-                        {afterScan.delta.summary.new} new
-                      </span>
-                    )}
-                    {afterScan.delta.summary.increased > 0 && (
-                      <span className="rounded-sm bg-accent-soft px-2 py-0.5 text-accent">
-                        {afterScan.delta.summary.increased} increased
-                      </span>
-                    )}
-                    {afterScan.delta.summary.decreased > 0 && (
-                      <span className="rounded-sm bg-amber-500/10 px-2 py-0.5 text-amber-500">
-                        {afterScan.delta.summary.decreased} decreased
-                      </span>
-                    )}
-                    {afterScan.delta.summary.lost > 0 && (
-                      <span className="rounded-sm bg-red-400/10 px-2 py-0.5 text-red-400">
-                        {afterScan.delta.summary.lost} lost
-                      </span>
-                    )}
-                    {afterScan.delta.summary.stable > 0 && (
-                      <span className="rounded-sm bg-surface-alt px-2 py-0.5 text-ink-faint">
-                        {afterScan.delta.summary.stable} stable
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-body-13 text-ink-faint">
-                    Questions: frozen — identical set both scans
-                  </p>
+                <div className="mt-3">
+                  {moves.length > 0 ? (
+                    <ul className="flex flex-wrap gap-1.5">
+                      {moves.map(([key, n, label]) => (
+                        <li key={key}>
+                          <Tag>
+                            {n} {n === 1 ? "source" : "sources"} {label}
+                          </Tag>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-body-13 text-ink-muted">No source changes recorded.</p>
+                  )}
+                  {afterScan.promptSetFrozen && (
+                    <p className="mt-2 text-body-13 text-ink-muted">
+                      Both scans used the same buying questions.
+                    </p>
+                  )}
                 </div>
               ) : (
-                <p className="text-body-13 text-ink-muted">
-                  No delta data available — rescan with the same question set to
+                <p className="mt-2 text-body-13 text-ink-muted">
+                  No comparison yet. Re-scan the brand with the same questions to
                   see what changed.
                 </p>
               )}
             </div>
-          </div>
 
-          {/* Honesty footer */}
-          <p className="mt-4 text-[11px] leading-relaxed text-ink-faint">
-            We record what changed. We don&apos;t claim what caused it.
-          </p>
+            <div>
+              <h4 className="text-body-13 font-[550] text-ink">Run-to-run spread</h4>
+              <p className="mt-1 text-body-13 text-ink-muted">
+                AI answers vary between runs. Changes inside this spread may be
+                normal variation.
+              </p>
+              <div className="mt-3">
+                <NoiseBand
+                  beforeStats={beforeScan?.repeatStats}
+                  afterStats={afterScan?.repeatStats}
+                />
+              </div>
+            </div>
+          </div>
         </div>
-      )}
-    </div>
+      </article>
+    </li>
   );
 }
 
@@ -294,25 +309,31 @@ export default function OutcomeRecord({
 }) {
   if (entries.length === 0) {
     return (
-      <div className="flex items-center justify-center rounded-card border border-dashed border-hairline-strong px-5 py-16 text-center">
-        <div>
-          <p className="text-body-15 font-[510] text-ink-muted">
-            No completed fixes yet
-          </p>
-          <p className="mt-1 max-w-[42ch] text-body-13 text-ink-faint">
-            When you mark a fix as done, we freeze the measurement window and
-            record what changes in your next scan.
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        title="No results yet"
+        action={
+          <Link href="/app/fix" className={BTN_PRIMARY}>
+            Go to Fixes
+          </Link>
+        }
+      >
+        When you mark a fix done, we save its before-and-after scores here, so
+        you can see what changed.
+      </EmptyState>
     );
   }
 
   return (
-    <div className="grid gap-3">
-      {entries.map((entry) => (
-        <OutcomeCard key={entry.recommendation.id} entry={entry} />
-      ))}
-    </div>
+    <Group
+      id="outcomes"
+      title="Finished fixes"
+      description="Newest first. We record what changed; we don't claim what caused it."
+    >
+      <ul className="flex flex-col gap-3">
+        {entries.map((entry, i) => (
+          <OutcomeCard key={entry.recommendation.id} entry={entry} defaultOpen={i === 0} />
+        ))}
+      </ul>
+    </Group>
   );
 }

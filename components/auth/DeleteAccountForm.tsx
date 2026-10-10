@@ -7,6 +7,7 @@ import {
 } from "@/app/auth/actions";
 import AuthStatusMessage from "./AuthStatusMessage";
 import SubmitButton from "./SubmitButton";
+import TextField from "./TextField";
 
 export default function DeleteAccountForm() {
   const [state, formAction] = useActionState(
@@ -16,25 +17,23 @@ export default function DeleteAccountForm() {
 
   return (
     <form action={formAction} className="space-y-4">
-      <label className="block">
-        <span className="label-mono mb-2 block text-ink-muted">
-          type DELETE to confirm
-        </span>
-        <input
-          id="confirmation"
-          name="confirmation"
-          type="text"
-          required
-          placeholder="DELETE"
-          className="w-full appearance-none border border-hairline-strong bg-bg px-4 py-3 text-body-15 text-ink shadow-none transition-colors duration-200 placeholder:text-ink-faint hover:border-hairline-loud focus:border-danger focus:outline-none focus:ring-0"
-        />
-      </label>
+      <TextField
+        id="confirmation"
+        name="confirmation"
+        label="Type DELETE to confirm"
+        type="text"
+        required
+        autoComplete="off"
+        placeholder="DELETE"
+        describedBy="delete-account-status"
+      />
 
-      <AuthStatusMessage state={state} />
+      <AuthStatusMessage state={state} id="delete-account-status" />
 
       <SubmitButton
-        pendingLabel="Deleting..."
-        className="w-full bg-danger text-black hover:bg-[#f29a88] sm:w-auto"
+        pendingLabel="Deleting…"
+        variant="danger"
+        className="w-full sm:w-auto"
       >
         Delete account
       </SubmitButton>

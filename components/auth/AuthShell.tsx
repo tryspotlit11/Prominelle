@@ -1,101 +1,122 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import Wordmark from "@/components/chrome/Wordmark";
-import Card from "@/components/ui/Card";
+import FlowShell, { StepBar } from "@/components/scan/FlowShell";
+import RadarScope from "@/components/auth/RadarScope";
+import ScanRecapLine from "@/components/auth/ScanRecapLine";
+import ScanStage from "@/components/scan/ScanStage";
 
+/* Auth pages share one calm frame. `split` (sign-in / sign-up) is built
+   from four things only: a short title, the radar scope, the form, and
+   three plain facts. Everything else was cut on purpose — the page has one
+   job, and a wall of reassurance reads as the opposite of confident.
+
+   `scanDomain` = the visitor came from the scan flow's Continue button, so
+   this is that flow's Account step: same progress bar, their site at the
+   centre of the scope, and the scan runs the moment they're in.
+
+   `centered` is for the one-job screens: reset, verify, error. The form
+   inside the card always owns the page's single h1. */
 export default function AuthShell({
   variant = "split",
-  eyebrow,
   title,
-  description,
-  points,
+  subtitle,
+  footnote,
+  scanDomain = null,
   children,
 }: {
   variant?: "split" | "centered";
-  eyebrow: string;
-  title: string;
-  description: string;
-  points: { label: string; body: string }[];
+  /** Short — one line on desktop. */
+  title?: string;
+  subtitle?: string;
+  /** Small line under the card (centered variant). */
+  footnote?: string;
+  /** The domain whose scan is waiting on this sign-up/sign-in. */
+  scanDomain?: string | null;
   children: ReactNode;
 }) {
-  if (variant === "centered") {
-    return (
-      <main className="min-h-screen px-5 py-5 sm:px-6">
-        <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-6xl flex-col gap-6 pt-2 sm:pt-5">
-          <div className="flex items-center justify-between gap-3">
-            <Wordmark />
-            <a
-              href="/"
-              className="label-mono text-ink-faint transition-colors hover:text-ink"
-            >
-              back to home
-            </a>
-          </div>
+  const card = (
+    <div className="surface-premium w-full rounded-[22px] p-6 sm:p-8">{children}</div>
+  );
 
-          <div className="flex flex-1 items-center justify-center">
-            <Card variant="plate" className="w-full max-w-[30rem] p-6 sm:p-8">
-              {children}
-            </Card>
-          </div>
-        </div>
-      </main>
+  /* Account step of the scan flow: the same split as /scan — the form on
+     the left, the stage (their finding + what unlocks) on the right — so
+     signing up reads as the next step, not a different site. */
+  if (variant === "split" && scanDomain) {
+    return (
+      <FlowShell
+        progress={<StepBar index={4} total={5} label="Account" />}
+        stage={<ScanStage step="account" domain={scanDomain} />}
+      >
+        {title && <p className="text-title-32 text-ink">{title}</p>}
+        {subtitle && <p className="mt-2 text-body-17 text-ink-secondary">{subtitle}</p>}
+        <ScanRecapLine domain={scanDomain} />
+        <div className="mt-7">{card}</div>
+        <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-body-13 text-ink-muted">
+          <li>Free plan, no card</li>
+          <li>We never post as you</li>
+          <li>Delete anytime</li>
+        </ul>
+      </FlowShell>
     );
   }
 
   return (
-    <main className="min-h-screen px-5 py-5 sm:px-6">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 pt-2 sm:pt-5">
-        <div className="flex items-center justify-between gap-3">
-          <Wordmark />
-          <a
-            href="/"
-            className="label-mono text-ink-faint transition-colors hover:text-ink"
-          >
-            back to home
-          </a>
-        </div>
+    <main className="relative min-h-screen overflow-x-clip px-5 pb-16 sm:px-6">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[620px]"
+        style={{
+          background:
+            "radial-gradient(50% 60% at 30% 10%, rgb(214 227 255 / 0.06), transparent 70%)",
+        }}
+      />
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_26rem]">
-          <Card variant="raised" className="ticks overflow-hidden p-6 sm:p-8">
-            <p className="label-mono text-accent">{eyebrow}</p>
-            <h1 className="mt-4 max-w-[12ch] text-display-48 text-ink">
-              {title}
-            </h1>
-            <p className="mt-4 max-w-xl text-body-17 text-ink-secondary">
-              {description}
-            </p>
-
-            <div className="mt-8 grid gap-3">
-              {points.map((point) => (
-                <div
-                  key={point.label}
-                  className="border border-hairline bg-surface-alt px-4 py-4"
-                >
-                  <p className="label-mono text-ink-faint">{point.label}</p>
-                  <p className="mt-2 text-body-15 text-ink-secondary">
-                    {point.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-3 text-body-13 text-ink-faint">
-              <span className="border border-hairline px-3 py-2">
-                secure Supabase session
-              </span>
-              <span className="border border-hairline px-3 py-2">
-                saved reports
-              </span>
-              <span className="border border-hairline px-3 py-2">
-                ready for dashboard
-              </span>
-            </div>
-          </Card>
-
-          <Card variant="plate" className="p-6 sm:p-7">
-            {children}
-          </Card>
-        </div>
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 py-5 sm:py-6">
+        <Wordmark />
+        <Link
+          href="/"
+          className="rounded-md text-body-13 font-[500] text-ink-secondary transition-colors hover:text-ink"
+        >
+          Back to home
+        </Link>
       </div>
+
+      {variant === "centered" ? (
+        <div className="relative mx-auto flex min-h-[calc(100vh-10rem)] max-w-[28rem] flex-col justify-center pt-4 pb-10">
+          {card}
+          {footnote && (
+            <p className="mt-5 text-center text-body-13 text-ink-muted">{footnote}</p>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 pt-8 sm:pt-12 lg:min-h-[calc(100vh-14rem)] lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-20 lg:pt-6">
+            <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+              <div className="w-[min(15rem,62vw)] sm:w-[18rem] lg:w-[min(26rem,100%)]">
+                <RadarScope />
+              </div>
+              {title && (
+                <p className="mt-8 text-title-32 text-ink sm:text-display-48 lg:mt-10">
+                  {title}
+                </p>
+              )}
+              {subtitle && (
+                <p className="mt-3 text-body-17 text-ink-secondary">{subtitle}</p>
+              )}
+            </div>
+
+            <div>
+              {card}
+              <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-body-13 text-ink-muted">
+                <li>Free, no card</li>
+                <li>We never post as you</li>
+                <li>Delete anytime</li>
+              </ul>
+            </div>
+          </div>
+        </>
+      )}
     </main>
   );
 }

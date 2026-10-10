@@ -10,7 +10,13 @@ import AuthStatusMessage from "./AuthStatusMessage";
 import PasswordField from "./PasswordField";
 import SubmitButton from "./SubmitButton";
 
-export default function UpdatePasswordForm({ hasSession }: { hasSession: boolean }) {
+export default function UpdatePasswordForm({
+  hasSession,
+  next = "/app",
+}: {
+  hasSession: boolean;
+  next?: string;
+}) {
   const [state, formAction] = useActionState(
     updatePasswordAction,
     INITIAL_AUTH_ACTION_STATE,
@@ -19,61 +25,64 @@ export default function UpdatePasswordForm({ hasSession }: { hasSession: boolean
   if (!hasSession) {
     return (
       <div>
-        <p className="label-mono text-ink-faint">reset link</p>
-        <h2 className="mt-3 text-title-24 text-ink">This reset link is inactive</h2>
+        <h1 className="text-title-24 text-ink">This reset link has expired</h1>
         <p className="mt-2 text-body-15 text-ink-secondary">
-          Request a new password email to continue.
+          Reset links only work once and for a limited time. Ask for a new one
+          and use it straight away.
         </p>
         <Link
-          href="/auth/forgot-password"
-          className="btn-primary mt-6 inline-block rounded-field px-4 py-3 text-body-15 font-[590]"
+          href={`/auth/forgot-password?next=${encodeURIComponent(next)}`}
+          className="btn-primary mt-7 inline-flex min-h-11 w-full items-center justify-center rounded-[12px] px-5 py-3 text-body-15 font-[500]"
         >
-          Request new link
+          Send me a new link
         </Link>
+        <p className="mt-6 border-t border-white/[0.06] pt-5 text-center text-body-13 text-ink-muted">
+          <Link
+            href="/auth/sign-in"
+            className="rounded-md font-[500] text-ink underline-offset-4 hover:text-accent hover:underline"
+          >
+            Back to sign in
+          </Link>
+        </p>
       </div>
     );
   }
 
   return (
     <div>
-      <p className="label-mono text-ink-faint">new password</p>
-      <h2 className="mt-3 text-title-24 text-ink">Choose a new password</h2>
+      <h1 className="text-title-24 text-ink">Choose a new password</h1>
       <p className="mt-2 text-body-15 text-ink-secondary">
-        This updates the same account you use for saved scans and dashboard access.
+        You&apos;ll use it to sign in from now on.
       </p>
 
-      <form action={formAction} className="mt-6 space-y-4">
+      <form action={formAction} className="mt-7 space-y-5">
+        <input type="hidden" name="next" value={next} />
         <PasswordField
           id="password"
           name="password"
-          label="new password"
+          label="New password"
           autoComplete="new-password"
-          placeholder="At least 8 characters"
+          placeholder="Create a password"
+          hint="At least 8 characters."
+          describedBy="update-status"
         />
 
         <PasswordField
           id="confirmPassword"
           name="confirmPassword"
-          label="confirm password"
+          label="Confirm new password"
           autoComplete="new-password"
-          placeholder="Repeat the same password"
+          placeholder="Type it again"
+          describedBy="update-status"
         />
 
-        <AuthStatusMessage state={state} />
+        <AuthStatusMessage state={state} id="update-status" />
 
-        <SubmitButton pendingLabel="Updating..." className="w-full">
+        <SubmitButton pendingLabel="Updating…" className="w-full">
           Update password
         </SubmitButton>
       </form>
 
-      {state.status === "success" ? (
-        <Link
-          href="/app"
-          className="mt-5 inline-block text-body-13 text-accent hover:underline"
-        >
-          Continue to dashboard
-        </Link>
-      ) : null}
     </div>
   );
 }

@@ -1,32 +1,16 @@
 import AuthShell from "@/components/auth/AuthShell";
 import UpdatePasswordForm from "@/components/auth/UpdatePasswordForm";
-import { getCurrentUser } from "@/lib/auth";
+import { getAuthNextParam, getCurrentUser } from "@/lib/auth";
 
-export default async function UpdatePasswordPage() {
+type Props = { searchParams: Promise<{ next?: string }> };
+
+export default async function UpdatePasswordPage({ searchParams }: Props) {
   const user = await getCurrentUser();
+  const next = getAuthNextParam((await searchParams).next);
 
   return (
-    <AuthShell
-      variant="centered"
-      eyebrow="auth / update password"
-      title="Finish the reset inside ReachRadar"
-      description="The same premium, low-noise interface carries through even when the user enters through an email recovery link."
-      points={[
-        {
-          label: "server verified",
-          body: "This screen only works with an active authenticated reset session.",
-        },
-        {
-          label: "fast recovery",
-          body: "A successful reset immediately restores access to saved scans and the app shell.",
-        },
-        {
-          label: "no loose ends",
-          body: "Expired links fail clearly instead of leaving the user stuck on a broken form.",
-        },
-      ]}
-    >
-      <UpdatePasswordForm hasSession={Boolean(user)} />
+    <AuthShell variant="centered">
+      <UpdatePasswordForm hasSession={Boolean(user)} next={next} />
     </AuthShell>
   );
 }

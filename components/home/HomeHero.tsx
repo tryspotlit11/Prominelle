@@ -1,0 +1,98 @@
+import SplitHeadline from "@/components/motion/SplitHeadline";
+import Reveal from "@/components/motion/Reveal";
+import ScanForm from "@/components/sections/ScanForm";
+import HeroGlobe from "@/components/home/HeroGlobe";
+import AppDemo from "@/components/home/AppDemo";
+import Link from "next/link";
+import { MetricChips } from "@/components/site/fragments";
+import { CTA } from "@/lib/site-data";
+import type { LedgerStats } from "@/lib/store";
+
+/* Hero composition, top to bottom: one light from above, the promise, the
+   single input, then the planet's horizon with the live product window
+   rising out of it. The reader's eye never has more than one thing to do. */
+export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
+  /* Only claim volume once there's volume worth claiming. Below the
+     threshold the line is omitted entirely rather than padded. */
+  const showProof = stats && stats.scanCount >= 500;
+
+  return (
+    <section id="checker" className="relative overflow-hidden pb-16 sm:pb-20">
+      {/* the light the page is lit by */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[760px]"
+        style={{
+          background:
+            "radial-gradient(55% 60% at 50% 0%, rgb(214 227 255 / 0.065), transparent 72%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-0 h-px w-[min(900px,90vw)] -translate-x-1/2"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, rgb(214 227 255 / 0.383), transparent)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-4xl px-5 pt-36 text-center sm:px-6 sm:pt-44">
+        <Reveal load className="flex justify-center">
+          <span className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pl-1.5 pr-3.5 text-body-13 text-ink-secondary backdrop-blur-sm">
+            <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[12px] font-[550] text-accent">
+              Free
+            </span>
+            AI visibility scan · Every source linked
+          </span>
+        </Reveal>
+
+        <SplitHeadline className="text-display-72 text-ink">
+          See why AI recommends your competitors.
+        </SplitHeadline>
+
+        <Reveal load delay={140} className="mt-7">
+          <p className="mx-auto max-w-[54ch] text-body-17 leading-[1.9] text-ink-secondary">
+            Spotlit asks AI the questions your buyers ask and shows you{" "}
+            <MetricChips className="mx-0.5" /> — plus the pages to get listed on first.
+          </p>
+        </Reveal>
+
+        <Reveal load delay={220} className="mx-auto mt-9 max-w-[480px] text-left">
+          <ScanForm />
+          <p className="mt-4 text-center text-body-13 text-ink-muted">
+            Want to look first?{" "}
+            <Link href={CTA.secondaryHref} className="font-[500] text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">
+              {CTA.secondary}
+            </Link>
+          </p>
+        </Reveal>
+
+        {showProof && (
+          <Reveal load delay={300} className="mt-6">
+            <p className="numeric text-body-13 text-ink-faint">
+              {stats.scanCount.toLocaleString()} domains scanned
+              {stats.categoryCount > 1 && (
+                <> · {stats.categoryCount} categories mapped</>
+              )}
+            </p>
+          </Reveal>
+        )}
+      </div>
+
+      {/* horizon + product. The globe canvas starts above the window so its
+          horizon (and the signal arcs) sit in the gap under the input. */}
+      <div className="relative mt-28 sm:mt-32">
+        <div className="pointer-events-none absolute inset-x-0 -top-[420px] h-[1320px]">
+          <HeroGlobe gl horizon={320} arcLift={6} className="fade-edges" />
+        </div>
+        <Reveal className="cv-auto relative z-10 mx-auto max-w-6xl px-3 sm:px-6">
+          <AppDemo />
+          <p className="mt-5 text-center text-body-13 text-ink-faint">
+            The real Spotlit dashboard · sample data for a fictional brand. Your scan runs on your own domain and
+            competitors.
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FIELD_INPUT, FIELD_LABEL } from "./TextField";
 
 export default function PasswordField({
   id,
@@ -9,6 +10,8 @@ export default function PasswordField({
   autoComplete,
   placeholder,
   minLength = 8,
+  hint,
+  describedBy,
 }: {
   id: string;
   name: string;
@@ -16,13 +19,21 @@ export default function PasswordField({
   autoComplete: string;
   placeholder: string;
   minLength?: number;
+  /** Helper text under the field, announced with the input. */
+  hint?: string;
+  /** Extra ids to describe the input, e.g. the form's status message. */
+  describedBy?: string;
 }) {
   const [visible, setVisible] = useState(false);
+  const hintId = hint ? `${id}-hint` : undefined;
+  const described = [hintId, describedBy].filter(Boolean).join(" ") || undefined;
 
   return (
-    <label className="block">
-      <span className="label-mono mb-2 block text-ink-muted">{label}</span>
-      <div className="flex items-center border border-hairline-strong bg-bg transition-colors duration-200 hover:border-hairline-loud focus-within:border-accent">
+    <div>
+      <label htmlFor={id} className={`${FIELD_LABEL} first-letter:uppercase`}>
+        {label}
+      </label>
+      <div className="relative">
         <input
           id={id}
           name={name}
@@ -31,14 +42,16 @@ export default function PasswordField({
           required
           minLength={minLength}
           placeholder={placeholder}
-          className="min-w-0 flex-1 appearance-none bg-transparent px-4 py-3 text-body-15 text-ink shadow-none outline-none placeholder:text-ink-faint focus:outline-none focus:ring-0"
+          aria-describedby={described}
+          className={`${FIELD_INPUT} pr-12`}
         />
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          className="flex h-[46px] w-12 flex-none items-center justify-center border-0 bg-transparent text-ink-faint shadow-none transition-colors hover:text-ink focus:outline-none focus:ring-0 focus-visible:outline-none"
+          className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-[12px] text-ink-muted transition-colors hover:text-ink"
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
+          aria-controls={id}
         >
           <svg
             aria-hidden="true"
@@ -67,6 +80,11 @@ export default function PasswordField({
           </svg>
         </button>
       </div>
-    </label>
+      {hint && (
+        <p id={hintId} className="mt-1.5 text-body-13 text-ink-muted">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }

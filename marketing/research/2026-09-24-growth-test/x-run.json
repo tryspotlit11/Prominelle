@@ -1,0 +1,98 @@
+{
+  "data": {
+    "id": "1erPiYCZdDNydsPUT",
+    "actId": "CJdippxWmn9uRfooo",
+    "userId": "dDCihwlZKlCVPErBa",
+    "startedAt": "2026-09-23T19:57:58.543Z",
+    "finishedAt": "2026-09-23T19:58:44.933Z",
+    "status": "SUCCEEDED",
+    "meta": {
+      "origin": "API",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26200; en-US) PowerShell/7.6.5"
+    },
+    "stats": {
+      "inputBodyLen": 962,
+      "migrationCount": 0,
+      "rebootCount": 0,
+      "restartCount": 0,
+      "durationMillis": 46228,
+      "resurrectCount": 0,
+      "runTimeSecs": 46.228,
+      "metamorph": 0,
+      "computeUnits": 0.0032102777777777776,
+      "memAvgBytes": 51713972.295840494,
+      "memMaxBytes": 54571008,
+      "memCurrentBytes": 0,
+      "cpuAvgUsage": 19.112567113517716,
+      "cpuMaxUsage": 94.39225490196078,
+      "cpuCurrentUsage": 0,
+      "netRxBytes": 388389,
+      "netTxBytes": 202897
+    },
+    "options": {
+      "build": "latest0225",
+      "timeoutSecs": 180,
+      "memoryMbytes": 256,
+      "maxItems": 200,
+      "maxTotalChargeUsd": 0.05,
+      "isMaxTotalChargeUsdSetByUser": true,
+      "diskMbytes": 512
+    },
+    "buildId": "F4pzKtwGyAICrJMvo",
+    "exitCode": 0,
+    "defaultKeyValueStoreId": "bVw3ytbfBpo0aNU0P",
+    "defaultDatasetId": "qyRy2NhfUTZK9LFOl",
+    "defaultRequestQueueId": "cS0CL1EkRVLdIDKfX",
+    "storageIds": {
+      "keyValueStores": {
+        "default": "bVw3ytbfBpo0aNU0P"
+      },
+      "datasets": {
+        "default": "qyRy2NhfUTZK9LFOl"
+      },
+      "requestQueues": {
+        "default": "cS0CL1EkRVLdIDKfX"
+      }
+    },
+    "pricingInfo": {
+      "minimalMaxTotalChargeUsd": null,
+      "pricingModel": "PAY_PER_EVENT",
+      "isPriceChangeNotificationSuppressed": false,
+      "reasonForChange": "New: automatic volume discounts! No price increase—standard rate unchanged. Higher Apify plans now save up to 28%, down to $0.18 per 1K tweets. Discounts apply automatically. Happy scraping!",
+      "startedAt": "2026-06-05T13:02:57.45Z",
+      "createdAt": "2026-05-22T13:02:58.617Z",
+      "apifyMarginPercentage": 0.2,
+      "notifiedAboutFutureChangeAt": "2026-05-22T13:03:34.816Z",
+      "pricingPerEvent": {
+        "actorChargeEvents": {
+          "apify-default-dataset-item": {
+            "eventTitle": "tweet",
+            "eventDescription": "Single tweet in the default dataset.",
+            "isOneTimeEvent": false,
+            "isPrimaryEvent": true,
+            "eventPriceUsd": 0.00025
+          }
+        }
+      }
+    },
+    "chargedEventCounts": {
+      "apify-default-dataset-item": 115
+    },
+    "platformUsageBillingModel": "DEVELOPER",
+    "accountedChargedEventCounts": {
+      "apify-default-dataset-item": 115
+    },
+    "standby": null,
+    "generalAccess": "FOLLOW_USER_SETTING",
+    "buildNumber": "1.0.514",
+    "containerUrl": "https://hfn9saqk9p0o.runs.apify.net",
+    "usageTotalUsd": 0.02875,
+    "consoleUrl": "https://console.apify.com/view/runs/1erPiYCZdDNydsPUT",
+    "eventUsage": {
+      "apify-default-dataset-item": {
+        "eventTitle": "tweet",
+        "eventTotalUsd": 0.02875
+      }
+    }
+  }
+}

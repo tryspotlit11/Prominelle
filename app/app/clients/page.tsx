@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import Card from "@/components/ui/Card";
+import PageHeader from "@/components/app/PageHeader";
+import { PlusIcon } from "@/components/app/features/icons";
+import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/app/features/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { getClientPortfolio } from "@/lib/clients";
 import { getEntitlements } from "@/lib/entitlements";
 import ClientPortfolio from "@/components/app/ClientPortfolio";
 
+export const metadata: Metadata = { title: "Brands" };
+
+/* Brands — "Which brand needs my attention first?" */
 export default async function ClientsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/auth/sign-in");
@@ -17,31 +24,33 @@ export default async function ClientsPage() {
   const atLimit =
     ent.clients.remaining !== null && ent.clients.remaining <= 0;
 
+  const usage = `${ent.clients.used}${ent.clients.limit !== null ? ` of ${ent.clients.limit}` : ""} ${
+    ent.clients.used === 1 && ent.clients.limit === null ? "brand" : "brands"
+  }`;
+
   return (
-    <div className="grid gap-4">
-      <Card variant="plate" className="p-5 sm:p-6">
-        <p className="label-mono text-accent">monitor / your brands</p>
-        <h1 className="mt-3 text-title-32 text-ink">Portfolio</h1>
-        <p className="mt-3 max-w-3xl text-body-15 text-ink-secondary">
-          Every brand you track, sorted by what needs attention — lost
-          citations first, then stale scans, then open fixes. Not by score.
-        </p>
-        <p className="mt-2 text-body-13 text-ink-faint">
-          {ent.clients.used}
-          {ent.clients.limit !== null && ` of ${ent.clients.limit}`} brands
-          {atLimit && (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Brands"
+        description="Every brand you track, with the ones that need attention first: lost sources, then out-of-date scans, then open fixes."
+        actions={
+          rows.length > 0 ? (
             <>
-              {" · "}
-              <a
-                href="/app/upgrade?feature=competitors"
-                className="text-accent hover:underline"
-              >
-                add more
-              </a>
+              <span className="text-body-13 text-ink-muted">{usage}</span>
+              {atLimit ? (
+                <a href="/app/upgrade?feature=competitors" className={BTN_SECONDARY}>
+                  Add more brands
+                </a>
+              ) : (
+                <Link href="/scan" className={BTN_PRIMARY}>
+                  <PlusIcon size={13} />
+                  Add a brand
+                </Link>
+              )}
             </>
-          )}
-        </p>
-      </Card>
+          ) : undefined
+        }
+      />
 
       <ClientPortfolio rows={rows} />
     </div>

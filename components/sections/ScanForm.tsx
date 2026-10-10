@@ -1,160 +1,90 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
-/* Approximate seconds at which each stage typically lands. The API doesn't
-   stream progress, so these are estimates — shown as a checklist with a live
-   elapsed clock rather than a spinner claiming false precision. */
-const STAGES = [
-  { at: 0, label: "resolving domain" },
-  { at: 6, label: "identifying brand + category" },
-  { at: 14, label: "searching live web sources" },
-  { at: 28, label: "generating ai answers" },
-  { at: 42, label: "building source list + score" },
-];
+/* The front door. It only takes the domain: the scan itself is the
+   /scan flow (read → confirm → scan → report), so this form stays one
+   field and one button wherever it appears. */
 
-export default function ScanForm() {
+/* same normalisation as lib/derive cleanDomain, which can't be imported
+   here: that module pulls server-only code into the browser bundle */
+const toHost = (v: string) =>
+  v.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
+
+const TRUST = ["Free, no card", "About 2 minutes", "Every source linked"];
+
+export default function ScanForm({
+  autoFocus = false,
+  inputId = "domain",
+}: {
+  autoFocus?: boolean;
+  /** Unique per page — the homepage renders this form twice. */
+  inputId?: string;
+}) {
+  const router = useRouter();
   const [domain, setDomain] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [elapsed, setElapsed] = useState(0);
-  const startedAt = useRef(0);
 
-  useEffect(() => {
-    if (!loading) return;
-    startedAt.current = Date.now();
-    const t = setInterval(
-      () => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)),
-      250,
-    );
-    return () => clearInterval(t);
-  }, [loading]);
-
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!domain.trim()) return;
-
-    setLoading(true);
-    setError("");
-    setElapsed(0);
-
-    try {
-      const res = await fetch("/api/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ domain: domain.trim() }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || "Scan failed");
-      }
-      const data = await res.json();
-      window.location.href = `/report/${data.id}`;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "";
-      setError(
-        msg === "Failed to fetch" || msg === "fetch failed"
-          ? "Network error — check your connection and try again."
-          : msg || "Something went wrong. Please try again.",
-      );
-      setLoading(false);
+    const host = toHost(domain);
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host)) {
+      setError("Enter a website like mailchimp.com");
+      return;
     }
-  }
-
-  if (loading) {
-    return (
-      <div className="w-full">
-        <div className="mb-5 flex items-baseline justify-between">
-          <p className="label-mono text-accent">
-            <span className="dot-ping mr-2 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" />
-            scanning {domain.trim()}
-          </p>
-          <span className="label-mono numeric text-ink-faint">
-            {String(elapsed).padStart(2, "0")}s
-          </span>
-        </div>
-
-        <ol className="flex flex-col gap-0.5">
-          {STAGES.map((s, i) => {
-            const next = STAGES[i + 1];
-            const done = next ? elapsed >= next.at : false;
-            const active = elapsed >= s.at && !done;
-            return (
-              <li
-                key={s.label}
-                className={`flex items-center gap-3 rounded-field px-3 py-2 transition-colors duration-500 ${
-                  active ? "bg-accent-soft" : ""
-                }`}
-              >
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
-                    done
-                      ? "border-accent bg-accent"
-                      : active
-                        ? "border-accent"
-                        : "border-hairline-strong"
-                  }`}
-                >
-                  {done && (
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--accent-ink)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 6L9 17l-5-5" />
-                    </svg>
-                  )}
-                </span>
-                <span
-                  className={`label-mono transition-colors duration-300 ${
-                    done ? "text-ink-muted" : active ? "text-ink" : "text-ink-faint"
-                  }`}
-                >
-                  {s.label}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-
-        <p className="mt-5 text-body-13 text-ink-muted">
-          Usually about a minute. Leaving this page cancels the scan.
-        </p>
-      </div>
-    );
+    setError("");
+    router.push(`/scan?d=${encodeURIComponent(host)}`);
   }
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
-      <label htmlFor="domain" className="label-mono mb-2.5 block text-ink-muted">
-        your domain
+      <label htmlFor={inputId} className="sr-only">
+        Your website domain
       </label>
 
-      <div className="flex flex-col gap-2.5 sm:flex-row">
+      <div className="scan-field flex items-center gap-2 p-1 pl-3.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-faint" aria-hidden>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        </svg>
         <input
-          id="domain"
+          id={inputId}
           type="text"
           required
+          autoFocus={autoFocus}
           autoComplete="url"
           spellCheck={false}
           placeholder="mailchimp.com"
           value={domain}
           onChange={(e) => setDomain(e.target.value)}
-          className="min-w-0 flex-1 rounded-field border border-hairline-strong bg-bg px-4 py-3 font-mono text-body-15 text-ink transition-colors duration-200 placeholder:text-ink-faint hover:border-hairline-loud focus:border-accent focus:outline-none"
+          className="h-10 min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-faint focus:outline-none sm:text-[14px]"
         />
         <button
           type="submit"
-          disabled={!domain.trim()}
-          className="btn-primary shrink-0 cursor-pointer rounded-field px-6 py-3 text-body-15 font-[590] disabled:cursor-not-allowed"
+          className="btn-primary group inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3.5 text-[14px] font-[500] disabled:cursor-not-allowed sm:text-[13px]"
         >
-          Run scan
+          Scan free
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-200 group-hover:translate-x-0.5 group-disabled:translate-x-0" aria-hidden>
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </button>
       </div>
 
       {error ? (
         /* the only place a warm colour appears in the product */
-        <p className="mt-3 text-body-13 text-danger">{error}</p>
+        <p className="mt-3 px-1 text-left text-body-13 text-danger">{error}</p>
       ) : (
-        <p className="mt-3 text-body-13 text-ink-muted">
-          No signup. We detect your brand, category and competitors from the
-          domain.
-        </p>
+        <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-1">
+          {TRUST.map((t) => (
+            <li key={t} className="flex items-center gap-1.5 text-[12px] text-ink-muted">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+              {t}
+            </li>
+          ))}
+        </ul>
       )}
     </form>
   );

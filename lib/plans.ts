@@ -60,7 +60,8 @@ export const FEATURES: Record<FeatureKey, FeatureInfo> = {
     key: "tracking",
     label: "Weekly tracking",
     description: "Automatic weekly scans. See what changed — New, Increased, Stable, Decreased, Lost.",
-    requiredPlan: "pro",
+    /* free covers one tracked brand (lib/rescan.ts); Pro tracks more */
+    requiredPlan: "free",
   },
   playbooks: {
     key: "playbooks",
@@ -101,21 +102,16 @@ export const PLANS: Plan[] = [
     tagline: "See where you stand",
     price: 0,
     yearlyPrice: 0,
-    scansPerMonth: null,
+    /* Everyone gets everything that is real today (founder decision, 30
+       Sep): no locks, no Pro prompts, until pricing is built. The only
+       limit is a generous scan cap, because search credits are the one
+       real cost; weekly re-checks count toward it. Sentiment, API,
+       white-label and priority support aren't built, so they stay out. */
+    scansPerMonth: 20,
     fixesPerMonth: 999,
     brands: 100,
-    seats: 10,
-    features: [
-      "basic_report",
-      "full_sources",
-      "sentiment",
-      "tracking",
-      "playbooks",
-      "competitors",
-      "api",
-      "whitelabel",
-      "priority_support",
-    ],
+    seats: 1,
+    features: ["basic_report", "full_sources", "tracking", "playbooks", "competitors"],
   },
   {
     id: "pro",

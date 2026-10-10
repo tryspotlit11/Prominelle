@@ -25,15 +25,15 @@ export default function ResendVerificationForm({
       <input type="hidden" name="email" value={email} />
       <input type="hidden" name="next" value={next} />
 
-      <div className="border border-hairline bg-surface-alt px-4 py-3">
-        <p className="label-mono text-ink-faint">verification email</p>
-        <p className="mt-2 text-body-15 text-ink-secondary">{email}</p>
-      </div>
+      <AuthStatusMessage state={state} id="resend-status" />
 
-      <AuthStatusMessage state={state} />
-
-      <SubmitButton pendingLabel="Sending..." className="w-full">
-        Resend verification link
+      <SubmitButton
+        pendingLabel="Sending…"
+        variant="ghost"
+        className="w-full"
+        aria-describedby="resend-status"
+      >
+        Resend the email
       </SubmitButton>
     </form>
   );

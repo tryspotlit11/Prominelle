@@ -42,6 +42,11 @@ export interface ArtefactRecommendation {
 
 /* ── Site-level artefact generators ────────────────────────────────────── */
 
+/* "once", "twice", "5 times". */
+function times(n: number) {
+  return n === 1 ? "once" : n === 2 ? "twice" : `${n} times`;
+}
+
 export function generateJsonLd(
   brandName: string,
   domain: string,
@@ -155,7 +160,7 @@ function generateOutreachPitch(
 
 Hi,
 
-I noticed your page "${gap.titles[0] || gap.domain}" is cited by AI assistants ${gap.citationCount} time(s) when people ask about ${brandName}'s category. ${competitorLine}
+I noticed your page "${gap.titles[0] || gap.domain}" is cited by AI assistants ${times(gap.citationCount)} when people ask about ${brandName}'s category. ${competitorLine}
 
 ${brandName} is a relevant option in this space and I think including us would make the list more complete for readers.
 
@@ -169,7 +174,7 @@ Best,
   return {
     type: "outreach-pitch",
     content,
-    hypothesis: `${gap.domain} is a ${categoryLabel} that AI cites ${gap.citationCount} time(s). Getting listed here directly increases your citation surface.`,
+    hypothesis: `${gap.domain} is a ${categoryLabel} that AI cites ${times(gap.citationCount)}. Getting listed here directly increases your citation surface.`,
     evidence: {
       domain: gap.domain,
       domainCategory: categoryLabel,
@@ -201,7 +206,7 @@ Has anyone here used it? Curious about real experiences — what worked, what di
   return {
     type: "community-post",
     content,
-    hypothesis: `${gap.domain} is a community that AI cites ${gap.citationCount} time(s). A genuine presence here creates a citable page.`,
+    hypothesis: `${gap.domain} is a community that AI cites ${times(gap.citationCount)}. A genuine presence here creates a citable page.`,
     evidence: {
       domain: gap.domain,
       domainCategory: "Community / Forum",
@@ -304,7 +309,7 @@ export function generateArtefactRecommendations(
       recs.push({
         sourceDomain: gap.domain,
         action: `Post in ${gap.domain}`,
-        detail: `AI cited this community ${gap.citationCount} time(s). A genuine post creates a citable page.`,
+        detail: `AI cited this community ${times(gap.citationCount)}. A genuine post creates a citable page.`,
         category,
         artefactType: "community-post",
         artefact,
@@ -321,8 +326,8 @@ export function generateArtefactRecommendations(
         action: `Get listed on ${gap.domain}`,
         detail:
           gap.titles[0]
-            ? `AI cited "${gap.titles[0]}" ${gap.citationCount} time(s). Your brand is not mentioned.`
-            : `AI cited ${gap.domain} ${gap.citationCount} time(s) in ${category} answers. You're not on it.`,
+            ? `AI cited "${gap.titles[0]}" ${times(gap.citationCount)}. Your brand is not mentioned.`
+            : `AI cited ${gap.domain} ${times(gap.citationCount)} in ${category} answers. You're not on it.`,
         category,
         artefactType: "outreach-pitch",
         artefact,

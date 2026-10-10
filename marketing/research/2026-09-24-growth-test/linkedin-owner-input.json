@@ -1,0 +1,9 @@
+{
+  "authorUrls": ["https://www.linkedin.com/in/reach-radar-519729430/"],
+  "maxPosts": 20,
+  "postedLimit": "month",
+  "sortBy": "date",
+  "profileScraperMode": "short",
+  "scrapeComments": false,
+  "scrapeReactions": false
+}

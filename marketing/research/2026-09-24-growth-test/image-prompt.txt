@@ -1,0 +1,7 @@
+Use case: ads-marketing
+Asset type: premium square 1:1 editorial social graphic for ReachRadar, usable on LinkedIn and X.
+Input image: supplied ReachRadar logo is the exact brand identity reference, not a layout to reproduce. Preserve its white R signal mark with blue dot and wordmark at small scale in footer.
+Primary request: A useful SEO troubleshooting reminder with confident restrained typography, visually unlike a generic AI hype poster.
+Style: premium print editorial meets software field guide. Warm ivory background, black typography, one electric blue ink accent, thin black rules, fine paper grain. Big expressive modern sans serif headline occupying upper 45%, generous margins, typographic hierarchy. Three checklist lines below, each with a hollow small square. Small black footer strip holding the supplied white ReachRadar logo.
+Exact text only: small kicker 'THE 5-PAGE CHECK'; headline 'Rankings steady.\nClicks down?'; three checklist items 'Check the search results.' 'Compare the same queries.' 'Look at leads, too.'; small footer note above branding 'A starting point for your next SEO review.'
+No charts, statistics, falling arrows, fake results, screenshots, stock humans, robots, gradients, chrome, decorative clutter, watermarks, or platform logos. All text perfectly spelled and legible at mobile size. This is a checklist, not a claim of measured performance. Deliver one finished graphic.

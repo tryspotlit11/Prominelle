@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotlit logo concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#090b0f; --surface:#101218; --line:rgb(255 255 255 / .08); --ink:#f9fafd; --muted:rgb(249 250 253 / .56); --accent:#88a7fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter, system-ui, sans-serif; font-feature-settings:"cv01","cv03","cv04","ss03"; padding:40px 32px 80px; }
+  h1 { font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 6px; }
+  p.sub { color:var(--muted); margin:0 0 28px; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .tag { font-size:12px; color:var(--muted); letter-spacing:.02em; }
+  .name { font-size:16px; font-weight:600; margin:2px 0 16px; letter-spacing:-.01em; }
+  .row { display:flex; align-items:center; gap:22px; }
+  .hero { width:132px; height:132px; color:var(--ink); }
+  .sizes { display:flex; align-items:flex-end; gap:14px; }
+  .sizes svg { color:var(--ink); }
+  .light { background:#f6f7f9; color:#0b0d12; border-radius:12px; padding:14px; display:flex; align-items:center; gap:14px; }
+  .light svg { color:#0b0d12; }
+  .lockup { display:inline-flex; align-items:center; gap:.42em; font-weight:600; letter-spacing:-.035em; font-size:22px; }
+  .tile { width:56px; height:56px; border-radius:14px; background:#0b0d12; display:grid; place-items:center; box-shadow:inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px rgb(255 255 255 / .06); }
+  .tile svg { color:#f9fafd; }
+  .acc { fill:var(--accent); }
+  .light .acc { fill:#3d63e0; }
+</style>
+</head>
+<body>
+<h1>Spotlit — logo concepts, round 2</h1>
+<p class="sub">Each mark at 132 / 32 / 24 / 16 px, on light, as an app tile, and with the wordmark.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="beamG" x1="10" y1="10" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".05"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".95"/>
+    </linearGradient>
+    <linearGradient id="riseG" x1="10" y1="54" x2="40" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".05"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".95"/>
+    </linearGradient>
+
+    <linearGradient id="spotG" x1="10" y1="10" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".1"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".92"/>
+    </linearGradient>
+    <!-- I: Spotlight — the beam stops just short of the brand and wraps around it -->
+    <symbol id="I" viewBox="0 0 64 64"><path fill="currentColor" d="M10 10L44.31 26A18 18 0 0 0 26 44.31Z"/><circle fill="currentColor" cx="44" cy="44" r="13"/></symbol>
+    <symbol id="Ic" viewBox="0 0 64 64"><path fill="url(#spotG)" d="M10 10L44.31 26A18 18 0 0 0 26 44.31Z"/><circle class="acc" cx="44" cy="44" r="13"/></symbol>
+
+    <!-- J: Spotlight v2 — a clean fan of light (no notch) and the brand just beyond it -->
+    <symbol id="J" viewBox="0 0 64 64"><path fill="currentColor" d="M10 10L41.95 21.63A34 34 0 0 1 21.63 41.95Z"/><circle fill="currentColor" cx="46" cy="46" r="11"/></symbol>
+    <symbol id="Jc" viewBox="0 0 64 64"><path fill="url(#spotG)" d="M10 10L41.95 21.63A34 34 0 0 1 21.63 41.95Z"/><circle class="acc" cx="46" cy="46" r="11"/></symbol>
+
+    <!-- K / L: I and J mirrored — light from the top right, so it never reads as a cursor -->
+    <symbol id="K" viewBox="0 0 64 64"><g transform="matrix(-1 0 0 1 64 0)"><use href="#I"/></g></symbol>
+    <symbol id="Kc" viewBox="0 0 64 64"><g transform="matrix(-1 0 0 1 64 0)"><use href="#Ic"/></g></symbol>
+    <symbol id="L" viewBox="0 0 64 64"><g transform="matrix(-1 0 0 1 64 0)"><use href="#J"/></g></symbol>
+    <symbol id="Lc" viewBox="0 0 64 64"><g transform="matrix(-1 0 0 1 64 0)"><use href="#Jc"/></g></symbol>
+
+    <!-- D (round 1): beam-drop -->
+    <symbol id="D" viewBox="0 0 64 64"><path fill="currentColor" d="M10 10L46.08 27.39A14 14 0 1 1 27.39 46.08Z"/></symbol>
+    <symbol id="Dc" viewBox="0 0 64 64"><path fill="currentColor" d="M10 10L46.08 27.39A14 14 0 1 1 27.39 46.08Z"/><circle class="acc" cx="40" cy="40" r="6"/></symbol>
+
+    <!-- E: Beam v2 — bigger head, beam fades in -->
+    <symbol id="E" viewBox="0 0 64 64"><path fill="currentColor" d="M10 10L47.34 27.41A15 15 0 1 1 27.41 47.34Z"/></symbol>
+    <symbol id="Ec" viewBox="0 0 64 64"><path fill="url(#beamG)" d="M10 10L47.34 27.41A15 15 0 1 1 27.41 47.34Z"/><circle class="acc" cx="41" cy="41" r="15"/></symbol>
+
+    <!-- F: Rise — same beam pointing up-right -->
+    <symbol id="F" viewBox="0 0 64 64"><path fill="currentColor" d="M10 54L47.34 36.59A15 15 0 1 0 27.41 16.66Z"/></symbol>
+    <symbol id="Fc" viewBox="0 0 64 64"><path fill="url(#riseG)" d="M10 54L47.34 36.59A15 15 0 1 0 27.41 16.66Z"/><circle class="acc" cx="41" cy="23" r="15"/></symbol>
+
+    <!-- G: Fan + spot -->
+    <symbol id="G" viewBox="0 0 64 64"><path fill="currentColor" d="M8 8H44A36 36 0 0 1 8 44Z"/><circle fill="currentColor" cx="46" cy="46" r="10"/></symbol>
+    <symbol id="Gc" viewBox="0 0 64 64"><path fill="currentColor" d="M8 8H44A36 36 0 0 1 8 44Z"/><circle class="acc" cx="46" cy="46" r="10"/></symbol>
+
+    <!-- H: Glint — a brand with AI's spark on it -->
+    <symbol id="H" viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M32 8a24 24 0 1 1 0 48a24 24 0 0 1 0-48Z M40 13Q40 24 51 24Q40 24 40 35Q40 24 29 24Q40 24 40 13Z"/></symbol>
+    <symbol id="Hc" viewBox="0 0 64 64"><circle class="acc" cx="32" cy="32" r="24"/><path fill="#fff" d="M40 13Q40 24 51 24Q40 24 40 35Q40 24 29 24Q40 24 40 13Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="grid" id="grid"></div>
+
+<script>
+  const concepts = [
+    ["K", "Spotlight, mirrored", "Light from the top right, wrapping the brand."],
+    ["L", "Spotlight v2, mirrored", "Light from the top right, clean fan."],
+    ["G", "Fan + spot", "Light fans out from the corner; the brand sits where it lands."],
+    ["J", "Spotlight v2", "A clean fan of light, and the brand just beyond it."],
+    ["I", "Spotlight", "The beam stops just short of the brand and wraps around it."],
+    ["E", "Beam v2", "Light falls from above and lands on one brand."],
+    ["F", "Rise", "The same beam pointing up: the brand AI lifts."],
+    ["G", "Fan + spot", "Light fans out from the corner; the brand sits where it lands."],
+    ["H", "Glint", "Your brand, with AI's spark of light on it."],
+    ["D", "Beam-drop (round 1)", "For comparison."],
+  ];
+  const use = (id, size, cls = "") => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 64 64"><use href="#${id}"/></svg>`;
+  document.getElementById("grid").innerHTML = concepts.map(([id, name, why]) => `
+    <section class="card">
+      <div class="tag">Concept ${id}</div>
+      <div class="name">${name} <span class="tag">— ${why}</span></div>
+      <div class="row">
+        ${use(id + "c", 132, "hero")}
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="sizes">${use(id, 32)}${use(id, 24)}${use(id, 16)}${use(id + "c", 32)}${use(id + "c", 16)}</div>
+          <div class="light">${use(id, 32)}${use(id, 16)}${use(id + "c", 32)}
+            <span class="lockup" style="font-size:18px">${use(id, 19)}Spotlit</span></div>
+          <div class="row" style="gap:14px"><div class="tile">${use(id + "c", 30)}</div>
+            <span class="lockup">${use(id, 23)}Spotlit</span></div>
+        </div>
+      </div>
+    </section>`).join("");
+</script>
+</body>
+</html>

@@ -89,11 +89,10 @@ export default function OtpVerifyForm({
 
   return (
     <div>
-      <p className="label-mono text-ink-faint">verify email</p>
-      <h2 className="mt-3 text-title-24 text-ink">Enter the 6-digit code</h2>
+      <h1 className="text-title-24 text-ink">Enter the 6-digit code</h1>
       <p className="mt-2 text-body-15 text-ink-secondary">
         We sent a verification code to{" "}
-        <span className="font-[510] text-ink">{email}</span>. Enter it below to
+        <span className="font-[500] text-ink">{email}</span>. Enter it below to
         activate your account.
       </p>
 
@@ -103,7 +102,7 @@ export default function OtpVerifyForm({
         <input type="hidden" name="next" value={next} />
 
         {/* 6-digit boxes */}
-        <div className="flex gap-2 sm:gap-3">
+        <div className="flex gap-2 sm:gap-3" role="group" aria-label="6-digit verification code">
           {Array.from({ length: LEN }).map((_, i) => (
             <input
               key={i}
@@ -114,20 +113,22 @@ export default function OtpVerifyForm({
               value={digits[i]}
               autoComplete={i === 0 ? "one-time-code" : "off"}
               autoFocus={i === 0}
+              aria-label={`Digit ${i + 1} of ${LEN}`}
+              aria-describedby="otp-status"
               onChange={(e) => handleChange(i, e.target.value)}
               onKeyDown={(e) => handleKeyDown(i, e)}
               onFocus={(e) => e.target.select()}
               className={[
-                "h-14 w-full border bg-bg text-center text-title-24 text-ink transition-colors duration-150 focus:outline-none focus:ring-0",
+                "h-14 w-full min-w-0 rounded-[12px] border bg-white/[0.03] text-center text-title-24 text-ink transition-[border-color,box-shadow] duration-150",
                 digits[i]
-                  ? "border-accent text-accent"
-                  : "border-hairline-strong focus:border-accent",
+                  ? "border-accent/70 text-ink"
+                  : "border-white/[0.1] focus:border-accent/70",
               ].join(" ")}
             />
           ))}
         </div>
 
-        <AuthStatusMessage state={verifyState} />
+        <AuthStatusMessage state={verifyState} id="otp-status" />
 
         <SubmitButton
           pendingLabel="Verifying…"
@@ -139,14 +140,14 @@ export default function OtpVerifyForm({
       </form>
 
       {/* Resend */}
-      <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-hairline pt-5">
-        <p className="text-body-13 text-ink-muted">Didn't receive it?</p>
+      <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/[0.06] pt-5">
+        <p className="text-body-13 text-ink-muted">Didn&apos;t get it?</p>
         <form action={resendAction}>
           <input type="hidden" name="email" value={email} />
           <input type="hidden" name="next" value={next} />
           <button
             type="submit"
-            className="text-body-13 text-accent underline-offset-4 hover:underline"
+            className="cursor-pointer rounded-md text-body-13 font-[500] text-accent underline-offset-4 hover:underline"
           >
             Resend code
           </button>

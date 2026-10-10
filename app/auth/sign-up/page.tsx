@@ -1,6 +1,7 @@
 import AuthShell from "@/components/auth/AuthShell";
 import SignUpForm from "@/components/auth/SignUpForm";
 import { getAuthNextParam, redirectIfAuthenticated } from "@/lib/auth";
+import { scanDomainFromNext } from "@/lib/scan-setup";
 
 type Props = {
   searchParams: Promise<{
@@ -9,33 +10,22 @@ type Props = {
 };
 
 export default async function SignUpPage({ searchParams }: Props) {
-  await redirectIfAuthenticated("/app");
-
   const params = await searchParams;
   const next = getAuthNextParam(params.next);
+  /* already signed in: carry on to wherever they were going (e.g. the
+     scan they just confirmed), not always the dashboard */
+  await redirectIfAuthenticated(next);
+
+  const scanDomain = scanDomainFromNext(next);
 
   return (
     <AuthShell
-      variant="centered"
-      eyebrow="auth / create account"
-      title="Save the report, then open the real app"
-      description="This is the bridge from one-time scan to owned dashboard. We keep the first release tight: account, verification, saved report, protected app."
-      points={[
-        {
-          label: "claim this scan",
-          body: "A free scan created before signup can attach automatically once your account is live.",
-        },
-        {
-          label: "unlock the missing layer",
-          body: "Tracking, sentiment, and playbooks belong to authenticated product space, not the public report.",
-        },
-        {
-          label: "ready for scale",
-          body: "The same auth foundation supports future billing, roles, and product expansion without redoing the basics.",
-        },
-      ]}
+      variant="split"
+      scanDomain={scanDomain}
+      title={scanDomain ? "Your scan is ready." : "See what AI says about you."}
+      subtitle={scanDomain ? "Create a free account and it starts." : "Free account. No card."}
     >
-      <SignUpForm next={next} />
+      <SignUpForm next={next} scanDomain={scanDomain} />
     </AuthShell>
   );
 }

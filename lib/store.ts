@@ -9,6 +9,8 @@ import type { DiagnosticsResult } from "./diagnostics";
 import type { ColdKnowledgeResult } from "./cold-poll";
 import type { ScanQuestion } from "./prompts";
 import type { ScanDelta } from "./deltas";
+import type { AnswerBlock, AnswerLink } from "./answer-blocks";
+import type { AnswerSentiment } from "./sentiment";
 
 export interface ScanData {
   domain: string;
@@ -48,6 +50,17 @@ export interface QuestionData {
   position: number | null;
   latencyMs: number;
   searchQuery?: string;
+  /** "chatgpt" = the real ChatGPT app (Bright Data); missing on older scans,
+      which were all simulated */
+  engine?: "chatgpt" | "simulated";
+  /** web searches the engine ran for this answer (live answers only) */
+  fanOuts?: string[];
+  /** the answer as ChatGPT laid it out (cards, pictures, chips, tables) */
+  blocks?: AnswerBlock[];
+  /** links in the answer — mostly brands' official sites, used for logos */
+  links?: AnswerLink[];
+  /** how the answer talks about the brand (answers that name it only) */
+  sentiment?: AnswerSentiment;
 }
 
 export async function saveScan(
@@ -350,7 +363,21 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
     query = query.eq("client_id", activeClientId);
   }
 
-  const { data, error } = await query;
+  let { data, error } = await query;
+
+  /* A remembered brand that has no scans for this account (an old cookie
+     from another account in the same browser, or a deleted brand) must
+     not hide everything: fall back to all of the account's scans. */
+  if (!error && data && data.length === 0 && activeClientId) {
+    ({ data, error } = await supabase
+      .from("scans")
+      .select(
+        "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen",
+      )
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(24));
+  }
 
   if (error || !data) {
     return [];

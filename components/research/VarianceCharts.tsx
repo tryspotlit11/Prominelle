@@ -1,35 +1,62 @@
-"use client";
+import type { CSSProperties } from "react";
+import InView from "@/components/site/InView";
 
-function Bar({
-  label,
-  count,
-  maxCount,
+type Row = { bucket: string; count: number };
+
+/* One horizontal bar chart. Bars grow from zero once, when the chart
+   scrolls into view (site kit .fx-grow-x); with reduced motion or no JS
+   they simply appear. Every count is printed next to its bar, so the chart
+   reads without the bars at all. */
+function Chart({
+  title,
+  caption,
+  rows,
+  unit,
 }: {
-  label: string;
-  count: number;
-  maxCount: number;
+  title: string;
+  caption: string;
+  rows: Row[];
+  unit: string;
 }) {
-  const pct = maxCount > 0 ? (count / maxCount) * 100 : 0;
+  const max = Math.max(...rows.map((r) => r.count), 1);
+  const total = rows.reduce((s, r) => s + r.count, 0);
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="w-20 shrink-0 text-right text-body-13 tabular-nums text-ink-muted">
-        {label}
-      </span>
-      <div className="relative h-7 flex-1 overflow-hidden rounded-sm bg-surface-alt">
-        <div
-          className="absolute inset-y-0 left-0 rounded-sm bg-accent/20 transition-all duration-500"
-          style={{ width: `${Math.max(pct, 2)}%` }}
-        />
-        <div
-          className="absolute inset-y-0 left-0 rounded-sm bg-accent transition-all duration-500"
-          style={{ width: `${Math.max(pct, 1)}%`, maxWidth: "100%" }}
-        />
-      </div>
-      <span className="w-8 shrink-0 text-right font-mono text-[12px] tabular-nums text-ink-faint">
-        {count}
-      </span>
-    </div>
+    <InView as="figure" className="window flex flex-col p-6 sm:p-7">
+      <figcaption>
+        <h3 className="text-body-17 font-[500] text-ink">{title}</h3>
+        <p className="mt-1 text-body-13 text-ink-muted">{caption}</p>
+      </figcaption>
+
+      <ul className="mt-7 grid gap-3.5">
+        {rows.map((r, i) => {
+          const pct = (r.count / max) * 100;
+          return (
+            <li key={r.bucket} className="grid grid-cols-[5.75rem_minmax(0,1fr)_1.75rem] items-center gap-3">
+              <span className="numeric text-right text-body-13 text-ink-secondary">{r.bucket}</span>
+              <span className="relative h-3 overflow-hidden rounded-full bg-white/[0.05]">
+                {r.count > 0 ? (
+                  <span
+                    className="fx-grow-x absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-accent/70 to-accent"
+                    style={{ width: `${pct}%`, "--i": i + 1 } as CSSProperties}
+                  />
+                ) : (
+                  <span className="absolute inset-y-0 left-0 w-1.5 rounded-full bg-white/[0.14]" />
+                )}
+              </span>
+              <span className={`numeric text-right text-body-13 ${r.count > 0 ? "font-[500] text-ink" : "text-ink-muted"}`}>
+                {r.count}
+                <span className="sr-only"> {unit}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <p className="mt-auto pt-6 text-body-13 text-ink-muted">
+        <span className="numeric">n = {total}</span> question–domain pairs
+      </p>
+    </InView>
   );
 }
 
@@ -37,53 +64,23 @@ export default function VarianceCharts({
   mentionRateDistribution,
   positionSpreadDistribution,
 }: {
-  mentionRateDistribution: { bucket: string; count: number }[];
-  positionSpreadDistribution: { bucket: string; count: number }[];
+  mentionRateDistribution: Row[];
+  positionSpreadDistribution: Row[];
 }) {
-  const mentionMax = Math.max(...mentionRateDistribution.map(d => d.count), 1);
-  const spreadMax = Math.max(...positionSpreadDistribution.map(d => d.count), 1);
-
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      {/* Mention rate distribution */}
-      <div className="rounded-card border border-hairline p-5">
-        <p className="label-mono mb-4 text-ink-faint">
-          mention rate distribution
-        </p>
-        <div className="grid gap-2">
-          {mentionRateDistribution.map(d => (
-            <Bar
-              key={d.bucket}
-              label={d.bucket}
-              count={d.count}
-              maxCount={mentionMax}
-            />
-          ))}
-        </div>
-        <p className="mt-3 text-[11px] text-ink-faint">
-          Fraction of repeat runs that mentioned the brand, bucketed.
-        </p>
-      </div>
-
-      {/* Position spread distribution */}
-      <div className="rounded-card border border-hairline p-5">
-        <p className="label-mono mb-4 text-ink-faint">
-          position spread distribution
-        </p>
-        <div className="grid gap-2">
-          {positionSpreadDistribution.map(d => (
-            <Bar
-              key={d.bucket}
-              label={d.bucket}
-              count={d.count}
-              maxCount={spreadMax}
-            />
-          ))}
-        </div>
-        <p className="mt-3 text-[11px] text-ink-faint">
-          Difference between best and worst position across repeat runs.
-        </p>
-      </div>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <Chart
+        title="How often the brand was named"
+        caption="Share of repeat runs that mentioned the brand, grouped."
+        rows={mentionRateDistribution}
+        unit="pairs"
+      />
+      <Chart
+        title="How far its position moved"
+        caption="Gap between best and worst position across repeat runs."
+        rows={positionSpreadDistribution}
+        unit="pairs"
+      />
     </div>
   );
 }

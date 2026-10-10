@@ -1,96 +1,130 @@
 import type { Metadata } from "next";
-import Navbar from "@/components/chrome/Navbar";
-import Footer from "@/components/chrome/Footer";
+import Link from "next/link";
+import PageShell from "@/components/page/PageShell";
+import Reveal from "@/components/motion/Reveal";
+import Section, { SectionHeader } from "@/components/site/Section";
+import { AnswerFragment } from "@/components/site/fragments";
+import { type FaqItem } from "@/components/marketing/Faq";
+import ToolPath from "@/components/resources/ToolPath";
+import ToolPreview from "@/components/resources/ToolPreview";
+import { ToolIconTile } from "@/components/resources/ToolIcon";
+import { TOOLS } from "@/components/resources/tools";
+import { Arrow, FaqBlock, GhostButton, PrimaryButton } from "@/components/site/pages/existing/kit";
+import { CTA, FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Free AI Visibility Tools — ReachRadar",
+  title: "Free AI visibility tools — Spotlit",
   description:
-    "Free, instant checks and generators for AI visibility: crawler access, llms.txt, Organization schema, and robots.txt rules. No signup.",
+    "Four free tools for AI visibility: check AI crawler access, fix robots.txt rules, and generate llms.txt and Organization schema. No signup, results in seconds.",
 };
 
-const TOOLS = [
+/* The index is a shop window (Trakkr's free-tools hub): four real outputs
+   as cards, the order to use them in, and then the one question no file on
+   your own site can answer, which is what the scan is for. */
+
+const FAQ: FaqItem[] = [
   {
-    href: "/tools/ai-crawler-check",
-    name: "AI Crawler Check",
-    line: "Can GPTBot, ClaudeBot and PerplexityBot actually reach your site?",
-    note: "Start here",
+    q: "Are the tools really free?",
+    a: "Yes. No account, no email and no card. Each check only reads public files on your own site, so it costs us almost nothing to run.",
   },
   {
-    href: "/tools/robots-txt",
-    name: "robots.txt for AI",
-    line: "Generate the rules that unblock the crawlers blocking you today.",
+    q: "What do the tools read?",
+    a: "Your robots.txt and your homepage, the same public files any crawler can see. Nothing is installed on your site.",
   },
   {
-    href: "/tools/llms-txt",
-    name: "llms.txt generator",
-    line: "Draft the file that tells AI models what your site is.",
+    q: "Will fixing these get me named by AI?",
+    a: "Not on their own. They remove reasons for AI to miss your site. Whether AI names you depends mostly on the pages it cites about your category, which is what the full scan shows.",
   },
   {
-    href: "/tools/schema-generator",
-    name: "Schema generator",
-    line: "Valid Organization JSON-LD, generated from your homepage.",
+    q: "How is the full scan different?",
+    a: `The scan asks ${FACTS.questionsPerScan} in your category, answers them with ${FACTS.engine}, and shows which brands are named and every page each answer cited. It needs a free account.`,
   },
 ];
 
 export default function ToolsIndex() {
   return (
-    <>
-      <Navbar />
-
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-24">
-        <p className="label-mono text-accent">free tools</p>
-        <h1 className="mt-3 text-title-40 font-[710] leading-[1.1] text-ink">
-          Four checks, no signup
-        </h1>
-        <p className="mt-4 max-w-2xl text-body-17 leading-relaxed text-ink-secondary">
-          These run the same deterministic checks our paid scan runs. No
-          account, no email, no credit card. If something is broken, we tell
-          you and hand you the fix.
-        </p>
-
-        <div className="mt-10 grid gap-3">
-          {TOOLS.map(t => (
-            <a
-              key={t.href}
-              href={t.href}
-              className="group flex items-start gap-4 rounded-card border border-hairline p-5 transition-colors hover:border-accent/40 hover:bg-surface-raised"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-body-15 font-[590] text-ink">{t.name}</p>
-                  {t.note && (
-                    <span className="label-mono rounded-sm bg-accent-soft px-2 py-0.5 text-accent">
-                      {t.note}
+    <PageShell
+      eyebrow="Free tools"
+      title="Make your site easy for AI to read."
+      subtitle="Four free tools that check whether AI crawlers can reach your site and write the files that help machines understand your brand. No account, results in seconds."
+      actions={
+        <>
+          <PrimaryButton href="/tools/ai-crawler-check">Start with the crawler check</PrimaryButton>
+          <GhostButton href={CTA.primaryHref}>Or run the full scan</GhostButton>
+        </>
+      }
+      visual={
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {TOOLS.map((t) => (
+            <li key={t.id} className="rounded-[20px] bg-bg">
+              <Link
+                href={t.href}
+                className="surface-premium group flex h-full flex-col rounded-[20px] p-2 transition-transform duration-300 ease-signal hover:-translate-y-1"
+              >
+                <ToolPreview id={t.id} />
+                <div className="flex flex-1 flex-col px-4 pb-4 pt-5 sm:px-5 sm:pb-5">
+                  <div className="flex items-center gap-3.5">
+                    <ToolIconTile name={t.id} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-[500] uppercase tracking-[0.08em] text-ink-muted">{t.category}</p>
+                      <h2 className="mt-0.5 text-title-20 text-ink">{t.name}</h2>
+                    </div>
+                    {t.badge && (
+                      <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-0.5 text-[12px] font-[550] text-accent">
+                        {t.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-3 text-body-15 text-ink-secondary">{t.line}</p>
+                  <div className="mt-auto flex items-center justify-between gap-3 pt-6">
+                    <span className="text-body-13 text-ink-muted">Free · No signup</span>
+                    <span className="inline-flex items-center gap-1.5 text-body-13 font-[500] text-ink transition-colors group-hover:text-accent">
+                      {t.verb}
+                      <Arrow />
                     </span>
-                  )}
+                  </div>
                 </div>
-                <p className="mt-1 text-body-13 text-ink-secondary">{t.line}</p>
-              </div>
-              <span className="mt-1 shrink-0 text-ink-faint transition-colors group-hover:text-accent">
-                →
-              </span>
-            </a>
+              </Link>
+            </li>
           ))}
+        </ul>
+      }
+      closingTitle="Fixed the basics? See if AI names you."
+      closingId="domain-tools"
+      wide
+    >
+      <Section index="01" label="Where to start" note="the order that matters">
+        <SectionHeader
+          align="center"
+          title="Four steps, in the order that matters."
+          sub="Fix access first, then describe your brand, then check what AI actually says about you."
+        />
+        <div className="mt-14">
+          <ToolPath />
         </div>
+      </Section>
 
-        <div className="mt-10 rounded-card border border-dashed border-hairline-strong p-5">
-          <p className="label-mono mb-1.5 text-ink-faint">why these are free</p>
-          <p className="text-body-13 leading-relaxed text-ink-muted">
-            Every check here is deterministic — it reads your site and tells
-            you what it found. That costs us almost nothing, so there is no
-            reason to charge for it. What we sell is the part these tools
-            cannot answer: whether the fix actually changed what AI says about
-            you. That needs the same questions asked repeatedly over weeks, and
-            that is{" "}
-            <a href="/#checker" className="text-accent hover:underline">
-              the scan
-            </a>
-            .
-          </p>
+      <Section index="02" label="What a file can't tell you" note="the scan">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <SectionHeader
+              title="Files open the door. The answer is decided elsewhere."
+              sub="AI names the brands its sources name: review sites, roundups, forums. The scan shows which pages those are for your category, and whether you're on them."
+            />
+            <Reveal className="mt-9 flex flex-wrap items-center gap-3">
+              <PrimaryButton />
+              <span className="text-body-13 text-ink-muted">{FACTS.priceDetail}</span>
+            </Reveal>
+          </div>
+          <div className="lean-3d-r mx-auto w-full max-w-[34rem] pb-8">
+            <AnswerFragment q={1} />
+          </div>
         </div>
-      </main>
+      </Section>
 
-      <Footer />
-    </>
+      <Section index="03" label="Questions" note="about the free tools">
+        <FaqBlock id="tools-faq" title="About the free tools" items={FAQ} schema />
+      </Section>
+    </PageShell>
   );
 }

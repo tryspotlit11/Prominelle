@@ -1,7 +1,9 @@
 import { Resend } from "resend";
 import type { ScanDelta } from "./deltas";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+/* Created on first send, not at import — a module-level client throws
+   during `next build` page-data collection when the key isn't set. */
+let resend: Resend | null = null;
 
 export async function sendDiffEmail(
   to: string,
@@ -19,8 +21,9 @@ export async function sendDiffEmail(
     ? `+${delta.scoreDelta}`
     : `${delta.scoreDelta}`;
 
+  resend ??= new Resend(process.env.RESEND_API_KEY);
   await resend.emails.send({
-    from: "ReachRadar <updates@reachradar.io>",
+    from: "Spotlit <updates@reachradar.io>",
     to,
     subject: `${brandName}: ${scoreLine} points this week`,
     html,
@@ -65,7 +68,7 @@ export function buildDiffEmailHtml(
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#1a1a1a;background:#0a0a0a">
   <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
     <p style="color:#888;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 16px">
-      ReachRadar Weekly Report
+      Spotlit Weekly Report
     </p>
 
     <h1 style="font-size:20px;margin:0 0 4px;color:#fff">${brandName}</h1>
@@ -89,7 +92,7 @@ export function buildDiffEmailHtml(
     <ul style="padding-left:20px;margin:0">${newHtml}</ul>
 
     <div style="margin-top:32px">
-      <a href="${reportUrl}" style="display:inline-block;background:#fff;color:#000;text-decoration:none;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600">View Full Report</a>
+      <a href="${reportUrl}" style="display:inline-block;background:#fff;color:#000;text-decoration:none;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600">Open your dashboard</a>
     </div>
 
     <p style="color:#444;font-size:12px;margin:24px 0 0">
@@ -99,7 +102,7 @@ export function buildDiffEmailHtml(
   </div>
 
   <p style="color:#444;font-size:11px;text-align:center;margin:16px 0 0">
-    ReachRadar by ReachFlow · You're receiving this because you have weekly tracking enabled.
+    Spotlit by ReachFlow · You're receiving this because you have weekly tracking enabled.
   </p>
 </body>
 </html>`.trim();

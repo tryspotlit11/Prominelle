@@ -15,6 +15,7 @@ import {
   syncProfileFromUser,
 } from "@/lib/auth";
 import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
+import { setActiveClientId } from "@/lib/active-client";
 
 function asText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
@@ -52,18 +53,23 @@ export async function signUpAction(
   _prevState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const firstName = normalizeName(asText(formData, "firstName"));
-  const lastName = normalizeName(asText(formData, "lastName"));
+  /* One "Name" field (fewer boxes = faster sign-up). Split on the first
+     space; a single-word name is fine and leaves the last name empty. The
+     old firstName/lastName fields are still accepted. */
+  const fullName = normalizeName(asText(formData, "name"));
+  const [firstPart, ...rest] = fullName.split(" ");
+  const firstName = fullName ? firstPart : normalizeName(asText(formData, "firstName"));
+  const lastName = fullName ? rest.join(" ") : normalizeName(asText(formData, "lastName"));
   const email = asText(formData, "email").toLowerCase();
   const password = asText(formData, "password");
   const next = readNext(formData);
 
   if (!validateName(firstName)) {
-    return errorState("Enter your first name.");
+    return errorState("Enter your name.");
   }
 
-  if (!validateName(lastName)) {
-    return errorState("Enter your last name.");
+  if (lastName && !validateName(lastName)) {
+    return errorState("That name is too long. Use up to 80 characters.");
   }
 
   if (!isValidEmail(email)) {
@@ -89,7 +95,19 @@ export async function signUpAction(
   });
 
   if (error) {
-    return errorState(error.message);
+    return errorState(
+      error.message.toLowerCase().includes("already registered")
+        ? "You already have an account with this email. Sign in instead."
+        : error.message,
+    );
+  }
+
+  /* With email confirmation on, Supabase answers a sign-up for an email
+     that already has an account with a user that has no identities and
+     sends nothing (so emails can't be probed). Without this check the
+     person would wait on "Check your inbox" for an email that never comes. */
+  if (data.user && data.user.identities?.length === 0) {
+    return errorState("You already have an account with this email. Sign in instead.");
   }
 
   if (data.user && data.session) {
@@ -126,6 +144,13 @@ export async function signInAction(
   });
 
   if (error) {
+    /* signed up but never clicked the confirmation link: send them to the
+       page that can resend it, keeping where they were headed */
+    if (error.message.toLowerCase().includes("email not confirmed")) {
+      redirect(
+        `/auth/verify-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`,
+      );
+    }
     const isCredentials = error.message.toLowerCase().includes("invalid login credentials");
     return errorState(
       isCredentials
@@ -266,6 +291,7 @@ export async function forgotPasswordAction(
   formData: FormData,
 ): Promise<AuthActionState> {
   const email = asText(formData, "email").toLowerCase();
+  const next = readNext(formData);
 
   if (!isValidEmail(email)) {
     return errorState("Enter a valid email address.");
@@ -273,14 +299,20 @@ export async function forgotPasswordAction(
 
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: buildAuthCallbackUrl("/auth/update-password"),
+    redirectTo: buildAuthCallbackUrl(
+      `/auth/update-password?next=${encodeURIComponent(next)}`,
+    ),
   });
 
   if (error) {
     return errorState(error.message);
   }
 
-  return successState("Password reset link sent. Check your inbox.");
+  /* Supabase doesn't say whether the email has an account (so accounts
+     can't be probed); the message mustn't promise more than that. */
+  return successState(
+    "If this email has an account, a reset link is on its way. Open it in this browser.",
+  );
 }
 
 async function updatePassword(password: string, confirmPassword: string) {
@@ -318,11 +350,14 @@ export async function updatePasswordAction(
 ): Promise<AuthActionState> {
   const password = asText(formData, "password");
   const confirmPassword = asText(formData, "confirmPassword");
+  const next = readNext(formData);
 
   const error = await updatePassword(password, confirmPassword);
   if (error) return error;
 
-  return successState("Password updated. Your account is ready.");
+  /* the recovery link already signed them in — carry on to wherever they
+     were going (their scan, or the dashboard) */
+  redirect(next);
 }
 
 export async function changePasswordAction(
@@ -342,6 +377,8 @@ export async function signOutAction() {
   const supabase = await createServerSupabaseClient();
   await supabase.auth.signOut();
   await clearPendingScanCookie();
+  /* the remembered brand belongs to this account only */
+  await setActiveClientId(null);
   redirect("/");
 }
 
@@ -359,7 +396,7 @@ export async function deleteAccountAction(
     return errorState("SUPABASE_SERVICE_ROLE_KEY is required to delete accounts.");
   }
 
-  const user = await requireUser("/app/account");
+  const user = await requireUser("/app/settings/security");
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.deleteUser(user.id);
 

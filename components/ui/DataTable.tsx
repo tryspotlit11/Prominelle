@@ -43,7 +43,7 @@ export function Th({
   return (
     <th
       scope="col"
-      className={`label-mono border-b border-hairline pb-2.5 font-medium text-ink-faint ${
+      className={`border-b border-white/[0.07] pb-2.5 text-body-13 font-[500] text-ink-muted ${
         align === "right" ? "text-right" : "text-left"
       } ${className}`}
     >
@@ -66,7 +66,7 @@ export function Td({
   return (
     <td
       colSpan={colSpan}
-      className={`border-b border-hairline py-2.5 align-middle ${
+      className={`border-b border-white/[0.06] py-3 align-middle ${
         align === "right" ? "text-right" : "text-left"
       } ${className}`}
     >
@@ -96,7 +96,7 @@ export function WeightCell({
           />
         )}
       </span>
-      <span className="numeric label-mono w-6 text-right text-ink-muted">
+      <span className="numeric w-6 text-right text-body-13 text-ink-muted">
         {value}
       </span>
     </span>

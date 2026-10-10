@@ -1,76 +1,160 @@
 import type { ReactNode } from "react";
-import Navbar from "@/components/chrome/Navbar";
-import Footer from "@/components/chrome/Footer";
+import type { ToolId } from "@/lib/tools";
+import PageShell from "@/components/page/PageShell";
+import Reveal from "@/components/motion/Reveal";
+import Section, { SectionHeader } from "@/components/site/Section";
+import { type FaqItem } from "@/components/marketing/Faq";
+import OtherTools from "@/components/resources/OtherTools";
+import { CodeSample, CrawlerSample } from "@/components/resources/ToolPreview";
+import { FaqBlock, PrimaryButton } from "@/components/site/pages/existing/kit";
 
-/* Shared shell for every free tool. The CTA at the bottom is the whole
-   strategy: we gave away the artefact, so what we ask for is the scan
-   that tells them whether it worked. */
+/* Shared template for every free tool (Trakkr's and RadarKit's free-tool
+   pages, Otterly's "result → next step"). The tool itself is the hero
+   object — the visitor came for it. Underneath: a labelled sample of what
+   it hands back with the next step beside it, what it checks and why it
+   matters (with its limits), an FAQ, and the other tools. The closing scan
+   band answers the question no file can: does AI actually name you? */
+
+export type ToolStep = { title: string; body: ReactNode };
 
 export default function ToolPage({
-  eyebrow,
+  tool,
+  eyebrow = "Free tool",
   title,
   lede,
+  steps,
+  whyTitle,
+  why,
   honesty,
+  copyStep,
+  faq,
+  cta,
   children,
 }: {
-  eyebrow: string;
-  title: string;
-  lede: string;
-  honesty: string;
+  tool: ToolId;
+  eyebrow?: string;
+  title: ReactNode;
+  lede: ReactNode;
+  /** "What it checks": three short steps. */
+  steps: ToolStep[];
+  whyTitle: string;
+  why: ReactNode;
+  /** What the result does and doesn't prove. */
+  honesty: ReactNode;
+  /** Step two of "result → next step": what to do with the output. */
+  copyStep: { title: string; body: ReactNode };
+  faq: FaqItem[];
+  /** Title and line for the closing scan band. */
+  cta: { title: ReactNode; body: ReactNode };
+  /** The ToolRunner. */
   children: ReactNode;
 }) {
+  const sample = tool === "ai-crawler-check" ? <CrawlerSample /> : <CodeSample id={tool} />;
+
   return (
-    <>
-      <Navbar />
-
-      <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:py-24">
-        <a
-          href="/tools"
-          className="label-mono text-ink-faint transition-colors hover:text-ink"
-        >
-          ← all tools
-        </a>
-
-        <p className="label-mono mt-6 text-accent">{eyebrow}</p>
-        <h1 className="mt-3 text-title-40 font-[710] leading-[1.1] text-ink">
-          {title}
-        </h1>
-        <p className="mt-4 text-body-17 leading-relaxed text-ink-secondary">
-          {lede}
-        </p>
-
-        <div className="mt-10">{children}</div>
-
-        {/* What this does and does not prove — same register as the rest
-            of the product. */}
-        <div className="mt-10 rounded-card border border-dashed border-hairline-strong p-4">
-          <p className="label-mono mb-1.5 text-ink-faint">
-            what this does and doesn&apos;t tell you
-          </p>
-          <p className="text-body-13 leading-relaxed text-ink-muted">
-            {honesty}
-          </p>
+    <PageShell
+      eyebrow={eyebrow}
+      title={title}
+      subtitle={lede}
+      actions={children}
+      closingTitle={cta.title}
+      closingSub={cta.body}
+      closingId={`domain-${tool}`}
+      wide
+    >
+      <Section index="01" label="What you get" note="sample result">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="lean-3d mx-auto w-full max-w-[34rem]">{sample}</div>
+          <div>
+            <SectionHeader title="From result to next step." />
+            <Reveal className="mt-10">
+            <ol className="flex flex-col gap-4">
+                <li className="flex gap-4">
+                  <span className="numeric flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-body-13 font-[550] text-ink">
+                    1
+                  </span>
+                  <div>
+                    <h3 className="text-body-17 font-[500] text-ink">Run it on your domain</h3>
+                    <p className="mt-1 text-body-15 text-ink-secondary">Type it in the box above. Results in seconds.</p>
+                  </div>
+                </li>
+                <li className="flex gap-4">
+                  <span className="numeric flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-body-13 font-[550] text-ink">
+                    2
+                  </span>
+                  <div>
+                    <h3 className="text-body-17 font-[500] text-ink">{copyStep.title}</h3>
+                    <p className="mt-1 text-body-15 text-ink-secondary">{copyStep.body}</p>
+                  </div>
+                </li>
+                <li className="surface-premium relative flex gap-4 overflow-hidden rounded-[18px] p-5">
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0"
+                    style={{ background: "radial-gradient(70% 80% at 0% 0%, rgb(214 227 255 / 0.07), transparent 70%)" }}
+                  />
+                  <span className="numeric relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-body-13 font-[550] text-accent-ink">
+                    3
+                  </span>
+                  <div className="relative">
+                    <h3 className="text-body-17 font-[500] text-ink">Track this every week</h3>
+                    <p className="mt-1 text-body-15 text-ink-secondary">
+                      Free account, no card. The full scan re-checks your site weekly and shows whether AI names you,
+                      with every page behind each answer.
+                    </p>
+                    <PrimaryButton className="mt-5" />
+                  </div>
+                </li>
+            </ol>
+            </Reveal>
+          </div>
         </div>
+      </Section>
 
-        <div className="mt-8 rounded-card border border-hairline p-6 text-center">
-          <p className="text-body-15 font-[510] text-ink">
-            You have the fix. Did it work?
-          </p>
-          <p className="mx-auto mt-2 max-w-[46ch] text-body-13 text-ink-muted">
-            Run a scan to record where you stand today. We ask AI the same
-            frozen questions every week, so next week you can see what actually
-            moved — and how much of it was just noise.
-          </p>
-          <a
-            href="/#checker"
-            className="mt-4 inline-block rounded-control bg-accent px-6 py-2.5 text-body-13 font-[590] text-white transition-opacity hover:opacity-90"
-          >
-            Run a free scan
-          </a>
+      <Section index="02" label="How it works" note="and its limits">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <Reveal className="surface-premium rounded-[20px] p-6 sm:p-8">
+            <h2 className="text-title-24 text-ink">What this checks</h2>
+            <ol className="mt-7 flex flex-col divide-y divide-white/[0.06]">
+              {steps.map((s, k) => (
+                <li key={s.title} className="flex gap-4 py-5 first:pt-0 last:pb-0">
+                  <span className="numeric flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/[0.12] text-body-13 font-[550] text-accent">
+                    {k + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-body-17 font-[500] text-ink">{s.title}</h3>
+                    <p className="mt-1 text-body-15 text-ink-secondary">{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+
+          <Reveal delay={80} className="flex flex-col rounded-[20px] border border-white/[0.07] bg-white/[0.02] p-6 sm:p-8">
+            <h2 className="text-title-24 text-ink">{whyTitle}</h2>
+            <p className="mt-4 text-body-15 text-ink-secondary">{why}</p>
+
+            <div className="mt-8 border-t border-white/[0.07] pt-6">
+              <h3 className="flex items-center gap-2 text-body-15 font-[550] text-ink">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="text-ink-muted" aria-hidden>
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5M12 7.5v.5" />
+                </svg>
+                What it doesn&apos;t tell you
+              </h3>
+              <p className="mt-2 text-body-15 text-ink-secondary">{honesty}</p>
+            </div>
+          </Reveal>
         </div>
-      </main>
+      </Section>
 
-      <Footer />
-    </>
+      <Section index="03" label="Questions" note="about this tool">
+        <FaqBlock id={`${tool}-faq`} title="Good to know" items={faq} schema />
+      </Section>
+
+      <Section index="04" label="More tools" note="free, no signup">
+        <OtherTools current={tool} />
+      </Section>
+    </PageShell>
   );
 }

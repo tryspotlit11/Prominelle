@@ -134,7 +134,7 @@ async function readBrandBasics(domain: string): Promise<{
 
   try {
     const res = await fetch(`https://${domain}`, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; ReachRadar/1.0)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)" },
       signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) return fallback;

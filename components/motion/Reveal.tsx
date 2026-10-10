@@ -1,39 +1,27 @@
-"use client";
-
-import * as m from "motion/react-m";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
+  /** ms. Only meaningful with `load` — scroll reveals are paced by position. */
   delay?: number;
   className?: string;
-  /** Blur-in reads more expensive but is paint-heavy — headlines only. */
+  /** Play once on page load (above the fold) instead of on scroll. */
+  load?: boolean;
+  /** Kept for call-site compatibility; blur-in was paint-heavy and is gone. */
   blur?: boolean;
 };
 
-/* Replaces the old IntersectionObserver + 1200ms fail-safe wrapper.
-   Motion serialises `initial` as an inline style during SSR, so there's no
-   hydration gap where content could get stranded invisible. */
-export default function Reveal({
-  children,
-  delay = 0,
-  className,
-  blur = false,
-}: Props) {
+/* Pure CSS, server-rendered: no motion runtime, no hydration dependency, so
+   content is painted in the first frame and never stranded invisible.
+   .rise / .reveal live in globals.css (section 6) and switch off entirely
+   under prefers-reduced-motion. */
+export default function Reveal({ children, delay = 0, className = "", load = false }: Props) {
   return (
-    <m.div
-      data-reveal
-      className={className}
-      initial={{ opacity: 0, y: 14, filter: blur ? "blur(8px)" : "blur(0px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{
-        duration: 0.62,
-        delay: delay / 1000,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+    <div
+      className={`${load ? "rise" : "reveal"} ${className}`}
+      style={load && delay ? ({ "--rise-delay": `${delay}ms` } as CSSProperties) : undefined}
     >
       {children}
-    </m.div>
+    </div>
   );
 }

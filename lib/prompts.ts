@@ -19,8 +19,14 @@ export type QuestionIntent =
 export interface ScanQuestion {
   question: string;
   type: "category" | "brand";
-  slot: QuestionSlot;
+  /** Template slot, or custom_N for a question the user added. Stable
+      across scans: the dashboard keys questions by it. */
+  slot: QuestionSlot | `custom_${number}`;
   intent: QuestionIntent;
+  /** Market the question is asked in (lib/markets). Stored on the frozen
+      prompt set, so weekly re-scans ask in the same country + language. */
+  country?: string;
+  language?: string;
 }
 
 export interface BrandProfile {

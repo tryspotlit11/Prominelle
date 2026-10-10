@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Chip from "@/components/ui/Chip";
+import { focusRing } from "@/components/app/shell/styles";
 
 interface Recommendation {
   id: string;
@@ -12,18 +14,18 @@ interface Recommendation {
   scoreAfter: number | null;
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    suggested: "bg-accent-soft text-accent",
-    todo: "bg-amber-500/10 text-amber-500",
-    done: "bg-emerald-500/10 text-emerald-500",
-    archived: "bg-surface-alt text-ink-faint",
-  };
+const STATUS_LABEL: Record<string, string> = {
+  suggested: "Suggested",
+  todo: "To do",
+  done: "Done",
+  archived: "Archived",
+};
 
+function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={`label-mono px-2 py-0.5 ${styles[status] || styles.suggested}`}>
-      {status}
-    </span>
+    <Chip tone={status === "todo" || status === "done" ? "accent" : "quiet"}>
+      {STATUS_LABEL[status] ?? status}
+    </Chip>
   );
 }
 
@@ -59,45 +61,60 @@ export default function RecommendationsPanel({ domain }: { domain: string }) {
 
   if (loading) {
     return (
-      <div className="px-5 py-6">
-        <p className="text-body-13 text-ink-faint">Loading recommendations...</p>
+      <div className="px-5 py-6" role="status">
+        <p className="text-body-13 text-ink-muted">Loading fixes…</p>
       </div>
     );
   }
 
   if (recs.length === 0) {
     return (
-      <div className="flex items-center justify-center border border-dashed border-hairline-strong px-5 py-10 text-center">
-        <p className="max-w-[42ch] text-body-13 text-ink-muted">
-          No open recommendations. Run a scan to generate fix suggestions based on your citation gaps.
+      <div className="m-5 flex items-center justify-center rounded-xl border border-dashed border-white/[0.1] px-5 py-8 text-center">
+        <p className="max-w-[46ch] text-body-13 text-ink-muted">
+          No open fixes. Run a scan and we&apos;ll suggest fixes based on the
+          sites AI cites that don&apos;t mention you yet.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="divide-y divide-hairline">
-      {recs.map(rec => (
-        <div key={rec.id} className="flex items-start gap-3 px-5 py-3.5">
-          <button
-            onClick={() => rec.status === "suggested" ? markTodo(rec.id) : markDone(rec.id)}
-            className={[
-              "mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded-sm border transition-colors",
-              rec.status === "todo"
-                ? "border-amber-500 bg-amber-500/20"
-                : "border-ink-faint/40 hover:border-accent",
-            ].join(" ")}
-            title={rec.status === "suggested" ? "Add to todo" : "Mark done"}
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-body-13 font-[590] text-ink">{rec.action}</p>
-            {rec.detail && (
-              <p className="mt-0.5 text-body-13 text-ink-muted">{rec.detail}</p>
-            )}
-          </div>
-          <StatusBadge status={rec.status} />
-        </div>
-      ))}
-    </div>
+    <ul role="list" className="divide-y divide-white/[0.06]">
+      {recs.map(rec => {
+        const isTodo = rec.status === "todo";
+        return (
+          <li key={rec.id} className="flex items-start gap-3 px-5 py-3">
+            {/* 36px target around an 18px box; the label says what a click does. */}
+            <button
+              type="button"
+              onClick={() => (rec.status === "suggested" ? markTodo(rec.id) : markDone(rec.id))}
+              aria-label={
+                rec.status === "suggested"
+                  ? `Add to to-do: ${rec.action}`
+                  : `Mark as done: ${rec.action}`
+              }
+              title={rec.status === "suggested" ? "Add to to-do" : "Mark as done"}
+              className={`group -my-1.5 -ml-2 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg ${focusRing}`}
+            >
+              <span
+                aria-hidden
+                className={`inline-flex h-[18px] w-[18px] rounded-[5px] border transition-colors duration-150 ${
+                  isTodo
+                    ? "border-accent/70 bg-accent/20"
+                    : "border-white/25 group-hover:border-accent"
+                }`}
+              />
+            </button>
+            <div className="min-w-0 flex-1">
+              <p className="text-body-13 font-[550] text-ink">{rec.action}</p>
+              {rec.detail && (
+                <p className="mt-0.5 text-body-13 text-ink-muted">{rec.detail}</p>
+              )}
+            </div>
+            <StatusBadge status={rec.status} />
+          </li>
+        );
+      })}
+    </ul>
   );
 }

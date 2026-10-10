@@ -1,6 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import {
+  BTN_PRIMARY,
+  Change,
+  DomainLabel,
+  EmptyState,
+  FOCUS,
+  LINK,
+  RowTh,
+  Section,
+  StatusPill,
+  TBody,
+  TableScroll,
+  Td,
+  Th,
+  type Tone,
+} from "@/components/app/features/ui";
 import type { Client } from "@/lib/clients";
 import type { RescanRun } from "@/lib/rescan";
 
@@ -25,57 +42,55 @@ function nextRun(lastRescanAt: string | null): string {
   return d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
 }
 
-function StatusChip({ run }: { run: RescanRun | null }) {
-  if (!run) {
-    return (
-      <span className="label-mono rounded-sm bg-surface-alt px-2 py-0.5 text-ink-faint">
-        never run
-      </span>
-    );
-  }
+const RUN_STATUS: Record<string, { tone: Tone; label: string }> = {
+  scanned: { tone: "good", label: "Re-scanned" },
+  scanned_emailed: { tone: "good", label: "Re-scanned · emailed" },
+  error: { tone: "bad", label: "Failed" },
+  skipped: { tone: "neutral", label: "Skipped" },
+};
 
-  const map: Record<string, string> = {
-    scanned: "bg-accent-soft text-accent",
-    scanned_emailed: "bg-emerald-500/10 text-emerald-500",
-    error: "bg-red-400/10 text-red-400",
-    skipped: "bg-surface-alt text-ink-faint",
-  };
-
-  const label =
-    run.status === "scanned_emailed" ? "emailed" : run.status;
-
-  return (
-    <span
-      className={`label-mono rounded-sm px-2 py-0.5 ${map[run.status] ?? map.skipped}`}
-    >
-      {label}
-    </span>
-  );
+function RunStatus({ run }: { run: RescanRun | null }) {
+  if (!run) return <StatusPill tone="neutral">Not run yet</StatusPill>;
+  const s = RUN_STATUS[run.status] ?? { tone: "neutral" as Tone, label: run.status };
+  return <StatusPill tone={s.tone}>{s.label}</StatusPill>;
 }
 
+/* An on/off switch with a 36px+ target and a visible On/Off word, so the
+   state never depends on the track colour. It snaps — no slide animation. */
 function Toggle({
   on,
   disabled,
+  label,
   onChange,
 }: {
   on: boolean;
   disabled: boolean;
+  label: string;
   onChange: (v: boolean) => void;
 }) {
   return (
     <button
+      type="button"
       role="switch"
       aria-checked={on}
+      aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-        on ? "bg-accent" : "bg-surface-alt"
-      }`}
+      className={`group inline-flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[10px] px-1.5 -mx-1.5 text-body-13 font-[500] disabled:cursor-not-allowed ${FOCUS}`}
     >
       <span
-        className="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform"
-        style={{ transform: on ? "translateX(18px)" : "translateX(2px)" }}
-      />
+        aria-hidden="true"
+        className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border transition-colors duration-150 group-disabled:opacity-50 ${
+          on ? "border-accent bg-accent" : "border-white/20 bg-white/[0.06]"
+        }`}
+      >
+        <span
+          className={`absolute h-4 w-4 rounded-full ${on ? "left-[19px] bg-bg" : "left-[3px] bg-ink-muted"}`}
+        />
+      </span>
+      <span aria-hidden="true" className={on ? "text-ink" : "text-ink-muted"}>
+        {on ? "On" : "Off"}
+      </span>
     </button>
   );
 }
@@ -89,16 +104,32 @@ export default function SchedulePanel({
 }) {
   const [state, setState] = useState(rows);
   const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
 
   const toggle = async (clientId: string, next: boolean) => {
+    const name =
+      state.find((r) => r.client.id === clientId)?.client.brandName ||
+      state.find((r) => r.client.id === clientId)?.client.domain ||
+      "this brand";
     setBusy(clientId);
-    const res = await fetch("/api/clients", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: clientId, trackingEnabled: next }),
-    });
+    setMessage("");
+    let res: Response;
+    try {
+      res = await fetch("/api/clients", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: clientId, trackingEnabled: next }),
+      });
+    } catch {
+      setBusy(null);
+      setMessage(`Couldn't update weekly re-scans for ${name}. Check your connection and try again.`);
+      return;
+    }
     setBusy(null);
-    if (!res.ok) return;
+    if (!res.ok) {
+      setMessage(`Couldn't update weekly re-scans for ${name}. Please try again.`);
+      return;
+    }
 
     setState(prev =>
       prev.map(r =>
@@ -107,109 +138,106 @@ export default function SchedulePanel({
           : r,
       ),
     );
+    setMessage(`Weekly re-scans turned ${next ? "on" : "off"} for ${name}.`);
   };
 
   if (state.length === 0) {
     return (
-      <div className="flex items-center justify-center rounded-card border border-dashed border-hairline-strong px-5 py-16 text-center">
-        <div>
-          <p className="text-body-15 font-[510] text-ink-muted">
-            No brands yet
-          </p>
-          <p className="mt-1 max-w-[42ch] text-body-13 text-ink-faint">
-            Run a scan and the domain becomes a brand you can track. Tracking
-            re-runs the same frozen questions every week and emails you what
-            moved.
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        title="No brands yet"
+        action={
+          <Link href="/scan" className={BTN_PRIMARY}>
+            Run your first scan
+          </Link>
+        }
+      >
+        Run a scan and its website becomes a brand you can monitor. Weekly
+        re-scans ask the same questions every Monday, so changes are easy to
+        compare.
+      </EmptyState>
     );
   }
 
+  const onCount = state.filter((r) => r.client.trackingEnabled).length;
+
   return (
-    <div className="overflow-x-auto rounded-card border border-hairline">
-      <table className="w-full min-w-[680px] border-collapse">
+    <Section
+      id="monitored-brands"
+      title="Your brands"
+      description={`Weekly re-scans are on for ${onCount} of ${state.length} ${state.length === 1 ? "brand" : "brands"}.`}
+    >
+      <p role="status" aria-live="polite" className="sr-only">
+        {message}
+      </p>
+      {message.startsWith("Couldn't") && (
+        <p className="mx-5 mb-4 rounded-[12px] border border-danger/30 bg-danger/[0.06] px-4 py-3 text-body-13 text-danger sm:mx-6">
+          {message}
+        </p>
+      )}
+      <TableScroll label="Weekly re-scans by brand" minWidth="46rem">
         <thead>
-          <tr className="border-b border-hairline">
-            {["Brand", "Weekly tracking", "Last run", "Next run", "Result"].map(
-              h => (
-                <th
-                  key={h}
-                  className="label-mono px-5 py-3 text-left font-normal text-ink-faint"
-                >
-                  {h}
-                </th>
-              ),
-            )}
+          <tr>
+            <Th>Brand</Th>
+            <Th>Weekly re-scan</Th>
+            <Th>Last re-scan</Th>
+            <Th>Next re-scan</Th>
+            <Th>Last result</Th>
           </tr>
         </thead>
-        <tbody>
-          {state.map(({ client, lastRun }) => (
-            <tr
-              key={client.id}
-              className="border-b border-hairline last:border-b-0"
-            >
-              <td className="px-5 py-3">
-                <p className="text-body-13 font-[510] text-ink">
-                  {client.brandName || client.domain}
-                </p>
-                <p className="text-[11px] text-ink-faint">{client.domain}</p>
-              </td>
-
-              <td className="px-5 py-3">
-                <div className="flex items-center gap-2">
-                  <Toggle
-                    on={client.trackingEnabled}
-                    disabled={!canTrack || busy === client.id}
-                    onChange={v => toggle(client.id, v)}
+        <TBody>
+          {state.map(({ client, lastRun }) => {
+            const name = client.brandName || client.domain;
+            return (
+              <tr key={client.id}>
+                <RowTh>
+                  <DomainLabel
+                    domain={client.domain}
+                    name={client.brandName || undefined}
                   />
-                  {!canTrack && (
-                    <a
-                      href="/app/upgrade?feature=tracking"
-                      className="label-mono text-accent hover:underline"
-                    >
-                      upgrade
-                    </a>
+                </RowTh>
+
+                <Td>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Toggle
+                      on={client.trackingEnabled}
+                      disabled={!canTrack || busy === client.id}
+                      label={`Weekly re-scan for ${name}`}
+                      onChange={v => toggle(client.id, v)}
+                    />
+                    {!canTrack && (
+                      <a
+                        href="/app/upgrade?feature=tracking"
+                        className={`inline-flex min-h-9 items-center text-body-13 ${LINK}`}
+                      >
+                        Upgrade
+                        <span className="sr-only"> to turn on weekly re-scans</span>
+                      </a>
+                    )}
+                  </div>
+                </Td>
+
+                <Td className="numeric whitespace-nowrap">{formatDate(client.lastRescanAt)}</Td>
+
+                <Td className="numeric whitespace-nowrap">
+                  {client.trackingEnabled ? nextRun(client.lastRescanAt) : "—"}
+                </Td>
+
+                <Td>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <RunStatus run={lastRun} />
+                    {lastRun?.scoreDelta != null && <Change value={lastRun.scoreDelta} />}
+                  </div>
+                  {lastRun?.error && (
+                    <p className="mt-1.5 line-clamp-2 max-w-[32ch] text-body-13 text-danger" title={lastRun.error}>
+                      {lastRun.error}
+                    </p>
                   )}
-                </div>
-              </td>
-
-              <td className="px-5 py-3 text-body-13 tabular-nums text-ink-secondary">
-                {formatDate(client.lastRescanAt)}
-              </td>
-
-              <td className="px-5 py-3 text-body-13 tabular-nums text-ink-secondary">
-                {client.trackingEnabled ? nextRun(client.lastRescanAt) : "—"}
-              </td>
-
-              <td className="px-5 py-3">
-                <div className="flex items-center gap-2">
-                  <StatusChip run={lastRun} />
-                  {lastRun?.scoreDelta != null && (
-                    <span
-                      className={`label-mono tabular-nums ${
-                        lastRun.scoreDelta > 0
-                          ? "text-emerald-500"
-                          : lastRun.scoreDelta < 0
-                            ? "text-red-400"
-                            : "text-ink-faint"
-                      }`}
-                    >
-                      {lastRun.scoreDelta > 0 ? "+" : ""}
-                      {lastRun.scoreDelta}
-                    </span>
-                  )}
-                </div>
-                {lastRun?.error && (
-                  <p className="mt-1 max-w-[32ch] truncate text-[11px] text-red-400">
-                    {lastRun.error}
-                  </p>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                </Td>
+              </tr>
+            );
+          })}
+        </TBody>
+      </TableScroll>
+    </Section>
   );
 }

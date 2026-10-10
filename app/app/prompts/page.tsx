@@ -1,61 +1,136 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import Card from "@/components/ui/Card";
-import { getRecentPrompts } from "@/lib/app-dashboard";
-import { listDashboardScans } from "@/lib/store";
+import { redirect } from "next/navigation";
+import PageHeader from "@/components/app/PageHeader";
+import BrandHeader from "@/components/app/report/BrandHeader";
+import Kpi from "@/components/app/report/Kpi";
+import PromptsView from "@/components/app/report/PromptsView";
+import TopicsNav from "@/components/app/report/TopicsNav";
+import Verdict from "@/components/app/report/Verdict";
+import { promptHref } from "@/components/app/report/format";
+import { toPromptRow } from "@/components/app/report/rows";
+import { BTN_PRIMARY, EmptyState } from "@/components/app/features/ui";
+import { loadBrandReport } from "@/lib/brand-report";
 
-export default async function PromptsPage() {
-  const scans = await listDashboardScans();
-  const prompts = getRecentPrompts(scans, 18);
+export const metadata: Metadata = { title: "Prompts" };
+
+/* Visibility · Prompts — "Which questions do I win, and which do I lose?"
+   Topics on the left (Peec), the prompt list with who wins each one
+   (RadarKit's ranking strip), and a full page per prompt. */
+export default async function PromptsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  /* Old links opened a drawer (?open=key); the prompt has its own page now. */
+  if (typeof params.open === "string") redirect(promptHref(params.open));
+
+  const report = await loadBrandReport(params);
+
+  if (!report) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Prompts" description="The buyer questions your customers ask AI, and which brands the answers name." />
+        <EmptyState
+          title="No prompts yet"
+          action={
+            <Link href="/scan" className={BTN_PRIMARY}>
+              Run your first scan
+            </Link>
+          }
+        >
+          Each scan asks AI the buying questions your customers ask. They show
+          up here with every answer and every brand it named.
+        </EmptyState>
+      </div>
+    );
+  }
+
+  const { model } = report;
+  const you = model.brands.find((b) => b.isYou)!;
+  const buying = model.prompts.filter((p) => p.kind !== "Your brand");
+  const namedBuying = buying.filter((p) => p.named > 0).length;
+  const missing = model.prompts.filter((p) => p.named === 0);
+  const named = model.promptCount - missing.length;
+
+  /* Who takes the prompts you miss. */
+  const takers = new Map<string, number>();
+  for (const p of missing) for (const c of p.competitors) takers.set(c.name, (takers.get(c.name) ?? 0) + 1);
+  const taker = [...takers.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const weakest = [...model.prompts].filter((p) => p.named > 0).sort((a, b) => a.coverage - b.coverage)[0];
+  const topic = model.filters.kind === "all" ? "" : ` about ${model.filters.kind.toLowerCase()}`;
+
+  const rows = model.prompts.map((p) => toPromptRow(p, model.you.name));
+  const range = typeof params.range === "string" ? params.range : null;
 
   return (
-    <div className="grid gap-4">
-      <Card variant="plate" className="p-5 sm:p-6">
-        <p className="label-mono text-accent">intelligence / prompts</p>
-        <h1 className="mt-3 text-title-32 text-ink">Tracked buyer prompts</h1>
-        <p className="mt-3 max-w-3xl text-body-15 text-ink-secondary">
-          This page keeps the question layer first-class, which is one of the
-          strongest ideas in competitor tools. The dashboard gives the summary;
-          this view lets the team inspect prompt-by-prompt coverage.
-        </p>
-      </Card>
+    <div className="flex flex-col gap-6">
+      <BrandHeader report={report} page="Prompts" showKinds={false} />
 
-      <Card variant="plate" className="overflow-hidden">
-        <div className="divide-y divide-hairline">
-          {prompts.map((prompt, index) => (
-            <div key={`${prompt.scanId}-${prompt.question}`} className="px-5 py-4 sm:px-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="label-mono text-ink-faint">
-                    prompt {String(index + 1).padStart(2, "0")} · {prompt.type}
-                  </p>
-                  <p className="mt-2 text-body-15 text-ink">{prompt.question}</p>
-                  <p className="mt-2 text-body-13 text-ink-muted">
-                    {prompt.businessName} · {prompt.category || "uncategorized"}
-                  </p>
-                </div>
+      <Verdict
+        tone={missing.length === 0 ? "good" : named / Math.max(1, model.promptCount) >= 0.5 ? "mid" : "bad"}
+        badge={`${named}/${model.promptCount}`}
+        badgeSub="prompts"
+        headline={
+          missing.length === 0 ? (
+            <>AI names you in every question{topic}.</>
+          ) : (
+            <>
+              AI names you in {named} of {model.promptCount} questions{topic}.
+            </>
+          )
+        }
+        sub={
+          missing.length === 0 ? (
+            weakest && weakest.coverage < 100 ? (
+              <>
+                Weakest: &ldquo;{weakest.question}&rdquo; at {Math.round(weakest.coverage)}%.
+              </>
+            ) : (
+              <>Every answer names you. Keep it that way with weekly checks.</>
+            )
+          ) : (
+            <>
+              {missing.length === 1 ? "One question goes" : `${missing.length} questions go`} to others
+              {taker ? <>, mostly {taker}</> : null}. Start with &ldquo;{missing[0].question}&rdquo;.
+            </>
+          )
+        }
+      />
 
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`label-mono px-2 py-1 ${
-                      prompt.mentioned
-                        ? "bg-accent-soft text-accent"
-                        : "bg-surface-alt text-ink-faint"
-                    }`}
-                  >
-                    {prompt.mentioned ? "mentioned" : "not named"}
-                  </span>
-                  <Link
-                    href={`/report/${prompt.scanId}`}
-                    className="btn-ghost rounded-field px-3 py-2 text-body-13 font-[510]"
-                  >
-                    Report
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
+      <div className="rr-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi
+          label="Prompts tracked"
+          hint="Buyer questions this report asks AI. We write them from your website, so they match how your customers search, and keep them fixed so scans compare fairly."
+          value={model.promptCount}
+          unit={`· ${model.answers} answers`}
+        />
+        <Kpi
+          label="Buying questions naming you"
+          hint="Questions that ask for a recommendation without naming any brand: the real test. A question about your brand by name is much easier."
+          value={namedBuying}
+          unit={`of ${buying.length}`}
+        />
+        <Kpi
+          label="Blind spots"
+          hint="Prompts where no answer named you. These are the conversations your buyers have without you in them."
+          value={missing.length}
+          unit={`of ${model.promptCount}`}
+        />
+        <Kpi
+          label="Average position"
+          hint="Your average place when an answer ranks brands. Lower is better; #1 reads as the top recommendation."
+          value={you.avgPosition === null ? null : Math.round(you.avgPosition * 10) / 10}
+          decimals={1}
+          prefix="#"
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <TopicsNav byKind={model.byKind} active={model.filters.kind} you={model.you.name} range={range} />
+        <PromptsView prompts={rows} brands={model.brands.map(({ name, domain, isYou }) => ({ name, domain, isYou }))} you={model.you} />
+      </div>
     </div>
   );
 }

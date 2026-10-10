@@ -30,6 +30,51 @@ export function namedIn(text: string, name: string): boolean {
   return re ? re.test(text) : false;
 }
 
+/* The brands an answer names, in the order it first names them. The order
+   is what a reader sees — the first name in a list is the recommendation. */
+export function nameOrder(text: string, names: string[]): string[] {
+  const hits: { name: string; at: number }[] = [];
+  for (const name of new Set(names.filter(Boolean))) {
+    const m = boundaried([name], "i")?.exec(text);
+    if (m) hits.push({ name, at: m.index + m[0].length - m[1].length });
+  }
+  return hits.sort((a, b) => a.at - b.at).map((h) => h.name);
+}
+
+/* Where each named brand sits in an answer, by the same rule the scan
+   engine uses for your own position (lib/scoring.ts):
+   · on a numbered line ("10. Otterly …") → that number, which is what the
+     reader sees;
+   · an answer with no numbered brand lines → the order brands are named.
+   In a numbered answer, a brand that only appears in prose is named but not
+   ranked (0). Brands not named are absent from the map. */
+export const UNRANKED = 0;
+
+export function answerPositions(text: string, names: string[]): Map<string, number> {
+  const order = nameOrder(text, names);
+  const numbered = text
+    .split("\n")
+    .map((line) => {
+      const m = line.trim().replace(/^[•*+-]\s*/, "").match(/^(\d+)[.)]\s/);
+      return m ? { n: parseInt(m[1], 10), line } : null;
+    })
+    .filter((x): x is { n: number; line: string } => x !== null);
+
+  const out = new Map<string, number>();
+  const listed = new Map<string, number>();
+  for (const name of order) {
+    const hit = numbered.find((l) => namedIn(l.line, name));
+    if (hit) listed.set(name, hit.n);
+  }
+
+  if (listed.size === 0) {
+    order.forEach((name, i) => out.set(name, i + 1));
+    return out;
+  }
+  for (const name of order) out.set(name, listed.get(name) ?? UNRANKED);
+  return out;
+}
+
 /* ── Score bands ──────────────────────────────────────────────
    HubSpot's AI Search Grader bands, which are the closest thing
    this category has to a convention. The point is that a 0 reads

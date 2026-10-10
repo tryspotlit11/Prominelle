@@ -1,0 +1,19 @@
+{
+  "status": "template_not_results",
+  "experiment": "14-day agency conversation and evidence test",
+  "start_date": null,
+  "post_url": null,
+  "platform": null,
+  "published_at": null,
+  "topic": null,
+  "format": null,
+  "hypothesis": null,
+  "primary_source_url": null,
+  "campaign_tag": null,
+  "snapshots": [
+    {"age_hours": 48, "captured_at": null, "impressions_or_views": null, "relevant_replies": null, "shares": null, "profile_visits": null, "attributed_site_sessions": null, "scan_starts": null, "scan_completions": null, "return_users": null},
+    {"age_hours": 168, "captured_at": null, "impressions_or_views": null, "relevant_replies": null, "shares": null, "profile_visits": null, "attributed_site_sessions": null, "scan_starts": null, "scan_completions": null, "return_users": null}
+  ],
+  "decision": null,
+  "notes": "Record metric definitions and attribution scope. Null means unknown, not zero. A relevant reply is a substantive response from an identifiable target-audience person. Do not attribute account-wide profile visits or product events to one post without evidence."
+}

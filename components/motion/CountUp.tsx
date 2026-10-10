@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, useInView, useReducedMotion } from "motion/react";
 
 type Props = {
   target: number;
@@ -12,6 +11,9 @@ type Props = {
   decimals?: number;
 };
 
+/* expo-ish ease-out, same curve family as --ease-out */
+const ease = (t: number) => 1 - Math.pow(1 - t, 4);
+
 export default function CountUp({
   target,
   duration = 1.2,
@@ -20,29 +22,33 @@ export default function CountUp({
   decimals = 0,
 }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
-  const reduced = useReducedMotion();
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    if (!inView) return;
-
-    if (reduced) {
-      node.textContent = target.toFixed(decimals) + suffix;
-      return;
-    }
-
-    const controls = animate(0, target, {
-      duration,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => {
-        node.textContent = v.toFixed(decimals) + suffix;
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const step = (now: number) => {
+          const p = Math.min((now - t0) / (duration * 1000), 1);
+          node.textContent = (target * ease(p)).toFixed(decimals) + suffix;
+          if (p < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
       },
-    });
-    return () => controls.stop();
-  }, [inView, target, duration, suffix, decimals, reduced]);
+      { threshold: 0.5 },
+    );
+    io.observe(node);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [target, duration, suffix, decimals]);
 
   return (
     /* `numeric` restates the full feature list — a bare fontVariantNumeric

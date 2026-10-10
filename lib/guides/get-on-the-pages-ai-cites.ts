@@ -1,0 +1,216 @@
+import type { Guide } from "@/lib/docs/types";
+
+export const guide: Guide = {
+  slug: "get-on-the-pages-ai-cites",
+  title: "How to get listed on the pages AI cites: a practical checklist",
+  excerpt:
+    "AI answers are built from a short list of pages. This checklist shows how to find those pages, sort them by type, earn a place on each one honestly, and check the result with a re-scan.",
+  category: "How-to",
+  cover: "fix",
+  published: "2026-10-01",
+  author: { name: "Spotlit team", role: "Research & product" },
+  basis:
+    "Based on how Spotlit's scans record the pages behind each answer (its own AI model with live web search, not readings of ChatGPT or other apps), plus the FTC's public [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
+  sections: [
+    {
+      id: "before-you-start",
+      title: "Before you start",
+      blocks: [
+        {
+          t: "p",
+          text: "For buyer questions like “best email tool for a small online shop”, AI search tools tend to answer from third-party pages: review sites, roundups, directories and forum threads. If your brand isn't on those pages, the answer usually can't name you. ([Why that happens](/blog/how-ai-picks-brands).)",
+        },
+        {
+          t: "p",
+          text: "This checklist uses the fictional brand **Acme Email**, a small email marketing tool, as the running example. Plan on a few hours to build the list, then steady work over several weeks.",
+        },
+        {
+          t: "callout",
+          tone: "warn",
+          title: "The ground rules",
+          text: "No fake reviews, no sock-puppet accounts, no paid posts dressed up as opinions. If you work for the brand or for an agency the brand pays, say so. The FTC's [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) says a connection readers wouldn't expect should be disclosed clearly. Spam also tends to get removed, and it can damage the brand on the very pages you're trying to win.",
+        },
+      ],
+    },
+    {
+      id: "find-the-pages",
+      title: "Step 1: find the pages AI reads and sort them",
+      time: "about 1–2 hours",
+      blocks: [
+        {
+          t: "steps",
+          items: [
+            {
+              title: "Pick 5 to 10 buyer questions",
+              body: "Write them the way a buyer would ask. For Acme Email: “best email tool for a small online shop”, “cheaper Mailchimp alternative”, “email tool with easy automations”. Leave out questions that contain your brand name; they don't show discovery.",
+            },
+            {
+              title: "Ask each question several times",
+              body: "Answers and their sources change between runs. Record every source link, not just the first answer.",
+            },
+            {
+              title: "Count how often each page shows up",
+              body: "A page used for many questions, across many runs, matters more than one that appears once.",
+            },
+            {
+              title: "Mark where you're missing",
+              body: "Open each page and check by hand: does it mention you? Does it mention your competitors? Pages that name competitors but not you go to the top of the list.",
+            },
+          ],
+        },
+        {
+          t: "callout",
+          tone: "tip",
+          text: "Spotlit does the asking, repeating and counting for you. The Sources page lists every site and page your answers were built from, with a **Gaps** view of cited sites that aren't your own. You still need to open the key pages and confirm who they list.",
+        },
+        {
+          t: "p",
+          text: "Then sort your list by type, because each type needs a different approach:",
+        },
+        {
+          t: "table",
+          head: ["Type", "Example for Acme Email", "Your move", "Who controls it"],
+          rows: [
+            ["**Review profile**", "Acme Email's page on a software review site", "Claim it, complete it, ask real customers for reviews", "The platform, plus your customers"],
+            ["**Roundup**", "“The 8 best email marketing apps” on a tech blog", "Pitch the writer with facts and a trial", "The writer or editor"],
+            ["**Directory**", "An “email marketing software” category page", "Submit or complete a listing", "The directory owner"],
+            ["**Community thread**", "A forum post asking for newsletter tool advice", "Answer helpfully, with disclosure", "The community and its moderators"],
+          ],
+        },
+        {
+          t: "figure",
+          fragment: "sources",
+          caption: "Sample illustration for the fictional brand Acme Email: cited pages grouped by site. Not real data.",
+        },
+      ],
+    },
+    {
+      id: "review-profiles-and-directories",
+      title: "Step 2: review profiles and directories",
+      blocks: [
+        {
+          t: "p",
+          text: "These are the fastest wins, because you can usually act on them yourself.",
+        },
+        {
+          t: "list",
+          items: [
+            "**Claim your profile** where the platform allows it. Fill in the category, pricing, main features, integrations and who the product is for.",
+            "**Use the buyer's words.** If buyers ask about “small online shops”, say clearly that Acme Email is built for small ecommerce teams, if that's true.",
+            "**Ask real customers for honest reviews.** Ask all of them, not only the happy ones. Follow each platform's rules on incentives.",
+            "**Keep facts current.** Old prices and dead features on a profile can travel straight into an answer.",
+            "**Get into the right category.** Being listed under the wrong category can keep you off the page that “best X” searches return.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "roundups",
+      title: "Step 3: roundup articles",
+      blocks: [
+        {
+          t: "p",
+          text: "Roundups are often the most valuable pages, because they already answer the “which one should I pick” question. You can't edit them, so you have to give the writer a good reason to include you.",
+        },
+        {
+          t: "steps",
+          items: [
+            {
+              title: "Check if the article is maintained",
+              body: "Look for a recent “updated” date or a pattern of yearly refreshes. A writer who updates the list is a writer who might add you.",
+            },
+            {
+              title: "Find the right person",
+              body: "Usually the named author or the site's editor. Use the contact route the site publishes.",
+            },
+            {
+              title: "Send a short, specific note",
+              body: "Say who you are and who you work for. Explain in two lines where Acme Email fits that list (for example, “simple automations for small shops”). Offer a free account so they can test it. No pressure, no payment for placement.",
+            },
+            {
+              title: "Make it easy to be accurate",
+              body: "Link a clear pricing page and a feature page. Writers repeat what's easy to verify.",
+            },
+          ],
+        },
+        {
+          t: "callout",
+          tone: "note",
+          text: "Many sites offer paid or affiliate listings. If you take one, it's the site's job to label it, and yours not to present it as an independent review.",
+        },
+      ],
+    },
+    {
+      id: "community-threads",
+      title: "Step 4: community threads",
+      blocks: [
+        {
+          t: "p",
+          text: "Forum and community threads show up because they hold first-hand experience. That's exactly why spam there backfires.",
+        },
+        {
+          t: "list",
+          items: [
+            "**Read the community's rules first.** Many forums limit or ban self-promotion.",
+            "**Answer the question that was asked.** Compare honestly, including other tools, and say when Acme Email is not the right fit.",
+            "**Disclose every time.** “I work on Acme Email” or “my agency works with Acme Email”, in the comment itself.",
+            "**Use one real account.** Never post as fake customers or upvote your own comments from other accounts.",
+            "**Don't revive old threads only to drop a link.** Add something useful or leave it.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "measure-with-a-rescan",
+      title: "Step 5: measure with a re-scan",
+      blocks: [
+        {
+          t: "p",
+          text: "Getting listed is the work. Whether answers change is the result, and it needs a fair test.",
+        },
+        {
+          t: "list",
+          items: [
+            "**Keep the same questions.** Re-run the exact question set from Step 1. New wording means a new test.",
+            "**Give it time.** A new review or roundup line has to be found by search before an answer can use it. Re-check over weeks, not hours.",
+            "**Compare rates, not single answers.** “Named in 1 of 3 runs, now 3 of 3” is a signal. One new mention may be noise.",
+            "**Check the source too.** Did the page you worked on start appearing as a source, and does it now name you?",
+            "**Write down what you did and when.** Without a log, you can't connect a change to an action.",
+          ],
+        },
+        {
+          t: "p",
+          text: "Even then, be careful with cause and effect. Answers move for many reasons, so report what changed alongside what you did, not as proof that one action caused it.",
+        },
+      ],
+    },
+    {
+      id: "questions",
+      title: "Common questions",
+      blocks: [
+        {
+          t: "qa",
+          items: [
+            {
+              q: "Which page type should I start with?",
+              a: "Start with pages that appear most often in your answers and name competitors but not you. If several are review profiles or directories, start there, because you control more of the work.",
+            },
+            {
+              q: "Should I pay to be included in a roundup?",
+              a: "That's a business decision, but be honest about it. Paid placements should be labelled by the site, and you shouldn't describe them as independent recommendations.",
+            },
+            {
+              q: "Will adding llms.txt or schema markup get me cited?",
+              a: "Don't count on it. Google says you don't need special AI files or schema to appear in its [AI features](https://developers.google.com/search/docs/appearance/ai-features). Being listed on the pages answers are built from is the more direct lever.",
+            },
+          ],
+        },
+        {
+          t: "p",
+          text: "Ready to build your list? [Scan your site free](/scan) to see the pages behind your buyers' answers, then read [how the Sources page works](/docs/sources).",
+        },
+      ],
+    },
+  ],
+  related: ["how-ai-picks-brands", "mentions-vs-citations"],
+};

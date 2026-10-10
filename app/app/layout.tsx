@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import AppChrome from "@/components/app/AppChrome";
 import { getCurrentProfile } from "@/lib/auth";
 import { listClients } from "@/lib/clients";
-import { getActiveClientId } from "@/lib/active-client";
+import { getFocusBrand } from "@/lib/focus-brand";
+
+/* Every app page gets a distinct tab title ("Overview · Spotlit") once
+   it exports its own metadata title; pages without one fall back to the
+   plain product name instead of the marketing headline. */
+export const metadata: Metadata = {
+  title: { default: "Spotlit", template: "%s · Spotlit" },
+};
 
 export default async function AppLayout({
   children,
@@ -15,9 +24,10 @@ export default async function AppLayout({
     redirect("/auth/sign-in?next=/app");
   }
 
-  const [clients, activeClientId] = await Promise.all([
+  const [clients, focus, cookieStore] = await Promise.all([
     listClients(viewer.user.id),
-    getActiveClientId(),
+    getFocusBrand(),
+    cookies(),
   ]);
 
   const clientOptions = clients.map((c) => ({
@@ -32,7 +42,9 @@ export default async function AppLayout({
       email={viewer.user.email ?? "Account"}
       fullName={viewer.profile?.full_name ?? null}
       clients={clientOptions}
-      activeClientId={activeClientId}
+      /* The switcher shows the brand the pages show (lib/focus-brand.ts). */
+      activeClientId={focus?.client?.id ?? null}
+      initialCollapsed={cookieStore.get("rr_sidebar")?.value === "collapsed"}
     >
       {children}
     </AppChrome>

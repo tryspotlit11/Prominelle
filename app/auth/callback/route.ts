@@ -17,13 +17,13 @@ export async function GET(request: NextRequest) {
 
   if (errorDescription) {
     const url = new URL("/auth/error", origin);
-    url.searchParams.set("message", errorDescription);
+    url.searchParams.set("message", friendly(errorDescription));
     return NextResponse.redirect(url);
   }
 
   if (!code) {
     const url = new URL("/auth/error", origin);
-    url.searchParams.set("message", "Authentication code missing from callback.");
+    url.searchParams.set("message", "This link is incomplete. Request a new one and open it straight from the email.");
     return NextResponse.redirect(url);
   }
 
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     }
 
     const url = new URL("/auth/error", origin);
-    url.searchParams.set("message", error.message);
+    url.searchParams.set("message", friendly(error.message));
     return NextResponse.redirect(url);
   }
 
@@ -61,4 +61,18 @@ export async function GET(request: NextRequest) {
   }
 
   return successResponse;
+}
+
+/* Supabase error strings are written for developers. The two a real person
+   hits: opening the email link in a different browser than the one that
+   asked for it (PKCE verifier missing), and an old or already-used link. */
+function friendly(message: string) {
+  const m = message.toLowerCase();
+  if (m.includes("code verifier") || m.includes("code_verifier")) {
+    return "Open the link in the same browser you used to request it. Or request a new link here.";
+  }
+  if (m.includes("expired") || m.includes("invalid") || m.includes("already been used")) {
+    return "This link has expired or was already used. Request a new one.";
+  }
+  return message;
 }

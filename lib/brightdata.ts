@@ -1,0 +1,391 @@
+import type { Citation } from "./gemini";
+import { blocksToText, isCriteriaHead, type AnswerBlock, type AnswerLink } from "./answer-blocks";
+import { parseAnswerHtml } from "./chatgpt-html";
+
+/* Real answers from the ChatGPT app, collected by Bright Data's ChatGPT
+   Scraper API: a real browser opens chatgpt.com, asks the question and
+   returns what a person would see — answer, cited pages and the web
+   searches ChatGPT ran. This replaces the simulated answer (Tavily search
+   + our own LLM), which shares only 15–32% of brands with the real app.
+
+   Docs: https://docs.brightdata.com/products/scrapers/chatgpt/introduction
+   Billing is per successful record; the free tier is 5,000 a month. */
+
+const API = "https://api.brightdata.com/datasets/v3";
+const CHATGPT_DATASET = "gd_m7aof0k82r803d5bjm";
+/* One question per request, all in parallel. Measured live 8 Oct: a
+   9-question batch took 206 s because one retried question landed two
+   minutes after the other eight (all eight were done within ~30 s), and a
+   batch only returns when its slowest record does. Separate requests let
+   the fast answers arrive on their own. (Bright Data allows up to 20.) */
+const SYNC_BATCH = 1;
+/* The scan route has 300 s. Leave room for scoring, diagnostics and the
+   save after the answers arrive. */
+const DEFAULT_DEADLINE_MS = 200_000;
+const POLL_MS = 5_000;
+const STRAGGLER_GRACE_MS = 75_000;
+
+export interface EngineAnswer {
+  /** plain "N. Name — note" lines: what the scorer and brand reader read */
+  text: string;
+  /** the answer as ChatGPT laid it out, for display (absent when the
+      capture had no usable HTML; the view then falls back to text) */
+  blocks?: AnswerBlock[];
+  /** links in the answer, mostly brands' official sites (for logos) */
+  links?: AnswerLink[];
+  citations: Citation[];
+  /** The web searches ChatGPT ran for this answer (its query fan-out). */
+  searchQueries: string[];
+  /** null when the record didn't say */
+  webSearch: boolean | null;
+}
+
+export interface EngineInput {
+  prompt: string;
+  /** lowercase ISO-2 market code ("us"); "global" or empty = no country */
+  country?: string;
+}
+
+/** Scans need a Bright Data key: ChatGPT is the only answer source. */
+export function liveEngineEnabled(): boolean {
+  return Boolean(process.env.BRIGHTDATA_API_KEY);
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function authHeaders(): Record<string, string> {
+  const key = process.env.BRIGHTDATA_API_KEY;
+  if (!key) throw new Error("BRIGHTDATA_API_KEY not configured.");
+  return { Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+}
+
+/* ChatGPT tags every outbound link with utm_source=chatgpt.com. Left in,
+   the same page would count as two sources depending on where it was seen. */
+function cleanUrl(raw: string): string {
+  try {
+    const u = new URL(raw);
+    for (const k of [...u.searchParams.keys()]) {
+      if (k.startsWith("utm_")) u.searchParams.delete(k);
+    }
+    return u.toString();
+  } catch {
+    return raw;
+  }
+}
+
+function domainOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+type Rec = Record<string, unknown>;
+
+function toCitations(list: unknown): Citation[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: Citation[] = [];
+  for (const item of list) {
+    const c = item as Rec;
+    if (typeof c?.url !== "string") continue;
+    const url = cleanUrl(c.url);
+    const domain = domainOf(url);
+    if (!domain || seen.has(url)) continue;
+    seen.add(url);
+    out.push({ url, title: typeof c.title === "string" ? c.title : "", domain });
+  }
+  return out;
+}
+
+function toQueries(v: unknown): string[] {
+  const list = Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
+  return [...new Set(list.filter((q): q is string => typeof q === "string" && q.trim() !== "").map((q) => q.trim()))];
+}
+
+/* Real ChatGPT answers arrive as rich markdown: the shortlist is usually a
+   table, numbers are escaped ("1\."), the whole answer is wrapped in one
+   indented bullet, and source chips ("G2+1") trail sentences. Our scorer,
+   brand reader and answer view all read "N. Name — note" lines (the shape
+   the simulated engine writes), so the answer is rewritten into that shape:
+   each table row becomes a numbered line, in the order ChatGPT listed it.
+   Checked live 8 Oct on a CRM question: HubSpot, Pipedrive, HighLevel,
+   Close came back as table rows 1–4. */
+export function normalizeAnswer(md: string): string {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const out: string[] = [];
+  let row = 0;
+  let inTable = false;
+  let criteria = false;
+  for (let raw of lines) {
+    let line = raw.trim();
+    if (out.length === 0 && /^\*\s+/.test(line)) line = line.replace(/^\*\s+/, "");
+    line = line
+      .replace(/\\([\\`*_{}\[\]()#+\-.!|>~])/g, "$1")
+      /* medals and icons ("1. 🥇 **HubSpot**") hide the name from every
+         reader that expects it right after the number */
+      .replace(/\p{Extended_Pictographic}️?/gu, "")
+      .replace(/ {2,}/g, " ")
+      /* source chips: "… findings. Baarely+1" */
+      .replace(/\s+[A-Z][\w.&'-]{1,30}(?:\s[A-Z][\w.&'-]{1,30})?\+\d+(?=\s|$)/g, "")
+      .trim();
+    if (/^[-=]{3,}$/.test(line)) continue; // setext heading underline
+    /* images and the "Dupple" / "+1" lines of a source chip */
+    if (/^!\[/.test(line) || /^\+\d+$/.test(line)) continue;
+    if (/^\|.*\|$/.test(line)) {
+      const cells = line.slice(1, -1).split("|").map((c) => c.trim());
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue; // | --- |
+      if (!inTable) {
+        inTable = true; // the first row is the header
+        row = 0;
+        /* a "Feature | Asana | Monday" grid: rows are criteria, not ranks */
+        criteria = isCriteriaHead(cells[0]);
+        if (criteria) out.push(cells.slice(1).filter(Boolean).join(" · "));
+        continue;
+      }
+      if (criteria) {
+        out.push(cells.filter(Boolean).join(" · "));
+        continue;
+      }
+      const [name, ...rest] = cells;
+      if (!name) continue;
+      row++;
+      const note = rest.filter(Boolean).join(" · ");
+      out.push(`${row}. ${name}${note ? ` — ${note}` : ""}`);
+      continue;
+    }
+    inTable = false;
+    out.push(line);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* A record turns into an answer only if it carries text. Error records
+   (include_errors) and empty pages come back as null so the caller can tell
+   "no answer" from "answer that didn't name you". */
+export function parseRecord(rec: Rec): EngineAnswer | null {
+  if (rec.error || rec.error_code) return null;
+  const md =
+    (typeof rec.answer_text_markdown === "string" && rec.answer_text_markdown.trim()) ||
+    (typeof rec.answer_text === "string" && rec.answer_text.trim()) ||
+    "";
+  /* The answer HTML keeps ChatGPT's layout (cards, pictures, chips,
+     tables); the markdown is a lossy copy of it, kept as the fallback. */
+  let parsed: ReturnType<typeof parseAnswerHtml> = null;
+  try {
+    parsed = parseAnswerHtml(typeof rec.answer_section_html === "string" ? rec.answer_section_html : "");
+  } catch (err) {
+    console.warn("[brightdata] answer HTML not readable:", err instanceof Error ? err.message : err);
+  }
+  const text = parsed ? blocksToText(parsed.blocks) : normalizeAnswer(md);
+  if (!text.trim()) return null;
+  /* citations = pages ChatGPT showed as sources. When it shows none, the
+     pages its search read come next, then the sites on its source chips
+     (live 11 Oct: no citation list at all, only "Dupple +1" chips). */
+  let citations = toCitations(rec.citations);
+  if (citations.length === 0) citations = toCitations(rec.search_sources);
+  if (citations.length === 0 && parsed) {
+    /* Live 11 Oct: Bright Data's citation fields were empty on every
+       answer, but the answer HTML still holds the source chips (the sites
+       ChatGPT cites) and the page links it drew ("asana.com/pricing").
+       Chips come first; a chip whose site also has a linked page uses that
+       page's real URL instead of the bare homepage; the remaining links
+       follow. */
+    const linkFor = new Map<string, AnswerLink>();
+    for (const l of parsed.links) {
+      const d = domainOf(l.url);
+      if (d && !linkFor.has(d)) linkFor.set(d, l);
+    }
+    const seen = new Set<string>();
+    const out: Citation[] = [];
+    for (const c of parsed.chips) {
+      if (seen.has(c.domain)) continue;
+      seen.add(c.domain);
+      const l = linkFor.get(c.domain);
+      out.push({ url: l ? cleanUrl(l.url) : `https://${c.domain}/`, title: c.name, domain: c.domain });
+    }
+    for (const [d, l] of linkFor) {
+      if (seen.has(d)) continue;
+      seen.add(d);
+      out.push({ url: cleanUrl(l.url), title: l.text || d, domain: d });
+    }
+    citations = out;
+  }
+  return {
+    text,
+    ...(parsed ? { blocks: parsed.blocks, links: parsed.links } : {}),
+    citations,
+    searchQueries: toQueries(rec.web_search_query),
+    webSearch: typeof rec.web_search_triggered === "boolean" ? rec.web_search_triggered : null,
+  };
+}
+
+/* A deadline the caller can pull in while requests are in flight. */
+interface Clock {
+  at: number;
+}
+
+/* Every request is cut off at the deadline. Measured live 11 Oct: one
+   sync request hung long past the budget (3 questions took 307 s), which
+   inside a scan would outrun the 300 s route limit. */
+const until = (clock: Clock) => AbortSignal.timeout(Math.max(1_000, clock.at - Date.now()));
+
+async function readSnapshot(id: string, clock: Clock): Promise<Rec[]> {
+  const headers = authHeaders();
+  while (Date.now() < clock.at) {
+    await sleep(POLL_MS);
+    const p = await fetch(`${API}/progress/${id}`, { headers, signal: until(clock) });
+    if (!p.ok) continue;
+    const { status } = (await p.json()) as { status?: string };
+    if (status === "failed" || status === "canceled") {
+      throw new Error(`Bright Data job ${id} ${status}.`);
+    }
+    if (status !== "ready") continue;
+    const s = await fetch(`${API}/snapshot/${id}?format=json`, { headers, signal: until(clock) });
+    if (s.status === 202) continue;
+    if (!s.ok) throw new Error(`Bright Data snapshot failed (${s.status}).`);
+    return (await s.json()) as Rec[];
+  }
+  throw new Error(`Bright Data job ${id} did not finish in time.`);
+}
+
+function toInput(x: EngineInput, index: number) {
+  return {
+    url: "https://chatgpt.com/",
+    prompt: x.prompt.slice(0, 4096),
+    /* the scraper only accepts upper-case ISO-2 ("US"); "us" is rejected
+       as an unavailable country and fails the whole batch */
+    ...(x.country && x.country !== "global" ? { country: x.country.toUpperCase() } : {}),
+    web_search: true,
+    index,
+  };
+}
+
+async function runBatch(
+  inputs: EngineInput[],
+  offset: number,
+  clock: Clock,
+): Promise<Rec[]> {
+  const input = inputs.map((x, i) => toInput(x, offset + i));
+  const res = await fetch(
+    `${API}/scrape?dataset_id=${CHATGPT_DATASET}&format=json&include_errors=true`,
+    { method: "POST", headers: authHeaders(), body: JSON.stringify({ input }), signal: until(clock) },
+  );
+  if (res.status === 401 || res.status === 403) {
+    throw new Error("Bright Data API key is invalid or has no access to the ChatGPT scraper.");
+  }
+  if (res.status === 202) {
+    /* the sync window (1 min) ran out; the job keeps going */
+    const { snapshot_id } = (await res.json()) as { snapshot_id?: string };
+    if (!snapshot_id) throw new Error("Bright Data returned 202 without a snapshot id.");
+    return readSnapshot(snapshot_id, clock);
+  }
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Bright Data request failed (${res.status}): ${body.slice(0, 150)}`);
+  }
+  const json = (await res.json()) as unknown;
+  return Array.isArray(json) ? (json as Rec[]) : [];
+}
+
+/** Ask ChatGPT every prompt, in parallel batches. The result lines up with
+    `inputs`; a prompt with no usable answer is null. A whole batch failing
+    leaves its slots null rather than throwing, so one bad batch can't sink
+    the rest of the scan. */
+export async function askChatGPT(
+  inputs: EngineInput[],
+  deadlineMs = DEFAULT_DEADLINE_MS,
+): Promise<(EngineAnswer | null)[]> {
+  const clock: Clock = { at: Date.now() + deadlineMs };
+  let done = 0;
+  const out: (EngineAnswer | null)[] = inputs.map(() => null);
+  const batches: { offset: number; items: EngineInput[] }[] = [];
+  for (let i = 0; i < inputs.length; i += SYNC_BATCH) {
+    batches.push({ offset: i, items: inputs.slice(i, i + SYNC_BATCH) });
+  }
+
+  await Promise.all(
+    batches.map(async ({ offset, items }) => {
+      try {
+        const records = await runBatch(items, offset, clock);
+        for (const rec of records) {
+          /* records carry back the index we sent; fall back to the prompt
+             text in case a record arrives without it */
+          let i = typeof rec.index === "number" ? rec.index : Number(rec.index);
+          if (!Number.isInteger(i) || i < 0 || i >= inputs.length) {
+            i = inputs.findIndex((x, j) => out[j] === null && x.prompt === rec.prompt);
+          }
+          if (i < 0 || out[i]) continue;
+          out[i] = parseRecord(rec);
+        }
+      } catch (err) {
+        console.warn("[brightdata] batch failed:", err instanceof Error ? err.message : err);
+      }
+      /* once 80% are back, stragglers get 75 s more at most: measured live,
+         a retried question can land two minutes after the rest. One that
+         misses this is left out of the scan, never guessed. */
+      done += items.length;
+      if (inputs.length > 1 && done >= Math.ceil(inputs.length * 0.8)) {
+        clock.at = Math.min(clock.at, Date.now() + STRAGGLER_GRACE_MS);
+      }
+    }),
+  );
+  return out;
+}
+
+/* ── Background jobs (lib/scan-jobs.ts) ─────────────────────────────
+   A scan starts one Bright Data snapshot per question and returns; each
+   later status check asks whether a snapshot is ready. Nothing here waits
+   on ChatGPT, so no request can outrun the function limit however slow an
+   answer is. */
+
+/** Start one question. Returns Bright Data's snapshot id. */
+export async function triggerChatGPT(x: EngineInput): Promise<string> {
+  const res = await fetch(
+    `${API}/trigger?dataset_id=${CHATGPT_DATASET}&include_errors=true`,
+    {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ input: [toInput(x, 0)] }),
+      signal: AbortSignal.timeout(20_000),
+    },
+  );
+  if (res.status === 401 || res.status === 403) {
+    throw new Error("Bright Data API key is invalid or has no access to the ChatGPT scraper.");
+  }
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Bright Data trigger failed (${res.status}): ${body.slice(0, 150)}`);
+  }
+  const { snapshot_id } = (await res.json()) as { snapshot_id?: string };
+  if (!snapshot_id) throw new Error("Bright Data returned no snapshot id.");
+  return snapshot_id;
+}
+
+export type SnapshotState =
+  | { state: "running" }
+  /** answer is null when ChatGPT's page came back without a usable answer */
+  | { state: "ready"; answer: EngineAnswer | null }
+  | { state: "failed"; error: string };
+
+/** One look at a question's snapshot; never waits. A network hiccup reads
+    as "running", so the next check simply tries again. */
+export async function readChatGPTSnapshot(id: string): Promise<SnapshotState> {
+  const headers = authHeaders();
+  try {
+    const p = await fetch(`${API}/progress/${id}`, { headers, signal: AbortSignal.timeout(15_000) });
+    if (!p.ok) return { state: "running" };
+    const { status } = (await p.json()) as { status?: string };
+    if (status === "failed" || status === "canceled") return { state: "failed", error: `Bright Data job ${status}` };
+    if (status !== "ready") return { state: "running" };
+    const s = await fetch(`${API}/snapshot/${id}?format=json`, { headers, signal: AbortSignal.timeout(30_000) });
+    if (s.status === 202) return { state: "running" };
+    if (!s.ok) return { state: "failed", error: `snapshot download failed (${s.status})` };
+    const records = (await s.json()) as Rec[];
+    const rec = Array.isArray(records) ? records[0] : undefined;
+    return { state: "ready", answer: rec ? parseRecord(rec) : null };
+  } catch {
+    return { state: "running" };
+  }
+}

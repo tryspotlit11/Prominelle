@@ -1,4 +1,3 @@
-import { tavilySearch } from "./tavily";
 import { fetchSiteSignal, signalText, type SiteSignal } from "./site";
 import { assertPublicHost } from "./net-guard";
 
@@ -72,19 +71,11 @@ export async function deriveBrandInfo(domain: string): Promise<BrandInfo> {
   if (site.ok) {
     context = signalText(site, host);
   } else {
-    /* 2 · homepage blocked us. Fall back to one search — the old behaviour,
-       now only on the unhappy path rather than every scan. */
-    const search = await tavilySearch(
-      `What is ${host}? What does it do and who is it for?`,
-      5,
-      "basic",
-    );
-    if (!search.answer) {
-      throw new Error(
-        `Could not read ${host} — the site is unreachable and search returned nothing.`,
-      );
-    }
-    context = `DOMAIN: ${host}\nDESCRIPTION: ${search.answer}`;
+    /* 2 · homepage blocked us. Work from the domain alone: the confirm
+       screen shows every field and the person corrects what we got wrong.
+       (A web-search fallback lived here until 11 Oct; Tavily was removed
+       with the simulated answer engine.) */
+    context = `DOMAIN: ${host}`;
   }
 
   const viaLlm = await extractWithLlm(context, host);

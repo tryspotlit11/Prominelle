@@ -119,6 +119,61 @@ export interface BrandHit {
 }
 
 /**
+ * The product names an answer RANKED, in order: the heads of its numbered
+ * list entries ("3. Profound AI — …" → "Profound AI").
+ *
+ * Only the high-precision part of extractBrands, with one stricter rule:
+ * every word must start with a capital or a digit. Ranked steps ("1. Define
+ * your goals") and feature lists ("2. Ease of use") have lowercase words;
+ * product names don't.
+ */
+export function listEntryNames(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const line of text.split("\n")) {
+    const marker = line.match(/^\s*\d{1,2}[.)]\s+/);
+    if (!marker) continue;
+    const head = stripMarkdown(line.slice(marker[0].length).split(HEAD_SPLIT)[0] ?? "").replace(/[.,;!?]+$/, "");
+    const words = head.split(/\s+/).filter(Boolean);
+    while (words.length > 1 && isStop(words[words.length - 1])) words.pop();
+    if (words.length === 0 || words.length > 4) continue;
+    if (!words.every((w) => /^[A-Z0-9]/.test(w))) continue;
+    const name = words.join(" ");
+    if (name.length < 2 || name.length > 32) continue;
+    if (words.every(isStop) || isNonBrandPhrase(name)) continue;
+    const key = normalizeKey(name);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+  }
+  return out;
+}
+
+/**
+ * The brands an answer actually ranks, best first: its numbered entries
+ * (a real ChatGPT table or list, normalised by lib/brightdata), then
+ * extractBrands to fill any gap. Real answers carry feature bullets
+ * ("Log emails and meetings") that the looser reader can mistake for
+ * names; the ranked list never does. Checked live 8 Oct.
+ */
+export function rankedBrands(text: string, exclude: string[] = [], limit = 5): string[] {
+  const blocked = new Set(exclude.filter(Boolean).map(normalizeKey));
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (name: string) => {
+    const key = normalizeKey(name);
+    if (!key || seen.has(key) || blocked.has(key) || out.length >= limit) return;
+    seen.add(key);
+    out.push(name);
+  };
+  for (const name of listEntryNames(text)) add(name);
+  /* two or more ranked entries are the answer's own verdict; the loose
+     reader only helps when there is no list at all */
+  if (out.length < 2) for (const b of extractBrands(text, exclude, limit)) add(b.name);
+  return out;
+}
+
+/**
  * Rank the brand names an answer mentions, most-mentioned first.
  *
  * `exclude` drops the scanned brand and any word already known not to be a

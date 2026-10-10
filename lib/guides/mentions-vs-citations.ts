@@ -1,0 +1,182 @@
+import type { Guide } from "@/lib/docs/types";
+
+export const guide: Guide = {
+  slug: "mentions-vs-citations",
+  title: "Mentions, citations, visits, leads: what an AI visibility report actually measures",
+  excerpt:
+    "Being named in an AI answer, being linked as a source, getting a visit and getting a lead are four different things. Here is how to tell them apart and read a report honestly.",
+  category: "Explainer",
+  cover: "rank",
+  published: "2026-10-01",
+  author: { name: "Spotlit team", role: "Research & product" },
+  basis:
+    "Based on how Spotlit's scan records answers (its own AI model with live web search, each question asked several times) and on the repeat-run data on our [research page](/research), which comes from self-selected scans in one pipeline and has the limits listed there. We use no outside statistics in this article.",
+  sections: [
+    {
+      id: "four-different-things",
+      title: "Four different things",
+      blocks: [
+        {
+          t: "p",
+          text: "AI visibility reports often mix up four separate events. They sit in a chain, and each step loses people. A report that blurs them can make a client feel great, or panic, for the wrong reason.",
+        },
+        {
+          t: "table",
+          head: ["Event", "What it means", "Where you see it", "Does Spotlit measure it?"],
+          rows: [
+            ["**Mention**", "The answer names your brand", "In the answer text", "Yes, in its own simulated answers"],
+            ["**Citation**", "The answer links to one of your pages as a source", "In the source list", "Yes, in its own simulated answers"],
+            ["**Visit**", "Someone clicks through to your site", "Your web analytics", "No"],
+            ["**Lead**", "A visitor signs up, books a call or buys", "Your CRM or analytics", "No"],
+          ],
+        },
+        {
+          t: "p",
+          text: "The first two happen inside the answer. The last two happen on your site. An AI visibility tool can observe the first two. Only your own analytics can show the last two.",
+        },
+      ],
+    },
+    {
+      id: "mentions",
+      title: "Mentions: being named",
+      blocks: [
+        {
+          t: "p",
+          text: "A mention means the answer says your brand name. If someone asks “best email tool for a small online shop?” and the answer lists Mailchimp, Klaviyo and **Acme Email**, that's a mention for Acme Email.",
+        },
+        {
+          t: "p",
+          text: "Two details make mentions more useful:",
+        },
+        {
+          t: "list",
+          items: [
+            "**Position.** Named first with a reason (“best for small shops”) is stronger than named sixth in a list of ten.",
+            "**Branded vs unbranded questions.** If the question already contains your name (“Is Acme Email any good?”), you'll almost always be mentioned. That says nothing about discovery. Spotlit leaves the branded question out of the visibility score for this reason.",
+          ],
+        },
+        {
+          t: "callout",
+          tone: "tip",
+          text: "When you report mentions to a client, show the exact question. “Named for ‘best email tool for a small shop’” is a finding. “Named by AI” is not.",
+        },
+      ],
+    },
+    {
+      id: "citations",
+      title: "Citations: being the source",
+      blocks: [
+        {
+          t: "p",
+          text: "A citation means one of your pages is in the list of sources the answer was built from. It's a different thing from a mention, and the two don't always come together:",
+        },
+        {
+          t: "table",
+          head: ["Case", "Example", "What it tells you"],
+          rows: [
+            ["Mentioned, not cited", "Acme Email is named, but the source is a roundup on a tech blog", "Third-party pages are carrying you. Protect those listings."],
+            ["Cited, not mentioned", "Acme Email's blog post is a source, but the answer recommends other brands", "Your content is useful, but it isn't pointing buyers to you."],
+            ["Both", "Named, and your pricing page is a source", "Strong, usually for questions close to your brand"],
+            ["Neither", "Not named, not a source", "Find which pages were used and whether you can get on them"],
+          ],
+        },
+        {
+          t: "p",
+          text: "For unbranded “best X” questions, citations usually go to review sites, roundups, directories and forums rather than brand sites. Our explainer [How AI decides which brands to recommend](/blog/how-ai-picks-brands) covers why.",
+        },
+        {
+          t: "figure",
+          fragment: "answer",
+          caption: "Sample illustration for the fictional brand Acme Email: one answer with the brands it names and the pages it cites. Not real data.",
+        },
+      ],
+    },
+    {
+      id: "one-answer-is-not-a-score",
+      title: "Why one answer is not a score",
+      blocks: [
+        {
+          t: "p",
+          text: "Ask an AI tool the same question twice and you can get a different answer. The search step may return different pages, and the model may write the list in a different order. So a single answer is a sample, not a measurement.",
+        },
+        {
+          t: "p",
+          text: "We check this in our own pipeline. On our [research page](/research) we ask the same buyer questions several times and record whether each brand was named and in what position. When we wrote this guide, a brand's **position** moved between runs more often than **whether it was named at all**. The page shows the live numbers and its limits: the scans are self-selected, the repeat counts are small, and it measures our pipeline, not every AI tool.",
+        },
+        {
+          t: "list",
+          items: [
+            "**Report a rate, not a yes or no.** “Named in 2 of 3 runs” says more than “named”.",
+            "**Don't sell an exact rank.** “#2 in AI” can be #4 on the next run. Talk about ranges and trends.",
+            "**Confirm a change before you report it.** A move seen once may be noise. Re-run the same questions first.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "how-to-read-results-honestly",
+      title: "How to read results honestly",
+      blocks: [
+        {
+          t: "steps",
+          items: [
+            {
+              title: "Start with the question",
+              body: "Every number should sit next to the exact question that produced it. Change the wording and you've changed the test, so keep the question set frozen between checks.",
+            },
+            {
+              title: "Separate mentions from citations",
+              body: "Ask two questions: were we named, and were our pages used? They point to different work.",
+            },
+            {
+              title: "Look at rates over several runs",
+              body: "Use the share of runs that named you, and how that share moves over weeks, not one answer on one day.",
+            },
+            {
+              title: "Check the sources",
+              body: "The pages behind an answer explain the result. If competitors are named because a roundup lists them, that roundup is your next target.",
+            },
+            {
+              title: "Connect to visits and leads in your own analytics",
+              body: "A visibility report can't tell you about traffic or revenue. Look at referral traffic from AI tools in your analytics and at how leads say they found you. Report those numbers as their own line, not as part of the visibility score.",
+            },
+          ],
+        },
+        {
+          t: "callout",
+          tone: "warn",
+          title: "Know what the tool actually ran",
+          text: "Spotlit runs its own AI model with live web search and records those answers. It does not read ChatGPT, Perplexity or other apps directly. Treat its results as a careful, repeatable view of how search-based answers treat your brand, not a copy of what one app showed one person.",
+        },
+      ],
+    },
+    {
+      id: "questions",
+      title: "Common questions",
+      blocks: [
+        {
+          t: "qa",
+          items: [
+            {
+              q: "Which matters more, a mention or a citation?",
+              a: "For being recommended, the mention, because that's what the buyer reads. A citation helps when the buyer clicks the source. Track both, and don't add them into one number.",
+            },
+            {
+              q: "Can an AI visibility tool tell me how many customers AI sent me?",
+              a: "No. It can show what answers say. Visits and leads live in your analytics and CRM. Be wary of any report that turns mentions into revenue without that data.",
+            },
+            {
+              q: "How many runs are enough?",
+              a: "There is no magic number. More runs give a steadier rate. At minimum, ask each question a few times, and re-check the same questions over weeks before calling something a trend.",
+            },
+          ],
+        },
+        {
+          t: "p",
+          text: "See your own mentions and citations side by side, across repeat runs: [Scan your site free](/scan), then read [how the Sources page works](/docs/sources).",
+        },
+      ],
+    },
+  ],
+  related: ["how-ai-picks-brands", "get-on-the-pages-ai-cites"],
+};

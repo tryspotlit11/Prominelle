@@ -1,0 +1,1048 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import Favicon from "@/components/home/Favicon";
+import { FIELD_INPUT } from "@/components/auth/TextField";
+import Combobox from "@/components/scan/Combobox";
+import FlowShell, { StepBar } from "@/components/scan/FlowShell";
+import ScanStage, { type StageStep } from "@/components/scan/ScanStage";
+import { COUNTRIES, LANGUAGES, countryOf } from "@/lib/markets";
+import {
+  MAX_COMPETITORS,
+  MAX_PROMPTS,
+  cleanHost,
+  nextCustomSlot,
+  promptSignature,
+  questionCount,
+  selectedPrompts,
+  type PromptItem,
+  type ScanFor,
+  type ScanPreview,
+} from "@/lib/scan-setup";
+import { clearPreview, loadPreview, savePreview } from "@/lib/scan-storage";
+
+/* The free scan, one decision per page, each with its own URL so Back
+   works (the setup lives in localStorage via lib/scan-storage):
+
+     /scan                       Website      no domain yet
+     /scan?d=…                   Reading      the site is read, a setup proposed
+     /scan?d=…&step=brand        Your brand   whose, name, what you sell, market
+     /scan?d=…&step=competitors  Competitors  logo, name, domain
+     /scan?d=…&step=prompts      Questions    suggested, switchable, add your own
+     (signed out)                Account      /auth/sign-up, then straight back
+     /scan?d=…&step=run          Scan         then the dashboard
+
+   Everything is pre-filled; the only required action on each page is
+   Continue. The right half (ScanStage) builds the product from the same
+   setup as the person answers. */
+
+type Step = "read" | "brand" | "competitors" | "prompts" | "run";
+
+const STEP_LABEL: Record<Step, string> = {
+  read: "Reading your site",
+  brand: "Your brand",
+  competitors: "Competitors",
+  prompts: "Questions",
+  run: "Scan",
+};
+
+export default function ScanFlow({ signedIn }: { signedIn: boolean }) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const domain = (params.get("d") ?? "").trim().toLowerCase();
+  const raw = params.get("step");
+  const step: Step =
+    raw === "brand" || raw === "competitors" || raw === "prompts" || raw === "run"
+      ? raw
+      : raw === "confirm"
+        ? "brand"
+        : "read";
+
+  const go = useCallback(
+    (next: Step, mode: "push" | "replace" = "push") => {
+      const url = `/scan?d=${encodeURIComponent(domain)}${next === "read" ? "" : `&step=${next}`}`;
+      if (mode === "replace") router.replace(url, { scroll: true });
+      else router.push(url, { scroll: true });
+    },
+    [domain, router],
+  );
+
+  /* one setup for the whole flow; every step reads and writes it here, so
+     the stage always shows exactly what the form holds */
+  const [preview, setPreviewState] = useState<ScanPreview | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    setPreviewState(domain ? loadPreview(domain) : null);
+    setLoaded(true);
+  }, [domain]);
+  const update = useCallback((next: ScanPreview) => {
+    setPreviewState(next);
+    savePreview(next);
+  }, []);
+
+  /* a step that needs a setup we don't have goes back to reading */
+  const needsSetup = step !== "read";
+  useEffect(() => {
+    if (loaded && domain && needsSetup && !preview) go("read", "replace");
+  }, [loaded, domain, needsSetup, preview, go]);
+
+  const [elapsed, setElapsed] = useState(0);
+
+  const heading = useRef<HTMLHeadingElement>(null);
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    heading.current?.focus();
+  }, [step]);
+
+  const order: (Step | "account")[] = ["brand", "competitors", "prompts", ...(signedIn ? [] : ["account" as const]), "run"];
+  const index = step === "read" ? 1 : order.indexOf(step) + 1;
+
+  const stageStep: StageStep = !domain ? "domain" : step === "read" ? "read" : step;
+
+  return (
+    <FlowShell
+      progress={domain ? <StepBar index={index} total={order.length} label={STEP_LABEL[step]} /> : null}
+      stage={<ScanStage step={stageStep} domain={domain || null} preview={step === "read" ? null : preview} elapsed={elapsed} />}
+    >
+      {!domain ? (
+        <DomainStep headingRef={heading} />
+      ) : step === "read" ? (
+        <ReadStep key={domain} domain={domain} headingRef={heading} onDone={(p) => { update(p); go("brand", "replace"); }} />
+      ) : !preview ? null : step === "brand" ? (
+        <BrandStep p={preview} update={update} headingRef={heading} onNext={() => go("competitors")} />
+      ) : step === "competitors" ? (
+        <CompetitorsStep p={preview} update={update} headingRef={heading} onBack={() => go("brand")} onNext={() => go("prompts")} />
+      ) : step === "prompts" ? (
+        <PromptsStep
+          p={preview}
+          update={update}
+          headingRef={heading}
+          signedIn={signedIn}
+          onBack={() => go("competitors")}
+          onNext={() => {
+            if (signedIn) {
+              go("run");
+              return;
+            }
+            const next = `/scan?d=${encodeURIComponent(domain)}&step=run`;
+            window.location.href = `/auth/sign-up?next=${encodeURIComponent(next)}`;
+          }}
+        />
+      ) : (
+        <RunStep key={domain} p={preview} headingRef={heading} onBack={() => go("prompts", "replace")} onElapsed={setElapsed} />
+      )}
+    </FlowShell>
+  );
+}
+
+/* ── shared bits ─────────────────────────────────────────────────── */
+
+type HeadingRef = React.RefObject<HTMLHeadingElement | null>;
+
+function Title({ headingRef, children, sub }: { headingRef: HeadingRef; children: React.ReactNode; sub?: React.ReactNode }) {
+  return (
+    <>
+      <h1 ref={headingRef} tabIndex={-1} className="text-title-32 text-ink focus:outline-none">
+        {children}
+      </h1>
+      {sub && <p className="mt-2.5 text-body-17 text-ink-secondary">{sub}</p>}
+    </>
+  );
+}
+
+function Check({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
+  );
+}
+
+/** Back + Continue, the same on every step. */
+function Nav({
+  onBack,
+  backLabel = "Back",
+  backHref,
+  next,
+  disabled,
+  note,
+}: {
+  onBack?: () => void;
+  backLabel?: string;
+  backHref?: string;
+  next: string;
+  disabled?: boolean;
+  note?: React.ReactNode;
+}) {
+  const back = "btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] px-5 text-body-15 font-[500]";
+  return (
+    <div className="mt-8">
+      <div className="grid grid-cols-[auto_1fr] gap-3">
+        {backHref ? (
+          <Link href={backHref} className={back}>
+            <span aria-hidden>←</span> {backLabel}
+          </Link>
+        ) : onBack ? (
+          <button type="button" onClick={onBack} className={`${back} cursor-pointer`}>
+            <span aria-hidden>←</span> {backLabel}
+          </button>
+        ) : (
+          <span />
+        )}
+        <button
+          type="submit"
+          disabled={disabled}
+          className="btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-5 text-body-15 font-[500]"
+        >
+          {next} <span aria-hidden>→</span>
+        </button>
+      </div>
+      {note && <p className="mt-3 text-center text-body-13 text-ink-muted">{note}</p>}
+    </div>
+  );
+}
+
+function Label({ htmlFor, children, hint }: { htmlFor?: string; children: React.ReactNode; hint?: string }) {
+  return (
+    <div className="mb-2">
+      <label htmlFor={htmlFor} className="text-body-15 font-[500] text-ink">
+        {children}
+      </label>
+      {hint && <p className="mt-0.5 text-body-13 text-ink-muted">{hint}</p>}
+    </div>
+  );
+}
+
+function ErrorCard({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="mt-8 rounded-[16px] border border-white/[0.08] bg-white/[0.02] p-5">
+      <p className="text-body-15 text-ink">{message}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button type="button" onClick={onRetry} className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-[12px] px-5 text-body-15 font-[500]">
+          Try again
+        </button>
+        <Link href="/scan" className="btn-ghost inline-flex min-h-11 items-center rounded-[12px] px-5 text-body-15 font-[500]">
+          Use a different website
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function useElapsed(running: boolean) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    const start = Date.now();
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 250);
+    return () => clearInterval(t);
+  }, [running]);
+  return elapsed;
+}
+
+/** Checklist paced by elapsed time — the API doesn't stream progress. */
+function Stages({ stages, elapsed }: { stages: { at: number; label: string }[]; elapsed: number }) {
+  return (
+    <ol className="flex flex-col gap-1" aria-live="polite">
+      {stages.map((s, i) => {
+        const next = stages[i + 1];
+        const done = next ? elapsed >= next.at : false;
+        const active = elapsed >= s.at && !done;
+        const waiting = elapsed < s.at;
+        return (
+          <li
+            key={s.label}
+            className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-body-15 ${
+              active ? "bg-white/[0.04] text-ink" : waiting ? "text-ink-faint" : "text-ink-muted"
+            }`}
+          >
+            <span
+              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border ${
+                done ? "border-accent bg-accent text-accent-ink" : active ? "border-accent" : "border-hairline-strong"
+              }`}
+            >
+              {done ? <Check size={10} /> : active ? <span className="dot-ping h-1.5 w-1.5 rounded-full bg-accent" /> : null}
+            </span>
+            {s.label}
+            {done && <span className="sr-only"> — done</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/* ── Website (no domain yet) ─────────────────────────────────────── */
+
+function DomainStep({ headingRef }: { headingRef: HeadingRef }) {
+  const router = useRouter();
+  const [value, setValue] = useState("");
+  const host = cleanHost(value);
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (host) router.push(`/scan?d=${encodeURIComponent(host)}`);
+      }}
+    >
+      <Title headingRef={headingRef} sub="Enter your website. We read it, find your competitors and write the questions.">
+        See how AI ranks your brand
+      </Title>
+      <div className="mt-8">
+        <Label htmlFor="scan-domain">Website</Label>
+        <input
+          id="scan-domain"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="mailchimp.com"
+          autoComplete="url"
+          spellCheck={false}
+          autoFocus
+          className={FIELD_INPUT}
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={!host}
+        className="btn-primary mt-4 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[12px] px-5 text-body-15 font-[500]"
+      >
+        {host ? "Continue" : "Enter a domain to continue"}
+      </button>
+      <p className="mt-4 text-body-13 text-ink-muted">Free plan, no card. About 3 minutes.</p>
+    </form>
+  );
+}
+
+/* ── Reading ─────────────────────────────────────────────────────── */
+
+const READ_STAGES = [
+  { at: 0, label: "Reading your website" },
+  { at: 3, label: "Working out what you sell" },
+  { at: 7, label: "Finding your competitors in a live AI answer" },
+  { at: 13, label: "Writing buyer questions" },
+];
+
+function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: HeadingRef; onDone: (p: ScanPreview) => void }) {
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const elapsed = useElapsed(!error);
+  const done = useRef(onDone);
+  done.current = onDone;
+
+  useEffect(() => {
+    const cached = loadPreview(domain);
+    if (cached) {
+      done.current(cached);
+      return;
+    }
+    const ctrl = new AbortController();
+    setError("");
+    fetch("/api/scan/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ domain }),
+      signal: ctrl.signal,
+    })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
+        done.current(body as ScanPreview);
+      })
+      .catch((err: Error) => {
+        if (err.name === "AbortError") return;
+        setError(err.message === "Failed to fetch" ? "Network error — check your connection and try again." : err.message);
+      });
+    return () => ctrl.abort();
+  }, [domain, attempt]);
+
+  return (
+    <section>
+      <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pl-1.5 pr-3 text-body-13 text-ink-secondary">
+        <Favicon domain={domain} size={18} />
+        {domain}
+      </span>
+      <div className="mt-5">
+        <Title headingRef={headingRef} sub={error ? undefined : "About 10 seconds. You'll check everything before the scan runs."}>
+          {error ? "We couldn't read that site" : "Analyzing your brand"}
+        </Title>
+      </div>
+      {error ? (
+        <ErrorCard message={error} onRetry={() => setAttempt((a) => a + 1)} />
+      ) : (
+        <div className="mt-8 rounded-[16px] border border-white/[0.07] bg-white/[0.015] p-2">
+          <Stages stages={READ_STAGES} elapsed={elapsed} />
+          <div className="mx-3 mb-2 mt-3 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+            <div
+              className="h-full rounded-full bg-accent transition-[width] duration-700 ease-out"
+              style={{ width: `${Math.min(elapsed / 16, 0.95) * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ── Your brand ──────────────────────────────────────────────────── */
+
+function BrandStep({
+  p,
+  update,
+  headingRef,
+  onNext,
+}: {
+  p: ScanPreview;
+  update: (p: ScanPreview) => void;
+  headingRef: HeadingRef;
+  onNext: () => void;
+}) {
+  const scanFor: ScanFor = p.scanFor ?? "own";
+  const client = scanFor === "client";
+  const ready = p.brand.brandName.trim().length >= 2 && p.brand.nounPhrase.trim().length >= 3;
+  const setBrand = (field: "brandName" | "nounPhrase", value: string) =>
+    update({ ...p, brand: { ...p.brand, [field]: value } });
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready) {
+          update({ ...p, scanFor });
+          onNext();
+        }
+      }}
+    >
+      <Title headingRef={headingRef} sub="We read your site. Fix anything that's off.">
+        {client ? "About your client's brand" : "About your brand"}
+      </Title>
+
+      <FindingNote p={p} />
+
+      <div className="mt-8 flex flex-col gap-6">
+        <fieldset>
+          <legend className="mb-2 text-body-15 font-[500] text-ink">Who is this for?</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                { v: "own", title: "My brand", body: "I work here" },
+                { v: "client", title: "A client", body: "Agency or consultant" },
+              ] as const
+            ).map((o) => {
+              const checked = scanFor === o.v;
+              return (
+                <label
+                  key={o.v}
+                  className={`relative flex cursor-pointer flex-col rounded-[14px] border px-4 py-3.5 transition-colors has-[:focus-visible]:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)] ${
+                    checked ? "border-accent/70 bg-accent/[0.07]" : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16]"
+                  }`}
+                >
+                  <input type="radio" name="scan-for" value={o.v} checked={checked} onChange={() => update({ ...p, scanFor: o.v })} className="sr-only" />
+                  <span className="text-body-15 font-[550] text-ink">{o.title}</span>
+                  <span className="mt-0.5 text-body-13 text-ink-muted">{o.body}</span>
+                  <span
+                    aria-hidden
+                    className={`absolute right-3 top-3 flex h-4 w-4 items-center justify-center rounded-full border ${
+                      checked ? "border-accent bg-accent text-accent-ink" : "border-white/20"
+                    }`}
+                  >
+                    {checked && <Check size={9} />}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+          <div>
+            <Label htmlFor="brand">Brand name</Label>
+            <input id="brand" value={p.brand.brandName} maxLength={60} onChange={(e) => setBrand("brandName", e.target.value)} className={FIELD_INPUT} />
+          </div>
+          <div>
+            <Label htmlFor="sell">{client ? "What they sell" : "What you sell"}</Label>
+            <input id="sell" value={p.brand.nounPhrase} maxLength={60} onChange={(e) => setBrand("nounPhrase", e.target.value)} className={FIELD_INPUT} />
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-2 text-body-15 font-[500] text-ink">Market</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Combobox
+              id="country"
+              label="Country"
+              searchPlaceholder="Search countries"
+              value={p.market.country}
+              options={COUNTRIES.map((c) => ({
+                value: c.code,
+                label: c.name,
+                badge: c.code === "global" ? "GL" : c.code.toUpperCase(),
+              }))}
+              onChange={(country) =>
+                update({
+                  ...p,
+                  /* picking a country suggests its language; still editable */
+                  market: { country, language: country === "global" ? p.market.language : countryOf(country).lang },
+                })
+              }
+            />
+            <Combobox
+              id="language"
+              label="Language"
+              searchPlaceholder="Search languages"
+              value={p.market.language}
+              options={LANGUAGES.map((l) => ({
+                value: l.code,
+                label: l.name,
+                hint: l.native !== l.name ? l.native : undefined,
+              }))}
+              onChange={(language) => update({ ...p, market: { ...p.market, language } })}
+            />
+          </div>
+          <p className="mt-2 text-body-13 text-ink-muted">
+            AI answers change by country and language. Global is fine if you sell everywhere.
+            {p.frozen && " Locked to the last scan of this site, so results compare."}
+          </p>
+        </div>
+      </div>
+
+      <Nav backHref="/scan" backLabel="Wrong site" next="Continue" disabled={!ready} />
+    </form>
+  );
+}
+
+/* The first real result, as one quiet line — the stage shows it in full
+   on the Account step. */
+function FindingNote({ p }: { p: ScanPreview }) {
+  const f = p.finding;
+  if (!f) return null;
+  const pos = f.ranked.findIndex((r) => r.you) + 1;
+  return (
+    <p className="mt-5 flex items-start gap-2.5 rounded-[12px] border border-accent/20 bg-accent/[0.06] px-3.5 py-3 text-body-13 text-ink-secondary">
+      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+      <span>
+        <span className="font-[500] text-ink">First result: </span>
+        {f.named
+          ? `AI named ${p.brand.brandName} #${pos} for “${f.question}”.`
+          : `AI didn't name ${p.brand.brandName} for “${f.question}”.`}
+      </span>
+    </p>
+  );
+}
+
+/* ── Competitors ─────────────────────────────────────────────────── */
+
+function CompetitorsStep({
+  p,
+  update,
+  headingRef,
+  onBack,
+  onNext,
+}: {
+  p: ScanPreview;
+  update: (p: ScanPreview) => void;
+  headingRef: HeadingRef;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  /* rows are edited as a local list (blank rows allowed while typing) and
+     written back without blanks */
+  const [rows, setRows] = useState(() =>
+    p.competitors.map((name) => ({ name, domain: p.domains[name] ?? "" })),
+  );
+  const commit = (next: { name: string; domain: string }[]) => {
+    setRows(next);
+    const kept = next.filter((r) => r.name.trim().length >= 2);
+    const domains: Record<string, string> = {};
+    for (const r of kept) {
+      const host = cleanHost(r.domain);
+      if (host) domains[r.name.trim()] = host;
+    }
+    update({ ...p, competitors: kept.map((r) => r.name.trim()), domains: { ...p.domains, ...domains } });
+  };
+  const full = rows.length >= MAX_COMPETITORS;
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onNext();
+      }}
+    >
+      <Title headingRef={headingRef} sub="Found in a live AI answer for your category. Edit anything that's off.">
+        Your competitors
+      </Title>
+
+      <ul className="mt-8 flex flex-col gap-4 sm:gap-2.5">
+        {rows.map((r, i) => {
+          const host = cleanHost(r.domain);
+          return (
+            <li key={i} className="grid grid-cols-[2.5rem_1fr_2.75rem] items-center gap-2 sm:grid-cols-[2.5rem_1fr_1fr_2.75rem]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-white/[0.08] bg-white/[0.03]">
+                {host ? <Favicon domain={host} size={22} /> : <Favicon domain={r.name || "?"} letter size={22} />}
+              </span>
+              <label className="sr-only" htmlFor={`comp-name-${i}`}>Competitor {i + 1} name</label>
+              <input
+                id={`comp-name-${i}`}
+                value={r.name}
+                maxLength={40}
+                placeholder="Name"
+                onChange={(e) => commit(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                className={FIELD_INPUT}
+              />
+              <label className="sr-only" htmlFor={`comp-domain-${i}`}>Competitor {i + 1} website</label>
+              <input
+                id={`comp-domain-${i}`}
+                value={r.domain}
+                maxLength={80}
+                placeholder="website.com"
+                spellCheck={false}
+                onChange={(e) => commit(rows.map((x, j) => (j === i ? { ...x, domain: e.target.value } : x)))}
+                className={`${FIELD_INPUT} col-start-2 row-start-2 sm:col-start-3 sm:row-start-1`}
+              />
+              <button
+                type="button"
+                onClick={() => commit(rows.filter((_, j) => j !== i))}
+                aria-label={`Remove ${r.name || `competitor ${i + 1}`}`}
+                className="col-start-3 row-start-1 flex h-11 w-11 sm:col-start-4 cursor-pointer items-center justify-center rounded-[10px] border border-white/[0.08] text-ink-muted transition-colors hover:border-white/[0.16] hover:text-ink"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                </svg>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {full ? (
+        <p className="mt-3 text-body-13 text-ink-muted">Up to {MAX_COMPETITORS} competitors. Your report also counts every other brand the answers rank.</p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setRows([...rows, { name: "", domain: "" }])}
+          className="btn-ghost mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] px-4 text-body-15 font-[500]"
+        >
+          <span aria-hidden>+</span> Add competitor
+        </button>
+      )}
+
+      <Nav onBack={onBack} next="Continue" />
+    </form>
+  );
+}
+
+/* ── Questions ───────────────────────────────────────────────────── */
+
+/* A question can run to two or three lines; the box grows to show all of it
+   so nothing is hidden while editing. Enter never inserts a line break. */
+function QuestionBox({
+  id,
+  value,
+  readOnly,
+  onChange,
+  onEnter,
+  boxRef,
+}: {
+  id: string;
+  value: string;
+  readOnly: boolean;
+  onChange: (v: string) => void;
+  onEnter: () => void;
+  boxRef?: React.Ref<HTMLTextAreaElement>;
+}) {
+  const own = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + 2 + "px";
+  }, [value]);
+  return (
+    <textarea
+      id={id}
+      ref={(el) => {
+        own.current = el;
+        if (typeof boxRef === "function") boxRef(el);
+        else if (boxRef) (boxRef as React.MutableRefObject<HTMLTextAreaElement | null>).current = el;
+      }}
+      rows={1}
+      value={value}
+      maxLength={160}
+      readOnly={readOnly}
+      placeholder="Type a question a buyer would ask"
+      onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onEnter();
+        }
+      }}
+      className={`${FIELD_INPUT} h-auto min-h-12 resize-none overflow-hidden py-3 leading-snug`}
+    />
+  );
+}
+
+function PromptsStep({
+  p,
+  update,
+  headingRef,
+  signedIn,
+  onBack,
+  onNext,
+}: {
+  p: ScanPreview;
+  update: (p: ScanPreview) => void;
+  headingRef: HeadingRef;
+  signedIn: boolean;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  const [redo, setRedo] = useState(0);
+  const latest = useRef(p);
+  latest.current = p;
+  const lastRow = useRef<HTMLTextAreaElement>(null);
+  const focusNew = useRef(false);
+
+  /* write questions for this brand + market once; again when those change
+     or the person taps "Start over". Questions they wrote are kept. */
+  const sig = promptSignature(p);
+  useEffect(() => {
+    const cur = latest.current;
+    if (cur.frozen || (cur.promptsFor === sig && redo === 0)) return;
+    const ctrl = new AbortController();
+    setLoading(true);
+    fetch("/api/scan/prompts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brand: cur.brand, competitors: cur.competitors, market: cur.market }),
+      signal: ctrl.signal,
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("prompts"))))
+      .then((body: { prompts: PromptItem[]; brandQuestion?: string }) => {
+        const now = latest.current;
+        const mine = now.prompts.filter((x) => x.slot.startsWith("custom_") && !x.suggested && x.on);
+        update({ ...now, prompts: [...body.prompts, ...mine], brandQuestion: body.brandQuestion, promptsFor: sig });
+      })
+      .catch((err: Error) => {
+        if (err.name === "AbortError") return;
+        update({ ...latest.current, promptsFor: sig }); /* keep the templates */
+      })
+      .finally(() => setLoading(false));
+    return () => ctrl.abort();
+  }, [sig, redo, update]);
+
+  /* after "Add question", put the cursor in the new row */
+  useEffect(() => {
+    if (focusNew.current) {
+      focusNew.current = false;
+      lastRow.current?.focus();
+    }
+  });
+
+  const rows = p.prompts.filter((q) => q.on);
+  const ideas = p.prompts.filter((q) => !q.on && q.suggested);
+  const chosen = selectedPrompts(p).length;
+  const full = rows.length >= MAX_PROMPTS;
+  const locked = p.frozen;
+
+  const setText = (slot: string, text: string) =>
+    update({ ...p, prompts: p.prompts.map((x) => (x.slot === slot ? { ...x, text } : x)) });
+  const remove = (slot: string) => update({ ...p, prompts: p.prompts.filter((x) => x.slot !== slot) });
+  const addBlank = () => {
+    if (full || locked) return;
+    focusNew.current = true;
+    update({ ...p, prompts: [...p.prompts, { text: "", slot: nextCustomSlot(p.prompts), on: true }] });
+  };
+  /* an idea becomes the person's own question */
+  const addIdea = (q: PromptItem) => {
+    if (full) return;
+    update({
+      ...p,
+      prompts: [...p.prompts.filter((x) => x.slot !== q.slot), { text: q.text, slot: nextCustomSlot(p.prompts), on: true }],
+    });
+  };
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (chosen > 0) onNext();
+      }}
+    >
+      <Title headingRef={headingRef} sub="Written from your site, in your market. Edit, remove or add your own.">
+        Questions AI will be asked
+      </Title>
+
+      <div className="mt-8" aria-busy={loading}>
+        {loading ? (
+          <ul className="flex flex-col gap-2.5" aria-label="Writing questions">
+            {[90, 75, 84, 68, 80].map((w) => (
+              <li key={w} className="flex h-11 items-center rounded-[12px] border border-white/[0.06] bg-white/[0.02] px-4">
+                <span className="shimmer block h-3 rounded-full bg-white/[0.06]" style={{ width: `${w}%` }} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="flex flex-col gap-2.5">
+            {rows.map((q, i) => (
+              <li key={q.slot} className="grid grid-cols-[1fr_2.75rem] items-center gap-2">
+                <label className="sr-only" htmlFor={`q-${q.slot}`}>Question {i + 1}</label>
+                <QuestionBox
+                  id={`q-${q.slot}`}
+                  boxRef={i === rows.length - 1 ? lastRow : undefined}
+                  value={q.text}
+                  readOnly={locked}
+                  onChange={(text) => setText(q.slot, text)}
+                  onEnter={() => {
+                    /* Enter adds the next question instead of leaving the step */
+                    if (q.text.trim().length >= 8) addBlank();
+                  }}
+                />
+                {locked ? (
+                  <span />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => remove(q.slot)}
+                    aria-label={`Remove question ${i + 1}`}
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-white/[0.08] text-ink-muted transition-colors hover:border-white/[0.16] hover:text-ink"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                    </svg>
+                  </button>
+                )}
+              </li>
+            ))}
+            {rows.length === 0 && (
+              <li className="rounded-[12px] border border-dashed border-white/[0.12] px-4 py-4 text-body-15 text-ink-muted">
+                No questions yet. Add one below.
+              </li>
+            )}
+          </ul>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {locked ? (
+            <p className="text-body-13 text-ink-muted">Locked to your last scan, so results compare.</p>
+          ) : full ? (
+            <p className="text-body-13 text-ink-muted">Up to {MAX_PROMPTS} questions.</p>
+          ) : (
+            <button
+              type="button"
+              onClick={addBlank}
+              disabled={loading}
+              className="btn-ghost inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] px-4 text-body-15 font-[500]"
+            >
+              <span aria-hidden>+</span> Add question
+            </button>
+          )}
+          {!locked && !loading && (
+            <button
+              type="button"
+              onClick={() => setRedo((n) => n + 1)}
+              className="min-h-11 cursor-pointer rounded-md text-body-13 font-[500] text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+            >
+              Start over
+            </button>
+          )}
+        </div>
+      </div>
+
+      {!locked && !loading && ideas.length > 0 && !full && (
+        <div className="mt-6">
+          <p className="text-body-13 text-ink-muted">More ideas. Tap one to add it.</p>
+          <ul className="mt-2.5 flex flex-col gap-2">
+            {ideas.map((q) => (
+              <li key={q.slot}>
+                <button
+                  type="button"
+                  onClick={() => addIdea(q)}
+                  className="flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-[12px] border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5 text-left text-body-13 text-ink-secondary transition-colors hover:border-accent/40 hover:text-ink"
+                >
+                  <span aria-hidden className="mt-0.5 text-accent">+</span>
+                  <span>{q.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="mt-5 text-body-13 text-ink-muted">
+        <span className="numeric font-[550] text-ink">{chosen}</span> of {MAX_PROMPTS} questions, plus one about{" "}
+        {p.brand.brandName || "your brand"}, always included.
+      </p>
+
+      <Nav
+        onBack={onBack}
+        next={signedIn ? "Run scan" : "Continue"}
+        disabled={chosen === 0 || loading}
+        note={signedIn ? "About 3 minutes. Saved to your account." : "Next: a free account, 10 seconds. No card."}
+      />
+    </form>
+  );
+}
+
+/* ── Scan ────────────────────────────────────────────────────────── */
+
+function runStages(n: number) {
+  return [
+    { at: 0, label: `Asking AI your ${n} questions` },
+    { at: 18, label: "Reading every page AI cited" },
+    { at: 30, label: "Comparing you with your competitors" },
+    { at: 40, label: "Checking your site for AI crawlers" },
+    { at: 50, label: "Building your dashboard" },
+  ];
+}
+
+function RunStep({
+  p,
+  headingRef,
+  onBack,
+  onElapsed,
+}: {
+  p: ScanPreview;
+  headingRef: HeadingRef;
+  onBack: () => void;
+  onElapsed: (s: number) => void;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<{ message: string; capped?: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  /* answers ChatGPT has returned so far, from the background job */
+  const [progress, setProgress] = useState<{ answered: number; total: number } | null>(null);
+  const elapsed = useElapsed(!error);
+  useEffect(() => onElapsed(elapsed), [elapsed, onElapsed]);
+  const setup = useRef(p);
+
+  useEffect(() => {
+    const s = setup.current;
+    setError(null);
+    setProgress(null);
+    const ctrl = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    type Job = { id: string; status: "running" | "done" | "failed"; answered: number; total: number; error: string | null };
+    /* The scan runs as a background job (lib/scan-jobs.ts): each check
+       collects the ChatGPT answers that have landed, and the check that
+       finds them all saves the report. */
+    const follow = (job: Job) => {
+      setProgress({ answered: job.answered, total: job.total });
+      if (job.status === "done") {
+        /* the report lives in the app: land on the dashboard */
+        clearPreview(s.domain);
+        router.push("/app");
+        return;
+      }
+      if (job.status === "failed") {
+        setError({ message: job.error || "The scan failed. Please try again." });
+        return;
+      }
+      timer = setTimeout(() => {
+        fetch(`/api/scan/status?id=${encodeURIComponent(job.id)}`, { signal: ctrl.signal, cache: "no-store" })
+          .then(async (res) => {
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok || !body.job) {
+              /* a dropped check is retried; only a missing job ends it */
+              if (res.status === 404) setError({ message: "This scan was lost. Please run it again." });
+              else follow(job);
+              return;
+            }
+            follow(body.job as Job);
+          })
+          .catch((err: Error) => {
+            if (err.name === "AbortError") return;
+            follow(job);
+          });
+      }, 4000);
+    };
+
+    fetch("/api/scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        domain: s.domain,
+        setup: {
+          brand: s.brand,
+          competitors: s.competitors,
+          scanFor: s.scanFor ?? "own",
+          market: s.market,
+          prompts: selectedPrompts(s).map(({ text, slot }) => ({ text, slot })),
+          brandQuestion: s.brandQuestion,
+        },
+      }),
+      signal: ctrl.signal,
+    })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        if (res.status === 401 && body.signIn) {
+          const next = `/scan?d=${encodeURIComponent(s.domain)}&step=run`;
+          window.location.href = `/auth/sign-up?next=${encodeURIComponent(next)}`;
+          return;
+        }
+        if (!res.ok || !body.job) {
+          /* 402: plan limit · 409: another brand's scan is still running */
+          setError({ message: body.error || "The scan failed. Please try again.", capped: res.status === 402 || res.status === 409 });
+          return;
+        }
+        follow(body.job as Job);
+      })
+      .catch((err: Error) => {
+        if (err.name === "AbortError") return;
+        setError({ message: "Network error — check your connection and try again." });
+      });
+    return () => {
+      ctrl.abort();
+      if (timer) clearTimeout(timer);
+    };
+  }, [attempt, router]);
+
+  return (
+    <section>
+      <Title headingRef={headingRef} sub={error ? undefined : "Usually 2–5 minutes. Keep this tab open — your dashboard opens by itself."}>
+        {error ? "The scan didn't finish" : `Scanning ${p.brand.brandName}`}
+      </Title>
+      {error ? (
+        <div role="alert" className="mt-8 rounded-[16px] border border-white/[0.08] bg-white/[0.02] p-5">
+          <p className="text-body-15 text-ink">{error.message}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            {error.capped ? (
+              <Link href="/app" className="btn-primary inline-flex min-h-11 items-center rounded-[12px] px-5 text-body-15 font-[500]">
+                Open your dashboard
+              </Link>
+            ) : (
+              <button type="button" onClick={() => setAttempt((a) => a + 1)} className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-[12px] px-5 text-body-15 font-[500]">
+                Try again
+              </button>
+            )}
+            <button type="button" onClick={onBack} className="btn-ghost inline-flex min-h-11 cursor-pointer items-center rounded-[12px] px-5 text-body-15 font-[500]">
+              Back
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-8 rounded-[16px] border border-white/[0.07] bg-white/[0.015] p-2">
+          <div className="flex items-center justify-between px-3 pb-2 pt-2 text-body-13 text-ink-muted">
+            <span className="truncate">
+              {countryOf(p.market.country).name} · vs {p.competitors.slice(0, 3).join(", ") || "your category"}
+            </span>
+            <span className="numeric shrink-0" aria-live="polite">
+              {progress && progress.total > 0 ? `${progress.answered} of ${progress.total} answers · ` : ""}
+              {elapsed}s
+            </span>
+          </div>
+          <Stages stages={runStages(questionCount(p))} elapsed={elapsed} />
+        </div>
+      )}
+    </section>
+  );
+}

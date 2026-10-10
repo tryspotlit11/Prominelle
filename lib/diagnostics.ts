@@ -133,7 +133,7 @@ async function checkSchema(domain: string): Promise<DiagnosticCheck> {
   try {
     const res = await fetch(`https://${domain}`, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; ReachRadar/1.0)",
+        "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)",
         Accept: "text/html",
       },
       signal: AbortSignal.timeout(8000),
@@ -370,7 +370,7 @@ async function checkJsRenderGap(
   try {
     const res = await fetch(`https://${domain}`, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; ReachRadar/1.0)",
+        "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)",
         Accept: "text/html",
       },
       signal: AbortSignal.timeout(8000),

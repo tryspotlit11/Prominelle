@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Providers from "./providers";
+import { VIEWER_HINT_SCRIPT } from "@/lib/viewer-hint";
 import "./globals.css";
 
-/* `axes: ["opsz"]` is load-bearing — next/font drops every non-wght axis
-   unless it's listed explicitly, which makes font-optical-sizing a no-op. */
+/* wght axis only. The opsz axis (optical sizing) made the preloaded file
+   73kB vs ~48kB and pushed LCP back on slow connections; the display
+   tokens' negative tracking already does most of what the display cut did.
+   Re-add `axes: ["opsz"]` only with a measured Lighthouse run. */
 const inter = Inter({
   subsets: ["latin"],
-  axes: ["opsz"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -16,12 +18,20 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono-var",
   display: "swap",
+  /* only used for small labels and code — not worth competing with Inter
+     for bandwidth on first load */
+  preload: false,
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
-  title: "ReachRadar — See Which Sources Control Your AI Visibility",
+  title: "Spotlit — See Why AI Recommends Your Competitors",
   description:
-    "AI answers are built from a handful of sources. See which domains control your category, where you're missing, and what to fix. Free scan.",
+    "Free AI visibility scan. See the questions buyers ask AI, every page the answers were built from, and where to get listed first. Free account, no card.",
 };
 
 export default function RootLayout({
@@ -30,15 +40,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    /* suppressHydrationWarning: the head script below sets data-auth on
+       <html> before React loads (lib/viewer-hint.ts) */
+    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: VIEWER_HINT_SCRIPT }} />
+      </head>
       <body className="bg-bg text-ink antialiased">
-        {/* If JS never arrives: motion's initial={{opacity:0}} would strand
-            content, and the ambient field — which now starts hidden so a
-            reload can't flash the wrong background — would never be shown
-            by the script that normally reveals it. */}
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important}.field-css{opacity:1!important}`}</style>
-        </noscript>
         <Providers>{children}</Providers>
       </body>
     </html>

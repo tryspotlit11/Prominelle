@@ -20,22 +20,24 @@ export default function ChangePasswordForm() {
       <PasswordField
         id="password"
         name="password"
-        label="new password"
+        label="New password"
         autoComplete="new-password"
-        placeholder="At least 8 characters"
+        placeholder="Create a password"
+        hint="At least 8 characters."
+        describedBy="change-password-status"
       />
 
       <PasswordField
         id="confirmPassword"
         name="confirmPassword"
-        label="confirm password"
+        label="Confirm new password"
         autoComplete="new-password"
-        placeholder="Repeat the same password"
+        placeholder="Type it again"
       />
 
-      <AuthStatusMessage state={state} />
+      <AuthStatusMessage state={state} id="change-password-status" />
 
-      <SubmitButton pendingLabel="Saving..." className="w-full sm:w-auto">
+      <SubmitButton pendingLabel="Saving…" className="w-full sm:w-auto">
         Change password
       </SubmitButton>
     </form>

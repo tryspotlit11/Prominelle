@@ -4,10 +4,10 @@ type Variant = "plate" | "raised" | "accent" | "flush";
 
 const VARIANTS: Record<Variant, string> = {
   /* the default panel — hairline on surface, no drop shadow */
-  plate: "border border-hairline",
+  plate: "border border-white/[0.07] bg-white/[0.02]",
   /* one step up the elevation ladder; the inner highlight does the lifting */
-  raised: "border border-hairline-strong bg-surface-raised shadow-panel",
-  accent: "border border-accent-medium bg-accent-soft",
+  raised: "border border-white/[0.09] bg-surface shadow-panel",
+  accent: "border border-accent/25 bg-accent/[0.06]",
   /* no chrome — for grouping only */
   flush: "border border-transparent bg-transparent",
 };

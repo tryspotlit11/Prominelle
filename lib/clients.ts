@@ -104,12 +104,22 @@ export async function ensureClient(
     return toClient(existing);
   }
 
+  /* A person's first brand is tracked weekly from the start — the free
+     plan's one tracked brand — so the dashboard shows movement without
+     anyone having to find a settings switch. Later brands start off. */
+  const { count: tracked } = await supabase
+    .from("clients")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", ownerId)
+    .eq("tracking_enabled", true);
+
   const { data, error } = await supabase
     .from("clients")
     .insert({
       owner_id: ownerId,
       domain,
       brand_name: brandName ?? null,
+      tracking_enabled: (tracked ?? 0) === 0,
     })
     .select()
     .single();

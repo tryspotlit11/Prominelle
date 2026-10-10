@@ -27,18 +27,26 @@ function Check() {
    Calls /api/interest, shows confirmation inline.
    The done state persists for the session — page navigation resets it,
    which is fine: the DB already has the row and the next visit re-checks
-   nothing (upsert ignoreDuplicates handles repeats). */
+   nothing (upsert ignoreDuplicates handles repeats).
+
+   It stays the same <button> in every state, so keyboard focus is never
+   dropped when it flips to the confirmation, and its accessible name says
+   which feature it is for — a page can hold several of these. */
 export default function EarlyAccessButton({
   feature,
+  label,
   className = "",
 }: {
   feature: string;
+  /** Human name of the feature for screen readers; defaults to `feature`. */
+  label?: string;
   className?: string;
 }) {
   const [state, setState] = useState<State>("idle");
+  const name = label ?? feature.replace(/[-_]/g, " ");
 
   const record = async () => {
-    if (state !== "idle") return;
+    if (state === "loading" || state === "done") return;
     setState("loading");
     try {
       const res = await fetch("/api/interest", {
@@ -52,25 +60,34 @@ export default function EarlyAccessButton({
     }
   };
 
-  if (state === "done") {
-    return (
-      <span
-        className={`label-mono inline-flex items-center gap-1.5 text-accent ${className}`}
-      >
-        <Check />
-        you&apos;re on the list
-      </span>
-    );
-  }
+  const done = state === "done";
 
   return (
     <button
       type="button"
-      disabled={state === "loading"}
       onClick={record}
-      className={`label-mono cursor-pointer text-ink-muted transition-colors hover:text-accent disabled:cursor-default disabled:opacity-50 ${className}`}
+      aria-disabled={done || state === "loading" ? true : undefined}
+      aria-label={
+        done
+          ? `You're on the list for ${name}`
+          : state === "error"
+            ? `Try again: notify me about ${name}`
+            : `Notify me about ${name}`
+      }
+      className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md text-body-13 font-[500] transition-colors aria-disabled:cursor-default ${
+        done ? "text-accent" : "text-ink-muted hover:text-accent"
+      } ${className}`}
     >
-      {state === "error" ? "try again" : state === "loading" ? "…" : "notify me"}
+      {done && <Check />}
+      <span aria-live="polite">
+        {done
+          ? "You're on the list"
+          : state === "error"
+            ? "Try again"
+            : state === "loading"
+              ? "Saving…"
+              : "Notify me"}
+      </span>
     </button>
   );
 }

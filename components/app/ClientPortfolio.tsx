@@ -1,61 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useId, useState } from "react";
+import { ArrowRightIcon, ChevronDownIcon } from "@/components/app/features/icons";
+import {
+  BTN_PRIMARY,
+  Change,
+  DomainLabel,
+  EmptyState,
+  FOCUS,
+  RowTh,
+  Section,
+  StatusPill,
+  TBody,
+  TableScroll,
+  Td,
+  Th,
+  type Tone,
+} from "@/components/app/features/ui";
 import type { ClientPortfolioRow } from "@/lib/clients";
 
-/* A dense table, not a card grid. Twenty cards is the generic-SaaS tell;
-   tabular figures with status chips read as an instrument. */
+/* A worklist table, not a card grid: one row per brand, sorted by what needs
+   attention first. Status is icon + words; colour only reinforces it. */
 
 type SortKey = "attention" | "score" | "delta" | "fixes" | "lastScan";
 
+const SORT_LABELS: Record<SortKey, string> = {
+  attention: "Needs attention first",
+  score: "Highest visibility score",
+  delta: "Biggest score change",
+  fixes: "Most open fixes",
+  lastScan: "Most recently scanned",
+};
+
 function formatDate(iso: string | null): string {
-  if (!iso) return "never";
+  if (!iso) return "Never";
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  if (days === 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days}d ago`;
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 30) return `${days} days ago`;
   return new Date(iso).toLocaleDateString("en-US", {
     day: "numeric",
     month: "short",
   });
 }
 
-function Delta({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-ink-faint">—</span>;
-  const tone =
-    value > 0 ? "text-emerald-500" : value < 0 ? "text-red-400" : "text-ink-faint";
-  return (
-    <span className={`tabular-nums ${tone}`}>
-      {value > 0 ? "+" : ""}
-      {value}
-    </span>
-  );
-}
-
-function AttentionDot({ row }: { row: ClientPortfolioRow }) {
+function attentionStatus(row: ClientPortfolioRow): { tone: Tone; label: string } {
   const critical = row.lostSources > 0 || !row.lastScanAt;
   const warn = row.attention >= 15;
 
-  const tone = critical
-    ? "bg-red-400"
-    : warn
-      ? "bg-amber-500"
-      : "bg-emerald-500/60";
-
-  const label = critical
-    ? row.lostSources > 0
-      ? `${row.lostSources} source${row.lostSources > 1 ? "s" : ""} lost`
-      : "never scanned"
-    : warn
-      ? "needs a look"
-      : "steady";
-
-  return (
-    <span className="flex items-center gap-2" title={label}>
-      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone}`} />
-      <span className="text-[11px] text-ink-faint">{label}</span>
-    </span>
-  );
+  if (critical) {
+    return row.lostSources > 0
+      ? {
+          tone: "bad",
+          label: `${row.lostSources} ${row.lostSources > 1 ? "sources" : "source"} lost`,
+        }
+      : { tone: "warn", label: "Never scanned" };
+  }
+  if (warn) return { tone: "warn", label: "Needs a look" };
+  return { tone: "good", label: "Steady" };
 }
 
 export default function ClientPortfolio({
@@ -64,6 +67,7 @@ export default function ClientPortfolio({
   rows: ClientPortfolioRow[];
 }) {
   const [sort, setSort] = useState<SortKey>("attention");
+  const sortId = useId();
 
   const sorted = [...rows].sort((a, b) => {
     switch (sort) {
@@ -85,120 +89,146 @@ export default function ClientPortfolio({
 
   if (rows.length === 0) {
     return (
-      <div className="flex items-center justify-center rounded-card border border-dashed border-hairline-strong px-5 py-16 text-center">
-        <div>
-          <p className="text-body-15 font-[510] text-ink-muted">
-            No brands yet
-          </p>
-          <p className="mt-1 max-w-[42ch] text-body-13 text-ink-faint">
-            Every domain you scan becomes a brand here. Add one and this
-            becomes your worklist.
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        title="No brands yet"
+        action={
+          <Link href="/scan" className={BTN_PRIMARY}>
+            Run your first scan
+          </Link>
+        }
+      >
+        Every website you scan becomes a brand here. Add one and this page
+        becomes your worklist: the brand that needs you most is always on top.
+      </EmptyState>
     );
   }
 
-  const COLS: { key: SortKey | null; label: string; align?: string }[] = [
-    { key: null, label: "Brand" },
-    { key: "attention", label: "Status" },
-    { key: "score", label: "Score", align: "text-right" },
-    { key: "delta", label: "Δ", align: "text-right" },
-    { key: null, label: "Rank", align: "text-right" },
-    { key: "fixes", label: "Open fixes", align: "text-right" },
-    { key: "lastScan", label: "Last scan", align: "text-right" },
-    { key: null, label: "Tracking" },
-    { key: null, label: "", align: "text-right" },
-  ];
+  const sortedBy = (key: SortKey) => (sort === key ? "descending" : undefined);
 
   return (
-    <div className="overflow-x-auto rounded-card border border-hairline">
-      <table className="w-full min-w-[860px] border-collapse">
+    <Section
+      id="brands"
+      title="All brands"
+      description="Needs a look means the scan is out of date, the score dropped, or fixes are waiting."
+      actions={
+        <div className="flex items-center gap-2">
+          <label htmlFor={sortId} className="text-body-13 text-ink-muted">
+            Sort by
+          </label>
+          <span className="relative inline-flex">
+            <select
+              id={sortId}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              className={`min-h-10 cursor-pointer appearance-none rounded-[10px] border border-white/[0.13] bg-surface py-2 pr-9 pl-3 text-body-13 font-[500] text-ink transition-colors duration-150 hover:border-white/20 ${FOCUS}`}
+            >
+              {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                <option key={key} value={key}>
+                  {SORT_LABELS[key]}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon
+              size={14}
+              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted"
+            />
+          </span>
+        </div>
+      }
+    >
+      <p role="status" aria-live="polite" className="sr-only">
+        {`Sorted by ${SORT_LABELS[sort].toLowerCase()}.`}
+      </p>
+      <TableScroll label="All brands" minWidth="54rem">
         <thead>
-          <tr className="border-b border-hairline">
-            {COLS.map(c => (
-              <th
-                key={c.label}
-                className={`label-mono px-4 py-3 font-normal text-ink-faint ${c.align ?? "text-left"}`}
-              >
-                {c.key ? (
-                  <button
-                    onClick={() => setSort(c.key!)}
-                    className={`cursor-pointer transition-colors hover:text-ink ${
-                      sort === c.key ? "text-accent" : ""
-                    }`}
-                  >
-                    {c.label}
-                  </button>
-                ) : (
-                  c.label
-                )}
-              </th>
-            ))}
+          <tr>
+            <Th>Brand</Th>
+            <Th ariaSort={sortedBy("attention")}>Status</Th>
+            <Th align="right" ariaSort={sort === "score" || sort === "delta" ? "descending" : undefined}>
+              Visibility score
+            </Th>
+            <Th align="right">Rank</Th>
+            <Th align="right" ariaSort={sortedBy("fixes")}>
+              Open fixes
+            </Th>
+            <Th align="right" ariaSort={sortedBy("lastScan")}>
+              Last scan
+            </Th>
+            <Th>Weekly re-scan</Th>
+            <Th align="right">
+              <span className="sr-only">Results</span>
+            </Th>
           </tr>
         </thead>
-        <tbody>
-          {sorted.map(row => (
-            <tr
-              key={row.id}
-              className="border-b border-hairline transition-colors last:border-b-0 hover:bg-surface-raised"
-            >
-              <td className="px-4 py-3">
-                <a
-                  href={row.lastScanId ? `/report/${row.lastScanId}` : "#"}
-                  className="text-body-13 font-[510] text-ink hover:text-accent"
-                >
-                  {row.brandName || row.displayName || row.domain}
-                </a>
-                <p className="text-[11px] text-ink-faint">{row.domain}</p>
-              </td>
+        <TBody>
+          {sorted.map((row) => {
+            const status = attentionStatus(row);
+            const name = row.brandName || row.displayName || row.domain;
+            return (
+              <tr key={row.id}>
+                <RowTh>
+                  {row.lastScanId ? (
+                    <Link
+                      href={`/report/${row.lastScanId}`}
+                      className={`-mx-1.5 -my-1 flex min-h-10 items-center rounded-[8px] px-1.5 py-1 transition-colors duration-150 hover:bg-white/[0.04] ${FOCUS}`}
+                    >
+                      <DomainLabel
+                        domain={row.domain}
+                        name={name !== row.domain ? name : undefined}
+                      />
+                      <span className="sr-only"> — open latest report</span>
+                    </Link>
+                  ) : (
+                    <DomainLabel domain={row.domain} name={name !== row.domain ? name : undefined} />
+                  )}
+                </RowTh>
 
-              <td className="px-4 py-3">
-                <AttentionDot row={row} />
-              </td>
+                <Td>
+                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                </Td>
 
-              <td className="px-4 py-3 text-right text-body-13 tabular-nums text-ink">
-                {row.score ?? "—"}
-              </td>
-
-              <td className="px-4 py-3 text-right text-body-13">
-                <Delta value={row.scoreDelta} />
-              </td>
-
-              <td className="px-4 py-3 text-right text-body-13 tabular-nums text-ink-secondary">
-                {row.rank ? `#${row.rank}` : "—"}
-              </td>
-
-              <td className="px-4 py-3 text-right text-body-13 tabular-nums text-ink-secondary">
-                {row.openFixes || "—"}
-              </td>
-
-              <td className="px-4 py-3 text-right text-body-13 tabular-nums text-ink-secondary">
-                {formatDate(row.lastScanAt)}
-              </td>
-
-              <td className="px-4 py-3">
-                {row.trackingEnabled ? (
-                  <span className="label-mono rounded-sm bg-accent-soft px-2 py-0.5 text-accent">
-                    weekly
+                <Td align="right" className="whitespace-nowrap">
+                  <span className="inline-flex items-baseline justify-end gap-2">
+                    <span className="numeric text-body-15 font-[550] text-ink">{row.score ?? "—"}</span>
+                    {row.score != null && <Change value={row.scoreDelta} />}
                   </span>
-                ) : (
-                  <span className="label-mono text-ink-faint">off</span>
-                )}
-              </td>
+                </Td>
 
-              <td className="px-4 py-3 text-right">
-                <a
-                  href={`/app/clients/${row.id}/record`}
-                  className="text-body-13 text-accent transition-colors hover:text-accent-hover"
-                >
-                  record →
-                </a>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                <Td align="right" className="numeric">
+                  {row.rank ? `#${row.rank}` : "—"}
+                </Td>
+
+                <Td align="right" className="numeric">
+                  {row.openFixes || "—"}
+                </Td>
+
+                <Td align="right" className="whitespace-nowrap">
+                  {formatDate(row.lastScanAt)}
+                </Td>
+
+                <Td>
+                  {row.trackingEnabled ? (
+                    <StatusPill tone="good">On</StatusPill>
+                  ) : (
+                    <StatusPill tone="neutral">Off</StatusPill>
+                  )}
+                </Td>
+
+                <Td align="right">
+                  <Link
+                    href={`/app/clients/${row.id}/record`}
+                    className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2 font-[500] text-accent transition-colors duration-150 hover:text-accent-hover ${FOCUS}`}
+                  >
+                    Results
+                    <span className="sr-only"> for {name}</span>
+                    <ArrowRightIcon size={13} />
+                  </Link>
+                </Td>
+              </tr>
+            );
+          })}
+        </TBody>
+      </TableScroll>
+    </Section>
   );
 }

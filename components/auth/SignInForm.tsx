@@ -7,9 +7,10 @@ import {
   signInAction,
 } from "@/app/auth/actions";
 import AuthStatusMessage from "./AuthStatusMessage";
-import GoogleAuthButton from "./GoogleAuthButton";
+import GoogleAuthButton, { AuthDivider } from "./GoogleAuthButton";
 import PasswordField from "./PasswordField";
 import SubmitButton from "./SubmitButton";
+import TextField from "./TextField";
 
 export default function SignInForm({
   next,
@@ -27,16 +28,20 @@ export default function SignInForm({
 
   return (
     <div>
-      <p className="label-mono text-ink-faint">sign in</p>
-      <h2 className="mt-3 text-title-24 text-ink">Welcome back</h2>
-      <p className="mt-2 text-body-15 text-ink-secondary">
-        Use the same account you use for saved scans and dashboard access.
-      </p>
+      <h1 className="text-title-24 text-ink">Sign in</h1>
 
       {notice ? (
-        <div className="mt-4 border border-accent-medium bg-accent-soft px-4 py-3 text-body-13 text-ink-secondary">
+        <p
+          role="status"
+          className="mt-5 flex items-start gap-2.5 rounded-[12px] border border-accent/25 bg-accent/[0.08] px-3.5 py-3 text-body-13 text-ink"
+        >
+          <span className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent" aria-hidden>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+          </span>
           {notice}
-        </div>
+        </p>
       ) : null}
 
       <div className="mt-6">
@@ -46,54 +51,60 @@ export default function SignInForm({
         />
       </div>
 
-      <div className="my-5 rule-fade" />
+      <AuthDivider />
 
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="space-y-5">
         <input type="hidden" name="next" value={next} />
 
-        <label className="block">
-          <span className="label-mono mb-2 block text-ink-muted">email</span>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            defaultValue={defaultEmail}
-            placeholder="you@company.com"
-            className="w-full appearance-none border border-hairline-strong bg-bg px-4 py-3 text-body-15 text-ink shadow-none transition-colors duration-200 placeholder:text-ink-faint hover:border-hairline-loud focus:border-accent focus:outline-none focus:ring-0"
-          />
-        </label>
-
-        <PasswordField
-          id="password"
-          name="password"
-          label="password"
-          autoComplete="current-password"
-          placeholder="At least 8 characters"
+        <TextField
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          required
+          defaultValue={defaultEmail}
+          placeholder="you@company.com"
+          describedBy="sign-in-status"
         />
 
-        <AuthStatusMessage state={state} />
+        <div>
+          <PasswordField
+            id="password"
+            name="password"
+            label="Password"
+            autoComplete="current-password"
+            placeholder="Your password"
+            describedBy="sign-in-status"
+          />
+          <div className="mt-2 flex justify-end">
+            <Link
+              href={`/auth/forgot-password?next=${encodeURIComponent(next)}`}
+              className="rounded-md text-body-13 font-[500] text-accent underline-offset-4 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+        </div>
 
-        <SubmitButton pendingLabel="Signing in..." className="w-full">
+        <AuthStatusMessage state={state} id="sign-in-status" />
+
+        <SubmitButton pendingLabel="Signing in…" className="w-full">
           Sign in
         </SubmitButton>
       </form>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-body-13">
-        <Link href="/auth/forgot-password" className="text-accent hover:underline">
-          Forgot password?
+      <p className="mt-6 border-t border-white/[0.06] pt-5 text-center text-body-13 text-ink-muted">
+        New to Spotlit?{" "}
+        {/* accounts are created inside the scan flow; mid-flow, keep the
+            visitor on it, otherwise start them at the domain box */}
+        <Link
+          href={next.startsWith("/scan?") ? `/auth/sign-up?next=${encodeURIComponent(next)}` : "/#checker"}
+          className="rounded-md font-[500] text-ink underline-offset-4 hover:text-accent hover:underline"
+        >
+          {next.startsWith("/scan?") ? "Create a free account" : "Scan your site free"}
         </Link>
-        <p className="text-ink-muted">
-          New here?{" "}
-          <Link
-            href={`/auth/sign-up?next=${encodeURIComponent(next)}`}
-            className="text-ink hover:text-accent"
-          >
-            Create account
-          </Link>
-        </p>
-      </div>
+      </p>
     </div>
   );
 }

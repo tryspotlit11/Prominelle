@@ -1,7 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { ScanDelta } from "@/lib/deltas";
 
+/* Scan-over-scan changes in one calm line. Every change carries an arrow
+   and words ("up", "lost", "new"), so the meaning never depends on colour. */
 export default function DeltaBanner({ delta }: { delta: ScanDelta }) {
   const lost = delta.summary.lost;
   const gained = delta.summary.new;
@@ -13,47 +16,64 @@ export default function DeltaBanner({ delta }: { delta: ScanDelta }) {
     ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(
         new Date(delta.previousScanDate),
       )
-    : "last scan";
+    : "the last scan";
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border border-hairline px-5 py-3.5">
-      <p className="label-mono text-ink-faint">since {previousDate}</p>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[16px] border border-white/[0.07] bg-white/[0.02] px-5 py-3.5">
+      <p className="text-body-13 font-[500] text-ink-secondary">
+        Since {previousDate}
+      </p>
 
-      {scoreChange !== 0 && (
-        <span
-          className={`text-body-13 font-[590] tabular-nums ${scoreChange > 0 ? "text-emerald-500" : "text-red-500"}`}
-        >
-          {scoreChange > 0 ? "+" : ""}{scoreChange} score
-        </span>
-      )}
+      <ul role="list" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {scoreChange !== 0 && (
+          <Item tone={scoreChange > 0 ? "up" : "down"}>
+            Score {scoreChange > 0 ? "up" : "down"} {Math.abs(scoreChange)}
+          </Item>
+        )}
 
-      {lost > 0 && (
-        <span className="text-body-13 font-[590] text-red-500 tabular-nums">
-          {lost} source{lost === 1 ? "" : "s"} lost
-        </span>
-      )}
+        {gained > 0 && (
+          <Item tone="up">
+            {gained} new source{gained === 1 ? "" : "s"}
+          </Item>
+        )}
 
-      {gained > 0 && (
-        <span className="text-body-13 font-[590] text-emerald-500 tabular-nums">
-          {gained} new source{gained === 1 ? "" : "s"}
-        </span>
-      )}
+        {lost > 0 && (
+          <Item tone="down">
+            {lost} source{lost === 1 ? "" : "s"} lost
+          </Item>
+        )}
 
-      {delta.summary.increased > 0 && (
-        <span className="text-body-13 text-blue-400 tabular-nums">
-          {delta.summary.increased} increased
-        </span>
-      )}
+        {delta.summary.increased > 0 && (
+          <Item tone="neutral">{delta.summary.increased} cited more</Item>
+        )}
 
-      {delta.summary.decreased > 0 && (
-        <span className="text-body-13 text-amber-500 tabular-nums">
-          {delta.summary.decreased} decreased
-        </span>
-      )}
+        {delta.summary.decreased > 0 && (
+          <Item tone="neutral">{delta.summary.decreased} cited less</Item>
+        )}
 
-      <span className="text-body-13 text-ink-faint tabular-nums">
-        {delta.summary.stable} stable
-      </span>
+        <Item tone="neutral">{delta.summary.stable} unchanged</Item>
+      </ul>
     </div>
+  );
+}
+
+function Item({
+  tone,
+  children,
+}: {
+  tone: "up" | "down" | "neutral";
+  children: ReactNode;
+}) {
+  const color =
+    tone === "up" ? "text-accent" : tone === "down" ? "text-danger" : "text-ink-muted";
+  return (
+    <li className={`numeric flex items-center gap-1.5 text-body-13 ${color}`}>
+      {tone !== "neutral" && (
+        <span aria-hidden className="text-[10px]">
+          {tone === "up" ? "▲" : "▼"}
+        </span>
+      )}
+      <span className={tone === "neutral" ? "" : "font-[500]"}>{children}</span>
+    </li>
   );
 }

@@ -1,12 +1,16 @@
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
-import Card from "@/components/ui/Card";
+import PageHeader from "@/components/app/PageHeader";
+import Hint from "@/components/app/features/Hint";
+import { FOCUS, Stat, StatGrid } from "@/components/app/features/ui";
+import Favicon from "@/components/home/Favicon";
 import { getCurrentUser } from "@/lib/auth";
 import { getClient } from "@/lib/clients";
 import { listRecommendations } from "@/lib/recommendations";
 import { getScan } from "@/lib/store";
 import OutcomeRecord from "@/components/app/OutcomeRecord";
 
+/* One brand's results — the record an agency can forward to its client. */
 export default async function ClientRecordPage({
   params,
 }: {
@@ -39,83 +43,66 @@ export default async function ClientRecordPage({
     client.displayName || client.brandName || client.domain;
 
   return (
-    <div className="grid gap-4">
-      <Card variant="plate" className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="label-mono text-accent">
+    <div className="flex flex-col gap-6">
+      {/* The breadcrumb sits outside PageHeader: its eyebrow renders inside a
+          <p>, which can't contain a <nav>. */}
+      <div className="flex flex-col gap-2">
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-1.5 text-body-13 text-ink-muted">
+            <li>
               <Link
                 href="/app/clients"
-                className="transition-colors hover:text-accent-hover"
+                className={`-mx-1 inline-flex min-h-9 items-center rounded-[6px] px-1 text-ink-secondary underline-offset-4 transition-colors duration-150 hover:text-ink hover:underline ${FOCUS}`}
               >
-                your brands
+                Brands
               </Link>
-              {" / "}
-              {brandLabel}
-            </p>
-            <h1 className="mt-3 text-title-32 text-ink">Outcome record</h1>
-            <p className="mt-3 max-w-3xl text-body-15 text-ink-secondary">
-              Every completed fix for {brandLabel}, with its before/after
-              measurement and run-to-run spread. Forward this to your client as
-              evidence of work done.
-            </p>
-            <p className="mt-2 text-body-13 text-ink-faint">
-              We record what changed. We don&apos;t claim what caused it.
-            </p>
-          </div>
-          <div className="flex shrink-0 gap-2">
-            <Link
-              href={`/app/clients`}
-              className="btn-ghost px-3.5 py-2 text-body-13 font-[510]"
-            >
-              Back to portfolio
-            </Link>
-          </div>
-        </div>
-      </Card>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="inline-flex items-center gap-2">
+              <Favicon domain={client.domain} size={16} />
+              {client.domain}
+            </li>
+          </ol>
+        </nav>
+        <PageHeader
+          title={`Results for ${brandLabel}`}
+          description="Every finished fix for this brand, with its before-and-after scores and run-to-run spread. We record what changed; we don't claim what caused it."
+        />
+      </div>
 
-      {/* Summary strip */}
       {entries.length > 0 && (
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-4">
-          <SummaryCell
-            label="fixes completed"
-            value={String(entries.length)}
-          />
-          <SummaryCell
-            label="net score change"
+        <StatGrid label={`Summary for ${brandLabel}`}>
+          <Stat label="Fixes done" value={entries.length} />
+          <Stat
+            label="Total score change"
             value={formatNetDelta(entries)}
+            hint={
+              <Hint
+                label="About the total score change"
+                text="The before-to-after score changes of these fixes, added together. Scores vary between runs, so treat small totals with care."
+              />
+            }
           />
-          <SummaryCell
-            label="first fix"
-            value={formatDate(
-              entries[entries.length - 1]?.recommendation.completedAt,
-            )}
+          <Stat
+            label="First fix"
+            value={
+              <span className="text-title-20">
+                {formatDate(entries[entries.length - 1]?.recommendation.completedAt)}
+              </span>
+            }
           />
-          <SummaryCell
-            label="latest fix"
-            value={formatDate(entries[0]?.recommendation.completedAt)}
+          <Stat
+            label="Latest fix"
+            value={
+              <span className="text-title-20">
+                {formatDate(entries[0]?.recommendation.completedAt)}
+              </span>
+            }
           />
-        </div>
+        </StatGrid>
       )}
 
       <OutcomeRecord entries={entries} />
-    </div>
-  );
-}
-
-function SummaryCell({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="bg-bg px-4 py-3">
-      <p className="label-mono text-ink-faint">{label}</p>
-      <p className="mt-1 text-body-15 font-[590] tabular-nums text-ink">
-        {value}
-      </p>
     </div>
   );
 }

@@ -1,0 +1,80 @@
+/* ── Brand report ────────────────────────────────────────────────────────
+   The one loader behind every Brand report page (Overview, Prompts,
+   Citations, Competitors). Loads, then hands off to lib/report-metrics.ts.
+
+   A report is always about ONE brand — Otterly and Trakkr both scope every
+   report page to a single brand, because mixing brands turns numbers into
+   noise ("12 of 40 answers name you" — which "you"?).
+
+   · A brand is selected in the switcher → that brand.
+   · Nothing selected → the most recently scanned brand; the switcher
+     shows that brand too (lib/focus-brand.ts), so the user is never misled.
+   ───────────────────────────────────────────────────────────────────── */
+
+import { getCurrentUser } from "@/lib/auth";
+import { listClients } from "@/lib/clients";
+import { nextRescanDate } from "@/lib/rescan";
+import { getScan, listDashboardScans, type DashboardScanSummary } from "@/lib/store";
+import { buildReport, parseFilters, type ReportModel } from "@/lib/report-metrics";
+import type { RepeatStats } from "@/lib/variants";
+
+/* How fresh the report is (RadarKit's "Next update" pill): when the brand
+   was last checked, and when weekly tracking checks it next. */
+export interface Freshness {
+  lastChecked: string;
+  tracking: boolean;
+  /** ISO date of the next weekly check, null when tracking is off or due now. */
+  nextCheck: string | null;
+}
+
+export interface BrandReport {
+  model: ReportModel;
+  /** Every saved scan of this brand, newest first (ignores filters). */
+  history: DashboardScanSummary[];
+  latestId: string;
+  category: string;
+  /** Same question asked several times in the latest scan, by question key. */
+  repeat: Record<string, RepeatStats>;
+  focusedFromAll: boolean;
+  brandCount: number;
+  freshness: Freshness;
+}
+
+type Params = Record<string, string | string[] | undefined>;
+
+export async function loadBrandReport(params?: Params): Promise<BrandReport | null> {
+  const scans = await listDashboardScans();
+  if (scans.length === 0) return null;
+
+  const domain = scans[0].domain;
+  const history = scans.filter((s) => s.domain === domain);
+  const brandCount = new Set(scans.map((s) => s.domain)).size;
+  const latest = history[0];
+
+  const [full, user] = await Promise.all([getScan(latest.id), getCurrentUser()]);
+  const client = user ? (await listClients(user.id).catch(() => [])).find((c) => c.domain === domain) : undefined;
+  const tracking = Boolean(client?.trackingEnabled);
+  const next = tracking ? nextRescanDate(client?.lastRescanAt ?? latest.createdAt) : null;
+  const freshness: Freshness = {
+    lastChecked: latest.createdAt,
+    tracking,
+    nextCheck: next && next.getTime() > Date.now() ? next.toISOString() : null,
+  };
+
+  const repeat: Record<string, RepeatStats> = {};
+  for (const q of full?.questions ?? []) {
+    const stats = q.slot ? full?.repeatStats?.[q.slot] : undefined;
+    if (stats && stats.runCount > 0) repeat[q.slot || q.question] = stats;
+  }
+
+  return {
+    model: buildReport(history, parseFilters(params)),
+    history,
+    latestId: latest.id,
+    category: latest.category,
+    repeat,
+    focusedFromAll: brandCount > 1,
+    brandCount,
+    freshness,
+  };
+}

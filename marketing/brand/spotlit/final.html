@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotlit logo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#090b0f; --surface:#101218; --line:rgb(255 255 255 / .08); --ink:#f9fafd; --muted:rgb(249 250 253 / .56); --accent:#88a7fb; --accent-deep:#3d63e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter, system-ui, sans-serif; font-feature-settings:"cv01","cv03","cv04","ss03"; padding:36px 32px 72px; }
+  .label { font-size:12px; color:var(--muted); letter-spacing:.02em; margin:0 0 10px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:26px; margin-bottom:18px; }
+  .hero { display:flex; align-items:center; justify-content:center; gap:28px; padding:56px 0; border-radius:18px;
+          background:radial-gradient(120% 90% at 30% 0%, rgb(136 167 251 / .10), transparent 60%), var(--surface); border:1px solid var(--line); margin-bottom:18px; }
+  .lock { display:inline-flex; align-items:center; gap:.36em; font-weight:600; letter-spacing:-.04em; line-height:1; }
+  .lock svg { width:1em; height:1em; flex:none; }
+  .ink { fill:currentColor; }
+  .acc { fill:var(--accent); }
+  .on-light .acc { fill:var(--accent-deep); }
+  .nav { display:flex; align-items:center; justify-content:space-between; padding:14px 22px; border-radius:14px; }
+  .nav .links { display:flex; gap:26px; font-size:14px; }
+  .nav .cta { display:flex; gap:10px; align-items:center; font-size:14px; }
+  .btn { padding:8px 14px; border-radius:9px; font-weight:500; }
+  .dark-nav { background:#05070a; border:1px solid var(--line); }
+  .dark-nav .links { color:var(--muted); }
+  .dark-nav .btn { background:#f9fafd; color:#090b0f; }
+  .on-light { background:#f6f7f9; color:#0b0d12; }
+  .on-light .links { color:#5b6170; }
+  .on-light .btn { background:#0b0d12; color:#fff; }
+  .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end; }
+  .tile { border-radius:22%; display:grid; place-items:center; }
+  .tile.d { background:linear-gradient(180deg,#151821,#0a0c10); box-shadow:inset 0 1px 0 rgb(255 255 255 / .09), 0 0 0 1px rgb(255 255 255 / .07); color:#f9fafd; }
+  .tile.l { background:#fff; box-shadow:0 0 0 1px rgb(0 0 0 / .08); color:#0b0d12; }
+  .tile svg { width:58%; height:58%; }
+  .avatar { border-radius:50%; }
+  .tabbar { display:flex; gap:2px; background:#1b1e26; padding:8px 8px 0; border-radius:12px 12px 0 0; width:520px; }
+  .tab { display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:9px 9px 0 0; font-size:12px; color:#aeb3bf; width:200px; }
+  .tab.active { background:#2a2e38; color:#eef0f5; }
+  .tab svg { width:16px; height:16px; color:#eef0f5; }
+  .addr { width:520px; background:#2a2e38; padding:8px 14px; font-size:12px; color:#aeb3bf; border-radius:0 0 12px 12px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .story { color:var(--muted); font-size:14px; line-height:1.55; margin:14px 0 0; max-width:62ch; }
+  .story b { color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Spotlit mark: a fan of light from the corner, and the brand in the spot where it lands -->
+    <symbol id="mark" viewBox="0 0 64 64">
+      <path class="ink" d="M8 8H44A36 36 0 0 1 8 44Z"/>
+      <circle class="acc" cx="46" cy="46" r="11"/>
+    </symbol>
+    <symbol id="mono" viewBox="0 0 64 64">
+      <path class="ink" d="M8 8H44A36 36 0 0 1 8 44Z"/>
+      <circle class="ink" cx="46" cy="46" r="11"/>
+    </symbol>
+    <linearGradient id="beam" x1="56" y1="8" x2="26" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f9fafd" stop-opacity=".02"/>
+      <stop offset="1" stop-color="#f9fafd" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="hero">
+  <span class="lock" style="font-size:84px"><svg viewBox="0 0 64 64"><use href="#mark"/></svg>Spotlit</span>
+</div>
+
+<div class="card">
+  <p class="label">Website header (dark, like Profound)</p>
+  <div class="nav dark-nav">
+    <span class="lock" style="font-size:20px"><svg viewBox="0 0 64 64"><use href="#mark"/></svg>Spotlit</span>
+    <span class="links"><span>Product</span><span>Pricing</span><span>Resources</span><span>Docs</span></span>
+    <span class="cta"><span style="color:var(--muted)">Sign in</span><span class="btn">Scan free</span></span>
+  </div>
+  <p class="label" style="margin-top:18px">Website header (light, like Peec)</p>
+  <div class="nav on-light">
+    <span class="lock" style="font-size:20px"><svg viewBox="0 0 64 64"><use href="#mark"/></svg>Spotlit</span>
+    <span class="links"><span>Product</span><span>Pricing</span><span>Resources</span><span>Docs</span></span>
+    <span class="cta"><span>Sign in</span><span class="btn">Scan free</span></span>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <p class="label">App icon, social avatar</p>
+    <div class="row">
+      <div class="tile d" style="width:112px;height:112px"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></div>
+      <div class="tile on-light l" style="width:112px;height:112px"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></div>
+      <div class="tile d avatar" style="width:72px;height:72px"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></div>
+      <div class="tile d" style="width:40px;height:40px"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="label">Browser tab (16 px)</p>
+    <div class="tabbar">
+      <div class="tab active"><svg viewBox="0 0 64 64"><use href="#mark"/></svg>Spotlit · AI visibility</div>
+      <div class="tab"><span style="width:16px;height:16px;border-radius:4px;background:#444a57"></span>Inbox</div>
+    </div>
+    <div class="addr">tryspotlit.com</div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <p class="label">One colour (print, stamps, partner pages)</p>
+    <div class="row" style="align-items:center">
+      <span class="lock" style="font-size:32px"><svg viewBox="0 0 64 64"><use href="#mono"/></svg>Spotlit</span>
+      <span class="lock on-light" style="font-size:32px;padding:10px 14px;border-radius:12px"><svg viewBox="0 0 64 64"><use href="#mono"/></svg>Spotlit</span>
+    </div>
+  </div>
+  <div class="card">
+    <p class="label">Brand illustration (not the logo): the beam lands on your brand</p>
+    <svg viewBox="0 0 64 64" width="120" height="120">
+      <path fill="url(#beam)" d="M54 10L19.69 26A18 18 0 0 1 38 44.31Z"/>
+      <circle fill="#88a7fb" cx="20" cy="44" r="13"/>
+    </svg>
+  </div>
+</div>
+
+<p class="story"><b>The idea:</b> AI's answer is a beam of light. Of all the brands in a market, it lands on a few. The fan is that light; the blue spot is the brand it chose. The blue is the same accent the app already uses, so the product keeps its look.</p>
+</body>
+</html>

@@ -51,7 +51,10 @@ export async function getResearchAggregate(): Promise<ResearchAggregate | null> 
       dataPoints.push({
         domain,
         slot,
-        mentionRate: s.mentionRate,
+        /* computeRepeatStats (lib/variants.ts) stores mentionRate as a
+           0–100 percentage; everything below works in 0–1 fractions. Reading
+           it raw is what printed "6667%" on /research. */
+        mentionRate: s.mentionRate / 100,
         positionSpread: s.positionSpread,
         runCount: s.runCount,
         confidence: s.confidence,
@@ -60,6 +63,9 @@ export async function getResearchAggregate(): Promise<ResearchAggregate | null> 
   }
 
   if (dataPoints.length === 0) return null;
+
+  /* only domains that contributed at least one usable pair */
+  const measuredDomains = new Set(dataPoints.map((d) => d.domain)).size;
 
   const totalRuns = dataPoints.reduce((sum, d) => sum + d.runCount, 0);
   const avgMentionRate = dataPoints.reduce((sum, d) => sum + d.mentionRate, 0) / dataPoints.length;
@@ -105,12 +111,12 @@ export async function getResearchAggregate(): Promise<ResearchAggregate | null> 
   }));
 
   return {
-    totalDomains: seen.size,
+    totalDomains: measuredDomains,
     totalQuestions: dataPoints.length,
     totalRuns,
     avgMentionRate,
     domainsWithVariance,
-    varianceRate: seen.size > 0 ? domainsWithVariance / seen.size : 0,
+    varianceRate: measuredDomains > 0 ? domainsWithVariance / measuredDomains : 0,
     mentionRateDistribution,
     positionSpreadDistribution,
     dataPoints,

@@ -1,15 +1,22 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import Card from "@/components/ui/Card";
+import PageHeader from "@/components/app/PageHeader";
 import { getCurrentUser } from "@/lib/auth";
+import { getFocusBrand } from "@/lib/focus-brand";
 import { listUserRecommendations } from "@/lib/recommendations";
 import { getScan } from "@/lib/store";
 import OutcomeRecord from "@/components/app/OutcomeRecord";
 
+export const metadata: Metadata = { title: "Fix results" };
+
+/* Results — "What changed after my fixes?" For the brand every page shows
+   (lib/focus-brand.ts), so one brand's record never mixes with another's. */
 export default async function RecordPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/auth/sign-in");
 
-  const completed = await listUserRecommendations(user.id, ["done"]);
+  const [all, focus] = await Promise.all([listUserRecommendations(user.id, ["done"]), getFocusBrand()]);
+  const completed = focus?.domain ? all.filter((r) => r.domain === focus.domain) : all;
 
   const entries = await Promise.all(
     completed.map(async (rec) => {
@@ -21,21 +28,14 @@ export default async function RecordPage() {
     }),
   );
 
-  return (
-    <div className="grid gap-4">
-      <Card variant="plate" className="p-5 sm:p-6">
-        <p className="label-mono text-accent">record / what changed after</p>
-        <h1 className="mt-3 text-title-32 text-ink">Outcome record</h1>
-        <p className="mt-3 max-w-3xl text-body-15 text-ink-secondary">
-          Every fix you complete gets a before/after record. We show the score,
-          mention rate, and run-to-run spread — and whether the change fell
-          inside or outside the variation we measured.
-        </p>
-        <p className="mt-2 text-body-13 text-ink-faint">
-          We record what changed. We don&apos;t claim what caused it.
-        </p>
-      </Card>
+  const brand = focus?.client?.brandName || focus?.client?.displayName || focus?.domain;
 
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Fix results"
+        description={`${brand ? `For ${brand}. ` : ""}A before-and-after record for every fix you've marked done. We record what changed; we don't claim what caused it.`}
+      />
       <OutcomeRecord entries={entries} />
     </div>
   );

@@ -21,6 +21,13 @@ export const RESCAN_BATCH_SIZE = 5;
 /** How stale a client must be before it is eligible again. */
 const RESCAN_INTERVAL_DAYS = 7;
 
+/* Free plan (founder decision, 29 Sep): one tracked brand, checked weekly,
+   and only while the person is actually using Spotlit — a free account
+   that hasn't signed in for this long stops spending search credits until
+   they come back. */
+const FREE_TRACKED_BRANDS = 1;
+const FREE_INACTIVE_DAYS = 30;
+
 export interface RescanCandidate {
   clientId: string;
   userId: string;
@@ -70,15 +77,29 @@ export async function getRescanCandidates(
 
   const candidates: RescanCandidate[] = [];
 
+  const freeTaken = new Map<string, number>();
+  const activeCache = new Map<string, boolean>();
+  const inactiveBefore = Date.now() - FREE_INACTIVE_DAYS * 24 * 60 * 60 * 1000;
+
   for (const c of data) {
     if (candidates.length >= limit) break;
 
     const profile = byId.get(c.owner_id);
     if (!profile?.email) continue;
 
-    /* Weekly tracking is a paid feature. A free user who somehow has
-       tracking_enabled set is skipped rather than served for free. */
-    if (profile.plan === "free") continue;
+    if (profile.plan === "free") {
+      const taken = freeTaken.get(c.owner_id) ?? 0;
+      if (taken >= FREE_TRACKED_BRANDS) continue;
+
+      if (!activeCache.has(c.owner_id)) {
+        const { data: u } = await supabase.auth.admin.getUserById(c.owner_id);
+        const last = u?.user?.last_sign_in_at ? Date.parse(u.user.last_sign_in_at) : 0;
+        activeCache.set(c.owner_id, last >= inactiveBefore);
+      }
+      if (!activeCache.get(c.owner_id)) continue;
+
+      freeTaken.set(c.owner_id, taken + 1);
+    }
 
     candidates.push({
       clientId: c.id,
