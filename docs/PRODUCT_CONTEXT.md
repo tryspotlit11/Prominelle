@@ -67,7 +67,7 @@
   4. Then the engine phase (section 6).
   5. Run a live end-to-end sign-up + scan with a real account on the deployed site.
   - **Website v2:** built in code on 1 Oct after the founder approved it (see §5); not yet checked on the deployed site. Still open: one honest blog post a week. (`/report/[id]` decided 8 Oct: deleted and redirected into the app, see §5.)
-- **Uncommitted work:** as of 29 Sep, a large amount of work (redesign, scan flow, app shell, report, `Competitors/` screenshots) was not yet committed or pushed. Commit and push before switching computers.
+- **Git:** everything up to 11 Oct is committed and pushed to `github.com/11reachradar-ux/ReachRadar` `main` (commit `e0e7401`, 439 files, checked for secrets and large files first). Commit and push at the end of each work session, and always before switching computers. Note: the `gh` CLI on this PC is logged into a different account (`NorthJsTech-njs`) that can't see this repo; plain `git` uses the right login.
 
 ## 4. Tech stack and architecture
 
