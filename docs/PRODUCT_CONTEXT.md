@@ -63,7 +63,7 @@
 - **Next steps:**
   1. Keep mapping RadarKit (and others) from founder screenshots and no-card trials the founder logs into.
   2. **Visibility UI v2** is built (1 Oct, see §5) per [Blueprint §6](../marketing/competitors/2026-09-29-reachradar-blueprint.md). It was tested on screen the same day by two personas, an agency expert and a non-technical owner ([test notes](notes/2026-10-01-two-persona-test.md)), and the findings were fixed: one brand on every page, a clean impact-ordered worklist, map and ranking bugs, plain wording, and layout.
-  3. Then **Competitors → Manage** (stored list, suggestions from "Found in answers" brands, aliases): needs a DB table.
+  3. **Tracking accuracy plan (founder approved 11 Oct, in this order):** (a) cross-user prompt-set leak — fixed 11 Oct; (b) 25 questions in topics from the prompt engine — built 11 Oct; (c) **next: Competitors → Manage** (stored list per brand keyed by domain, aliases, suggestions from "Found in answers" brands; needs a DB table); (d) honest numbers: rolling rate across recent runs, completeness ("24 of 26 answered"), retry missing answers; (e) raise the daily cron capacity (`RESCAN_BATCH_SIZE`, now 5); later, edit/add/archive questions after the first scan.
   4. Then the engine phase (section 6).
   5. Run a live end-to-end sign-up + scan with a real account on the deployed site.
   - **Website v2:** built in code on 1 Oct after the founder approved it (see §5); not yet checked on the deployed site. Still open: one honest blog post a week. (`/report/[id]` decided 8 Oct: deleted and redirected into the app, see §5.)
@@ -82,7 +82,7 @@
 - **Scan engine:** every answer comes from the real ChatGPT app via Bright Data (`lib/brightdata.ts`, `lib/chatgpt-html.ts`, `lib/scan-engine.ts`). The simulated engine and Tavily were removed on 11 Oct. Gemini (`lib/gemini.ts`, `gemini-3.5-flash-lite` first) does helper jobs only: site reading, question ideas, logo guesses, fan-outs.
 - **Other libs:** cheerio + robots-parser (site reading, audit), Resend (email), three.js (homepage hero only), GSAP (desktop pinned story only).
 - **Cron:** `vercel.json` runs `/api/cron/rescan` daily at 06:00 UTC. It re-scans tracked brands on a 7-day interval and pauses after 30 days without sign-in.
-- **Env var names** (values live in `.env.local`, never in git): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_CLAIM_SECRET`, `NEXT_PUBLIC_SITE_URL`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `GITHUB_MODELS_TOKEN`, `RESEND_API_KEY`, `CRON_SECRET`, `BRIGHTDATA_API_KEY` (required for scans).
+- **Env var names** (values live in `.env.local`, never in git): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_CLAIM_SECRET`, `NEXT_PUBLIC_SITE_URL`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `GITHUB_MODELS_TOKEN`, `RESEND_API_KEY`, `CRON_SECRET`, `BRIGHTDATA_API_KEY` (required for scans), `POLAR_SERVER`, `POLAR_ACCESS_TOKEN`, `POLAR_PRO_PRODUCT_ID`, `POLAR_WEBHOOK_SECRET` (payments).
 - **Commands:** `npm run dev` (turbopack). Production build next to dev: `NEXT_DIST_DIR=.next-prod npx next build`.
 - **Dead code:** `lib/ai.ts` and `lib/providers.ts` (a 5-provider multi-model runner) are not imported anywhere, and `@google/generative-ai` is installed but unused.
 
@@ -126,19 +126,19 @@
 - **Onboarding v3 (29 Sep).** One page per step, each with its own URL:
   - Website → Reading (~12 s)
   - **Your brand:** My brand / A client, brand name, what you sell, **Country + Language**
-  - **Competitors:** logo, name, domain; up to 5
-  - **Questions:** written for the market, tick on/off, "More ideas" from AI, add your own; up to 10 plus the brand question
-  - Account (signed out) → Scan (~2 min) → `/app`
+  - **Competitors:** logo, name, domain; up to 5. From the live ChatGPT answer first; when it is late or names too few, Google "<brand> vs / or" searches fill the list (`lib/rivals.ts`, 11 Oct). The subtitle says which source was used.
+  - **Questions (11 Oct):** 25 questions grouped by buyer topic (Discovery 5 · Use case 5 · Audience 5 · Problem 4 · Comparison 3 · Alternatives 3), plus the person's own under "Your questions", plus the brand question. Edit, remove or add up to 25. Takes ~20–30 s; the line above the list says how many real searches were used. (The old "More ideas" list is gone.)
+  - Account (signed out) → Scan (a few minutes, background job) → `/app`
 - **Layout** (`components/scan/FlowShell.tsx`, `ScanStage.tsx`): full-width header; on the right, a full-bleed stage (halftone + 3D planet) with one scene per step, built from the user's data.
 - The setup is kept in localStorage (`lib/scan-storage.ts`, key `rr-scan2:`) and shared by browser and server through `lib/scan-setup.ts`.
-- **No login needed for:** reading the site, the brand/competitor/question steps, and the APIs `/api/scan/preview` (12 per IP per 10 min, includes a real first finding and guessed competitor domains for logos) and `/api/scan/prompts` (one LLM call: translation + 4 ideas).
+- **No login needed for:** reading the site, the brand/competitor/question steps, and the APIs `/api/scan/preview` (12 per IP per 10 min, includes a real first finding and guessed competitor domains for logos) and `/api/scan/prompts` (20 per IP per 10 min; the 25-question plan from `lib/prompt-engine.ts`, templates if it fails).
 - **The full scan needs a free account:** `/api/scan` returns 401 signed out, and 402 for a 2nd brand on the free plan.
 - **Market** (`lib/markets.ts`):
   - Guessed from the domain (.de → Germany + German); default Global + English.
   - Stored on every question in the frozen prompt set, so re-scans ask in the same market.
   - Engine: Tavily `country` boost plus answers in the chosen language. This is not a real per-country AI-app reading.
   - The dashboard doesn't show the market yet (planned in the report redesign).
-- Scan steps: frozen prompt set (7 category questions + 1 branded, `lib/prompts.ts`), cold-knowledge poll, up to 5 competitors, cited sources and gaps, visibility score, repeat runs (3 free / 5 paid), delta vs last scan, recommendations.
+- Scan steps: frozen prompt set (new brands from 11 Oct: up to 25 topic questions + 1 branded, each saved with its topic as `kind`; brands scanned before keep their frozen 7–8 questions until prompt editing exists), cold-knowledge poll, up to 5 competitors, cited sources and gaps, visibility score, repeat runs (3 free / 5 paid), delta vs last scan, recommendations.
 
 **Auth** (`app/auth/`): sign-up (name, email, password) with OTP email verify, sign-in, Google OAuth, forgot/update password, delete account. The header shows Scan free + Sign in when signed out, and Dashboard + avatar menu when signed in.
 
@@ -166,7 +166,19 @@
 - `/app/upgrade` now just redirects to `/app` (no paid plans yet).
 
 **Plans** (`lib/plans.ts`, gates in `lib/entitlements.ts`)
-- **No Pro, no locks (founder, 30 Sep).** Everyone gets everything that is built: full source list, all fixes, many brands, weekly tracking. The only limit is a fair-use cap of 20 scans/month (weekly re-checks count), because search credits are the one real cost. Pricing is to be integrated at the very end of the build.
+- **TEST pricing + Polar sandbox (Built 11 Oct, not live; founder: "a test free + paid plan to test Polar end to end; real pricing decided later"):**
+  - Plans (`lib/plans.ts`): **Free** $0 = 1 brand, 10 scans/month. **Pro** $29/month = 5 brands, 100 scans/month. They differ by limits only; every built feature is open on both. Team stays defined but is not sold. The public `/pricing` page is unchanged (still "free while we build") until real prices are chosen.
+  - `lib/billing.ts` (`@polar-sh/sdk` 1.0.2, API 2026-10). Polar customers are linked by our user id (`external_customer_id`); no new DB column.
+    - `GET /api/billing/checkout` creates a Pro checkout server-side for the signed-in user.
+    - `GET /api/billing/portal` opens Polar's customer portal (cancel, card, invoices).
+    - `POST /api/webhooks/polar` verifies the signature (unsigned or forged → 403, tested), then re-reads the customer's current subscriptions from Polar and sets `profiles.plan`. Order-proof and idempotent. A Polar outage never downgrades anyone.
+    - Returning from checkout (`/app/settings/plan?checkout=success`) syncs the plan immediately, because a localhost dev server can't receive webhooks.
+  - UI: Settings → Plan & usage shows Free vs Pro cards, "Upgrade to Pro" or "Manage billing", and a "Test mode" badge in the sandbox. `/app/upgrade` now redirects there.
+  - Env: `POLAR_SERVER` (sandbox default), `POLAR_ACCESS_TOKEN`, `POLAR_PRO_PRODUCT_ID`, `POLAR_WEBHOOK_SECRET`.
+  - **Founder steps to test:** sandbox.polar.sh account → create product "Pro" $29/month → an access token → add the 3 values to `.env.local` → Upgrade with Polar's test card. The webhook needs a public URL (the deployed site), so set it up at deploy time.
+  - Not yet: refund policy page (needed for Polar's live review), a real pricing decision, the public pricing page, live mode.
+  - Note: the new Free limits (1 brand, 10 scans) also apply to the founder's own account until it is on Pro.
+- **Superseded 11 Oct by test pricing above — No Pro, no locks (founder, 30 Sep).** Everyone gets everything that is built: full source list, all fixes, many brands, weekly tracking. The only limit is a fair-use cap of 20 scans/month (weekly re-checks count), because search credits are the one real cost. Pricing is to be integrated at the very end of the build.
 - **Weekly tracking** (`lib/rescan.ts`, `lib/clients.ts`): the first brand is tracked automatically; it pauses after 30 days without sign-in (cost control, not a Pro feature).
 - Removed from the UI: the Pro card and comparison table on `/pricing` (now one "Free while we build" card), the "What's coming" account-menu item, "See what Pro adds" on the scan screen, and the one-brand gate in `/api/scan`.
 - Still in the code, unused: `components/app/LockedFeature.tsx`, the Pro/Team plan definitions with placeholder prices (not published), and the `/api/interest` + `feature_interest` plumbing. Sentiment, API access, white-label and priority support are not built and not offered.
@@ -177,13 +189,21 @@
 
 - **Current (Built 11 Oct, works locally, not yet on the deployed site): ChatGPT is the only answer source.** Every scan question goes to the real ChatGPT app through the Bright Data ChatGPT Scraper API (dataset `gd_m7aof0k82r803d5bjm`, `lib/brightdata.ts`). Founder direction 11 Oct: delete the simulated engine permanently.
   - **Removed 11 Oct:** the simulated answer engine (Tavily search + Gemini writing the answer, `generateAnswer`), `lib/tavily.ts`, the per-question simulated fallback, phrasing/repeat variants and the cold-knowledge poll (no screen used it). Their types stay in `lib/variants.ts` and `lib/cold-poll.ts` because old scans carry the data. `TAVILY_API_KEY` and `SCAN_ENGINE` are gone.
-  - **Gemini stays for helper jobs only:** reading a brand's site (`lib/derive.ts`; when the homepage blocks us it now works from the domain alone and the person edits the confirm screen), question ideas, logo-domain guesses and the fan-outs page. It never writes an answer a report scores.
+  - **Gemini stays for helper jobs only:** reading a brand's site (`lib/derive.ts`; when the homepage blocks us it now works from the domain alone and the person edits the confirm screen), writing the tracked questions, cleaning rival names, logo-domain guesses and the fan-outs page. It never writes an answer a report scores.
+  - **Questions = the prompt engine (Built 11 Oct, `lib/prompt-engine.ts`).** Every number is only as real as the questions, so they come from evidence, not templates:
+    - the site read deeply (homepage + up to 6 pages: features, use cases, pricing, customers, integrations, comparisons; `lib/site.ts`)
+    - real demand: Google search suggestions for the category, rivals and problems (`lib/demand.ts`, free, no key, ~20–60 phrases, English-style seeds)
+    - the confirmed rivals
+    - one model call (`gemini-3.6-flash`, Flash-Lite fallback) writes 31 candidates (one spare per topic); code then drops any that name the brand, put rivals outside Comparison/Alternatives, or near-duplicate another, keeps the quota per topic and fills gaps from templates. Time ~20–30 s.
+    - Also fixed for this: `derive.ts` no longer defaults the audience to "small businesses" (that made consumer brands such as Allbirds and Roto-Rooter get B2B questions); an unusable audience is now empty.
+    - Cost: a scan is now 26 Bright Data records instead of ~8–9 (free tier 5,000/month ≈ 190 brand-weeks).
+    - **Tested 11 Oct (Observed):** Pipedrive, Glossier, Roto-Rooter and Allbirds gave specific, searchable questions (e.g. "Best sales CRM for real estate agents", "What should I do if my sewer line backs up into the house at night?", "Cheaper alternative to Rothy's for washable flat shoes"). Flow checked in the dev browser: 25 grouped questions, demand line, loading state, Start over. Topic → `kind` → report topic checked with `prepareScan` (no DB write). **Not tested:** a full 26-question scan saved through the app (real credits, timing).
   - **Flow:** one request per question, all in parallel, `web_search: true`, upper-case country. Sync `/scrape`, then snapshot polling on 202. Calls share a 240 s budget; once 80% are back the rest get 75 s more. Every request is aborted at the deadline (one hung request made 3 questions take 307 s on 11 Oct). A question with no answer is **left out of that scan**, never guessed. If none answer, nothing is saved and the person sees "ChatGPT didn't answer in time" (`EngineUnavailableError`, 503).
   - **Answer layout (11 Oct):** ChatGPT now answers with headings, product cards with a picture, "Dupple +1" source chips, tables, lists and "Peec AI website" links. The markdown loses most of this, so `lib/chatgpt-html.ts` parses Bright Data's `answer_section_html` (cheerio) into `AnswerBlock`s (`lib/answer-blocks.ts`). They are saved on each question (`blocks`, `links`; JSON, no migration) and `AnswerBody` draws them like ChatGPT. Scoring reads `blocksToText` ("N. Name — note" lines); markdown is the fallback when no HTML comes back. Pictures load from ChatGPT's image host and quietly disappear if they fail.
   - **Sources:** ChatGPT's citation list came back empty on 11 Oct, so sources fall back to the pages it searched and then to the source-chip sites (dupple.com, benchmarq.io…).
   - **Real logos:** brand logos now resolve against the answer's own links and chip sites as well as cited domains (Peec → peec.ai, Otterly → otterly.ai), not only cited pages. Letters show only when no site is known; logos are never guessed for scoring.
-  - **Preview:** the scan preview's first finding is now one real ChatGPT answer (1 record, ~30–60 s, `maxDuration` 90). If it fails, the flow continues with no finding and the person adds rivals by hand.
-  - **Labels:** live answers show the ChatGPT logo and "ChatGPT · real answer". Scans saved before 11 Oct are labelled "Older simulated answer" (honest; they cannot be relabelled). The report filter bar says "ChatGPT · real answers" or "Includes older simulated answers". In-app scan copy now says ChatGPT and 2–3 minutes.
+  - **Preview:** the scan preview's first finding is now one real ChatGPT answer (1 record, ~30–60 s, `maxDuration` 90). If it fails, the flow continues with no finding, and the competitor list comes from Google "<brand> vs" searches instead (`lib/rivals.ts`, run in parallel, ~6–11 s; a small model call only keeps real competing brands from those names and spells them; it cannot add one). Tested 11 Oct on Pipedrive, Allbirds, Glossier, Casper, Mailchimp, Roto-Rooter (e.g. Mr. Rooter, Servpro, Len The Plumber; "plumber" and "Drano" dropped) and Spotlit (Google autocorrects to "spotlight", correctly returns none).
+  - **Labels:** live answers show the ChatGPT logo and "ChatGPT · real answer". Scans saved before 11 Oct are labelled "Older simulated answer" (honest; they cannot be relabelled). The report filter bar says "ChatGPT · real answers" or "Includes older simulated answers". In-app scan copy now says ChatGPT and "a few minutes" (26 questions from 11 Oct).
   - **Tested 11 Oct (Observed):** type check; parser on 4 live answers (cards, tables, chips, links all captured; e.g. HubSpot/Pipedrive/GoHighLevel/Zoho and Peec/Profound/Otterly/Scrunch/Semrush in ChatGPT's order); mocked client (hung request cut at the deadline, error records); and the real `AnswerModal` rendered with a live answer in the dev browser (layout, real logos, 5 ChatGPT pictures loaded, no sideways scroll, no console errors). **Not tested:** a full scan saved through the app by a signed-in user, real credits per scan, and marketing copy (still says "simulated"; see §9).
   - **Earlier live tests (8 Oct):**
     - Country must be upper-case ISO-2 ("US"); lower-case fails the whole request.
@@ -267,25 +287,25 @@
 - **Header sign-in state without a flash (fixed 8 Oct):** static pages used to show "Sign in / Scan free" for ~1s after a refresh before /api/me switched to the avatar + Dashboard. Now `lib/viewer-hint.ts` keeps a UI-only hint (name/email, never a credential) in localStorage, a tiny script in `<head>` marks `<html data-auth="in">` before paint, and CSS shows the right header slot; /api/me still decides and rewrites or clears the hint, and both sign-out menus clear it. The app shell saves it on load. Checked with a slowed-down reload in a headless browser.
 - No Lenis or global GSAP. three.js only in the homepage hero on desktop after idle. CSS reveal animations.
 - Inside the app: **one-shot report animations only** (cards rise, lines draw, bars grow, radar sweep, 3D tilt on KPI cards). The founder asked for these on 28 Sep and 1 Oct; they are honoured by `prefers-reduced-motion`. No looping motion.
+- **Always a real graph (founder, 11 Oct):** trend cards and KPI sparklines show a line graph from the very first scan (one scan = a flat line with the point at the end). Never progress bars or "trend appears later" text. Built in `TrendChart.tsx` and `Kpi.tsx`; the old single-scan bar view was removed. Trend graphs added the same day: Sources "Most-read sites over time" (share of citations per site), Prompts "Visibility over time" (follows the topic picked), Competitors "Share of voice over time".
 - Check real speed with PageSpeed Insights on the deployed URL; local Lighthouse is noisy.
 
 ## 9. Not built / known gaps
 
-- **Payments/checkout:** none. Plans change only through the service role (SQL editor or the future Polar webhook); users cannot change their own plan (018, 11 Oct).
+- **Payments/checkout:** Polar sandbox integration built 11 Oct (test pricing, see §5 Plans). Not live: needs the founder's Polar sandbox values, then a production account (KYC + review + refund policy page) and the webhook URL on the deployed site. Users still can't change their own plan (018); only the service role/webhook can.
 - **Real AI-app data:** ChatGPT is the only engine and works locally with real calls (11 Oct), but is not on the deployed site.
 - **Marketing copy is now wrong:** /about, /contact, /method, /docs, the compare pages, MethodCard and Pillars still say answers are simulated and that we don't read ChatGPT. Rewrite before launch, once the deployed site runs on Bright Data. Perplexity, Google AI Mode and Gemini are not built; Bright Data has scrapers for them (§6).
 - **Promised but missing:**
   - Sentiment and "API access" are listed in plan features but have no clear implementation.
   - The report source table says "full source list · coming soon".
 - **Not built:** Google/magic-link save screen in the scan flow; daily free tracking; RadarKit-style agents/content actions; GA4 analytics; multi-country tracking.
-- **Visibility gaps after v2 (1 Oct):** Competitors → Manage (stored list, add/remove, aliases, "+ Add competitor" from an answer) needs a DB table; topics are question types only (no user topics or add/archive prompts); no sentiment; fan-outs are predicted, not captured; "Links to competitors" (outbound links on cited pages) not built.
+- **Visibility gaps after v2 (1 Oct):** Competitors → Manage (stored list, add/remove, aliases, "+ Add competitor" from an answer) needs a DB table; topics are fixed buyer topics (no user topics, and questions can't be added or archived after the first scan, so brands scanned before 11 Oct stay on their old 7–8 questions); fan-outs are predicted, not captured; "Links to competitors" (outbound links on cited pages) not built.
 - **Tech debt:**
   - The rate limiter is in-memory only (`lib/rate-limit.ts`), so it resets per server instance.
   - Duplicate migration numbers (004, 005, 006).
   - Dead code (`lib/ai.ts`, `lib/providers.ts`).
   - Stale comment in `lib/rescan.ts` (says tracking is Pro).
 - **Found while writing the docs (1 Oct; Open, not fixed):**
-  - **Possible data leak, check first:** `getPromptSetForDomain` and `getPreviousScan` in `lib/store.ts` look up by domain across *all* users, so another user's locked questions and previous scan can become yours.
   - **Fix results "After" side:** it is the newest scan at the moment you press Mark done (`app/api/recommendations/route.ts`). Marking done straight away compares a scan with itself.
   - **Tracking schedule:** the page says "Every Monday", but the cron runs daily and re-scans about 7 days after the last scan, at most 5 per run.
   - **Stale "Pro/Team" text** about tracking remains in the Tracking page and `/api/clients`.
@@ -302,6 +322,28 @@
 
 ## Decision history
 
+- **11 Oct (questions + data-leak fix, Built):** The founder asked to act on the 80/20 tracking plan, with the most weight on reading the site well and questions people really ask ("90–95% chance", never generic). Built in order:
+  - **Leak fixed:** `getPromptSetForDomain(domain, ownerId)` and `getPreviousScan(domain, ownerId)` in `lib/store.ts` now only return the same user's data (they matched by domain across all users, so one account could inherit another's locked questions and previous scan). Callers updated: scan engine, scan jobs, preview, recommendations.
+  - **25 questions in 6 topics** from the prompt engine (site + Google demand + rivals, one model call, code checks; §6). Topics are saved per question as `kind`, and the report's Topics column uses them.
+  - **Competitors never empty:** Google "<brand> vs" rivals fill the list when the live answer is late (§6, Preview). It is real search demand, so the 8 Oct rule "no rivals from a model's memory" still holds.
+  - **Audience:** no more "small businesses" default; consumer brands now get consumer questions.
+  - **Flow fixes:** an aborted question request no longer ends the loading state of the request that replaced it (in dev it showed the old templates for 30 s); honest timing copy ("Up to a minute", "about 30 seconds", "a few minutes").
+  - Cost: 26 Bright Data records per scan. Not yet tested: a full 26-question scan saved through the app. Source: chat, 11 Oct; `lib/prompt-engine.ts`, `lib/demand.ts`, `lib/rivals.ts`, `components/scan/ScanFlow.tsx`.
+- **11 Oct (helper AI for launch, Claude recommendation, Open):**
+  - keep Gemini Flash-Lite (`lib/gemini.ts`) for site reading, prompt ideas and basic article drafts
+  - free tier while building; at launch, turn on Google billing on the same key with a small budget cap. The paid tier means customer data is not used to train Google models, gives higher limits, and is required for EEA/UK/Swiss users. Estimated ~$0.02 per new scan
+  - no other free models (Groq/GitHub entries are already dead)
+  - OpenRouter only when agents or a stronger writer are needed: it is one more OpenAI-compatible entry in `PROVIDERS`
+  
+  Source: chat, 11 Oct; [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing).
+- **11 Oct (AI API split):** The founder asked whether competitors use AI APIs beyond answer capture. Answer: yes, two layers. Tracked answers come from real-UI scraping (their own scrapers; ours is Bright Data), never an API. Everything else uses LLM APIs: prompt suggestions, reading answers (brands, sentiment, themes), recommendations, content writing and agents. The founder wants OpenRouter for that helper/agent layer (Open, not built; Gemini Flash-Lite does the helper jobs today). Note: plan limits stay in our app (`lib/entitlements.ts`); OpenRouter only caps spend per key.
+- **11 Oct (tracking research):** The founder asked how tracking works and how competitors make their engines accurate. Findings:
+  - their accuracy comes from volume: one answer per prompt per engine per day over 25–100+ prompts in topics, real UI capture, domain-keyed competitors and aliases, failed runs not counted
+  - we ask ~8 prompts once a week, so one answer moves visibility ~12 points
+  - entry tiers: RadarKit 9 (15 prompts, 72 h) / 9 (50, daily); Profound 9 (50, ChatGPT, daily); Peec ~€89 (25–50, daily)
+  - Bright Data makes 25 prompts weekly free for ~45 brands
+  
+  Proposal (Open): 25 prompts in topics, editable; competitor list + aliases; rolling rate with noise and completeness; fix the cross-user prompt-set leak; start every due rescan. Note: [tracking engine research](../marketing/competitors/2026-10-11-tracking-engine-research.md).
 - **11 Oct (sentiment):** The founder asked whether RadarKit's Sentiment and Comparison exist in Visibility. Comparison already did (Competitors page); Sentiment did not. Built Sentiment as above, with themes grouping (RadarKit lists near-duplicate phrases separately) and negative themes turned into actions. Visibility is now feature-complete for launch; next is feedback-driven polish, then Fixing, then agents after launch (founder). Source: chat, 11 Oct.
 
 - **11 Oct (settings):** The founder sent RadarKit's Settings screenshot (Profile, Brands, Upgrade, Team, Security, Developer; weekly report toggle, feedback, danger zone, sign out) plus our old Account page, and asked for a complete, friendly Settings by 80/20. Built the four sections above; skipped what Spotlit doesn't have yet rather than show "coming soon". Weekly email = the per-brand weekly check (same `/api/clients` PATCH as Tracking), so no new DB column. Source: chat, 11 Oct.
@@ -354,6 +396,7 @@
 - **1 Oct (later):** The founder set the launch order: real AI source → payments → live on vercel.app → 80% marketing, domain later. Claude agreed with the order and proposed four changes (real-UI source over the API, domain before launch, merchant-of-record payments, polish cap); see §3. Source: chat, 1 Oct.
 - **11 Oct:** The founder asked to delete the Tavily + Gemini simulated engine permanently (ChatGPT only), to show answers exactly like ChatGPT (pictures, links, layout), to use real logos instead of letters, and to make scrollbars thin everywhere. Claude did all four. Gemini was kept for helper jobs because site reading and question ideas depend on it. Old simulated scans stay labelled as such, and deleting them is the founder's call. Global thin scrollbars live in `app/globals.css`, and the modal body never scrolls sideways. Source: chat + screenshots, 11 Oct.
 - **11 Oct (Supabase + engine audit):** The founder connected the Supabase connector and asked Claude to finish the remaining work. Claude confirmed the connected project is ours. It applied the missing `feature_interest` table, a guard so users can't make themselves Pro (018, needed before payments), and a policy/index cleanup (019), all tested. It also fixed empty ChatGPT sources (read from the answer HTML chips and links) and comparison tables being read as rankings. It found slow Bright Data answers (up to 488 s) to be the main engine risk. Source: chat + Supabase connector, 11 Oct.
+- **11 Oct (background scans + test pricing):** The founder approved background scans (built, tested live 8/8). They then asked for a quick test pricing (one free, one paid) to test Polar end to end, with real pricing decided later. Built Free/Pro test limits and the Polar sandbox checkout, portal and webhook (§5). Source: chat, 11 Oct.
 - **8 Oct:** The founder chose Polar (payments) and OpenRouter (AI API), then dropped OpenRouter the same day in favour of real-app answers, and then chose Bright Data. Claude built the ChatGPT adapter the same day; the founder added the key, and Claude tested it live and fixed country codes, markdown/table reading and slow-question handling (§6). Claude explained that direct model APIs are not the real apps either and that competitors scrape the real UIs. It proposed Bright Data (5,000 free/month) as the engine source (§3, Open). Source: chat, 8 Oct.
 - **29 Sep (later):** Onboarding v3, built at the founder's request because v2 was "below competitor level".
   - Separate pages for brand (with country + language), competitors (logos + domains) and questions (switchable, AI ideas, own questions).

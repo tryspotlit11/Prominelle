@@ -102,14 +102,14 @@ export const PLANS: Plan[] = [
     tagline: "See where you stand",
     price: 0,
     yearlyPrice: 0,
-    /* Everyone gets everything that is real today (founder decision, 30
-       Sep): no locks, no Pro prompts, until pricing is built. The only
-       limit is a generous scan cap, because search credits are the one
-       real cost; weekly re-checks count toward it. Sentiment, API,
-       white-label and priority support aren't built, so they stay out. */
-    scansPerMonth: 20,
+    /* TEST PRICING (11 Oct): the founder asked for one free and one paid
+       plan to test Polar end to end; real prices and limits are decided
+       before launch. Plans differ by limits only — every built feature
+       stays open on both. A scan costs ~8 Bright Data answers (~$0.012),
+       and weekly re-checks count as scans. */
+    scansPerMonth: 10,
     fixesPerMonth: 999,
-    brands: 100,
+    brands: 1,
     seats: 1,
     features: ["basic_report", "full_sources", "tracking", "playbooks", "competitors"],
   },
@@ -117,11 +117,12 @@ export const PLANS: Plan[] = [
     id: "pro",
     name: "Pro",
     tagline: "Track, measure, improve",
+    /* TEST PRICING (see Free). Sold through Polar (lib/billing.ts). */
     price: 29,
     yearlyPrice: 24,
-    scansPerMonth: null,
-    fixesPerMonth: 20,
-    brands: 3,
+    scansPerMonth: 100,
+    fixesPerMonth: 999,
+    brands: 5,
     seats: 3,
     features: [
       "basic_report",
