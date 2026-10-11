@@ -67,7 +67,7 @@
   4. Then the engine phase (section 6).
   5. Run a live end-to-end sign-up + scan with a real account on the deployed site.
   - **Website v2:** built in code on 1 Oct after the founder approved it (see §5); not yet checked on the deployed site. Still open: one honest blog post a week. (`/report/[id]` decided 8 Oct: deleted and redirected into the app, see §5.)
-- **Git:** everything up to 11 Oct is committed and pushed to `github.com/11reachradar-ux/ReachRadar` `main` (commit `e0e7401`, 439 files, checked for secrets and large files first). Commit and push at the end of each work session, and always before switching computers. Note: the `gh` CLI on this PC is logged into a different account (`NorthJsTech-njs`) that can't see this repo; plain `git` uses the right login.
+- **Git:** everything up to 11 Oct is committed and pushed to `github.com/11reachradar-ux/ReachRadar` `main` (commit `e0e7401`, 439 files, checked for secrets and large files first). Commit and push at the end of each work session, and always before switching computers. Note: the `gh` CLI on this PC is logged into a different account (`NorthJsTech-njs`) that can't see this repo; plain `git` uses the right login. Git Credential Manager here holds 4 GitHub accounts, so the remote is pinned to the right one: `https://11reachradar-ux@github.com/11reachradar-ux/ReachRadar.git` (local repo config, set 11 Oct after an account-picker dialog broke a push).
 
 ## 4. Tech stack and architecture
 
