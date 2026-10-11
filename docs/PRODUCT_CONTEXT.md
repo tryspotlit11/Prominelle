@@ -178,6 +178,12 @@
   - Env: `POLAR_SERVER` (sandbox default), `POLAR_ACCESS_TOKEN`, `POLAR_PRO_PRODUCT_ID`, `POLAR_WEBHOOK_SECRET`.
   - **Founder steps to test:** sandbox.polar.sh account → create product "Pro" $29/month → an access token → add the 3 values to `.env.local` → Upgrade with Polar's test card. The webhook needs a public URL (the deployed site), so set it up at deploy time.
   - Not yet: refund policy page (needed for Polar's live review), a real pricing decision, the public pricing page, live mode.
+  - **Polar live requirements (checked 11 Oct, polar.sh docs):**
+    - Sandbox needs no ID.
+    - Live needs three things: (1) an account review (up to 14 days; products, integration and a live website must be ready; Polar may ask for a 100% discount code or a video of the paid flow); (2) KYC via Stripe Identity (passport, ID card or driving licence + selfie); (3) a payout account via Stripe Connect Express in Pakistan.
+    - The payout bank account must be in Pakistan, in PKR, and in the owner's name. Polar says Wise / Payoneer / Revolut-type accounts usually fail Stripe's check. SadaPay/NayaPay IBANs are unverified: try one, and use a normal bank if Stripe rejects it.
+    - Payouts are manual, minimum $10, with a 7-day settlement delay. Stripe fees: $2/month + 0.25% + $0.25 per payout + up to 1% FX.
+    - No test purchases with real cards in production (flagged as card testing); use the sandbox or a 100% code.
   - Note: the new Free limits (1 brand, 10 scans) also apply to the founder's own account until it is on Pro.
 - **Superseded 11 Oct by test pricing above — No Pro, no locks (founder, 30 Sep).** Everyone gets everything that is built: full source list, all fixes, many brands, weekly tracking. The only limit is a fair-use cap of 20 scans/month (weekly re-checks count), because search credits are the one real cost. Pricing is to be integrated at the very end of the build.
 - **Weekly tracking** (`lib/rescan.ts`, `lib/clients.ts`): the first brand is tracked automatically; it pauses after 30 days without sign-in (cost control, not a Pro feature).
