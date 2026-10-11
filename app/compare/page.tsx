@@ -27,7 +27,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Why is Spotlit free?",
-    a: `It is free while we build: ${FACTS.priceDetail.toLowerCase()}. Paid plans are not priced yet, and no payment is taken today.`,
+    a: `There is a free plan: ${FACTS.priceDetail.toLowerCase()}. Pro adds more brands and scans for a monthly price.`,
     link: { href: "/pricing", label: "See pricing" },
   },
   {

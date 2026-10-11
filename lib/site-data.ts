@@ -4,9 +4,15 @@
    marketing/competitors/2026-10-01-website-teardown/00-synthesis.md); keeping
    them here, once, is how ours never will.
 
-   Claim boundary (docs/PRODUCT_CONTEXT.md §6): answers are produced by our
-   own AI model with live web search. Never imply we read ChatGPT, Perplexity
-   or any other AI app directly. */
+   Claim boundary (docs/PRODUCT_CONTEXT.md §6, updated 11 Oct): every scan
+   answer is collected from the real ChatGPT app (through Bright Data). Say
+   "ChatGPT" — never Perplexity, Gemini or Google AI until they are built,
+   and never "official ChatGPT data". */
+
+import { getPlan } from "./plans";
+
+const FREE = getPlan("free");
+const PRO = getPlan("pro");
 
 export const CTA = {
   primary: "Scan free",
@@ -20,18 +26,18 @@ export const CTA = {
 /* Facts that may be printed anywhere. Update here, nowhere else. */
 export const FACTS = {
   scanTime: "about 2 minutes",
-  price: "Free while we build",
-  priceDetail: "Free account, no card, fair use",
-  /* lib/plans.ts free plan scansPerMonth */
-  fairUse: "20 scans a month",
+  /* lib/plans.ts — TEST pricing (11 Oct), real prices decided before launch */
+  price: `Free, or Pro at $${PRO.price}/month`,
+  priceDetail: "Free account, no card",
+  fairUse: `${FREE.scansPerMonth} scans a month on Free`,
   /* lib/scan-setup.ts MAX_PROMPTS = 10 (+ one branded question) */
   questionsPerScan: "up to 10 buying questions",
-  /* lib/scan-engine.ts: 3 repeat runs (free) on the two key questions */
-  repeatRuns: "3 repeat runs on the key questions",
-  engine: "our own AI model with live web search",
-  engineShort: "AI model + live web search",
-  notMeasured: "We don't read ChatGPT, Perplexity or other AI apps directly.",
-  lastReviewed: "1 October 2026",
+  /* lib/scan-jobs.ts: one live answer per question, no repeats */
+  repeatRuns: "one live ChatGPT answer per question",
+  engine: "the real ChatGPT app, collected live",
+  engineShort: "Real ChatGPT answers",
+  notMeasured: "Today we track ChatGPT. Perplexity, Gemini and Google AI come next.",
+  lastReviewed: "11 October 2026",
 } as const;
 
 export type IconName =

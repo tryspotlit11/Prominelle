@@ -68,7 +68,7 @@ export const FACT_BLOCKS: FactBlock[] = [
     items: [
       `${FACTS.price}: ${FACTS.priceDetail.toLowerCase()}.`,
       ...(FREE_SCANS ? [`Fair use is ${FREE_SCANS} scans a month per account. Weekly re-checks count toward it.`] : []),
-      "Paid plans are not priced yet. No payment is taken today.",
+      "Pro is the one paid plan: more brands and scans, billed monthly through Polar, cancel any time.",
     ],
     links: [{ label: "Pricing", href: "/pricing" }],
   },

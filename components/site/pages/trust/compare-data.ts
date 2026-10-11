@@ -52,6 +52,7 @@ export type Row = {
 };
 
 const FREE_SCANS = PLANS.find((p) => p.id === "free")?.scansPerMonth ?? null;
+const PRO_PRICE = PLANS.find((p) => p.id === "pro")?.price ?? 0;
 const T = (f: string, s: string) => `${f}.md ${s}`;
 
 export const ROWS: Row[] = [
@@ -72,7 +73,7 @@ export const ROWS: Row[] = [
     label: "Cheapest paid plan",
     hint: "Per month, billed monthly",
     cells: {
-      reachradar: { text: `None yet. ${FACTS.price}` },
+      reachradar: { text: `$${PRO_PRICE} (Pro). Free plan too` },
       profound: {
         text: "Agencies: $99 + $399 per client workspace. Brands: custom (Enterprise)",
         src: T("profound", "§1, §6 Pricing"),
@@ -211,7 +212,7 @@ export const THEY_LEAD: { title: string; body: string }[] = [
 export const WE_DIFFER: { title: string; body: string }[] = [
   {
     title: "Free, with no card",
-    body: "None of the five offers ongoing free use. Spotlit is free while we build, with a fair-use cap.",
+    body: "None of the five offers ongoing free use. Spotlit has a free plan with no card, and Pro when you need more.",
   },
   {
     title: "Value before sign-up",
