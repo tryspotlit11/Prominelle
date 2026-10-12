@@ -177,6 +177,7 @@
   - UI: Settings → Plan & usage shows Free vs Pro cards, "Upgrade to Pro" or "Manage billing", and a "Test mode" badge in the sandbox. `/app/upgrade` now redirects there.
   - Env: `POLAR_SERVER` (sandbox default), `POLAR_ACCESS_TOKEN`, `POLAR_PRO_PRODUCT_ID`, `POLAR_WEBHOOK_SECRET`.
   - **Founder steps to test:** sandbox.polar.sh account → create product "Pro" $29/month → an access token → add the 3 values to `.env.local` → Upgrade with Polar's test card. The webhook needs a public URL (the deployed site), so set it up at deploy time.
+  - **Tested end to end 13 Oct (Observed, Polar sandbox):** The founder created the sandbox org "Spotlit", product "Spotlit Pro" ($29/month) and an org token; the values are in `.env.local`. The app's own code created a checkout for the founder's account (email prefilled, $29/mo); it was paid with test card 4242 and redirected back to `/app/settings/plan?checkout=success`. `syncPlanFromPolar` then set `profiles.plan = pro` (limits 5 brands / 100 scans), and the customer portal now opens. The founder's account is on Pro (sandbox). Not tested: the webhook (needs the public URL at deploy; `POLAR_WEBHOOK_SECRET` not set yet) and the "Upgrade" click while signed in, in a browser.
   - Not yet: refund policy page (needed for Polar's live review), a real pricing decision, the public pricing page, live mode.
   - **Polar live requirements (checked 11 Oct, polar.sh docs):**
     - Sandbox needs no ID.
