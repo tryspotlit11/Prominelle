@@ -41,8 +41,8 @@ export const NAV: NavGroup[] = [
   {
     label: "Improve",
     items: [
-      { href: "/app/fix", label: "Recommendations", icon: "fixes" },
-      { href: "/app/record", label: "Fix results", icon: "results" },
+      { href: "/app/content", label: "Content", icon: "pen" },
+      { href: "/app/record", label: "Results", icon: "results" },
       { href: "/app/site", label: "Site check", icon: "access" },
     ],
   },

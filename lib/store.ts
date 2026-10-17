@@ -50,6 +50,8 @@ export interface QuestionData {
   position: number | null;
   latencyMs: number;
   searchQuery?: string;
+  /** Topic of the question (see ScanQuestion.kind). */
+  kind?: string;
   /** "chatgpt" = the real ChatGPT app (Bright Data); missing on older scans,
       which were all simulated */
   engine?: "chatgpt" | "simulated";
@@ -165,15 +167,22 @@ export async function getLedgerStats(): Promise<LedgerStats | null> {
   }
 }
 
+/* Both lookups below are scoped to ONE owner. They used to read by domain
+   across every account, so a stranger scanning the same domain inherited
+   your frozen questions and compared against your last scan. No owner
+   (a signed-out preview) means nothing is reused. */
 export async function getPromptSetForDomain(
   domain: string,
+  ownerId: string | null,
 ): Promise<ScanQuestion[] | null> {
+  if (!ownerId) return null;
   try {
     const supabase = createAdminClient();
     const { data, error } = await supabase
       .from("scans")
       .select("prompt_set")
       .eq("domain", domain)
+      .eq("user_id", ownerId)
       .not("prompt_set", "is", null)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -238,14 +247,17 @@ export async function getScan(id: string): Promise<(ScanData & { id: string }) |
 
 export async function getPreviousScan(
   domain: string,
+  ownerId: string | null,
   excludeId?: string,
 ): Promise<(ScanData & { id: string }) | null> {
+  if (!ownerId) return null;
   try {
     const supabase = createAdminClient();
     let query = supabase
       .from("scans")
       .select("*")
       .eq("domain", domain)
+      .eq("user_id", ownerId)
       .not("category", "is", null)
       .order("created_at", { ascending: false })
       .limit(1);

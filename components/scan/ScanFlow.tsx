@@ -12,6 +12,8 @@ import { COUNTRIES, LANGUAGES, countryOf } from "@/lib/markets";
 import {
   MAX_COMPETITORS,
   MAX_PROMPTS,
+  OWN_TOPIC,
+  PROMPT_TOPICS,
   cleanHost,
   nextCustomSlot,
   promptSignature,
@@ -315,7 +317,7 @@ function DomainStep({ headingRef }: { headingRef: HeadingRef }) {
       >
         {host ? "Continue" : "Enter a domain to continue"}
       </button>
-      <p className="mt-4 text-body-13 text-ink-muted">Free plan, no card. About 3 minutes.</p>
+      <p className="mt-4 text-body-13 text-ink-muted">Free plan, no card. A few minutes.</p>
     </form>
   );
 }
@@ -325,8 +327,8 @@ function DomainStep({ headingRef }: { headingRef: HeadingRef }) {
 const READ_STAGES = [
   { at: 0, label: "Reading your website" },
   { at: 3, label: "Working out what you sell" },
-  { at: 7, label: "Finding your competitors in a live AI answer" },
-  { at: 13, label: "Writing buyer questions" },
+  { at: 7, label: "Finding who you compete with" },
+  { at: 15, label: "Asking ChatGPT about your category" },
 ];
 
 function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: HeadingRef; onDone: (p: ScanPreview) => void }) {
@@ -369,7 +371,7 @@ function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: 
         {domain}
       </span>
       <div className="mt-5">
-        <Title headingRef={headingRef} sub={error ? undefined : "About 10 seconds. You'll check everything before the scan runs."}>
+        <Title headingRef={headingRef} sub={error ? undefined : "Up to a minute: we wait for a real ChatGPT answer. You'll check everything before the scan runs."}>
           {error ? "We couldn't read that site" : "Analyzing your brand"}
         </Title>
       </div>
@@ -538,6 +540,15 @@ function FindingNote({ p }: { p: ScanPreview }) {
 
 /* ── Competitors ─────────────────────────────────────────────────── */
 
+/* Say where the list came from, so nobody mistakes a Google signal for an
+   AI answer. */
+function rivalsNote(p: ScanPreview): string {
+  if (p.competitors.length === 0) return "Add the brands you compete with. We compare you with them in every answer.";
+  if (p.rivalsFrom === "search") return "The brands people compare you with on Google. Edit anything that's off.";
+  if (p.rivalsFrom === "both") return "From a live AI answer and what people compare you with on Google. Edit anything that's off.";
+  return "Found in a live AI answer for your category. Edit anything that's off.";
+}
+
 function CompetitorsStep({
   p,
   update,
@@ -575,7 +586,7 @@ function CompetitorsStep({
         onNext();
       }}
     >
-      <Title headingRef={headingRef} sub="Found in a live AI answer for your category. Edit anything that's off.">
+      <Title headingRef={headingRef} sub={rivalsNote(p)}>
         Your competitors
       </Title>
 
@@ -689,6 +700,22 @@ function QuestionBox({
   );
 }
 
+/* Questions shown under their buyer topic (Discovery, Use case, ... then the
+   person's own), numbered in that order. A set saved before topics existed
+   has none, so it stays one plain list. */
+function groupRows(rows: PromptItem[]): { topic: string | null; items: { q: PromptItem; i: number }[] }[] {
+  if (!rows.some((q) => q.topic)) return [{ topic: null, items: rows.map((q, i) => ({ q, i })) }];
+  const order: string[] = [...PROMPT_TOPICS, OWN_TOPIC];
+  const groups = order.map((topic) => ({
+    topic,
+    items: rows.filter((q) => (q.topic && order.includes(q.topic) ? q.topic : OWN_TOPIC) === topic),
+  }));
+  let i = 0;
+  return groups
+    .filter((g) => g.items.length > 0)
+    .map((g) => ({ topic: g.topic, items: g.items.map((q) => ({ q, i: i++ })) }));
+}
+
 function PromptsStep({
   p,
   update,
@@ -706,6 +733,8 @@ function PromptsStep({
 }) {
   const [loading, setLoading] = useState(false);
   const [redo, setRedo] = useState(0);
+  /* how many real search phrases the questions were built from */
+  const [demand, setDemand] = useState(0);
   const latest = useRef(p);
   latest.current = p;
   const lastRow = useRef<HTMLTextAreaElement>(null);
@@ -722,20 +751,27 @@ function PromptsStep({
     fetch("/api/scan/prompts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ brand: cur.brand, competitors: cur.competitors, market: cur.market }),
+      body: JSON.stringify({ domain: cur.domain, brand: cur.brand, competitors: cur.competitors, market: cur.market }),
       signal: ctrl.signal,
     })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("prompts"))))
-      .then((body: { prompts: PromptItem[]; brandQuestion?: string }) => {
+      .then((body: { prompts: PromptItem[]; brandQuestion?: string; demandCount?: number }) => {
         const now = latest.current;
-        const mine = now.prompts.filter((x) => x.slot.startsWith("custom_") && !x.suggested && x.on);
-        update({ ...now, prompts: [...body.prompts, ...mine], brandQuestion: body.brandQuestion, promptsFor: sig });
+        const mine = now.prompts
+          .filter((x) => x.slot.startsWith("custom_") && !x.suggested && x.on)
+          .map((x) => ({ ...x, topic: OWN_TOPIC }));
+        setDemand(body.demandCount ?? 0);
+        update({ ...now, prompts: [...body.prompts, ...mine].slice(0, MAX_PROMPTS), brandQuestion: body.brandQuestion, promptsFor: sig });
       })
       .catch((err: Error) => {
         if (err.name === "AbortError") return;
         update({ ...latest.current, promptsFor: sig }); /* keep the templates */
       })
-      .finally(() => setLoading(false));
+      /* an aborted call must not end the loading state of the call that
+         replaced it */
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoading(false);
+      });
     return () => ctrl.abort();
   }, [sig, redo, update]);
 
@@ -748,7 +784,6 @@ function PromptsStep({
   });
 
   const rows = p.prompts.filter((q) => q.on);
-  const ideas = p.prompts.filter((q) => !q.on && q.suggested);
   const chosen = selectedPrompts(p).length;
   const full = rows.length >= MAX_PROMPTS;
   const locked = p.frozen;
@@ -759,15 +794,7 @@ function PromptsStep({
   const addBlank = () => {
     if (full || locked) return;
     focusNew.current = true;
-    update({ ...p, prompts: [...p.prompts, { text: "", slot: nextCustomSlot(p.prompts), on: true }] });
-  };
-  /* an idea becomes the person's own question */
-  const addIdea = (q: PromptItem) => {
-    if (full) return;
-    update({
-      ...p,
-      prompts: [...p.prompts.filter((x) => x.slot !== q.slot), { text: q.text, slot: nextCustomSlot(p.prompts), on: true }],
-    });
+    update({ ...p, prompts: [...p.prompts, { text: "", slot: nextCustomSlot(p.prompts), on: true, topic: OWN_TOPIC }] });
   };
 
   return (
@@ -783,54 +810,76 @@ function PromptsStep({
 
       <div className="mt-8" aria-busy={loading}>
         {loading ? (
-          <ul className="flex flex-col gap-2.5" aria-label="Writing questions">
-            {[90, 75, 84, 68, 80].map((w) => (
-              <li key={w} className="flex h-11 items-center rounded-[12px] border border-white/[0.06] bg-white/[0.02] px-4">
-                <span className="shimmer block h-3 rounded-full bg-white/[0.06]" style={{ width: `${w}%` }} />
-              </li>
-            ))}
-          </ul>
+          <div aria-label="Writing questions">
+            <p role="status" className="mb-3 text-body-13 text-ink-secondary">
+              Reading your site and what people really search, then picking the questions buyers ask most. About 30 seconds.
+            </p>
+            <ul className="flex flex-col gap-2.5">
+              {[90, 75, 84, 68, 80, 72].map((w) => (
+                <li key={w} className="flex h-11 items-center rounded-[12px] border border-white/[0.06] bg-white/[0.02] px-4">
+                  <span className="shimmer block h-3 rounded-full bg-white/[0.06]" style={{ width: `${w}%` }} />
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
-          <ul className="flex flex-col gap-2.5">
-            {rows.map((q, i) => (
-              <li key={q.slot} className="grid grid-cols-[1fr_2.75rem] items-center gap-2">
-                <label className="sr-only" htmlFor={`q-${q.slot}`}>Question {i + 1}</label>
-                <QuestionBox
-                  id={`q-${q.slot}`}
-                  boxRef={i === rows.length - 1 ? lastRow : undefined}
-                  value={q.text}
-                  readOnly={locked}
-                  onChange={(text) => setText(q.slot, text)}
-                  onEnter={() => {
-                    /* Enter adds the next question instead of leaving the step */
-                    if (q.text.trim().length >= 8) addBlank();
-                  }}
-                />
-                {locked ? (
-                  <span />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => remove(q.slot)}
-                    aria-label={`Remove question ${i + 1}`}
-                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-white/[0.08] text-ink-muted transition-colors hover:border-white/[0.16] hover:text-ink"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
-                    </svg>
-                  </button>
+          <div className="flex flex-col gap-5">
+            {demand > 0 && (
+              <p className="text-body-13 text-ink-muted">
+                Picked from your site and {demand} real searches people type about this category.
+              </p>
+            )}
+            {groupRows(rows).map((group) => (
+              <div key={group.topic ?? "all"}>
+                {group.topic && (
+                  <p className="mb-2 flex items-center gap-2 text-[12px] font-[550] tracking-wide text-ink-muted uppercase">
+                    {group.topic}
+                    <span className="numeric font-[500] text-ink-faint">{group.items.length}</span>
+                  </p>
                 )}
-              </li>
+                <ul className="flex flex-col gap-2.5">
+                  {group.items.map(({ q, i }) => (
+                    <li key={q.slot} className="grid grid-cols-[1fr_2.75rem] items-center gap-2">
+                      <label className="sr-only" htmlFor={`q-${q.slot}`}>Question {i + 1}</label>
+                      <QuestionBox
+                        id={`q-${q.slot}`}
+                        boxRef={i === rows.length - 1 ? lastRow : undefined}
+                        value={q.text}
+                        readOnly={locked}
+                        onChange={(text) => setText(q.slot, text)}
+                        onEnter={() => {
+                          /* Enter adds the next question instead of leaving the step */
+                          if (q.text.trim().length >= 8) addBlank();
+                        }}
+                      />
+                      {locked ? (
+                        <span />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => remove(q.slot)}
+                          aria-label={`Remove question ${i + 1}`}
+                          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-white/[0.08] text-ink-muted transition-colors hover:border-white/[0.16] hover:text-ink"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                          </svg>
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
             {rows.length === 0 && (
-              <li className="rounded-[12px] border border-dashed border-white/[0.12] px-4 py-4 text-body-15 text-ink-muted">
+              <p className="rounded-[12px] border border-dashed border-white/[0.12] px-4 py-4 text-body-15 text-ink-muted">
                 No questions yet. Add one below.
-              </li>
+              </p>
             )}
-          </ul>
+          </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className={`mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 ${loading ? "hidden" : ""}`}>
           {locked ? (
             <p className="text-body-13 text-ink-muted">Locked to your last scan, so results compare.</p>
           ) : full ? (
@@ -857,26 +906,6 @@ function PromptsStep({
         </div>
       </div>
 
-      {!locked && !loading && ideas.length > 0 && !full && (
-        <div className="mt-6">
-          <p className="text-body-13 text-ink-muted">More ideas. Tap one to add it.</p>
-          <ul className="mt-2.5 flex flex-col gap-2">
-            {ideas.map((q) => (
-              <li key={q.slot}>
-                <button
-                  type="button"
-                  onClick={() => addIdea(q)}
-                  className="flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-[12px] border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5 text-left text-body-13 text-ink-secondary transition-colors hover:border-accent/40 hover:text-ink"
-                >
-                  <span aria-hidden className="mt-0.5 text-accent">+</span>
-                  <span>{q.text}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <p className="mt-5 text-body-13 text-ink-muted">
         <span className="numeric font-[550] text-ink">{chosen}</span> of {MAX_PROMPTS} questions, plus one about{" "}
         {p.brand.brandName || "your brand"}, always included.
@@ -886,7 +915,7 @@ function PromptsStep({
         onBack={onBack}
         next={signedIn ? "Run scan" : "Continue"}
         disabled={chosen === 0 || loading}
-        note={signedIn ? "About 3 minutes. Saved to your account." : "Next: a free account, 10 seconds. No card."}
+        note={signedIn ? "A few minutes: ChatGPT answers every question for real. Saved to your account." : "Next: a free account, 10 seconds. No card."}
       />
     </form>
   );
@@ -922,6 +951,15 @@ function RunStep({
   const [progress, setProgress] = useState<{ answered: number; total: number } | null>(null);
   const elapsed = useElapsed(!error);
   useEffect(() => onElapsed(elapsed), [elapsed, onElapsed]);
+  /* The steps follow the answers, not the clock: "Asking AI" stays active
+     until most answers are in (that is the slow part), then the rest move
+     on while the scan is scored and saved. */
+  const [mostlyInAt, setMostlyInAt] = useState<number | null>(null);
+  const mostlyIn = progress !== null && progress.total > 0 && progress.answered >= Math.ceil(progress.total * 0.8);
+  useEffect(() => {
+    if (mostlyIn && mostlyInAt === null) setMostlyInAt(elapsed);
+  }, [mostlyIn, mostlyInAt, elapsed]);
+  const stageClock = mostlyInAt === null ? Math.min(elapsed, 17) : 18 + (elapsed - mostlyInAt) / 3;
   const setup = useRef(p);
 
   useEffect(() => {
@@ -930,6 +968,7 @@ function RunStep({
     setProgress(null);
     const ctrl = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let misses = 0;
 
     type Job = { id: string; status: "running" | "done" | "failed"; answered: number; total: number; error: string | null };
     /* The scan runs as a background job (lib/scan-jobs.ts): each check
@@ -952,11 +991,13 @@ function RunStep({
           .then(async (res) => {
             const body = await res.json().catch(() => ({}));
             if (!res.ok || !body.job) {
-              /* a dropped check is retried; only a missing job ends it */
-              if (res.status === 404) setError({ message: "This scan was lost. Please run it again." });
+              /* a dropped check is retried; only a job missing three
+                 checks in a row ends it */
+              if (res.status === 404 && ++misses >= 3) setError({ message: "This scan was lost. Please run it again." });
               else follow(job);
               return;
             }
+            misses = 0;
             follow(body.job as Job);
           })
           .catch((err: Error) => {
@@ -976,7 +1017,10 @@ function RunStep({
           competitors: s.competitors,
           scanFor: s.scanFor ?? "own",
           market: s.market,
-          prompts: selectedPrompts(s).map(({ text, slot }) => ({ text, slot })),
+          /* the topic travels with each question: it is saved as the
+             question's kind and groups the report */
+          prompts: selectedPrompts(s).map(({ text, slot, topic }) => ({ text, slot, ...(topic ? { topic } : {}) })),
+          domains: s.domains,
           brandQuestion: s.brandQuestion,
         },
       }),
@@ -1040,7 +1084,7 @@ function RunStep({
               {elapsed}s
             </span>
           </div>
-          <Stages stages={runStages(questionCount(p))} elapsed={elapsed} />
+          <Stages stages={runStages(questionCount(p))} elapsed={stageClock} />
         </div>
       )}
     </section>

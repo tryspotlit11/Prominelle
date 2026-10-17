@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import PageHeader from "@/components/app/PageHeader";
 import FirstScan from "@/components/app/overview/FirstScan";
 import OverviewReport from "@/components/app/overview/OverviewReport";
-import { nextFix, worklistContext } from "@/lib/worklist";
 import { getCurrentUser } from "@/lib/auth";
 import { loadBrandReport } from "@/lib/brand-report";
-import { listRecommendations } from "@/lib/recommendations";
+import { listPieces } from "@/lib/content/store";
+import { pickIdeas, promptOptions } from "@/lib/content/options";
 import { getSiteBlockers } from "@/lib/audit";
 import { productNames } from "@/lib/audit/summary";
 
@@ -26,20 +26,23 @@ export default async function OverviewPage({
   if (!report) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Overview" description="Where a brand stands in AI answers, and the one fix to do next." />
+        <PageHeader title="Overview" description="Where a brand stands in AI answers, and the one page to write next." />
         <FirstScan />
       </div>
     );
   }
 
   const domain = report.model.you.domain ?? "";
-  const [recs, site] = user
+  const [pieces, site] = user
     ? await Promise.all([
-        listRecommendations(user.id, domain, ["todo", "suggested"]).catch(() => []),
+        listPieces(user.id, domain || undefined).catch(() => []),
         domain ? getSiteBlockers(user.id, domain).catch(() => null) : Promise.resolve(null),
       ])
     : [[], null];
-  const rec = nextFix(recs, worklistContext(report.model.domains));
+  /* The next page to write: the best content idea not already started. */
+  const covered = new Set(pieces.map((p) => p.promptKey));
+  const idea = pickIdeas(promptOptions(report).filter((o) => !covered.has(o.key)), 1)[0];
+  const next = idea ? { key: idea.key, question: idea.question, why: idea.why } : null;
 
-  return <OverviewReport report={report} rec={rec} blockedBy={productNames(site?.bots ?? [])} />;
+  return <OverviewReport report={report} nextPage={next} blockedBy={productNames(site?.bots ?? [])} />;
 }

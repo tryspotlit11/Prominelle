@@ -18,6 +18,7 @@
 import { listEntryNames } from "@/lib/brands";
 import { UNRANKED, answerPositions, classifySource, clean, type SourceKind as BaseKind } from "@/lib/verdict";
 import type { DashboardScanSummary, QuestionData } from "@/lib/store";
+import type { TrackedRival } from "@/lib/scan-setup";
 import type { AnswerSentiment } from "@/lib/sentiment";
 import type { DeltaStatus, SourceDelta } from "@/lib/deltas";
 import { blockDomains, type AnswerBlock, type AnswerLink } from "@/lib/answer-blocks";
@@ -71,7 +72,9 @@ const SLOT_KIND: Record<string, QuestionKind> = {
   branded: "Your brand",
 };
 
-export function kindOf(q: Pick<QuestionData, "slot" | "type">): QuestionKind {
+export function kindOf(q: Pick<QuestionData, "slot" | "type"> & { kind?: string }): QuestionKind {
+  /* Generated questions carry their topic; older ones map from the slot. */
+  if (q.kind && KINDS.includes(q.kind as QuestionKind)) return q.kind as QuestionKind;
   /* custom_N = a question the user wrote or picked from AI ideas at setup. */
   if (q.slot?.startsWith("custom_")) return "Your questions";
   return SLOT_KIND[q.slot ?? ""] ?? (q.type === "brand" ? "Your brand" : "Discovery");
@@ -158,6 +161,24 @@ function domainLabel(domain: string) {
   return sld;
 }
 
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/* Consumer answers rank products ("Cariuma OCA Low"); the competitor is
+   the maker. When the answer links a site whose name spells the product's
+   first words (cariuma.com.br, thousandfell.com), cut the name there:
+   "Cariuma OCA Low" → "Cariuma", "Thousand Fell Court" → "Thousand Fell". */
+function makerOf(name: string, linked: string[]): string {
+  const words = name.split(/\s+/);
+  if (words.length < 2) return name;
+  const labels = new Set(linked.map(domainLabel).filter((l) => l.length >= 3));
+  for (let i = 1; i < words.length; i++) {
+    if (labels.has(slug(words.slice(0, i).join("")))) return words.slice(0, i).join(" ");
+  }
+  return name;
+}
+
 /* Find a brand's own website among the domains the answers cited. Only an
    exact name match counts ("AthenaHQ" ↔ athenahq.ai, "Ahrefs Brand Radar"
    ↔ ahrefs.com) — a wrong logo is worse than a lettered tile. */
@@ -221,9 +242,22 @@ function hostOf(url: string) {
   }
 }
 
-function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[]): Run {
+/* Aliases: "Rothys" or "On Running" in an answer counts for the tracked
+   "Rothy's" / "On". Positions are read from a copy with each alias
+   written as its brand; the answer shown stays as ChatGPT wrote it. */
+function withAliases(text: string, pairs: [string, string][]): string {
+  let out = text;
+  for (const [alias, name] of pairs) {
+    /* no lookbehind (older Safari); "On" must not match "on" */
+    const re = new RegExp(`(^|[^A-Za-z0-9])(${escapeRegExp(alias).replace(/['‘’ʼ]/g, "['‘’ʼ]")})(?![A-Za-z0-9])`, alias.length <= 3 ? "g" : "gi");
+    out = out.replace(re, (_m, pre: string) => pre + name);
+  }
+  return out;
+}
+
+function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[], aliases: [string, string][] = []): Run {
   const text = clean(q.text || "");
-  const places = answerPositions(text, brands);
+  const places = answerPositions(aliases.length ? withAliases(text, aliases) : text, brands);
   const seen = new Set<string>();
   const sources: RunSource[] = [];
   for (const c of q.citations ?? []) {
@@ -271,6 +305,10 @@ export interface TrendPoint {
   date: string;
   /** brand name → coverage % in that scan. */
   values: Record<string, number>;
+  /** brand name → share of voice % in that scan. */
+  shares: Record<string, number>;
+  /** cited site → share of that scan's citations, %. */
+  sites: Record<string, number>;
   /** Your own numbers in that scan. */
   you: { mentions: number; answers: number; share: number; avgPosition: number | null };
 }
@@ -392,6 +430,8 @@ export function buildReport(
   history: DashboardScanSummary[],
   filters: ReportFilters,
   now = Date.now(),
+  /** The brand's stored competitor list with aliases (lib/clients.ts). */
+  tracked: TrackedRival[] = [],
 ): ReportModel {
   const latest = history[0];
   const yourName = latest.businessName || latest.domain;
@@ -408,27 +448,48 @@ export function buildReport(
   const rangeFellBack = inRange.length === 0;
   if (rangeFellBack) inRange = history.slice(0, 1);
 
-  /* Every competitor any scan in range tracked, latest scan's first. */
+  /* The brand's own competitor list (Competitors → Manage) when it has
+     one, applied to every scan on read; otherwise every competitor any
+     scan in range tracked, latest scan's first. */
   const rivalSet = new Set<string>();
-  for (const s of inRange) for (const c of s.competitors) if (c && c !== yourName) rivalSet.add(c);
+  if (tracked.length) {
+    for (const r of tracked) if (r.name && brandKey(r.name) !== brandKey(yourName)) rivalSet.add(r.name);
+  } else {
+    for (const s of inRange) for (const c of s.competitors) if (c && c !== yourName) rivalSet.add(c);
+  }
+  /* longest alias first, so "On Running" is read before "On" */
+  const aliasPairs: [string, string][] = tracked
+    .flatMap((r) => (r.aliases ?? []).map((a): [string, string] => [a, r.name]))
+    .sort((a, b) => b[0].length - a[0].length);
 
   /* Plus every brand the answers RANKED that nobody tracks yet: a
      leaderboard of five chosen rivals hides the brands that actually beat
      you. Only list entries seen in at least two answers count, so a
      one-off line never becomes a competitor. */
-  const trackedKeys = [yourName, ...rivalSet].map(brandKey).filter(Boolean);
+  const trackedKeys = [yourName, ...rivalSet, ...aliasPairs.map(([a]) => a)].map(brandKey).filter(Boolean);
   const overlaps = (k: string) =>
     trackedKeys.some((t) => t === k || (Math.min(t.length, k.length) >= 4 && (t.startsWith(k) || k.startsWith(t))));
   const heads = new Map<string, { name: string; n: number }>();
   for (const s of inRange)
-    for (const q of s.questions)
-      for (const name of listEntryNames(clean(q.text || ""))) {
+    for (const q of s.questions) {
+      const text = clean(q.text || "");
+      const linked = blockDomains(q.blocks, q.links);
+      /* two products of one maker in one answer count once */
+      const here = new Set<string>();
+      for (const entry of listEntryNames(text)) {
+        /* "1. Hemp — durable plant fiber": a material table, not a brand.
+           A one-word name the same answer also writes in lower case
+           ("start with hemp, … cork") is a thing, not a company. */
+        if (!/\s/.test(entry) && entry !== entry.toLowerCase() && new RegExp(`\\b${escapeRegExp(entry.toLowerCase())}\\b`).test(text)) continue;
+        const name = makerOf(entry, linked);
         const k = brandKey(name);
-        if (!k || overlaps(k)) continue;
+        if (!k || overlaps(k) || here.has(k)) continue;
+        here.add(k);
         const e = heads.get(k) ?? { name, n: 0 };
         e.n += 1;
         heads.set(k, e);
       }
+    }
   /* One brand, one row: "Otterly" and "OtterlyAI" are the same company, so
      the spelling the answers use most wins. */
   const discovered: string[] = [];
@@ -444,7 +505,7 @@ export function buildReport(
   const untracked = new Set(discovered);
   const allNames = [yourName, ...rivalSet, ...discovered];
 
-  const allRuns = inRange.flatMap((s) => s.questions.map((q) => toRun(s, q, allNames)));
+  const allRuns = inRange.flatMap((s) => s.questions.map((q) => toRun(s, q, allNames, aliasPairs)));
   const kindsPresent = KINDS.filter((k) => allRuns.some((r) => r.kind === k));
   const runs = filters.kind === "all" ? allRuns : allRuns.filter((r) => r.kind === filters.kind);
 
@@ -456,8 +517,10 @@ export function buildReport(
      recommends ("Peec AI website" → peec.ai), which is the surest logo */
   for (const r of allRuns) for (const d of blockDomains(r.blocks, r.links)) citedDomains.add(d);
   const you: Brand = { name: yourName, domain: latest.domain || null, isYou: true };
+  /* a website the person saved for a competitor wins over a guess */
+  const savedSite = new Map(tracked.filter((r) => r.domain).map((r) => [r.name, r.domain!]));
   const domainFor = (name: string) =>
-    name === yourName ? you.domain : resolveBrandDomain(name, citedDomains);
+    name === yourName ? you.domain : savedSite.get(name) ?? resolveBrandDomain(name, citedDomains);
   const isTracked = (name: string) => !untracked.has(name);
 
   /* Per-brand stats. */
@@ -474,7 +537,7 @@ export function buildReport(
   if (history.length >= 2) {
     const scanRuns = (s: DashboardScanSummary) =>
       s.questions
-        .map((q) => toRun(s, q, allNames))
+        .map((q) => toRun(s, q, allNames, aliasPairs))
         .filter((r) => filters.kind === "all" || r.kind === filters.kind);
     const last = new Map(statsFor(scanRuns(history[0]), allNames, yourName, domainFor, isTracked).map((x) => [x.name, x]));
     const prev = new Map(statsFor(scanRuns(history[1]), allNames, yourName, domainFor, isTracked).map((x) => [x.name, x]));
@@ -501,6 +564,15 @@ export function buildReport(
       values[name] = own.length ? (counts[i] / n) * 100 : 0;
     });
     const allCount = counts.reduce((a, b) => a + b, 0) || 1;
+    const shares: Record<string, number> = {};
+    allNames.forEach((name, i) => {
+      shares[name] = (counts[i] / allCount) * 100;
+    });
+    const siteCounts = new Map<string, number>();
+    for (const r of own) for (const src of r.sources) siteCounts.set(src.domain, (siteCounts.get(src.domain) ?? 0) + 1);
+    const citeTotal = [...siteCounts.values()].reduce((a, b) => a + b, 0) || 1;
+    const sites: Record<string, number> = {};
+    for (const [d, c] of siteCounts) sites[d] = (c / citeTotal) * 100;
     const yourRanked = own
       .filter((r) => r.youNamed)
       .map((r) => r.places[yourName])
@@ -509,6 +581,8 @@ export function buildReport(
       scanId,
       date,
       values,
+      shares,
+      sites,
       you: {
         mentions: counts[0],
         answers: own.length,
@@ -526,7 +600,7 @@ export function buildReport(
   /* The same for every scan of the brand, for the headline cards. */
   const timeline: TrendPoint[] = [...history].reverse().map((s) => {
     const own = s.questions
-      .map((q) => toRun(s, q, allNames))
+      .map((q) => toRun(s, q, allNames, aliasPairs))
       .filter((r) => filters.kind === "all" || r.kind === filters.kind);
     return pointFor(s.id, s.createdAt, own);
   });

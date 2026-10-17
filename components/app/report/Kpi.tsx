@@ -69,7 +69,7 @@ export default function Kpi({
           )}
           {unit && <span className="text-body-13 text-ink-muted">{unit}</span>}
         </p>
-        {spark && spark.length > 1 && <Sparkline values={spark} />}
+        {spark && spark.length > 0 && <Sparkline values={spark} />}
       </div>
 
       {change !== undefined && (
@@ -100,7 +100,9 @@ export default function Kpi({
   );
 }
 
-function Sparkline({ values }: { values: number[] }) {
+function Sparkline({ values: raw }: { values: number[] }) {
+  /* One scan still draws a line (flat, point at the end), never nothing. */
+  const values = raw.length === 1 ? [raw[0], raw[0]] : raw;
   const w = 84;
   const h = 30;
   const max = Math.max(...values, 1);

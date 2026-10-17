@@ -15,12 +15,11 @@ import {
 } from "@/lib/scoring";
 import { saveScan, getPromptSetForDomain, getPreviousScan, type QuestionData, type ScanData } from "@/lib/store";
 import { computeDelta } from "@/lib/deltas";
-import { generateRecommendations, createRecommendations } from "@/lib/recommendations";
 import { runDiagnostics } from "@/lib/diagnostics";
 import type { Citation } from "@/lib/gemini";
-import { ensureClient } from "@/lib/clients";
+import { ensureClient, findClient, saveClientBrand, saveClientCompetitors } from "@/lib/clients";
 import { assertPublicHost } from "@/lib/net-guard";
-import type { ScanSetup } from "@/lib/scan-setup";
+import { MAX_TRACKED, type ScanSetup, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
 import type { EngineAnswer } from "@/lib/brightdata";
 import { analyzeSentiment } from "@/lib/sentiment";
 import type { AnswerBlock, AnswerLink } from "@/lib/answer-blocks";
@@ -56,6 +55,10 @@ export interface ScanContext {
   confirmedCompetitors: string[];
   promptSet: ScanQuestion[];
   promptSetIsNew: boolean;
+  /** Set when the person confirmed a setup in the scan flow: the brand and
+      rivals are stored on the brand (clients) once the scan is saved, so
+      weekly rescans use the same ones. */
+  confirmed?: { brand: SetupBrand; rivals: TrackedRival[] };
 }
 
 type ScanBrand = Awaited<ReturnType<typeof deriveBrandInfo>>;
@@ -71,6 +74,8 @@ export interface CollectedAnswer {
     nothing, so it returns in seconds. */
 export async function prepareScan(opts: {
   domain: string;
+  /** Whose scan: the frozen question set is read from this owner only. */
+  userId: string | null;
   /** Confirmed on the scan flow's confirm step. The brand replaces the site
       read (already done by the preview), and a non-empty competitor list
       replaces the harvested one — the user knows their rivals. */
@@ -81,14 +86,30 @@ export async function prepareScan(opts: {
   /* ── 1 · Read the brand's own site ─────────────────────────── */
   /* deriveBrandInfo runs the private-host guard; a confirmed setup skips
      it, so run the guard here before diagnostics fetch anything */
-  if (opts.setup) await assertPublicHost(host);
+  /* A rescan has no setup: it uses what the brand stored — the confirmed
+     brand and the tracked competitors (Competitors → Manage) — so the
+     rival set stays the same week to week. */
+  const saved = !opts.setup && opts.userId ? await findClient(opts.userId, host) : null;
+  const savedBrand = saved?.brand?.brandName ? saved.brand : null;
+  if (opts.setup || savedBrand) await assertPublicHost(host);
   const brand: ScanBrand = opts.setup
     ? { ...opts.setup.brand, fromSite: true }
-    : await deriveBrandInfo(host);
-  const confirmedCompetitors = opts.setup?.competitors ?? [];
+    : savedBrand
+      ? { ...savedBrand, fromSite: true }
+      : await deriveBrandInfo(host);
+  const confirmedCompetitors = opts.setup?.competitors ?? saved?.competitors.map((r) => r.name) ?? [];
+  const confirmed = opts.setup
+    ? {
+        brand: opts.setup.brand,
+        rivals: opts.setup.competitors.map((name) => {
+          const domain = opts.setup!.rivalDomains?.[name];
+          return domain ? { name, domain } : { name };
+        }),
+      }
+    : undefined;
 
   /* ── 2 · Frozen prompt set or generate new ─────────────────── */
-  const frozenSet = await getPromptSetForDomain(host);
+  const frozenSet = await getPromptSetForDomain(host, opts.userId);
   let promptSet: ScanQuestion[];
   let promptSetIsNew = false;
 
@@ -103,12 +124,18 @@ export async function prepareScan(opts: {
     const templates = categoryQuestions(brand, confirmedCompetitors);
     const intentOf = (slot: string) =>
       templates.find((t) => t.slot === slot)?.intent ?? "natural";
+    /* A generated question carries its buyer topic; the topic also sets
+       the intent (problems are asked in plain words, the rest are buying
+       questions). A question the person wrote is "Your questions". */
+    const intentOfTopic = (topic: string | undefined, slot: string): ScanQuestion["intent"] =>
+      topic === "Problem" ? "natural" : topic ? "commercial" : intentOf(slot);
     const chosen: ScanQuestion[] = opts.setup.prompts.length
       ? opts.setup.prompts.map((p) => ({
           question: p.text,
           type: "category" as const,
           slot: p.slot as ScanQuestion["slot"],
-          intent: intentOf(p.slot),
+          intent: intentOfTopic(p.topic, p.slot),
+          ...(p.topic ? { kind: p.topic } : {}),
         }))
       : templates;
     const branded = brandQuestions(brand.brandName, brand.nounPhrase, confirmedCompetitors).map((q) =>
@@ -132,7 +159,7 @@ export async function prepareScan(opts: {
     promptSetIsNew = true;
   }
 
-  return { host, brand, confirmedCompetitors, promptSet, promptSetIsNew };
+  return { host, brand, confirmedCompetitors, promptSet, promptSetIsNew, ...(confirmed ? { confirmed } : {}) };
 }
 
 /** Steps 3–9: score the collected answers and save the scan. `answers`
@@ -180,7 +207,7 @@ export async function finishScan(
   );
 
   const competitors = confirmedCompetitors.length > 0
-    ? confirmedCompetitors.slice(0, 5)
+    ? confirmedCompetitors.slice(0, MAX_TRACKED)
     : rawCompetitors.filter(comp => {
         let count = 0;
         for (const a of categoryAnswers) {
@@ -208,6 +235,7 @@ export async function finishScan(
       type: r.scanQ.type,
       slot: r.scanQ.slot,
       intent: r.scanQ.intent,
+      ...(r.scanQ.kind ? { kind: r.scanQ.kind } : {}),
       text: r.text,
       citations: r.citations,
       mentioned,
@@ -260,7 +288,7 @@ export async function finishScan(
   const diagnostics = await runDiagnostics(host, brand.brandName, sourceList, competitors);
 
   /* ── 8 · Delta vs previous scan ───────────────────────────── */
-  const previousScan = await getPreviousScan(host);
+  const previousScan = await getPreviousScan(host, opts.userId ?? null);
   const delta = previousScan
     ? computeDelta(
         { score, rank, sourceList, questions },
@@ -315,17 +343,23 @@ export async function finishScan(
 
   await saveScan(id, scanData, { userId: opts.userId ?? null, clientId });
 
-  if (opts.userId) {
-    const recTemplates = generateRecommendations(host, id, gaps, brand.category, {
-      brandName: brand.brandName,
-      nounPhrase: brand.nounPhrase,
-      competitors,
-      diagnostics,
-    });
-    if (recTemplates.length > 0) {
-      await createRecommendations(
-        recTemplates.map(r => ({ ...r, userId: opts.userId! })),
-      ).catch(err => console.warn("[scan-engine] recommendation save failed:", err));
+  /* The brand keeps one competitor list (clients.competitors): what the
+     person confirmed in the scan flow, or — for a brand with no list yet —
+     the rivals this scan found in ChatGPT's answers. Best effort. */
+  if (opts.userId && clientId) {
+    try {
+      if (ctx.confirmed) {
+        await saveClientBrand(clientId, opts.userId, ctx.confirmed.brand);
+        const rivals = ctx.confirmed.rivals.length ? ctx.confirmed.rivals : competitors.map((name) => ({ name }));
+        await saveClientCompetitors(clientId, opts.userId, rivals, { keepAliases: true });
+      } else if (competitors.length > 0) {
+        const client = await findClient(opts.userId, host);
+        if (client && client.competitors.length === 0) {
+          await saveClientCompetitors(clientId, opts.userId, competitors.map((name) => ({ name })));
+        }
+      }
+    } catch (err) {
+      console.warn("[scan-engine] could not store the brand setup:", err instanceof Error ? err.message : err);
     }
   }
 

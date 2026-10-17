@@ -14,7 +14,6 @@ import { colorMap } from "@/components/app/report/palette";
 import { ArrowRightIcon } from "@/components/app/features/icons";
 import { LINK } from "@/components/app/features/ui";
 import type { BrandReport } from "@/lib/brand-report";
-import type { Recommendation } from "@/lib/recommendations";
 import { isGap, latestChange, placeOf, rankBy, type TrendPoint } from "@/lib/report-metrics";
 
 /* The Overview report body: "Does AI recommend me?" Answer first (verdict),
@@ -26,11 +25,12 @@ import { isGap, latestChange, placeOf, rankBy, type TrendPoint } from "@/lib/rep
    nothing itself: the page hands it the report and the next fix. */
 export default function OverviewReport({
   report,
-  rec,
+  nextPage,
   blockedBy = [],
 }: {
   report: BrandReport;
-  rec: Recommendation | null;
+  /** The tracked question a new page would help most (Content), if any. */
+  nextPage: { key: string; question: string; why: string } | null;
   /** AI tools that can't read the site (latest Site check). Shown as an alarm. */
   blockedBy?: string[];
 }) {
@@ -196,17 +196,13 @@ export default function OverviewReport({
         </Card>
 
         <div className="flex flex-col gap-4">
-          <Card id="next-fix" title="Your next fix" hint="The one change most likely to get you into more answers, picked from this report." bodyClassName="px-5 pb-5 sm:px-6">
-            {rec ? (
+          <Card id="next-page" title="Your next page" hint="The tracked question where a page on your site would help most: ChatGPT names rivals there, not you." bodyClassName="px-5 pb-5 sm:px-6">
+            {nextPage ? (
               <div className="flex flex-col gap-3">
-                <p className="text-body-15 font-[550] text-ink">{rec.action}</p>
-                {rec.detail && (
-                  <p className="line-clamp-3 text-body-13 text-ink-secondary">
-                    {rec.detail.replace(/\b(\d+) time\(s\)/g, (_, n: string) => (n === "1" ? "once" : n === "2" ? "twice" : `${n} times`))}
-                  </p>
-                )}
-                <Link href="/app/fix" className={`inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
-                  Open this fix
+                <p className="text-body-15 font-[550] text-ink">&ldquo;{nextPage.question}&rdquo;</p>
+                <p className="line-clamp-3 text-body-13 text-ink-secondary">{nextPage.why}</p>
+                <Link href={`/app/content/new?prompt=${encodeURIComponent(nextPage.key)}`} className={`inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
+                  Write this page
                   <ArrowRightIcon size={13} />
                 </Link>
               </div>
@@ -222,7 +218,7 @@ export default function OverviewReport({
                 </Link>
               </div>
             ) : (
-              <p className="text-body-13 text-ink-secondary">No open fixes. Every cited site already mentions you.</p>
+              <p className="text-body-13 text-ink-secondary">ChatGPT names you in every question you track. See how your pages are doing in <Link href="/app/record" className={LINK}>Results</Link>.</p>
             )}
           </Card>
 

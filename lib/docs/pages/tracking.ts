@@ -87,7 +87,7 @@ export const page: DocPage = {
           t: "qa",
           items: [
             { q: "Can I re-scan right now?", a: "Yes. Press **Run a new scan** at the top of any Visibility page and enter the same website. It asks the same locked questions and counts as one scan." },
-            { q: "Does a re-scan tell me why something changed?", a: "No. It measures the same questions again. For the record of each fix, see [Fix results](/docs/fix-results)." },
+            { q: "Does a re-scan tell me why something changed?", a: "No. It measures the same questions again. For the before-and-after of each page you publish, see [Results](/docs/fix-results)." },
             { q: "Can I re-scan daily?", a: "Not automatically. Tracking is weekly." },
           ],
         },

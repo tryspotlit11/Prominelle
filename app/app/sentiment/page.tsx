@@ -104,7 +104,7 @@ export default async function SentimentPage({
           hint="How warmly the answers that name you talk about you, 0 to 100. 50 means you are only listed; above 65 reads as a recommendation."
           value={score}
           unit="of 100"
-          spark={trend.length > 1 ? trend.map((p) => p.score!) : undefined}
+          spark={trend.length > 0 ? trend.map((p) => p.score!) : undefined}
         />
         <Kpi label="Positive answers" hint="Answers that name you and speak well of you." value={s.analysed ? s.counts.positive : null} unit={s.analysed ? `of ${s.analysed}` : undefined} />
         <Kpi
@@ -126,7 +126,7 @@ export default async function SentimentPage({
         <>
           <div className="rr-stagger grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
             <Card id="sentiment-trend" title="Sentiment over time" hint="Your sentiment score, scan by scan." bodyClassName="pt-3">
-              {trend.length > 1 ? (
+              {trend.length > 0 ? (
                 <TrendChart
                   unit="Sentiment score"
                   dates={trend.map((p) => p.date)}

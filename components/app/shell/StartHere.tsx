@@ -20,7 +20,7 @@ const STEPS: { id: StepId; label: string; href: string; path?: string }[] = [
   { id: "overview", label: "See where you stand", href: "/app", path: "/app" },
   { id: "answer", label: "Read a real AI answer", href: "/app#latest-answers" },
   { id: "sources", label: "See where AI gets its answers", href: "/app/sources", path: "/app/sources" },
-  { id: "fix", label: "Pick your first fix", href: "/app/fix", path: "/app/fix" },
+  { id: "fix", label: "Write your first page", href: "/app/content", path: "/app/content" },
 ];
 
 interface State {

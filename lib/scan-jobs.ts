@@ -125,7 +125,7 @@ export async function startScanJob(opts: {
     throw new ScanBusyError("A scan is already running. It finishes in a few minutes — then start the next one.");
   }
 
-  const ctx = await prepareScan({ domain: host, setup: opts.setup });
+  const ctx = await prepareScan({ domain: host, setup: opts.setup, userId: opts.userId });
 
   const items: JobItem[] = await Promise.all(
     ctx.promptSet.map(async (q): Promise<JobItem> => {
@@ -163,7 +163,10 @@ export async function startScanJob(opts: {
     ready. Returns null when the job doesn't exist or isn't `userId`'s. */
 export async function advanceScanJob(id: string, userId?: string): Promise<JobSummary | null> {
   const db = createAdminClient();
-  const { data } = await db.from("scan_jobs").select("*").eq("id", id).maybeSingle();
+  const { data, error } = await db.from("scan_jobs").select("*").eq("id", id).maybeSingle();
+  /* a failed read is not a missing job: throwing makes the scan page retry,
+     where null would tell it the scan was lost (seen live 11 Oct) */
+  if (error) throw new Error(`Could not read scan job: ${error.message}`);
   const job = data as JobRow | null;
   if (!job || (userId && job.user_id !== userId)) return null;
   if (job.status === "done" || job.status === "failed") return summarize(job);

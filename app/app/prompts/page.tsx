@@ -7,6 +7,9 @@ import Kpi from "@/components/app/report/Kpi";
 import PromptsView from "@/components/app/report/PromptsView";
 import TopicsNav from "@/components/app/report/TopicsNav";
 import Verdict from "@/components/app/report/Verdict";
+import Card from "@/components/app/report/Card";
+import TrendChart from "@/components/app/report/charts/TrendChart";
+import { colorMap } from "@/components/app/report/palette";
 import { promptHref } from "@/components/app/report/format";
 import { toPromptRow } from "@/components/app/report/rows";
 import { BTN_PRIMARY, EmptyState } from "@/components/app/features/ui";
@@ -62,6 +65,11 @@ export default async function PromptsPage({
   const topic = model.filters.kind === "all" ? "" : ` about ${model.filters.kind.toLowerCase()}`;
 
   const rows = model.prompts.map((p) => toPromptRow(p, model.you.name));
+
+  /* You and the five brands named most for these questions, scan by scan.
+     Follows the topic picked on the left. */
+  const lines = [you, ...model.brands.filter((b) => !b.isYou).slice(0, 5)];
+  const lineColors = colorMap(lines.map((b) => b.name));
   const range = typeof params.range === "string" ? params.range : null;
 
   return (
@@ -126,6 +134,24 @@ export default async function PromptsPage({
           prefix="#"
         />
       </div>
+
+      <Card
+        id="prompts-trend"
+        title={model.filters.kind === "all" ? "Visibility over time" : "Visibility over time: " + model.filters.kind}
+        hint="For the questions shown below, the share of answers that named each brand, scan by scan. Pick a topic on the left to narrow it."
+        bodyClassName="pt-3"
+      >
+        <TrendChart
+          dates={model.trend.map((p) => p.date)}
+          series={lines.map((b) => ({
+            name: b.name,
+            domain: b.domain,
+            isYou: b.isYou,
+            color: lineColors[b.name],
+            values: model.trend.map((p) => p.values[b.name] ?? 0),
+          }))}
+        />
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <TopicsNav byKind={model.byKind} active={model.filters.kind} you={model.you.name} range={range} />

@@ -14,7 +14,7 @@ import Verdict from "@/components/app/report/Verdict";
 import { pct, shortDate } from "@/components/app/report/format";
 import { KIND_COLOR, KIND_NAME, KIND_ORDER } from "@/components/app/report/palette";
 import { ArrowRightIcon, ExternalIcon } from "@/components/app/features/icons";
-import { LINK, formatDate } from "@/components/app/features/ui";
+import { BTN_PRIMARY, LINK, formatDate } from "@/components/app/features/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { getAuditSiteByDomain } from "@/lib/audit";
 import { loadBrandReport } from "@/lib/brand-report";
@@ -177,8 +177,8 @@ export default async function PromptPage({
                 <>You&apos;re in this answer. Keep the pages that mention you current so you stay in it.</>
               )}
             </p>
-            <Link href="/app/fix" className={`mt-2 inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
-              See your recommendations
+            <Link href={`/app/content/new?prompt=${encodeURIComponent(prompt.key)}`} className={`mt-2 inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
+              Write a page for this question
               <ArrowRightIcon size={13} />
             </Link>
           </Card>
@@ -314,6 +314,13 @@ export default async function PromptPage({
         crumbs={[{ label: "Prompts", href: "/app/prompts" }]}
         title={prompt.question}
         showKinds={false}
+        actions={
+          prompt.kind !== "Your brand" ? (
+            <Link href={`/app/content/new?prompt=${encodeURIComponent(prompt.key)}`} className={BTN_PRIMARY}>
+              Write a page for this
+            </Link>
+          ) : undefined
+        }
       />
 
       <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-muted">

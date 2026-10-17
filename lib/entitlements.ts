@@ -30,12 +30,14 @@ export interface Entitlements {
   scans: Quota;
   fixes: Quota;
   clients: Quota;
+  /** pages written or improved this month (Content) */
+  content: Quota;
   features: Record<FeatureKey, boolean>;
   periodStart: string;
   periodEnd: string;
 }
 
-export type GateAction = "scan" | "fix" | "add_client";
+export type GateAction = "scan" | "fix" | "add_client" | "content";
 
 export interface GateAllowed {
   ok: true;
@@ -84,7 +86,7 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
   const planId = await getPlanId(userId);
   const plan = getPlan(planId);
 
-  const [scanRes, fixRes, clientRes] = await Promise.all([
+  const [scanRes, fixRes, clientRes, contentRes] = await Promise.all([
     supabase
       .from("scans")
       .select("id", { count: "exact", head: true })
@@ -101,6 +103,11 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
       .select("id", { count: "exact", head: true })
       .eq("owner_id", userId)
       .neq("status", "archived"),
+    supabase
+      .from("content_pieces")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", userId)
+      .gte("created_at", periodStart),
   ]);
 
   const features = {} as Record<FeatureKey, boolean>;
@@ -113,6 +120,7 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
     scans: quota(scanRes.count ?? 0, plan.scansPerMonth),
     fixes: quota(fixRes.count ?? 0, plan.fixesPerMonth),
     clients: quota(clientRes.count ?? 0, plan.brands),
+    content: quota(contentRes.count ?? 0, plan.contentPerMonth),
     features,
     periodStart,
     periodEnd: end.toISOString(),
@@ -126,6 +134,7 @@ const GATE_COPY: Record<
   scan: { feature: "basic_report", noun: "scans" },
   fix: { feature: "playbooks", noun: "fixes" },
   add_client: { feature: "competitors", noun: "brands" },
+  content: { feature: "basic_report", noun: "content pieces" },
 };
 
 export async function assertCan(
@@ -137,7 +146,7 @@ export async function assertCan(
   const { feature, noun } = GATE_COPY[action];
 
   const q =
-    action === "scan" ? e.scans : action === "fix" ? e.fixes : e.clients;
+    action === "scan" ? e.scans : action === "fix" ? e.fixes : action === "content" ? e.content : e.clients;
 
   if (q.limit === null || q.remaining === null || q.remaining > 0) {
     return { ok: true };

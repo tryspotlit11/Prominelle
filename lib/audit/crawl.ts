@@ -46,7 +46,11 @@ export async function discoverPages(
     });
   }
 
-  const unique = dedupeByUrl(allPages);
+  /* web pages only: sitemaps also list files (Shopify adds /agents.md),
+     and scoring a markdown file as a page reads as a false "not ready" */
+  const unique = dedupeByUrl(allPages).filter(
+    (p) => !/\.(md|txt|xml|json|pdf|jpe?g|png|gif|webp|svg|zip|csv)$/i.test(new URL(p.url, `https://${domain}`).pathname),
+  );
   unique.sort((a, b) => b.priority - a.priority);
 
   return {

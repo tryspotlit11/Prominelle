@@ -7,7 +7,6 @@ import { page as prompts } from "./pages/prompts";
 import { page as sources } from "./pages/sources";
 import { page as competitors } from "./pages/competitors";
 import { page as fanOuts } from "./pages/fan-outs";
-import { page as recommendations } from "./pages/recommendations";
 import { page as fixResults } from "./pages/fix-results";
 import { page as siteChecks } from "./pages/site-checks";
 import { page as tracking } from "./pages/tracking";
@@ -34,7 +33,6 @@ export const DOCS: DocPage[] = [
   sources,
   competitors,
   fanOuts,
-  recommendations,
   fixResults,
   siteChecks,
   tracking,

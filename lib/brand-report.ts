@@ -17,6 +17,7 @@ import { nextRescanDate } from "@/lib/rescan";
 import { getScan, listDashboardScans, type DashboardScanSummary } from "@/lib/store";
 import { buildReport, parseFilters, type ReportModel } from "@/lib/report-metrics";
 import type { RepeatStats } from "@/lib/variants";
+import type { TrackedRival } from "@/lib/scan-setup";
 
 /* How fresh the report is (RadarKit's "Next update" pill): when the brand
    was last checked, and when weekly tracking checks it next. */
@@ -38,6 +39,8 @@ export interface BrandReport {
   focusedFromAll: boolean;
   brandCount: number;
   freshness: Freshness;
+  /** The brand row: its id and stored competitor list (Competitors → Manage). */
+  client: { id: string; competitors: TrackedRival[] } | null;
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -68,7 +71,8 @@ export async function loadBrandReport(params?: Params): Promise<BrandReport | nu
   }
 
   return {
-    model: buildReport(history, parseFilters(params)),
+    /* the brand's stored competitor list re-labels every scan on read */
+    model: buildReport(history, parseFilters(params), Date.now(), client?.competitors ?? []),
     history,
     latestId: latest.id,
     category: latest.category,
@@ -76,5 +80,6 @@ export async function loadBrandReport(params?: Params): Promise<BrandReport | nu
     focusedFromAll: brandCount > 1,
     brandCount,
     freshness,
+    client: client ? { id: client.id, competitors: client.competitors } : null,
   };
 }

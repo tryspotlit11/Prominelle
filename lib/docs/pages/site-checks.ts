@@ -98,5 +98,5 @@ export const page: DocPage = {
       ],
     },
   ],
-  seeAlso: ["recommendations", "fan-outs", "method"],
+  seeAlso: ["fan-outs", "method"],
 };

@@ -23,7 +23,7 @@ const GROUP_DESC: Record<string, string> = {
 };
 
 const START = ["quick-start", "core-concepts", "overview", "faq"];
-const CAPABILITIES = ["overview", "prompts", "sources", "competitors", "fan-outs", "recommendations"];
+const CAPABILITIES = ["overview", "prompts", "sources", "competitors", "fan-outs"];
 
 /* Docs home, after Trakkr's: the product in plain English first, then a
    short "start here" path with honest reading times, then every guide

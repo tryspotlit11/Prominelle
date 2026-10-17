@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Wordmark from "@/components/chrome/Wordmark";
 import SpotlitMark from "@/components/chrome/SpotlitMark";
@@ -18,6 +18,8 @@ import { focusRing } from "./styles";
    Desktop can fold it to an icon rail (`compact`): labels move into
    tooltips, the brand switcher and account menu shrink to their logo and
    avatar, and the Start here card waits until the sidebar opens again. */
+const FOLD_KEY = "rr_nav_folded";
+
 export default function Sidebar({
   email,
   fullName,
@@ -49,6 +51,29 @@ export default function Sidebar({
   const uid = useId();
   const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
 
+  /* Folded nav groups, remembered in this browser (a convenience only). */
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(FOLD_KEY);
+      if (raw) setClosed(new Set(JSON.parse(raw) as string[]));
+    } catch {
+      /* storage blocked: every group starts open */
+    }
+  }, []);
+  const toggleGroup = (label: string) =>
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      try {
+        window.localStorage.setItem(FOLD_KEY, JSON.stringify([...next]));
+      } catch {
+        /* storage blocked: the fold just isn't remembered */
+      }
+      return next;
+    });
+
   const showTip = (label: string) => (e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
     if (!compact) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -78,18 +103,54 @@ export default function Sidebar({
   const groups = (bottom: boolean) =>
     NAV.filter((g) => Boolean(g.bottom) === bottom).map((group, gi) => {
       const labelId = `${uid}-${bottom ? "b" : "t"}-${gi}`;
+      const listId = `${labelId}-list`;
+      /* Top groups (Visibility, Improve) fold on a click of their heading;
+         Manage at the foot always stays open. */
+      const foldable = !bottom && !compact && Boolean(group.label);
+      const isClosed = foldable && closed.has(group.label!);
+      const holdsCurrent = group.items.some((i) => i.href === current);
       return (
         <div key={group.label ?? "top"} className={gi === 0 ? "" : compact ? "mt-3" : "mt-5"}>
           {group.label &&
             (compact ? (
               <span aria-hidden className="mx-auto mb-2 block h-px w-6 bg-white/[0.08]" />
+            ) : foldable ? (
+              <button
+                id={labelId}
+                type="button"
+                aria-expanded={!isClosed}
+                aria-controls={listId}
+                onClick={() => toggleGroup(group.label!)}
+                className={`group/head mb-1 flex min-h-7 w-full cursor-pointer items-center justify-between rounded-md px-3 text-left text-[12px] font-[500] leading-5 text-ink-muted transition-colors duration-150 hover:text-ink ${focusRing}`}
+              >
+                <span className="flex items-center gap-2">
+                  {group.label}
+                  {isClosed && holdsCurrent && <span aria-label="(current page inside)" className="h-1.5 w-1.5 rounded-full bg-accent" />}
+                </span>
+                <svg
+                  width={12}
+                  height={12}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                  className={`opacity-60 transition-transform duration-200 group-hover/head:opacity-100 ${isClosed ? "-rotate-90" : ""}`}
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
             ) : (
               <p id={labelId} className="mb-1 px-3 text-[12px] font-[500] leading-5 text-ink-muted">
                 {group.label}
               </p>
             ))}
           <ul
+            id={listId}
             role="list"
+            hidden={isClosed}
             aria-label={compact ? (group.label ?? undefined) : undefined}
             aria-labelledby={group.label && !compact ? labelId : undefined}
             className="flex flex-col gap-0.5"

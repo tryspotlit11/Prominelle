@@ -13,9 +13,17 @@ import { cleanMarket, type Market } from "./markets";
    Nothing here imports server code, so it is safe in client bundles. */
 
 export const MAX_COMPETITORS = 5;
-/** Questions per scan on the free plan (plus the one about the brand).
-    Each question is one live search, so this is the cost dial. */
-export const MAX_PROMPTS = 10;
+/** Questions per scan (plus the one about the brand). Each question is one
+    real ChatGPT answer (one Bright Data record), so this is the cost dial.
+    25 matches the entry tier of the category (Peec 25–50, RadarKit 15–50,
+    Profound 50) and keeps weekly tracking inside the free 5,000 records. */
+export const MAX_PROMPTS = 25;
+
+/** The buyer topics questions are grouped into, in display order. They are
+    the report's question types, so the Prompts page groups the same way. */
+export const PROMPT_TOPICS = ["Discovery", "Use case", "Audience", "Problem", "Comparison", "Alternatives"] as const;
+export const OWN_TOPIC = "Your questions";
+const TOPIC_SET = new Set<string>([...PROMPT_TOPICS, OWN_TOPIC]);
 
 /** Whose brand this is. "client" is the agency path. */
 export type ScanFor = "own" | "client";
@@ -42,6 +50,8 @@ export interface PromptItem {
   slot: string;
   on: boolean;
   suggested?: boolean;
+  /** Buyer topic (PROMPT_TOPICS), or "Your questions" for one the person wrote. */
+  topic?: string;
 }
 
 export interface ScanPreview {
@@ -50,6 +60,9 @@ export interface ScanPreview {
   competitors: string[];
   /** Competitor name → website, for logos. Optional per competitor. */
   domains: Record<string, string>;
+  /** Where the proposed competitors came from: the live ChatGPT answer,
+      Google "<brand> vs" searches (lib/rivals.ts), or both. */
+  rivalsFrom?: "answer" | "search" | "both";
   market: Market;
   prompts: PromptItem[];
   /** The question about the brand itself, in the market's language. */
@@ -67,6 +80,7 @@ export interface ScanPreview {
 export interface SetupPrompt {
   text: string;
   slot: string;
+  topic?: string;
 }
 
 export interface ScanSetup {
@@ -76,6 +90,47 @@ export interface ScanSetup {
   market: Market;
   prompts: SetupPrompt[];
   brandQuestion?: string;
+  /** Competitor name → website, from the Competitors step (logos). */
+  rivalDomains?: Record<string, string>;
+}
+
+/* ── Tracked competitors (clients.competitors, migration 021) ──────── */
+
+/** Most competitors one brand can track (the scan flow proposes 5). */
+export const MAX_TRACKED = 10;
+
+/** A competitor the person tracks for one brand. Aliases are the other
+    names answers use for it ("Rothys", "On Running"), so they count too. */
+export interface TrackedRival {
+  name: string;
+  domain?: string;
+  aliases?: string[];
+}
+
+/** Validate a tracked-competitor list from the browser or the database. */
+export function cleanRivals(list: unknown): TrackedRival[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: TrackedRival[] = [];
+  for (const raw of list) {
+    const r = (typeof raw === "string" ? { name: raw } : raw) as Record<string, unknown> | null;
+    if (!r || typeof r !== "object") continue;
+    const name = clean(r.name, 40);
+    const key = name.toLowerCase();
+    if (name.length < 2 || seen.has(key)) continue;
+    seen.add(key);
+    const domain = cleanHost(r.domain);
+    const aliases = [
+      ...new Set(
+        (Array.isArray(r.aliases) ? r.aliases : [])
+          .map((a) => clean(a, 40))
+          .filter((a) => a.length >= 2 && a.toLowerCase() !== key),
+      ),
+    ].slice(0, 5);
+    out.push({ name, ...(domain ? { domain } : {}), ...(aliases.length ? { aliases } : {}) });
+    if (out.length === MAX_TRACKED) break;
+  }
+  return out;
 }
 
 /* ── pure helpers (browser + server) ─────────────────────────────── */
@@ -86,6 +141,8 @@ export interface ScanSetup {
 export function clean(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
   return value
+    /* ChatGPT writes "Rothy’s" with a curly apostrophe; keep it as one */
+    .replace(/[‘’ʼ´`]/g, "'")
     .replace(/[^\p{L}\p{N}\p{M}\s&'.,+/()?¿!¡:%-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
@@ -113,7 +170,9 @@ export function cleanCompetitors(list: unknown): string[] {
     if (name.length < 2 || seen.has(key)) continue;
     seen.add(key);
     out.push(name);
-    if (out.length === MAX_COMPETITORS) break;
+    /* the flow proposes 5, but a brand may track more (Competitors → Manage);
+       a re-scan must not drop them */
+    if (out.length === MAX_TRACKED) break;
   }
   return out;
 }
@@ -132,9 +191,10 @@ export function cleanPrompts(list: unknown): SetupPrompt[] {
     const slot = typeof p.slot === "string" ? p.slot : "";
     const key = text.toLowerCase();
     if (text.length < 8 || seen.has(key)) continue;
-    if (!TEMPLATE_SLOTS.has(slot) && !/^custom_\d{1,2}$/.test(slot)) continue;
+    if (!TEMPLATE_SLOTS.has(slot) && !/^(custom|g)_\d{1,2}$/.test(slot)) continue;
     seen.add(key);
-    out.push({ text, slot });
+    const topic = typeof p.topic === "string" && TOPIC_SET.has(p.topic) ? p.topic : undefined;
+    out.push(topic ? { text, slot, topic } : { text, slot });
     if (out.length === MAX_PROMPTS) break;
   }
   return out;
@@ -145,7 +205,8 @@ export function cleanPrompts(list: unknown): SetupPrompt[] {
    "activecampaign"). Templates and model rewrites both come out lowercase
    otherwise. Display only — search doesn't care about case. */
 export function tidyQuestion(text: string, names: string[]): string {
-  let out = text.trim();
+  /* a search ends without a full stop ("best plumber near me") */
+  let out = text.trim().replace(/\s*\.+$/, "");
   for (const name of names) {
     if (name.length < 2) continue;
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "giu");
@@ -200,6 +261,7 @@ export function parseSetup(input: unknown): ScanSetup | null {
     market?: unknown;
     prompts?: unknown;
     brandQuestion?: unknown;
+    domains?: unknown;
   };
   const b = s.brand;
   if (!b || typeof b !== "object") return null;
@@ -213,19 +275,25 @@ export function parseSetup(input: unknown): ScanSetup | null {
     return [clean(a[0], 60), clean(a[1], 60)];
   };
 
+  const competitors = cleanCompetitors(s.competitors);
   return {
     brand: {
       brandName,
       nounPhrase,
       category: clean(b.category, 60).toLowerCase() || nounPhrase,
       isPhysicalProduct: b.isPhysicalProduct === true,
-      audience: clean(b.audience, 60) || "small businesses",
+      audience: clean(b.audience, 60),
       useCases: pair(b.useCases),
       problems: pair(b.problems),
       attribute: clean(b.attribute, 40),
-      context: clean(b.context, 60) || "small businesses",
+      context: clean(b.context, 60),
     },
-    competitors: cleanCompetitors(s.competitors),
+    competitors,
+    rivalDomains: Object.fromEntries(
+      competitors
+        .map((c) => [c, cleanHost((s.domains as Record<string, unknown> | undefined)?.[c])] as const)
+        .filter(([, d]) => d),
+    ),
     scanFor: s.scanFor === "client" ? "client" : "own",
     market: cleanMarket(s.market),
     prompts: cleanPrompts(s.prompts),

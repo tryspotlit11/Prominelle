@@ -11,6 +11,8 @@ import VisibilityIndex from "@/components/app/report/charts/VisibilityIndex";
 import VisibilityRadar from "@/components/app/report/charts/VisibilityRadar";
 import { pct, promptHref } from "@/components/app/report/format";
 import { SERIES_OTHER, colorMap } from "@/components/app/report/palette";
+import TrendChart from "@/components/app/report/charts/TrendChart";
+import ManageCompetitors from "@/components/app/report/ManageCompetitors";
 import { BTN_PRIMARY, EmptyState, LINK } from "@/components/app/features/ui";
 import { loadBrandReport } from "@/lib/brand-report";
 import { buildSentiment } from "@/lib/sentiment-metrics";
@@ -67,6 +69,12 @@ export default async function CompetitorsPage({
   const closest = model.brands.find((b) => !b.isYou) ?? null;
   const sentiment = Object.fromEntries(buildSentiment(model).brands.map((b) => [b.name, b.score]));
   const compare = compareRows(model.brands, model.deltas, model.domains, model.byKind, model.prompts, sentiment);
+  /* Manage: the stored list, or — for a brand without one yet — the rivals
+     the report tracks now, so the editor starts from what you see */
+  const rivals = model.brands.filter((b) => !b.isYou);
+  const manageInitial = report.client?.competitors.length
+    ? report.client.competitors
+    : rivals.filter((b) => b.tracked !== false).map((b) => (b.domain ? { name: b.name, domain: b.domain } : { name: b.name }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -131,6 +139,35 @@ export default async function CompetitorsPage({
         description="You against every brand AI named, with the change since the last scan."
       >
         <CompareTable rows={compare} answers={model.answers} />
+      </Card>
+
+      {report.client && (
+        <ManageCompetitors
+          clientId={report.client.id}
+          initial={manageInitial}
+          logos={Object.fromEntries(model.brands.map((b) => [b.name, b.domain]))}
+          suggestions={rivals.filter((b) => b.tracked === false).map((b) => ({ name: b.name, domain: b.domain, mentions: b.mentions }))}
+        />
+      )}
+
+      <Card
+        id="sov-trend"
+        title="Share of voice over time"
+        hint="Of every brand mention in each scan, the share each brand got. A rising line is a brand taking more of the conversation."
+        description="Who is gaining the conversation, and who is losing it."
+        bodyClassName="pt-3"
+      >
+        <TrendChart
+          unit="Share of voice"
+          dates={model.trend.map((p) => p.date)}
+          series={byMentions.slice(0, 6).map((b) => ({
+            name: b.name,
+            domain: b.domain,
+            isYou: b.isYou,
+            color: colors[b.name] ?? SERIES_OTHER,
+            values: model.trend.map((p) => p.shares[b.name] ?? 0),
+          }))}
+        />
       </Card>
 
       <div className="rr-stagger grid gap-4 xl:grid-cols-2">

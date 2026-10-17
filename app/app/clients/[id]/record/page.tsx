@@ -1,14 +1,12 @@
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/components/app/PageHeader";
-import Hint from "@/components/app/features/Hint";
-import { FOCUS, Stat, StatGrid } from "@/components/app/features/ui";
+import { FOCUS } from "@/components/app/features/ui";
 import Favicon from "@/components/home/Favicon";
 import { getCurrentUser } from "@/lib/auth";
 import { getClient } from "@/lib/clients";
-import { listRecommendations } from "@/lib/recommendations";
-import { getScan } from "@/lib/store";
-import OutcomeRecord from "@/components/app/OutcomeRecord";
+import { loadResults } from "@/lib/results";
+import ResultsView from "@/components/app/results/ResultsView";
 
 /* One brand's results — the record an agency can forward to its client. */
 export default async function ClientRecordPage({
@@ -23,21 +21,7 @@ export default async function ClientRecordPage({
   const client = await getClient(id, user.id);
   if (!client) notFound();
 
-  const completed = await listRecommendations(
-    user.id,
-    client.domain,
-    ["done"],
-  );
-
-  const entries = await Promise.all(
-    completed.map(async (rec) => {
-      const [beforeScan, afterScan] = await Promise.all([
-        rec.scanIdBefore ? getScan(rec.scanIdBefore) : null,
-        rec.scanIdAfter ? getScan(rec.scanIdAfter) : null,
-      ]);
-      return { recommendation: rec, beforeScan, afterScan };
-    }),
-  );
+  const report = await loadResults(user.id, client.domain);
 
   const brandLabel =
     client.displayName || client.brandName || client.domain;
@@ -66,69 +50,12 @@ export default async function ClientRecordPage({
         </nav>
         <PageHeader
           title={`Results for ${brandLabel}`}
-          description="Every finished fix for this brand, with its before-and-after scores and run-to-run spread. We record what changed; we don't claim what caused it."
+          description="Before and after for every page published for this brand. The record an agency can show its client."
         />
       </div>
 
-      {entries.length > 0 && (
-        <StatGrid label={`Summary for ${brandLabel}`}>
-          <Stat label="Fixes done" value={entries.length} />
-          <Stat
-            label="Total score change"
-            value={formatNetDelta(entries)}
-            hint={
-              <Hint
-                label="About the total score change"
-                text="The before-to-after score changes of these fixes, added together. Scores vary between runs, so treat small totals with care."
-              />
-            }
-          />
-          <Stat
-            label="First fix"
-            value={
-              <span className="text-title-20">
-                {formatDate(entries[entries.length - 1]?.recommendation.completedAt)}
-              </span>
-            }
-          />
-          <Stat
-            label="Latest fix"
-            value={
-              <span className="text-title-20">
-                {formatDate(entries[0]?.recommendation.completedAt)}
-              </span>
-            }
-          />
-        </StatGrid>
-      )}
-
-      <OutcomeRecord entries={entries} />
+      <ResultsView report={report} brand={brandLabel} />
     </div>
   );
 }
 
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function formatNetDelta(
-  entries: {
-    recommendation: { scoreBefore: number | null; scoreAfter: number | null };
-  }[],
-): string {
-  let total = 0;
-  let hasAny = false;
-  for (const e of entries) {
-    if (e.recommendation.scoreBefore != null && e.recommendation.scoreAfter != null) {
-      total += e.recommendation.scoreAfter - e.recommendation.scoreBefore;
-      hasAny = true;
-    }
-  }
-  if (!hasAny) return "—";
-  return `${total > 0 ? "+" : ""}${total}`;
-}

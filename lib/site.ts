@@ -1,4 +1,4 @@
-/* Read the brand's own website — homepage + up to 4 sub-pages.
+/* Read the brand's own website — homepage + up to 6 sub-pages.
 
    v1 read title + meta description + first H1 = 264 characters on a typical
    marketing site. That is 1.5% of the visible text. The LLM was asked to
@@ -98,6 +98,10 @@ const SUB_PAGE_PATTERNS = [
   { type: "feature", re: /\/(features?|product|platform|tools?)\b/i },
   { type: "pricing", re: /\/(pricing|plans?)\b/i },
   { type: "comparison", re: /\/(compare|vs|alternative)/i },
+  /* who actually buys it and what it plugs into: the two things buyers put
+     in their questions ("for real estate agents", "that works with Shopify") */
+  { type: "customers", re: /\/(customers?|industr(y|ies)|case-?stud(y|ies)|who-we-serve|clients)\b/i },
+  { type: "integrations", re: /\/(integrations?|apps|marketplace|connect)\b/i },
 ];
 
 function findSubPageUrls(html: string, domain: string): { url: string; type: string }[] {
@@ -117,7 +121,7 @@ function findSubPageUrls(html: string, domain: string): { url: string; type: str
         break;
       }
     }
-    if (found.length >= 4) break;
+    if (found.length >= 6) break;
   }
 
   return found;

@@ -356,12 +356,6 @@ export default function SourcesTable({
         <span>
           Showing {rows.length} of {base.length}
         </span>
-        {tab === "gaps" && gapRows.length > 0 && (
-          <Link href="/app/fix" className={`inline-flex min-h-8 items-center gap-1.5 text-body-13 ${LINK}`}>
-            Turn gaps into fixes
-            <ArrowRightIcon size={13} />
-          </Link>
-        )}
       </div>
     </section>
   );

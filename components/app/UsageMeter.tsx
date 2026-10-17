@@ -105,9 +105,9 @@ export default function UsageMeter({
           upgradeHref="/app/upgrade?feature=basic_report"
         />
         <Row
-          label="Fixes"
-          quota={entitlements.fixes}
-          upgradeHref="/app/upgrade?feature=playbooks"
+          label="Pages"
+          quota={entitlements.content}
+          upgradeHref="/app/settings/plan"
         />
         <Row
           label="Brands"

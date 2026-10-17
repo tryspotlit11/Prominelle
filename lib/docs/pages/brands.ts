@@ -42,7 +42,7 @@ export const page: DocPage = {
             ["Status", "**Steady**, **Needs a look**, **Never scanned**, or how many sources were lost. **Needs a look** means the scan is out of date, the score dropped, or fixes are waiting."],
             ["Columns", "Visibility score and change, rank, open fixes, last scan and the **Weekly re-scan** setting."],
             ["Sort", "**Needs attention first**, **Highest visibility score**, **Biggest score change**, **Most open fixes** or **Most recently scanned**."],
-            ["Per-brand links", "Open the latest report, or the brand's own results page from [Fix results](/docs/fix-results)."],
+            ["Per-brand links", "Open the latest report, or the brand's own results page from [Results](/docs/fix-results)."],
           ],
         },
       ],

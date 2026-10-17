@@ -8,8 +8,9 @@ import type { QuestionData } from "./store";
    all of that is already sitting in `questions[].text`.
    ═══════════════════════════════════════════════════════════ */
 
+/* "Rothy's" must match the "Rothy’s" ChatGPT writes, and the other way */
 function esc(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['‘’ʼ]/g, "['‘’ʼ]");
 }
 
 /* Deliberately no lookbehind: Safari only shipped it in 16.4 and this runs
@@ -25,8 +26,12 @@ function boundaried(names: string[], flags: string): RegExp | null {
   );
 }
 
+/* "On", "Ace": a short name matches only as written, or every "on" in an
+   answer would count as the brand On */
+const caseFor = (name: string) => (name.trim().length <= 3 ? "" : "i");
+
 export function namedIn(text: string, name: string): boolean {
-  const re = boundaried([name], "i");
+  const re = boundaried([name], caseFor(name));
   return re ? re.test(text) : false;
 }
 
@@ -35,7 +40,7 @@ export function namedIn(text: string, name: string): boolean {
 export function nameOrder(text: string, names: string[]): string[] {
   const hits: { name: string; at: number }[] = [];
   for (const name of new Set(names.filter(Boolean))) {
-    const m = boundaried([name], "i")?.exec(text);
+    const m = boundaried([name], caseFor(name))?.exec(text);
     if (m) hits.push({ name, at: m.index + m[0].length - m[1].length });
   }
   return hits.sort((a, b) => a.at - b.at).map((h) => h.name);

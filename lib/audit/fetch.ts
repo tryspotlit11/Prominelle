@@ -12,6 +12,9 @@ export interface BotFetchResult {
   redirectChain: string[];
   finalUrl: string;
   error: string | null;
+  /** 429 on the first try and on a retry: the site throttled our test, so
+      access is unconfirmed, not blocked. */
+  rateLimited?: boolean;
 }
 
 export interface PageFetchSummary {
@@ -25,10 +28,22 @@ export interface PageFetchSummary {
 const CHROME_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
-async function fetchAsBot(
+/* A 429 means "slow down": our check sends many bots at once, and a busy
+   shop (Allbirds, 11 Oct) throttles that. It is not a block, so wait as the
+   site asks (1–4 s) and try once more before judging. */
+async function fetchAsBot(url: string, bot: BotEntry): Promise<BotFetchResult> {
+  const first = await fetchAsBotOnce(url, bot);
+  if (first.status !== 429) return first;
+  await new Promise((r) => setTimeout(r, Math.min(4, Math.max(1, Number(first.retryAfter) || 2)) * 1000 + Math.random() * 500));
+  const again = await fetchAsBotOnce(url, bot);
+  const { retryAfter: _ignored, ...rest } = again;
+  return again.status === 429 ? { ...rest, blocked: false, rateLimited: true } : rest;
+}
+
+async function fetchAsBotOnce(
   url: string,
   bot: BotEntry,
-): Promise<BotFetchResult> {
+): Promise<BotFetchResult & { retryAfter?: string | null }> {
   const start = Date.now();
   try {
     const res = await fetch(url, {
@@ -44,6 +59,7 @@ async function fetchAsBot(
     const ttfbMs = Date.now() - start;
     const status = res.status;
     const blocked = status === 403 || status === 401 || status === 451 || status === 429;
+    const retryAfter = res.headers.get("retry-after");
     const wafVendor = detectWaf(res.headers, status);
     await res.text().catch(() => {});
 
@@ -58,6 +74,7 @@ async function fetchAsBot(
       redirectChain: [],
       finalUrl: res.url || url,
       error: null,
+      retryAfter,
     };
   } catch (err) {
     return {

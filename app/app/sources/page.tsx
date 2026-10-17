@@ -8,6 +8,8 @@ import Kpi from "@/components/app/report/Kpi";
 import { CitationRank, ContentTypes, citationRank } from "@/components/app/report/SourceInsights";
 import SourcesTable from "@/components/app/report/SourcesTable";
 import Verdict from "@/components/app/report/Verdict";
+import TrendChart from "@/components/app/report/charts/TrendChart";
+import { colorMap } from "@/components/app/report/palette";
 import { BTN_PRIMARY, EmptyState, LINK } from "@/components/app/features/ui";
 import { loadBrandReport } from "@/lib/brand-report";
 import { isGap } from "@/lib/report-metrics";
@@ -50,6 +52,13 @@ export default async function SourcesPage({
   const onYourSide = others.filter((d) => d.mentionsYou).length;
   const gaps = model.domains.filter(isGap).sort((a, b) => b.gapScore - a.gapScore);
   const rank = citationRank(model.domains);
+
+  /* The five most-read sites (plus yours, if AI reads it), share of each
+     scan's citations: which sources AI leans on more or less over time. */
+  const own = model.domains.find((d) => d.kind === "owned");
+  const topSites = model.domains.filter((d) => d.kind !== "owned").slice(0, 5);
+  const siteLines = own ? [own, ...topSites] : topSites;
+  const siteColors = colorMap(siteLines.map((d) => d.domain));
   const top10 = others.slice(0, 10);
   const top10Missing = top10.filter((d) => !d.mentionsYou).length;
   const prompts = Object.fromEntries(model.prompts.map((p) => [p.key, p.question]));
@@ -102,6 +111,26 @@ export default async function SourcesPage({
           unit={rank.place ? `of ${rank.of} sites` : "not cited yet"}
         />
       </div>
+
+      <Card
+        id="sites-trend"
+        title="Most-read sites over time"
+        hint="Each site's share of the citations in every scan. A rising line is a site AI leans on more; your own site is highlighted when AI reads it."
+        description="Which websites AI relies on, scan by scan."
+        bodyClassName="pt-3"
+      >
+        <TrendChart
+          unit="Share of citations"
+          dates={model.trend.map((p) => p.date)}
+          series={siteLines.map((d) => ({
+            name: d.domain,
+            domain: d.domain,
+            isYou: d.kind === "owned",
+            color: siteColors[d.domain],
+            values: model.trend.map((p) => p.sites[d.domain] ?? 0),
+          }))}
+        />
+      </Card>
 
       <div className="rr-stagger grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Card id="content-types" title="What AI reads" hint="Citations grouped by kind of site, with the most-cited sites of each kind. The kind tells you how to get on it.">

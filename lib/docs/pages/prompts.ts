@@ -26,7 +26,7 @@ export const page: DocPage = {
       id: "read-the-page",
       title: "Read the page",
       blocks: [
-        { t: "p", text: "The verdict says how many questions name you, for example “AI names you in 5 of 8 questions”, and which one to start with. Then four tiles:" },
+        { t: "p", text: "The verdict says how many questions name you, for example “AI names you in 12 of 25 questions”, and which one to start with. Then four tiles:" },
         {
           t: "kv",
           rows: [
@@ -73,7 +73,7 @@ export const page: DocPage = {
           items: [
             { q: "Why does the brand question count less?", a: "A question that names your brand is easy to win. Buying questions are where buyers meet brands they don't know yet, so that tile leaves the brand question out." },
             { q: "What does a dot in Runs mean?", a: "One dot per scan, oldest to newest. Hover to see whether that scan named you and at what place." },
-            { q: "What's a good first move on a blind spot?", a: "Open the prompt, read who the answers favour and which pages they read, then check [Recommendations](/docs/recommendations)." },
+            { q: "What's a good first move on a blind spot?", a: "Open the prompt, read who the answers favour and which pages they read, then press **Write a page for this question** to write the page that answers it in [Content](/app/content)." },
           ],
         },
       ],

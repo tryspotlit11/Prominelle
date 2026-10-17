@@ -23,13 +23,12 @@ import type { ClientPortfolioRow } from "@/lib/clients";
 /* A worklist table, not a card grid: one row per brand, sorted by what needs
    attention first. Status is icon + words; colour only reinforces it. */
 
-type SortKey = "attention" | "score" | "delta" | "fixes" | "lastScan";
+type SortKey = "attention" | "score" | "delta" | "lastScan";
 
 const SORT_LABELS: Record<SortKey, string> = {
   attention: "Needs attention first",
   score: "Highest visibility score",
   delta: "Biggest score change",
-  fixes: "Most open fixes",
   lastScan: "Most recently scanned",
 };
 
@@ -75,8 +74,6 @@ export default function ClientPortfolio({
         return (b.score ?? -1) - (a.score ?? -1);
       case "delta":
         return (b.scoreDelta ?? -999) - (a.scoreDelta ?? -999);
-      case "fixes":
-        return b.openFixes - a.openFixes;
       case "lastScan":
         return (
           new Date(b.lastScanAt ?? 0).getTime() -
@@ -109,7 +106,7 @@ export default function ClientPortfolio({
     <Section
       id="brands"
       title="All brands"
-      description="Needs a look means the scan is out of date, the score dropped, or fixes are waiting."
+      description="Needs a look means the scan is out of date, or the score dropped."
       actions={
         <div className="flex items-center gap-2">
           <label htmlFor={sortId} className="text-body-13 text-ink-muted">
@@ -148,9 +145,6 @@ export default function ClientPortfolio({
               Visibility score
             </Th>
             <Th align="right">Rank</Th>
-            <Th align="right" ariaSort={sortedBy("fixes")}>
-              Open fixes
-            </Th>
             <Th align="right" ariaSort={sortedBy("lastScan")}>
               Last scan
             </Th>
@@ -196,10 +190,6 @@ export default function ClientPortfolio({
 
                 <Td align="right" className="numeric">
                   {row.rank ? `#${row.rank}` : "—"}
-                </Td>
-
-                <Td align="right" className="numeric">
-                  {row.openFixes || "—"}
                 </Td>
 
                 <Td align="right" className="whitespace-nowrap">

@@ -93,5 +93,5 @@ export const page: DocPage = {
       ],
     },
   ],
-  seeAlso: ["recommendations", "competitors", "core-concepts"],
+  seeAlso: ["competitors", "core-concepts"],
 };

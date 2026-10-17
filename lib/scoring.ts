@@ -37,8 +37,9 @@ function brandAliases(brandName: string): string[] {
   return [...aliases].filter((a) => a.length >= 2);
 }
 
+/* "Rothy's" must match the "Rothy’s" ChatGPT writes, and the other way */
 function escapeRe(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['‘’ʼ]/g, "['‘’ʼ]");
 }
 
 export function matchesBrand(text: string, brandName: string): boolean {
@@ -46,7 +47,7 @@ export function matchesBrand(text: string, brandName: string): boolean {
   for (const alias of brandAliases(brandName)) {
     const re = new RegExp(
       `(?<![a-zA-Z0-9])${escapeRe(alias)}(?![a-zA-Z0-9])`,
-      "i",
+      alias.trim().length <= 3 ? "" : "i", /* "On" is not "on" */
     );
     if (re.test(text)) return true;
   }
@@ -58,7 +59,7 @@ function findBrandOffset(text: string, brandName: string): number {
   for (const alias of brandAliases(brandName)) {
     const m = new RegExp(
       `(?<![a-zA-Z0-9])${escapeRe(alias)}(?![a-zA-Z0-9])`,
-      "i",
+      alias.trim().length <= 3 ? "" : "i", /* "On" is not "on" */
     ).exec(text);
     if (m && (best === -1 || m.index < best)) best = m.index;
   }

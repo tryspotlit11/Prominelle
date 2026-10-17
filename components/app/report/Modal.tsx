@@ -69,7 +69,7 @@ export default function Modal({
   if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6">
       <div aria-hidden className="rr-fade absolute inset-0 bg-black/65 backdrop-blur-[3px] [--d:0ms]" onClick={onClose} />
       <div
         ref={panel}

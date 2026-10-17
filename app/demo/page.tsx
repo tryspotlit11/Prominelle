@@ -21,7 +21,7 @@ export default function DemoPage() {
 
   return (
     <AppChrome email="you@acmeemail.com" fullName="Sample account" clients={[DEMO_CLIENT]} activeClientId={DEMO_CLIENT.id} activePath="/app">
-      <OverviewReport report={report} rec={null} />
+      <OverviewReport report={report} nextPage={null} />
       <DemoGuard />
       {/* in the homepage window: no scrollbar, and no Next.js dev badge sitting on the account avatar (dev only) */}
       <style>{`.rr-embed{scrollbar-width:none}.rr-embed::-webkit-scrollbar{display:none}.rr-embed nextjs-portal{display:none}`}</style>

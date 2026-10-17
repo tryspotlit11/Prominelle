@@ -6,6 +6,7 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cleanRivals, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
 
 export type ClientStatus = "active" | "paused" | "archived";
 
@@ -20,6 +21,10 @@ export interface Client {
   lastRescanAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** The competitors this brand is tracked against (migration 021). */
+  competitors: TrackedRival[];
+  /** The brand as confirmed in the scan flow; rescans reuse it. */
+  brand: SetupBrand | null;
 }
 
 function toClient(row: Record<string, unknown>): Client {
@@ -34,7 +39,67 @@ function toClient(row: Record<string, unknown>): Client {
     lastRescanAt: (row.last_rescan_at as string) || null,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
+    competitors: cleanRivals(row.competitors),
+    brand: row.brand && typeof row.brand === "object" ? (row.brand as SetupBrand) : null,
   };
+}
+
+/** The brand (owner + domain) a scan or rescan belongs to, or null. */
+export async function findClient(ownerId: string, domain: string): Promise<Client | null> {
+  const { data } = await createAdminClient()
+    .from("clients")
+    .select("*")
+    .eq("owner_id", ownerId)
+    .eq("domain", domain)
+    .maybeSingle();
+  return data ? toClient(data) : null;
+}
+
+/** Replace a brand's tracked competitors. With keepAliases, a competitor
+    that comes back without aliases or a site keeps the ones stored (the
+    scan flow knows names and sites, never aliases). */
+export async function saveClientCompetitors(
+  clientId: string,
+  ownerId: string,
+  list: TrackedRival[],
+  opts: { keepAliases?: boolean } = {},
+): Promise<TrackedRival[] | null> {
+  const db = createAdminClient();
+  let next = cleanRivals(list);
+  if (opts.keepAliases) {
+    const { data } = await db.from("clients").select("competitors").eq("id", clientId).eq("owner_id", ownerId).maybeSingle();
+    const before = new Map(cleanRivals(data?.competitors).map((r) => [r.name.toLowerCase(), r]));
+    next = next.map((r) => {
+      const old = before.get(r.name.toLowerCase());
+      return {
+        ...r,
+        ...(!r.domain && old?.domain ? { domain: old.domain } : {}),
+        ...(!r.aliases?.length && old?.aliases?.length ? { aliases: old.aliases } : {}),
+      };
+    });
+  }
+  const { data, error } = await db
+    .from("clients")
+    .update({ competitors: next })
+    .eq("id", clientId)
+    .eq("owner_id", ownerId)
+    .select("competitors")
+    .maybeSingle();
+  if (error || !data) {
+    console.warn("[clients] saving competitors failed:", error?.message);
+    return null;
+  }
+  return cleanRivals(data.competitors);
+}
+
+/** Remember the brand as confirmed in the scan flow; rescans reuse it. */
+export async function saveClientBrand(clientId: string, ownerId: string, brand: SetupBrand): Promise<void> {
+  const { error } = await createAdminClient()
+    .from("clients")
+    .update({ brand })
+    .eq("id", clientId)
+    .eq("owner_id", ownerId);
+  if (error) console.warn("[clients] saving brand failed:", error.message);
 }
 
 export async function listClients(
@@ -171,7 +236,6 @@ export interface ClientPortfolioRow extends Client {
   rank: number | null;
   lastScanAt: string | null;
   lastScanId: string | null;
-  openFixes: number;
   lostSources: number;
   /** Higher = needs attention sooner. Drives the default sort. */
   attention: number;
@@ -194,18 +258,11 @@ export async function getClientPortfolio(
 
   const clientIds = clients.map(c => c.id);
 
-  const [scansRes, fixesRes] = await Promise.all([
-    supabase
-      .from("scans")
-      .select("id, client_id, score, rank, delta, created_at")
-      .in("client_id", clientIds)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("recommendations")
-      .select("id, domain, status")
-      .eq("user_id", ownerId)
-      .in("status", ["suggested", "todo"]),
-  ]);
+  const scansRes = await supabase
+    .from("scans")
+    .select("id, client_id, score, rank, delta, created_at")
+    .in("client_id", clientIds)
+    .order("created_at", { ascending: false });
 
   // Latest scan per client.
   const latest = new Map<string, Record<string, unknown>>();
@@ -213,10 +270,6 @@ export async function getClientPortfolio(
     if (s.client_id && !latest.has(s.client_id)) latest.set(s.client_id, s);
   }
 
-  const openByDomain = new Map<string, number>();
-  for (const r of fixesRes.data ?? []) {
-    openByDomain.set(r.domain, (openByDomain.get(r.domain) ?? 0) + 1);
-  }
 
   const now = Date.now();
 
@@ -228,7 +281,6 @@ export async function getClientPortfolio(
       | undefined;
 
     const lastScanAt = (scan?.created_at as string) ?? null;
-    const openFixes = openByDomain.get(c.domain) ?? 0;
     const lostSources = delta?.summary?.lost ?? 0;
     const scoreDelta = delta?.scoreDelta ?? null;
 
@@ -236,14 +288,13 @@ export async function getClientPortfolio(
       ? (now - new Date(lastScanAt).getTime()) / 86_400_000
       : Infinity;
 
-    /* Attention = lost citations first, then staleness, then open work.
+    /* Attention = lost citations first, then score drops, then staleness.
        Weights are deliberately coarse; this ranks a worklist, it does not
        score anything. */
     let attention = 0;
     attention += lostSources * 10;
     attention += scoreDelta != null && scoreDelta < 0 ? -scoreDelta * 2 : 0;
     attention += staleDays > STALE_DAYS ? 15 : 0;
-    attention += Math.min(openFixes, 5) * 2;
     if (!lastScanAt) attention += 20;
 
     return {
@@ -253,7 +304,6 @@ export async function getClientPortfolio(
       rank: (scan?.rank as number) ?? null,
       lastScanAt,
       lastScanId: (scan?.id as string) ?? null,
-      openFixes,
       lostSources,
       attention,
     };

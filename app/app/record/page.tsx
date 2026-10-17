@@ -1,42 +1,32 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import PageHeader from "@/components/app/PageHeader";
+import ResultsView from "@/components/app/results/ResultsView";
 import { getCurrentUser } from "@/lib/auth";
 import { getFocusBrand } from "@/lib/focus-brand";
-import { listUserRecommendations } from "@/lib/recommendations";
-import { getScan } from "@/lib/store";
-import OutcomeRecord from "@/components/app/OutcomeRecord";
+import { loadResults } from "@/lib/results";
 
-export const metadata: Metadata = { title: "Fix results" };
+export const metadata: Metadata = { title: "Results" };
 
-/* Results — "What changed after my fixes?" For the brand every page shows
-   (lib/focus-brand.ts), so one brand's record never mixes with another's. */
-export default async function RecordPage() {
+/* Improve · Results — "Did the pages I published work?" Fed by Content:
+   every live page against the one question it was written to win. For the
+   brand every page shows (lib/focus-brand.ts). */
+export default async function ResultsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/auth/sign-in");
 
-  const [all, focus] = await Promise.all([listUserRecommendations(user.id, ["done"]), getFocusBrand()]);
-  const completed = focus?.domain ? all.filter((r) => r.domain === focus.domain) : all;
-
-  const entries = await Promise.all(
-    completed.map(async (rec) => {
-      const [beforeScan, afterScan] = await Promise.all([
-        rec.scanIdBefore ? getScan(rec.scanIdBefore) : null,
-        rec.scanIdAfter ? getScan(rec.scanIdAfter) : null,
-      ]);
-      return { recommendation: rec, beforeScan, afterScan };
-    }),
-  );
-
-  const brand = focus?.client?.brandName || focus?.client?.displayName || focus?.domain;
+  const focus = await getFocusBrand();
+  const domain = focus?.domain ?? "";
+  const brand = focus?.client?.brandName || focus?.client?.displayName || focus?.domain || null;
+  const report = domain ? await loadResults(user.id, domain) : { live: [], ready: [], totals: { live: 0, working: 0, waiting: 0, citedPage: 0 } };
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Fix results"
-        description={`${brand ? `For ${brand}. ` : ""}A before-and-after record for every fix you've marked done. We record what changed; we don't claim what caused it.`}
+        title="Results"
+        description="Before and after for every page you publish: does ChatGPT now name you for the question it was written to win?"
       />
-      <OutcomeRecord entries={entries} />
+      <ResultsView report={report} brand={brand} />
     </div>
   );
 }

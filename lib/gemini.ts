@@ -49,7 +49,21 @@ const MAX_ATTEMPTS = 3;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function callLLM(prompt: string, attempt = 1): Promise<string> {
+/** Per-call overrides. `model` only applies to the Gemini provider (the
+    others are fallbacks with their own model). */
+export interface LLMOptions {
+  model?: string;
+  maxTokens?: number;
+  temperature?: number;
+  /** tries before giving up (default 3); 1 when a fallback model is next,
+      so an overloaded model costs one call, not three */
+  maxAttempts?: number;
+  /** abort a call that hangs (default 120 s): an overloaded model can sit
+      on a request for minutes */
+  timeoutMs?: number;
+}
+
+async function callLLM(prompt: string, attempt = 1, opts: LLMOptions = {}): Promise<string> {
   const provider = getActiveProvider();
   if (!provider) {
     throw new Error(
@@ -60,28 +74,29 @@ async function callLLM(prompt: string, attempt = 1): Promise<string> {
   const key = process.env[provider.keyEnv]!;
 
   const res = await fetch(provider.endpoint, {
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
     method: "POST",
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: provider.model,
+      model: provider.name === "Gemini" && opts.model ? opts.model : provider.model,
       messages: [{ role: "user", content: prompt }],
-      temperature: 0,
-      max_tokens: 2048,
+      temperature: opts.temperature ?? 0,
+      max_tokens: opts.maxTokens ?? 2048,
     }),
   });
 
   if (!res.ok) {
-    if (RETRYABLE.has(res.status) && attempt < MAX_ATTEMPTS) {
+    if (RETRYABLE.has(res.status) && attempt < (opts.maxAttempts ?? MAX_ATTEMPTS)) {
       /* A 429 is a per-minute window, not a blip — backing off by a second
          just burns the retry. Server errors do clear quickly, so the two
          cases get different waits. */
       const wait =
         res.status === 429 ? 5000 * attempt : 800 * 2 ** (attempt - 1);
       await sleep(wait);
-      return callLLM(prompt, attempt + 1);
+      return callLLM(prompt, attempt + 1, opts);
     }
     const body = await res.text();
     handleLLMError(res.status, body, provider.name);
@@ -90,9 +105,9 @@ async function callLLM(prompt: string, attempt = 1): Promise<string> {
   const json = await res.json();
   const text = json.choices?.[0]?.message?.content;
   if (!text) {
-    if (attempt < MAX_ATTEMPTS) {
+    if (attempt < (opts.maxAttempts ?? MAX_ATTEMPTS)) {
       await sleep(800 * 2 ** (attempt - 1));
-      return callLLM(prompt, attempt + 1);
+      return callLLM(prompt, attempt + 1, opts);
     }
     throw new Error(`${provider.name} returned an empty response.`);
   }
@@ -123,6 +138,6 @@ function handleLLMError(status: number, body: string, provider: string): never {
   throw new Error(`${provider} error (${status}): ${body.slice(0, 150)}`);
 }
 
-export async function ungroundedQuery(prompt: string): Promise<string> {
-  return callLLM(prompt);
+export async function ungroundedQuery(prompt: string, opts: LLMOptions = {}): Promise<string> {
+  return callLLM(prompt, 1, opts);
 }

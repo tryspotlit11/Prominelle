@@ -21,7 +21,10 @@ export interface ScanQuestion {
   type: "category" | "brand";
   /** Template slot, or custom_N for a question the user added. Stable
       across scans: the dashboard keys questions by it. */
-  slot: QuestionSlot | `custom_${number}`;
+  slot: QuestionSlot | `custom_${number}` | `g_${number}`;
+  /** Topic (a report question type: Discovery, Use case, …). Set on
+      generated questions; older sets fall back to the slot. */
+  kind?: string;
   intent: QuestionIntent;
   /** Market the question is asked in (lib/markets). Stored on the frozen
       prompt set, so weekly re-scans ask in the same country + language. */
@@ -95,7 +98,7 @@ function buildCategoryQuestions(
 
   if (comp1) {
     questions.push({
-      question: `alternatives to ${comp1} for ${p.context}`,
+      question: p.context ? `alternatives to ${comp1} for ${p.context}` : `alternatives to ${comp1}`,
       type: "category",
       slot: "alternatives",
       intent: "transactional",

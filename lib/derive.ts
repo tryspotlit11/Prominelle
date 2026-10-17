@@ -119,8 +119,11 @@ Rules:
   TEST: "best {nounPhrase} 2026" must sound like a real search query.
 - isPhysicalProduct: true if the company sells a physical/tangible product
   (paper, hardware, equipment, food, clothing). false for software/SaaS/digital.
-- audience: who the site says it serves, 2-5 words ("small business owners",
-  "marketing agencies"). Default: "small businesses".
+- audience: the MAIN buyer the site sells to, 2-5 words. Businesses:
+  "small business owners", "marketing agencies". Consumers: name them
+  ("homeowners", "new parents", "runners", "people with dry skin").
+  Never answer "small businesses" unless the site clearly sells to
+  businesses; a plumber, a skincare brand or a mattress shop sells to people.
 - useCases: two specific jobs the product is hired to do, each written as a
   NOUN PHRASE a buyer would type into Google. 2-4 words. No verbs.
   GOOD: ["point of sale", "credit card terminals"],
@@ -142,8 +145,9 @@ Rules:
   "enterprise-grade", "affordable"). Taken from the site's own claims.
   Never "leading", "best" or "top" — those already appear in the templates
   and would produce "best leading X".
-- context: the business setting or market segment, 2-4 words
-  ("small businesses", "enterprise teams", "retail stores").`;
+- context: the setting the product is bought or used in, 2-4 words.
+  Businesses: "enterprise teams", "retail stores". Consumers name the life
+  setting: "home kitchens", "daily commuting", "sensitive skin care".`;
 
     const raw = await ungroundedQuery(prompt);
     const json = raw.match(/\{[\s\S]*\}/);
@@ -179,11 +183,14 @@ Rules:
       category: category.toLowerCase(),
       nounPhrase,
       isPhysicalProduct: parsed.isPhysicalProduct === true,
-      audience: sanitizeModifier(str(parsed.audience)) || "small businesses",
+      /* no guess when the model gave nothing usable: a default "small
+         businesses" turned consumer brands (Allbirds, a plumber) into B2B
+         questions. Empty drops the one template that needs it. */
+      audience: sanitizeAudience(str(parsed.audience)),
       useCases,
       problems,
       attribute: sanitizeAttribute(str(parsed.attribute)),
-      context: sanitizeModifier(str(parsed.context)) || "small businesses",
+      context: sanitizeAudience(str(parsed.context)),
     };
   } catch {
     return null;
@@ -207,6 +214,16 @@ function str(v: unknown): string {
    extractor kept the fragment. A verb anywhere in the phrase is the tell. */
 const CONTAINS_VERB =
   /\b(gives?|trusts?|helps?|makes?|drives?|builds?|grows?|wins?|gets?|takes?|turns?|brings?|lets?|works?|uses?|does|do|is|are|was|were|has|have|can|will|want|needs?|find|finds)\b/i;
+
+/* An audience reads longer than a modifier ("environmentally conscious
+   consumers", "people with dry skin"), so it gets five words. */
+function sanitizeAudience(raw: string): string {
+  const s = raw.trim().toLowerCase().replace(/[.,;:!?]+$/, "");
+  if (s.length < 3 || s.length > 40) return "";
+  const words = s.split(/\s+/).filter(Boolean);
+  if (words.length > 5 || CONTAINS_VERB.test(s)) return "";
+  return s;
+}
 
 function sanitizeModifier(raw: string): string {
   const s = raw.trim().toLowerCase().replace(/[.,;:!?]+$/, "");
@@ -361,7 +378,7 @@ function extractHeuristically(
   );
   const audience = audienceMatch
     ? audienceMatch[1].replace(/\s+/g, " ").trim().toLowerCase()
-    : "small businesses";
+    : "";
 
   /* feature: nav labels are the product's own capability vocabulary */
   const navFeature = site.nav.find(

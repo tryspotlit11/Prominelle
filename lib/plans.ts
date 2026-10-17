@@ -14,6 +14,8 @@ export interface Plan {
   yearlyPrice: number | null;
   scansPerMonth: number | null;
   fixesPerMonth: number;
+  /** content pieces (new pages or improved pages) a month; TEST values */
+  contentPerMonth: number | null;
   brands: number;
   seats: number;
   features: FeatureKey[];
@@ -109,6 +111,7 @@ export const PLANS: Plan[] = [
        and weekly re-checks count as scans. */
     scansPerMonth: 10,
     fixesPerMonth: 999,
+    contentPerMonth: 3,
     brands: 1,
     seats: 1,
     features: ["basic_report", "full_sources", "tracking", "playbooks", "competitors"],
@@ -122,6 +125,7 @@ export const PLANS: Plan[] = [
     yearlyPrice: 24,
     scansPerMonth: 100,
     fixesPerMonth: 999,
+    contentPerMonth: 30,
     brands: 5,
     seats: 3,
     features: [
@@ -141,6 +145,7 @@ export const PLANS: Plan[] = [
     yearlyPrice: 66,
     scansPerMonth: null,
     fixesPerMonth: 60,
+    contentPerMonth: 100,
     /* 20 = the agency target (1 agency = 20 clients). */
     brands: 20,
     seats: 10,

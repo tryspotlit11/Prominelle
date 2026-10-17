@@ -132,7 +132,9 @@ export function checkLiveAccess(fetchSummary: PageFetchSummary): AuditCheck {
     status: "pass",
     severity: "low",
     evidence: {
-      detail: `All tested bots received HTTP 200.`,
+      detail: fetchSummary.results.some((r) => r.rateLimited)
+        ? `No bot is blocked. The site slowed some of our test requests (HTTP 429), which is normal for a busy site.`
+        : `All tested bots received HTTP 200.`,
       testedCount: fetchSummary.results.length,
     },
     artefact: null,
@@ -154,8 +156,9 @@ export function checkBotBrowserDiff(fetchSummary: PageFetchSummary): AuditCheck 
   }
 
   const searchBots = fetchSummary.results.filter((r) => r.cls === "search");
+  /* a throttled test (429 twice) says nothing about the bot itself */
   const divergent = searchBots.filter(
-    (r) => r.status !== fetchSummary.browserStatus && r.status !== 0,
+    (r) => r.status !== fetchSummary.browserStatus && r.status !== 0 && !r.rateLimited,
   );
 
   if (divergent.length > 0) {

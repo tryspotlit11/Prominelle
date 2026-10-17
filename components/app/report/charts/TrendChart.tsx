@@ -25,14 +25,21 @@ const PAD = { top: 18, right: 18, bottom: 30, left: 44 };
 const SURFACE = "#121212";
 
 export default function TrendChart({
-  dates,
-  series,
+  dates: rawDates,
+  series: rawSeries,
   unit = "Visibility rate",
 }: {
   dates: string[];
   series: TrendSeries[];
   unit?: string;
 }) {
+  /* One scan is still a graph, never bars: the line is drawn flat across
+     the chart at that value, with the point at the end. The founder asked
+     for a real graph on every report, from the very first scan. */
+  const flat = rawDates.length === 1;
+  const dates = flat ? [rawDates[0], rawDates[0]] : rawDates;
+  const series = flat ? rawSeries.map((s) => ({ ...s, values: [s.values[0] ?? 0, s.values[0] ?? 0] })) : rawSeries;
+
   const [ref, width] = useWidth<HTMLDivElement>();
   const [mode, setMode] = useState<"top" | "me">("top");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -42,7 +49,6 @@ export default function TrendChart({
 
   const pool = mode === "me" ? series.filter((s) => s.isYou) : series;
   const visible = pool.filter((s) => !hidden.has(s.name));
-  const single = dates.length === 1;
 
   const yMax = niceMax(Math.max(10, ...visible.flatMap((s) => s.values)));
   const innerW = Math.max(120, width - PAD.left - PAD.right);
@@ -58,6 +64,7 @@ export default function TrendChart({
   const labelAt = new Set<number>();
   let lastLabel = "";
   dates.forEach((d, i) => {
+    if (flat && i === 0) return;
     const want = i % labelEvery === 0 || i === dates.length - 1;
     const text = shortDate(d);
     if (want && text !== lastLabel) {
@@ -96,6 +103,8 @@ export default function TrendChart({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6">
+        {/* "Just you" only means something when one line is yours. */}
+        {series.some((s) => s.isYou) && series.length > 1 ? (
         <div role="group" aria-label="Brands shown" className="inline-flex rounded-[10px] border border-white/[0.08] bg-white/[0.02] p-0.5">
           {(
             [
@@ -116,6 +125,9 @@ export default function TrendChart({
             </button>
           ))}
         </div>
+        ) : (
+          <span />
+        )}
         <button
           type="button"
           aria-pressed={asTable}
@@ -133,7 +145,7 @@ export default function TrendChart({
             <thead>
               <tr className="text-ink-muted">
                 <th scope="col" className="py-2 pr-4 font-[500]">Brand</th>
-                {dates.map((d, i) => (
+                {rawDates.map((d, i) => (
                   <th key={i} scope="col" className="py-2 pr-4 text-right font-[500]">
                     {shortDate(d)}
                   </th>
@@ -147,7 +159,7 @@ export default function TrendChart({
                     {s.name}
                     {s.isYou && " (you)"}
                   </th>
-                  {s.values.map((v, i) => (
+                  {(flat ? s.values.slice(0, 1) : s.values).map((v, i) => (
                     <td key={i} className="numeric py-2 pr-4 text-right text-ink-secondary">
                       {pct(v)}
                     </td>
@@ -157,8 +169,6 @@ export default function TrendChart({
             </tbody>
           </table>
         </div>
-      ) : single ? (
-        <SingleScan series={visible} date={dates[0]} />
       ) : (
         <div ref={ref} className="relative">
           <svg
@@ -196,7 +206,7 @@ export default function TrendChart({
                   key={i}
                   x={x(i)}
                   y={H - 8}
-                  textAnchor={single ? "middle" : i === 0 ? "start" : i === dates.length - 1 ? "end" : "middle"}
+                  textAnchor={i === 0 ? "start" : i === dates.length - 1 ? "end" : "middle"}
                   className="fill-ink-muted text-[11px]"
                 >
                   {shortDate(d)}
@@ -205,7 +215,7 @@ export default function TrendChart({
             )}
 
             {/* Your area, drawn under the lines. */}
-            {!single &&
+            {
               visible
                 .filter((s) => s.isYou)
                 .map((s) => (
@@ -217,7 +227,7 @@ export default function TrendChart({
                   />
                 ))}
 
-            {!single &&
+            {
               [...visible].reverse().map((s, k) => (
                 <path
                   key={s.name}
@@ -245,7 +255,7 @@ export default function TrendChart({
 
             {visible.map((s) =>
               s.values.map((v, i) => {
-                const on = hover === i || single || i === s.values.length - 1;
+                const on = hover === i || i === s.values.length - 1;
                 if (!on) return null;
                 return (
                   <circle
@@ -324,40 +334,6 @@ export default function TrendChart({
           );
         })}
       </ul>
-    </div>
-  );
-}
-
-/* One scan is a snapshot, not a trend: a line chart would be a column of
-   lone dots. Show each brand's coverage as a bar instead, and say plainly
-   when the trend will appear. */
-function SingleScan({ series, date }: { series: TrendSeries[]; date: string }) {
-  const rows = [...series].sort((a, b) => (b.values[0] ?? 0) - (a.values[0] ?? 0));
-  return (
-    <div className="px-5 pb-2 sm:px-6">
-      <p className="mb-4 text-[12px] text-ink-muted">
-        Visibility rate in the scan on {shortDate(date)}. Pick a longer date range, or scan again, to see the trend.
-      </p>
-      <ol className="flex flex-col gap-3">
-        {rows.map((s, i) => {
-          const v = s.values[0] ?? 0;
-          return (
-            <li key={s.name} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_3.5rem] items-center gap-3">
-              <span className="flex min-w-0 items-center gap-2">
-                <BrandLogo name={s.name} domain={s.domain} size={20} you={s.isYou} />
-                <span className={`truncate text-body-13 ${s.isYou ? "font-[550] text-ink" : "text-ink-secondary"}`}>{s.name}</span>
-              </span>
-              <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-white/[0.05]">
-                <span
-                  className="rr-grow-x block h-full rounded-full"
-                  style={{ width: `${Math.max(v > 0 ? 2 : 0, v)}%`, background: s.color, ["--d" as string]: `${120 + i * 70}ms` }}
-                />
-              </span>
-              <span className="numeric text-right text-body-13 text-ink">{pct(v)}</span>
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
 }

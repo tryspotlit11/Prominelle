@@ -32,9 +32,17 @@ export type IconName =
   | "scan"
   | "panelLeft"
   | "settings"
-  | "sentiment";
+  | "sentiment"
+  | "pen";
 
 const PATHS: Record<IconName, ReactNode> = {
+  pen: (
+    <>
+      <path d="M14.5 5.5 18.5 9.5" />
+      <path d="M4 20l1-4.5L15.8 4.7a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19Z" />
+      <path d="M13 20h7" />
+    </>
+  ),
   sentiment: (
     <>
       <circle cx="12" cy="12" r="8.5" />

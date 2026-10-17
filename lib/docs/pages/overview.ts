@@ -47,7 +47,7 @@ export const page: DocPage = {
           t: "list",
           items: [
             "**Visibility over time**: each brand's visibility rate, scan by scan. Click a name in the legend to hide it.",
-            "**Your next fix**: the single change most likely to get you into more answers. **Open this fix** takes you to [Recommendations](/docs/recommendations).",
+            "**Your next page**: the tracked question where a page on your site would help most. **Write this page** opens it in [Content](/app/content).",
             "**Brand ranking**: switch between **Visibility**, **Share of voice** and **Position**. Brands marked **Found in answers** aren't in your competitor list, but the answers ranked them at least twice.",
             "**AI Radar**: each brand is a dot. Closer to the centre means named more often. A bigger dot means a bigger share of voice.",
             "**Visibility by question type**: which kinds of question you and your two closest rivals own.",

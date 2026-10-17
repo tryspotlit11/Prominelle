@@ -248,6 +248,8 @@ export function demoBrandReport(now = Date.now()): BrandReport {
       tracking: true,
       nextCheck: new Date(new Date(latest.createdAt).getTime() + WEEK).toISOString(),
     },
+    /* the demo has no stored list, so Manage stays hidden */
+    client: null,
   };
 }
 

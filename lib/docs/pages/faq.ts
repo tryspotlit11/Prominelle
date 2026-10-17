@@ -37,7 +37,7 @@ export const page: DocPage = {
             { q: "Why did my numbers change when I did nothing?", a: "Answers vary, other sites change, and rivals act too. Look at the trend over several scans." },
             { q: "Does being named mean I'll get traffic?", a: "Not necessarily. A mention, a citation, a visit and a lead are different things. Spotlit measures mentions and citations only." },
             { q: "Will llms.txt or schema get me into AI answers?", a: "Studies haven't shown that either one, on its own, gets a brand named more often. Getting onto the sites AI already cites is usually stronger. See [Sources](/docs/sources)." },
-            { q: "Can Spotlit prove my fix worked?", a: "It records what changed before and after, and whether the change is outside normal variation. It doesn't claim what caused it. See [Fix results](/docs/fix-results)." },
+            { q: "Can Spotlit prove my page worked?", a: "It records, for every page you publish, how often ChatGPT named you before and after. It doesn't claim what caused it. See [Results](/docs/fix-results)." },
           ],
         },
       ],

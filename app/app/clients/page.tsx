@@ -32,7 +32,7 @@ export default async function ClientsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Brands"
-        description="Every brand you track, with the ones that need attention first: lost sources, then out-of-date scans, then open fixes."
+        description="Every brand you track, with the ones that need attention first: lost sources, then score drops, then out-of-date scans."
         actions={
           rows.length > 0 ? (
             <>

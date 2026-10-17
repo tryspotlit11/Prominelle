@@ -61,7 +61,7 @@ export const page: DocPage = {
             {
               title: "Choose the buying questions",
               time: "1 to 2 minutes",
-              body: "On **Questions AI will be asked**, edit, remove or add your own, or tap an idea under **More ideas**. You can keep up to 10, plus one question about your brand that is always included.",
+              body: "On **Questions AI will be asked**, you get 25 questions grouped by buyer topic (Discovery, Use case, Audience, Problem, Comparison, Alternatives), written from your site and real Google searches. Edit, remove or add your own, up to 25, plus one question about your brand that is always included.",
             },
             {
               title: "Create your account and run the scan",
@@ -100,7 +100,7 @@ export const page: DocPage = {
           items: [
             { title: "Read an answer", text: "Open a question on **Prompts** to read every answer in full.", href: "/docs/prompts", icon: "report", outcome: "You see exactly what a buyer would read." },
             { title: "Find the pages AI reads", text: "**Sources** lists the sites behind the answers and the ones that skip you.", href: "/docs/sources", icon: "sources", outcome: "A short list of sites worth getting onto." },
-            { title: "Pick your first fix", text: "**Recommendations** ranks changes by likely impact, each with a draft.", href: "/docs/recommendations", icon: "fix", outcome: "One clear task for this week." },
+            { title: "Write your first page", text: "**Content** writes a page to win one tracked question; publish it and **Results** shows before and after.", href: "/docs/fix-results", icon: "fix", outcome: "One page live this week." },
             { title: "Keep it current", text: "**Tracking** re-scans a brand about once a week with the same questions.", href: "/docs/tracking", icon: "changelog", outcome: "A trend you can compare over time." },
           ],
         },

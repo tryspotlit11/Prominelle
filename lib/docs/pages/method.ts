@@ -88,7 +88,7 @@ export const page: DocPage = {
             "**Fan-outs are predicted.** The searches on [AI searches](/docs/fan-outs) come from our AI model, not from any AI app.",
             "**A mention is not a visit.** We measure mentions and citations, not clicks, traffic or leads.",
             "**No proven levers.** Studies have not shown that llms.txt or structured data alone get a brand named more often.",
-            "**Change is not cause.** [Fix results](/docs/fix-results) records what changed, not why.",
+            "**Change is not cause.** [Results](/docs/fix-results) records what changed, not why.",
           ],
         },
       ],

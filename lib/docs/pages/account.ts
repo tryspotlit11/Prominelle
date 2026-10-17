@@ -41,7 +41,7 @@ export const page: DocPage = {
           rows: [
             ["Settings", "Click **Settings** at the foot of the sidebar, or your name and then **Settings**."],
             ["Sign out", "Same menu, **Sign out**."],
-            ["Plan usage", "In [Settings → Plan & usage](/app/settings/plan) and at the foot of [Recommendations](/app/fix)."],
+            ["Plan usage", "In [Settings → Plan & usage](/app/settings/plan)."],
           ],
         },
       ],
