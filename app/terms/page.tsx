@@ -22,7 +22,7 @@ const EMAIL = "11reachradar@gmail.com";
    scrolled past and agreed to anyway. */
 const SUMMARY: [string, React.ReactNode][] = [
   ["what it is", "An AI visibility checker. It runs live searches and reports which websites are cited in answers about your category."],
-  ["what it costs", "Nothing during beta."],
+  ["what it costs", "A free plan, and paid plans billed monthly or yearly. Prices are on the pricing page."],
   [
     "what a report is",
     "A snapshot of one moment. Not a guarantee of current or future results.",
@@ -30,7 +30,7 @@ const SUMMARY: [string, React.ReactNode][] = [
   ["stability", "Beta. Features may change or be removed without notice."],
   [
     "liability",
-    "Provided as-is. Our total liability is capped at what you paid — which during beta is zero.",
+    "Provided as-is. Our total liability is capped at what you paid us in the last 12 months.",
   ],
 ];
 
@@ -40,6 +40,14 @@ const USE: [string, React.ReactNode][] = [
   ["other brands", "Don't use the service to harm or misrepresent another brand."],
   ["integrations", "Don't attempt to reverse-engineer the AI provider integrations."],
   ["the law", "Don't use the service in any way that breaks it."],
+];
+
+const BILLING: [string, React.ReactNode][] = [
+  ["who sells it", "Payments are processed by Polar (polar.sh), our merchant of record. Polar handles the card, the receipt and sales tax or VAT."],
+  ["renewal", "Paid plans renew automatically each month or year until you cancel."],
+  ["cancelling", "Cancel any time from Settings → Plan. You keep paid features until the end of the period you paid for."],
+  ["refunds", <>Full refund within 14 days of your first payment. Details on the <a href="/refund" className="text-accent transition-colors hover:text-accent-hover">refund policy</a>.</>],
+  ["price changes", "We tell you by email at least 14 days before a new price applies to your plan."],
 ];
 
 const ACCOUNT: [string, React.ReactNode][] = [
@@ -60,6 +68,7 @@ const TOC = [
   { id: "short-version", label: "The short version" },
   { id: "caveat", label: "The one real caveat" },
   { id: "acceptable-use", label: "Acceptable use" },
+  { id: "billing", label: "Plans and billing" },
   { id: "accounts", label: "Accounts and changes" },
   { id: "questions", label: "Questions" },
 ];
@@ -73,7 +82,7 @@ export default function TermsPage() {
       planet={false}
       closing={false}
     >
-      <LegalLayout updated="Last updated · August 2026" toc={TOC}>
+      <LegalLayout updated="Last updated · 19 October 2026" toc={TOC}>
         <LegalSection id="short-version" n={1} title="The short version">
           <SpecTable rows={SUMMARY} />
         </LegalSection>
@@ -101,13 +110,17 @@ export default function TermsPage() {
           <SpecTable rows={USE} />
         </LegalSection>
 
-        <LegalSection id="accounts" n={3} title="Accounts and changes">
+        <LegalSection id="billing" n={3} title="Plans and billing">
+          <SpecTable rows={BILLING} />
+        </LegalSection>
+
+        <LegalSection id="accounts" n={4} title="Accounts and changes">
           <SpecTable rows={ACCOUNT} />
         </LegalSection>
 
         <LegalSection
           id="questions"
-          n={4}
+          n={5}
           title="Questions"
           lede="Same inbox as everything else."
         >

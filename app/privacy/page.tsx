@@ -50,15 +50,18 @@ const COLLECTED: [string, React.ReactNode][] = [
   ],
   [
     "what we never collect",
-    "Payment details, and anything from tracking pixels or third-party analytics — we run none.",
+    "Card numbers. Polar takes the payment; we only receive your plan, its status and a customer ID. Also nothing from tracking pixels or third-party analytics — we run none.",
   ],
 ];
 
 const SHARED: [string, React.ReactNode][] = [
   ["Supabase", "Stores your account and scan data"],
-  ["Google", "Sign-in via OAuth; Gemini API for the AI answers themselves"],
-  ["Groq · Cerebras · Mistral", "Fallback AI providers when the primary is unavailable"],
-  ["Tavily", "Web search API used during a scan"],
+  ["Google", "Sign-in via OAuth; Gemini API to read and summarise AI answers"],
+  ["Groq · GitHub Models", "Fallback AI providers when Gemini is unavailable"],
+  ["Bright Data", "Asks ChatGPT your tracked questions and returns its answers and sources"],
+  ["Polar", "Payments and subscriptions, as our merchant of record"],
+  ["Resend", "Sends account and report emails"],
+  ["Pexels · Openverse", "Stock photos, only when you add an image in Content"],
   ["Vercel", "Hosts the application and collects the server logs above"],
 ];
 
@@ -106,7 +109,7 @@ export default function PrivacyPage() {
       planet={false}
       closing={false}
     >
-      <LegalLayout updated="Last updated · 8 October 2026" toc={TOC}>
+      <LegalLayout updated="Last updated · 19 October 2026" toc={TOC}>
         {/* Not a section — this is the one thing on the page that can catch
             somebody out, so it sits above the numbered list rather than
             waiting its turn inside it. */}
