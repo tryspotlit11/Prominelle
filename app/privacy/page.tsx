@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "What Spotlit collects, who it goes to, how long it is kept, and how to get it deleted — in plain language.",
 };
 
-const EMAIL = "11reachradar@gmail.com";
+const EMAIL = "hello@tryspotlit.com";
 
 function Mailto({ children }: { children: React.ReactNode }) {
   return (

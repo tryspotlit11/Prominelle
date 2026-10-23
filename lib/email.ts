@@ -13,7 +13,7 @@ export async function sendDiffEmail(
   delta: ScanDelta,
   scanId: string,
 ): Promise<void> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://reachradar.io";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tryspotlit.com";
   const reportUrl = `${siteUrl}/report/${scanId}`;
   const html = buildDiffEmailHtml(brandName, domain, score, delta, reportUrl);
 
@@ -23,7 +23,7 @@ export async function sendDiffEmail(
 
   resend ??= new Resend(process.env.RESEND_API_KEY);
   await resend.emails.send({
-    from: "Spotlit <updates@reachradar.io>",
+    from: "Spotlit <hello@tryspotlit.com>",
     to,
     subject: `${brandName}: ${scoreLine} points this week`,
     html,

@@ -5,7 +5,7 @@ import type { Block, DocPage, DocSection, Guide } from "@/lib/docs/types";
    Everything is computed at build time from the content in lib/docs/pages
    and lib/guides, so it can never drift from what the page shows. */
 
-export const SUPPORT_EMAIL = "11reachradar@gmail.com";
+export const SUPPORT_EMAIL = "hello@tryspotlit.com";
 
 function blockText(b: Block): string {
   switch (b.t) {

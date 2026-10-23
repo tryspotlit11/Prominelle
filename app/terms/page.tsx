@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "What Spotlit is, what a report does and doesn't promise, and the rules for using it — in plain language.",
 };
 
-const EMAIL = "11reachradar@gmail.com";
+const EMAIL = "hello@tryspotlit.com";
 
 /* Terms pages get skimmed for the two or three lines that actually bind
    the reader. Putting those in a table up front is not a design flourish —

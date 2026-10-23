@@ -7,7 +7,7 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function GET() {
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://reachradar.vercel.app").replace(/\/$/, "");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tryspotlit.com").replace(/\/$/, "");
   const items = GUIDES.map(
     (g) => `    <item>
       <title>${esc(g.title)}</title>

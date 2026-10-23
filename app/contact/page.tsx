@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Email the Spotlit team for support, data requests or partnerships. One inbox, answered by the person who builds the product, usually within 1–2 business days.",
 };
 
-const EMAIL = "11reachradar@gmail.com";
+const EMAIL = "hello@tryspotlit.com";
 const mailto = (subject: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
 
 /* One inbox, three subject lines. Pretending to have separate departments

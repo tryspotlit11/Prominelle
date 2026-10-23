@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "How cancelling and refunds work for Spotlit's paid plans — in plain language.",
 };
 
-const EMAIL = "11reachradar@gmail.com";
+const EMAIL = "hello@tryspotlit.com";
 
 /* Same pattern as Terms: the binding lines go in a table up front, so a
    buyer can answer "can I get my money back?" without reading prose. */
