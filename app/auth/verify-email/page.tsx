@@ -1,6 +1,6 @@
 import Link from "next/link";
 import AuthShell from "@/components/auth/AuthShell";
-import ResendVerificationForm from "@/components/auth/ResendVerificationForm";
+import OtpVerifyForm from "@/components/auth/OtpVerifyForm";
 import { getAuthNextParam } from "@/lib/auth";
 
 type Props = {
@@ -21,28 +21,21 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
       footnote="Can't find it? Check your spam or promotions folder. It can take a minute to arrive."
     >
       <div>
-        <span
-          className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-accent/15 text-accent"
-          aria-hidden
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="2.5" />
-            <path d="M3.5 7l8.5 6 8.5-6" />
-          </svg>
-        </span>
-        <h1 className="mt-5 text-title-24 text-ink">Check your inbox</h1>
-        <p className="mt-2 text-body-15 text-ink-secondary">
-          We sent a confirmation link to{" "}
-          {email ? (
-            <span className="font-[500] break-all text-ink">{email}</span>
-          ) : (
-            "your email address"
-          )}
-          . Open it to finish creating your account. It brings you straight back
-          to Spotlit.
-        </p>
-
-        {email ? <ResendVerificationForm email={email} next={next} /> : null}
+        {email ? (
+          /* The signup email carries a 6-digit code (Supabase template
+             "Confirm sign up" → {{ .Token }}, see supabase/templates). */
+          <OtpVerifyForm email={email} next={next} />
+        ) : (
+          /* No email in the URL: nothing to verify against, so point them
+             back to their inbox. */
+          <>
+            <h1 className="text-title-24 text-ink">Check your inbox</h1>
+            <p className="mt-2 text-body-15 text-ink-secondary">
+              We sent a 6-digit code to your email address. Sign up again to
+              get a new code, or sign in if you already confirmed.
+            </p>
+          </>
+        )}
 
         <p className="mt-6 border-t border-white/[0.06] pt-5 text-center text-body-13 text-ink-muted">
           Already confirmed?{" "}
