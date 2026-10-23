@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import AppChrome from "@/components/app/AppChrome";
 import { getCurrentProfile } from "@/lib/auth";
-import { listClients } from "@/lib/clients";
+import { listClientsShared } from "@/lib/clients";
 import { getFocusBrand } from "@/lib/focus-brand";
 
 /* Every app page gets a distinct tab title ("Overview · Spotlit") once
@@ -25,7 +25,7 @@ export default async function AppLayout({
   }
 
   const [clients, focus, cookieStore] = await Promise.all([
-    listClients(viewer.user.id),
+    listClientsShared(viewer.user.id),
     getFocusBrand(),
     cookies(),
   ]);

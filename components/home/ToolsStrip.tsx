@@ -14,7 +14,7 @@ const TOOLS = [
 
 export default function ToolsStrip() {
   return (
-    <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+    <div className="grid items-center gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
       <div>
         <SectionHeader title="Start with a free check." sub="Four quick tools. No account, results in seconds." />
         <div className="mt-10 grid gap-2 sm:grid-cols-2">

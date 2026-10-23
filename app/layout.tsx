@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Providers from "./providers";
 import { VIEWER_HINT_SCRIPT } from "@/lib/viewer-hint";
+import { siteOrigin } from "@/lib/site-url";
 import "./globals.css";
 
 /* wght axis only. The opsz axis (optical sizing) made the preloaded file
@@ -28,10 +29,18 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+const TITLE = "Spotlit — See Why AI Recommends Your Competitors";
+const DESCRIPTION =
+  "Free AI visibility scan. See the questions buyers ask AI, every page the answers were built from, and where to get listed first. Free account, no card.";
+
+/* metadataBase makes every relative canonical / social image absolute.
+   The share image comes from app/opengraph-image.tsx. */
 export const metadata: Metadata = {
-  title: "Spotlit — See Why AI Recommends Your Competitors",
-  description:
-    "Free AI visibility scan. See the questions buyers ask AI, every page the answers were built from, and where to get listed first. Free account, no card.",
+  metadataBase: new URL(siteOrigin()),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "Spotlit", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
@@ -111,14 +112,16 @@ export async function claimScanForUserById(scanId: string, userId: string) {
   return data?.id ?? null;
 }
 
-export async function getCurrentUser() {
+/* cache(): the layout and the page both ask "who is this?" in the same
+   request. Each ask is a round trip to Supabase Auth, so they now share one. */
+export const getCurrentUser = cache(async () => {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   return user;
-}
+});
 
 export async function getCurrentClaims() {
   const supabase = await createServerSupabaseClient();
@@ -127,7 +130,7 @@ export async function getCurrentClaims() {
   return data?.claims ?? null;
 }
 
-export async function getCurrentProfile() {
+export const getCurrentProfile = cache(async () => {
   const user = await getCurrentUser();
   if (!user) return null;
 
@@ -142,7 +145,7 @@ export async function getCurrentProfile() {
     user,
     profile: data,
   };
-}
+});
 
 export async function requireUser(next = "/app") {
   const claims = await getCurrentClaims();

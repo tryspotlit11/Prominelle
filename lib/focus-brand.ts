@@ -15,7 +15,7 @@
 import { cache } from "react";
 import { getActiveClientId } from "@/lib/active-client";
 import { getCurrentUser } from "@/lib/auth";
-import { listClients, type Client } from "@/lib/clients";
+import { listClientsShared, type Client } from "@/lib/clients";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface FocusBrand {
@@ -29,7 +29,7 @@ export const getFocusBrand = cache(async (): Promise<FocusBrand | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const [clients, activeId] = await Promise.all([listClients(user.id), getActiveClientId()]);
+  const [clients, activeId] = await Promise.all([listClientsShared(user.id), getActiveClientId()]);
   const picked = activeId ? clients.find((c) => c.id === activeId) : undefined;
   if (picked) return { client: picked, domain: picked.domain, picked: true };
 

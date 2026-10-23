@@ -31,7 +31,7 @@ export default function ClosingBand({
             className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2"
             style={{ background: "linear-gradient(90deg, transparent, rgb(214 227 255 / 0.51), transparent)" }}
           />
-          <div className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="relative grid items-center gap-10 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="text-center lg:text-left">
               <p className="index-label">
                 <b>[→]</b> Free scan

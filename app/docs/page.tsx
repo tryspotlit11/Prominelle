@@ -36,7 +36,7 @@ export default function DocsHome() {
     <main id="main" className="px-5 pb-24 pt-10 sm:px-10 lg:pt-14">
       <div className="mx-auto max-w-[64rem]">
         {/* hero */}
-        <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+        <section className="grid items-center gap-10 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
           <div>
             <p className="eyebrow">Documentation</p>
             <h1 className="mt-3 text-display-48 text-ink">Spotlit docs</h1>

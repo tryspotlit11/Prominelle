@@ -124,7 +124,7 @@ export default function AnswerModal({
         </div>
       }
     >
-      <div key={`${run.scanId}-${run.key}`} className="rr-fade grid min-h-full lg:grid-cols-[minmax(0,1fr)_20rem] [--d:0ms]">
+      <div key={`${run.scanId}-${run.key}`} className="rr-fade grid min-h-full grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] [--d:0ms]">
         {/* ── The chat ─────────────────────────────────────────── */}
         <div className="flex flex-col gap-5 px-5 py-5 sm:px-6">
           <div className="flex justify-end">

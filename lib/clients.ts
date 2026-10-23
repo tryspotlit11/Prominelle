@@ -5,6 +5,7 @@
    subjects.
    ───────────────────────────────────────────────────────────────────── */
 
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanRivals, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
 
@@ -119,6 +120,11 @@ export async function listClients(
   if (error || !data) return [];
   return data.map(toClient);
 }
+
+/* Read-path twin of listClients for pages: the layout, the focus brand and
+   the report loader all list the same brands in one request, so they share
+   one query. Writes keep using listClients (never stale). */
+export const listClientsShared = cache((ownerId: string) => listClients(ownerId));
 
 export async function getClient(
   id: string,

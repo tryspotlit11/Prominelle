@@ -97,7 +97,7 @@ export default function PricingPage() {
           title="One free account. The whole loop."
           aside="Not a teaser and not a trial. The full dashboard, with every source and every fix, on Free too."
         />
-        <div className="mt-14 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+        <div className="mt-14 grid items-center gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
             <ul className="grid gap-px overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.06]">
               {LOOP.map((l) => (

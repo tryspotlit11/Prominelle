@@ -87,7 +87,7 @@ export default function MethodPage() {
     >
       {/* 01 · pipeline */}
       <Section id="pipeline" index="01" label="The pipeline" note="seven steps, every scan" flush>
-        <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="grid gap-14 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <SectionHeader title="From your homepage to a score." sub="The same steps run on every scan and every weekly re-check." />
             <div className="mt-12">

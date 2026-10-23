@@ -12,7 +12,7 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { getCurrentUser } from "@/lib/auth";
-import { listClients } from "@/lib/clients";
+import { listClientsShared } from "@/lib/clients";
 import { nextRescanDate } from "@/lib/rescan";
 import { getScan, listDashboardScans, type DashboardScanSummary } from "@/lib/store";
 import { buildReport, parseFilters, type ReportModel } from "@/lib/report-metrics";
@@ -54,8 +54,12 @@ export async function loadBrandReport(params?: Params): Promise<BrandReport | nu
   const brandCount = new Set(scans.map((s) => s.domain)).size;
   const latest = history[0];
 
-  const [full, user] = await Promise.all([getScan(latest.id), getCurrentUser()]);
-  const client = user ? (await listClients(user.id).catch(() => [])).find((c) => c.domain === domain) : undefined;
+  /* the brand list is already in flight from the layout; fetch it beside the scan */
+  const [full, clients] = await Promise.all([
+    getScan(latest.id),
+    getCurrentUser().then((u) => (u ? listClientsShared(u.id).catch(() => []) : [])),
+  ]);
+  const client = clients.find((c) => c.domain === domain);
   const tracking = Boolean(client?.trackingEnabled);
   const next = tracking ? nextRescanDate(client?.lastRescanAt ?? latest.createdAt) : null;
   const freshness: Freshness = {

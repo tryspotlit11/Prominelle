@@ -91,7 +91,7 @@ export default function AuthShell({
         </div>
       ) : (
         <>
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 pt-8 sm:pt-12 lg:min-h-[calc(100vh-14rem)] lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-20 lg:pt-6">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 pt-8 sm:pt-12 lg:min-h-[calc(100vh-14rem)] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-20 lg:pt-6">
             <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
               <div className="w-[min(15rem,62vw)] sm:w-[18rem] lg:w-[min(26rem,100%)]">
                 <RadarScope />
