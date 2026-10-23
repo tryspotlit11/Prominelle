@@ -41,6 +41,12 @@ export default async function AppLayout({
     <AppChrome
       email={viewer.user.email ?? "Account"}
       fullName={viewer.profile?.full_name ?? null}
+      /* Google sign-ins carry a profile photo; email sign-ups keep the letter. */
+      avatarUrl={
+        (viewer.user.user_metadata?.avatar_url as string | undefined) ??
+        (viewer.user.user_metadata?.picture as string | undefined) ??
+        null
+      }
       clients={clientOptions}
       /* The switcher shows the brand the pages show (lib/focus-brand.ts). */
       activeClientId={focus?.client?.id ?? null}

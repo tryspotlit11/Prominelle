@@ -23,6 +23,7 @@ const FOLD_KEY = "rr_nav_folded";
 export default function Sidebar({
   email,
   fullName,
+  avatarUrl,
   clients,
   activeClientId,
   onNavigate,
@@ -33,6 +34,7 @@ export default function Sidebar({
 }: {
   email: string;
   fullName?: string | null;
+  avatarUrl?: string | null;
   clients: ClientOption[];
   activeClientId: string | null;
   /** Drawer only: close it after a link is followed. */
@@ -193,7 +195,7 @@ export default function Sidebar({
       {!compact && <StartHere onNavigate={onNavigate} />}
 
       <div className={`shrink-0 border-t border-white/[0.06] ${compact ? "p-2.5" : "p-3"}`}>
-        <AccountMenu email={email} fullName={fullName} onNavigate={onNavigate} compact={compact} />
+        <AccountMenu email={email} fullName={fullName} avatarUrl={avatarUrl} onNavigate={onNavigate} compact={compact} />
       </div>
 
       {compact && tip && tip.label && (

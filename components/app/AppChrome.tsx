@@ -32,6 +32,7 @@ type RestoreFocus = "button" | "main";
 export default function AppChrome({
   email,
   fullName,
+  avatarUrl,
   clients,
   activeClientId,
   initialCollapsed = false,
@@ -40,6 +41,7 @@ export default function AppChrome({
 }: {
   email: string;
   fullName?: string | null;
+  avatarUrl?: string | null;
   clients?: ClientOption[];
   activeClientId?: string | null;
   /** Desktop sidebar folded to an icon rail (rr_sidebar cookie, read on the server so there is no flash). */
@@ -163,6 +165,7 @@ export default function AppChrome({
   const sidebarProps = {
     email,
     fullName,
+    avatarUrl,
     clients: brandList,
     activeClientId: activeClientId ?? null,
     activePath,

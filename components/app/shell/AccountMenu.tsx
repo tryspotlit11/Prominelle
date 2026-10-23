@@ -16,11 +16,13 @@ const itemClass = `flex min-h-10 w-full cursor-pointer items-center gap-2.5 roun
 export default function AccountMenu({
   email,
   fullName,
+  avatarUrl,
   onNavigate,
   compact = false,
 }: {
   email: string;
   fullName?: string | null;
+  avatarUrl?: string | null;
   onNavigate?: () => void;
   /** Icon rail: only the avatar shows. */
   compact?: boolean;
@@ -48,12 +50,24 @@ export default function AccountMenu({
           onAccountPages || menu.open ? "bg-white/[0.05]" : ""
         } ${focusRing}`}
       >
-        <span
-          aria-hidden
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[12px] font-[600] text-accent"
-        >
-          {letter}
-        </span>
+        {avatarUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={avatarUrl}
+            alt=""
+            width={32}
+            height={32}
+            referrerPolicy="no-referrer"
+            className="h-8 w-8 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[12px] font-[600] text-accent"
+          >
+            {letter}
+          </span>
+        )}
         <span className={compact ? "sr-only" : "min-w-0 flex-1"}>
           <span className="sr-only">Account menu: </span>
           <span className="block truncate text-body-13 font-[500] text-ink">
