@@ -6,6 +6,20 @@
 
 export type PlanId = "free" | "pro" | "team";
 
+/* Launch pricing (founder, 24 Oct): one paid plan. List $29 a month or
+   $290 a year; the first 100 customers get the founding price ($19 / $190)
+   for as long as they stay subscribed. The founding price is a Polar
+   discount applied at checkout (lib/billing.ts), so the list price stays
+   the real price. "free" is no longer a plan we sell: it is the free first
+   scan, with no weekly tracking. "team" stays defined for old rows only. */
+export const PRICING = {
+  monthly: 29,
+  yearly: 290,
+  founding: { monthly: 19, yearly: 190, spots: 100 },
+} as const;
+
+export type BillingInterval = "month" | "year";
+
 export interface Plan {
   id: PlanId;
   name: string;
@@ -100,29 +114,27 @@ export const FEATURES: Record<FeatureKey, FeatureInfo> = {
 export const PLANS: Plan[] = [
   {
     id: "free",
-    name: "Free",
-    tagline: "See where you stand",
+    name: "Free scan",
+    tagline: "One scan to see where you stand",
     price: 0,
     yearlyPrice: 0,
-    /* TEST PRICING (11 Oct): the founder asked for one free and one paid
-       plan to test Polar end to end; real prices and limits are decided
-       before launch. Plans differ by limits only — every built feature
-       stays open on both. A scan costs ~8 Bright Data answers (~$0.012),
-       and weekly re-checks count as scans. */
-    scansPerMonth: 10,
+    /* The free first scan (24 Oct): one brand, one scan a month, the full
+       report, no weekly tracking (lib/rescan.ts skips free accounts). */
+    scansPerMonth: 1,
     fixesPerMonth: 999,
-    contentPerMonth: 3,
+    contentPerMonth: 1,
     brands: 1,
     seats: 1,
-    features: ["basic_report", "full_sources", "tracking", "playbooks", "competitors"],
+    features: ["basic_report", "full_sources", "playbooks", "competitors"],
   },
   {
     id: "pro",
     name: "Pro",
     tagline: "Track, measure, improve",
-    /* TEST PRICING (see Free). Sold through Polar (lib/billing.ts). */
-    price: 29,
-    yearlyPrice: 24,
+    /* Sold through Polar (lib/billing.ts). yearlyPrice = per month on the
+       yearly plan, rounded down ($290 / 12). */
+    price: PRICING.monthly,
+    yearlyPrice: Math.floor(PRICING.yearly / 12),
     scansPerMonth: 100,
     fixesPerMonth: 999,
     contentPerMonth: 30,

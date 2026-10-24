@@ -26,8 +26,8 @@ const FAQ: FaqItem[] = [
     link: { href: "/method", label: "How every answer is made" },
   },
   {
-    q: "Why is Spotlit free?",
-    a: `There is a free plan: ${FACTS.priceDetail.toLowerCase()}. Pro adds more brands and scans for a monthly price.`,
+    q: "Is Spotlit free?",
+    a: `Your first scan is free, with no card. Weekly tracking is on Pro: ${FACTS.price}.`,
     link: { href: "/pricing", label: "See pricing" },
   },
   {

@@ -22,7 +22,7 @@ const EMAIL = "hello@tryspotlit.com";
    scrolled past and agreed to anyway. */
 const SUMMARY: [string, React.ReactNode][] = [
   ["what it is", "An AI visibility checker. It runs live searches and reports which websites are cited in answers about your category."],
-  ["what it costs", "A free plan, and paid plans billed monthly or yearly. Prices are on the pricing page."],
+  ["what it costs", "Your first scan is free. Spotlit Pro is billed monthly or yearly; prices are on the pricing page."],
   [
     "what a report is",
     "A snapshot of one moment. Not a guarantee of current or future results.",

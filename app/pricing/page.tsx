@@ -1,85 +1,88 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/page/PageShell";
 import Reveal from "@/components/motion/Reveal";
-import Section, { SectionHeader, SpecRows } from "@/components/site/Section";
+import Section, { SectionHeader } from "@/components/site/Section";
 import { IconTile } from "@/components/site/SiteIcon";
-import PlanCards from "@/components/marketing/pricing/PlanCards";
-import WorkspaceFragment from "@/components/marketing/pricing/WorkspaceFragment";
-import UsageFragment from "@/components/marketing/pricing/UsageFragment";
+import ProPlanCard from "@/components/marketing/pricing/ProPlanCard";
 import { type FaqItem } from "@/components/marketing/Faq";
-import { Chip, FaqBlock, TextLink } from "@/components/site/pages/existing/kit";
-import { FACTS, type IconName } from "@/lib/site-data";
-import { getPlan } from "@/lib/plans";
+import { FaqBlock } from "@/components/site/pages/existing/kit";
+import { type IconName } from "@/lib/site-data";
+import { PRICING, getPlan } from "@/lib/plans";
+import { foundingSpotsLeft, yearlyEnabled } from "@/lib/billing";
 
-const FREE = getPlan("free");
 const PRO = getPlan("pro");
+const F = PRICING.founding;
+
+/* Static page, refreshed every 5 minutes so the founding spots count stays
+   close to true without calling Polar on every view (perf rule: marketing
+   pages stay static). */
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Pricing — Spotlit",
-  description:
-    "Spotlit pricing: a free plan with no card, or Pro for more brands and scans. Real ChatGPT answers, every source, your fixes and weekly re-checks.",
+  description: `One plan: Spotlit Pro, $${PRICING.monthly} a month. Founding price $${F.monthly} for the first ${F.spots} customers. Real ChatGPT answers, every cited page, weekly tracking and fixes. Your first scan is free.`,
 };
 
-/* TEST pricing (11 Oct): Free and Pro from lib/plans.ts, so this page and
-   the app's limits can never disagree. Both plans get every built feature;
-   they differ by brands and scans. Real prices come before launch. */
-
-const INCLUDED = [
-  "AI visibility scan for any brand",
-  "Your rank against competitors",
-  "Every page AI cites, linked",
-  "Fixes with ready-to-use drafts",
-  "A weekly re-check",
-  "A dashboard you can share",
-];
-
+/* Launch pricing (founder, 24 Oct): one plan, $29 list, $19 founding for
+   the first 100 (lib/plans.ts PRICING). Competitor pages studied before
+   writing this one: RadarKit, Profound, Trakkr, Peec, Otterly
+   (marketing/competitors/2026-10-01-website-teardown). What we kept: one
+   short promise line, the price and button together, numbers first, the
+   yearly saving named. What we dropped: plan grids, "contact sales", add-on
+   tables. One plan needs none of them. */
 
 const LOOP: { icon: IconName; title: string; body: string }[] = [
-  { icon: "radar", title: "See who AI names", body: "Your buying questions, the brands each answer names, and your rank." },
+  { icon: "radar", title: "See who ChatGPT names", body: "Your 25 buying questions, the brands each answer names, and your rank." },
   { icon: "sources", title: "See the pages behind it", body: "Every page each answer cited, with a link you can open." },
-  { icon: "fix", title: "Fix what matters first", body: "A ranked list of pages to get onto, with drafts to send." },
-  { icon: "changelog", title: "Watch it every week", body: "Your brand is re-checked weekly, so you see what moved." },
-];
-
-const FAIR_USE = [
-  { k: `${FREE.scansPerMonth} scans a month on Free, ${PRO.scansPerMonth} on Pro`, v: "New scans and weekly re-checks both count toward it." },
-  { k: "Tracking pauses when you're away", v: "On Free, if you don't sign in for 30 days, weekly re-checks pause." },
-  { k: "Why a cap at all", v: "Every scan asks the real ChatGPT app each of your questions, and that costs money. The cap keeps Free free." },
+  { icon: "fix", title: "Fix the gaps", body: "What to write and where to get listed, with drafts ready to use." },
+  { icon: "changelog", title: "Watch it move", body: "Re-checked every week, so you see what changed and why." },
 ];
 
 const FAQ: FaqItem[] = [
   {
-    q: "What does Pro add?",
-    a: `More room: ${PRO.brands} brands instead of ${FREE.brands}, and ${PRO.scansPerMonth} scans a month instead of ${FREE.scansPerMonth}. Every feature is on both plans.`,
+    q: "What is the founding price?",
+    a: `The first ${F.spots} customers pay $${F.monthly} a month (or $${F.yearly} a year) instead of $${PRICING.monthly} ($${PRICING.yearly}). You keep it for as long as you stay subscribed, even when we add more AI engines.`,
   },
   {
-    q: "Is there a scan limit?",
-    a: `Yes: ${FREE.scansPerMonth} scans a month on Free and ${PRO.scansPerMonth} on Pro. Weekly re-checks count toward it.`,
+    q: "Is there a free plan?",
+    a: "Your first scan is free, with no card: one brand, the full report, every source. Weekly tracking, more brands and more scans are on Pro.",
+    link: { href: "/scan", label: "Run your free scan" },
+  },
+  {
+    q: "Which AI do you track?",
+    a: "ChatGPT today, using answers from the real ChatGPT app, not an API imitation. Perplexity and Google AI come next.",
+  },
+  {
+    q: "Can I cancel?",
+    a: "Any time, from Settings → Plan. Pro runs to the end of the period you paid for. Ask within 14 days of your first payment and you get all of it back.",
+    link: { href: "/refund", label: "Read the refund policy" },
+  },
+  {
+    q: "Are there limits?",
+    a: `Up to ${PRO.brands} brands, ${PRO.scansPerMonth} scans and ${PRO.contentPerMonth} written pages a month. Weekly re-checks count as scans. Most brands use a fraction of this.`,
   },
   {
     q: "Can I use it for client work?",
-    a: "Yes. Scan any domain, including a client's, track it weekly and export prompts and sources to CSV.",
+    a: `Yes. Track up to ${PRO.brands} brands, yours or your clients', each with its own report.`,
   },
   {
-    q: "Can I cancel Pro?",
-    a: "Any time, from Settings → Plan & usage. Pro runs to the end of the month you paid for, then you move back to Free and keep your reports.",
-  },
-  {
-    q: "What happens to my data if I stop using it?",
-    a: "You can ask us to delete your account and its reports at any time.",
+    q: "What happens to my data if I stop?",
+    a: "Your reports stay in your account. You can ask us to delete the account and its reports at any time.",
     link: { href: "/privacy", label: "Read the privacy policy" },
   },
 ];
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const [spotsLeft, yearlyAvailable] = await Promise.all([foundingSpotsLeft(), Promise.resolve(yearlyEnabled())]);
+
   return (
     <PageShell
       eyebrow="pricing"
-      title="Simple pricing."
-      subtitle="Start free. Move to Pro when you track more brands. Every feature is on both plans."
+      title="One plan. Everything in it."
+      subtitle="See what ChatGPT says about your brand, every page it trusts, and what to fix. One price, no add-ons."
       actions={
         <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-body-13 text-ink-secondary">
-          {["Free plan, no card", `Pro $${PRO.price}/month`, "Cancel any time"].map((t) => (
+          {["First scan free, no card", "Cancel any time", "14-day refund"].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
               {t}
@@ -87,77 +90,32 @@ export default function PricingPage() {
           ))}
         </ul>
       }
-      visual={<PlanCards included={INCLUDED} />}
-      closingTitle="Start with one domain."
+      visual={<ProPlanCard spotsLeft={spotsLeft} yearlyAvailable={yearlyAvailable} />}
+      closingTitle="Start with one free scan."
       closingId="domain-pricing"
       wide
     >
-      <Section index="01" label="What you get" note="the whole loop, both plans">
+      <Section index="01" label="What you get" note="the whole loop">
         <SectionHeader
-          title="One free account. The whole loop."
-          aside="Not a teaser and not a trial. The full dashboard, with every source and every fix, on Free too."
+          title="Track, understand, fix. Every week."
+          aside="No tiers to compare and no feature held back. Pro is the whole product."
         />
-        <div className="mt-14 grid items-center gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div>
-            <ul className="grid gap-px overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.06]">
-              {LOOP.map((l) => (
-                <li key={l.title} className="flex gap-4 bg-bg p-5">
-                  <IconTile name={l.icon} />
-                  <div>
-                    <h3 className="text-body-17 font-[500] text-ink">{l.title}</h3>
-                    <p className="mt-1 text-body-15 text-ink-secondary">{l.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <Reveal>
-              <SpecRows
-                rows={[
-                  ["Each scan", FACTS.questionsPerScan],
-                  ["Repeat runs", FACTS.repeatRuns],
-                  ["Answers from", FACTS.engine],
-                  ["Time", FACTS.scanTime],
-                ]}
-              />
-            </Reveal>
-          </div>
-          <div className="lean-3d mx-auto w-full max-w-[34rem] pb-6">
-            <WorkspaceFragment />
-          </div>
-        </div>
+        <Reveal className="mt-12">
+          <ul className="grid gap-px overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2">
+            {LOOP.map((l) => (
+              <li key={l.title} className="flex gap-4 bg-bg p-6">
+                <IconTile name={l.icon} />
+                <div>
+                  <h3 className="text-body-17 font-[500] text-ink">{l.title}</h3>
+                  <p className="mt-1 text-body-15 text-ink-secondary">{l.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </Section>
 
-      <Section index="02" label="Fair use" note="the one limit">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
-          <div>
-            <SectionHeader
-              title="One limit, stated plainly."
-              sub="Real ChatGPT answers are the one real cost of a scan. So each plan has a monthly cap."
-            />
-            <Reveal className="mt-10">
-              <dl className="flex flex-col gap-6">
-                {FAIR_USE.map((f) => (
-                  <div key={f.k} className="border-l border-accent/40 pl-5">
-                    <dt className="text-body-17 font-[500] text-ink">{f.k}</dt>
-                    <dd className="mt-1 max-w-[52ch] text-body-15 text-ink-secondary">{f.v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-            <Reveal className="mt-8">
-              <TextLink href="/contact">Need more? Tell us what you&apos;re working on</TextLink>
-            </Reveal>
-          </div>
-          <div className="lean-3d-r mx-auto w-full max-w-[28rem]">
-            <UsageFragment />
-            <p className="mt-4 text-center">
-              <Chip>Sample numbers · the caps above are real</Chip>
-            </p>
-          </div>
-        </div>
-      </Section>
-
-      <Section index="03" label="Questions" note="about the price">
+      <Section index="02" label="Questions" note="about the price">
         <FaqBlock
           id="pricing-faq"
           title="About the price"

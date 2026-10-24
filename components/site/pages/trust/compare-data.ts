@@ -1,5 +1,5 @@
 import { FACTS } from "@/lib/site-data";
-import { PLANS } from "@/lib/plans";
+import { PLANS, PRICING } from "@/lib/plans";
 import type { MarkKind } from "./ui";
 
 /* Every competitor fact on /compare, with where it came from.
@@ -51,7 +51,6 @@ export type Row = {
   cells: Record<string, Cell>;
 };
 
-const FREE_SCANS = PLANS.find((p) => p.id === "free")?.scansPerMonth ?? null;
 const PRO_PRICE = PLANS.find((p) => p.id === "pro")?.price ?? 0;
 const T = (f: string, s: string) => `${f}.md ${s}`;
 
@@ -73,7 +72,7 @@ export const ROWS: Row[] = [
     label: "Cheapest paid plan",
     hint: "Per month, billed monthly",
     cells: {
-      reachradar: { text: `$${PRO_PRICE} (Pro). Free plan too` },
+      reachradar: { text: `${PRO_PRICE} (Pro); ${PRICING.founding.monthly} for the first ${PRICING.founding.spots}` },
       profound: {
         text: "Agencies: $99 + $399 per client workspace. Brands: custom (Enterprise)",
         src: T("profound", "§1, §6 Pricing"),
@@ -90,8 +89,8 @@ export const ROWS: Row[] = [
     hint: "Ongoing, not a trial",
     cells: {
       reachradar: {
-        text: `Yes. ${FACTS.priceDetail}${FREE_SCANS ? ` (${FREE_SCANS} scans a month)` : ""}`,
-        mark: "yes",
+        text: "First scan free, no card. Tracking is paid",
+        mark: "partial",
       },
       profound: { text: "No free plan", mark: "no", src: T("profound", "§6 Pricing") },
       peec: { text: "No free plan", mark: "no", src: T("peec", "§6, §9") },
@@ -211,8 +210,8 @@ export const THEY_LEAD: { title: string; body: string }[] = [
 
 export const WE_DIFFER: { title: string; body: string }[] = [
   {
-    title: "Free, with no card",
-    body: "None of the five offers ongoing free use. Spotlit has a free plan with no card, and Pro when you need more.",
+    title: "Your result before you pay",
+    body: "Your first scan is free, with no card and no trial clock. You see where ChatGPT puts you, then decide.",
   },
   {
     title: "Value before sign-up",

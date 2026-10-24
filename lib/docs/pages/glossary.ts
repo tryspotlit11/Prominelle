@@ -111,7 +111,7 @@ export const page: DocPage = {
             ["Tracking", "Automatic re-scans of a brand about once a week."],
             ["Re-scan", "A scan run by tracking, with the same locked questions."],
             ["Brand", "A website you scan. Every app page shows one brand at a time."],
-            ["Fair use", "The free plan's limit of 20 scans a month, re-scans included."],
+            ["Fair use", "The monthly scan limit: 1 on the free scan, 100 on Pro, re-scans included."],
           ],
         },
       ],

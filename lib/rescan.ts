@@ -21,11 +21,11 @@ export const RESCAN_BATCH_SIZE = 5;
 /** How stale a client must be before it is eligible again. */
 const RESCAN_INTERVAL_DAYS = 7;
 
-/* Free plan (founder decision, 29 Sep): one tracked brand, checked weekly,
-   and only while the person is actually using Spotlit — a free account
-   that hasn't signed in for this long stops spending search credits until
-   they come back. */
-const FREE_TRACKED_BRANDS = 1;
+/* Free accounts (founder decision, 24 Oct): weekly tracking is paid only,
+   so a free account gets its first scan and no re-checks. Was one tracked
+   brand on Free (29 Sep). Set above 0 to bring free tracking back; the
+   inactivity rule below still applies then. */
+const FREE_TRACKED_BRANDS = 0;
 const FREE_INACTIVE_DAYS = 30;
 
 export interface RescanCandidate {

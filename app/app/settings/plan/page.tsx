@@ -5,13 +5,14 @@ import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/app/features/ui";
 import { ArrowRightIcon } from "@/components/app/features/icons";
 import { getCurrentUser } from "@/lib/auth";
 import { getEntitlements } from "@/lib/entitlements";
-import { getPlan, type Plan } from "@/lib/plans";
-import { billingEnabled, polarEnvironment, syncPlanFromPolar } from "@/lib/billing";
+import { PRICING, getPlan } from "@/lib/plans";
+import { billingEnabled, foundingSpotsLeft, polarEnvironment, syncPlanFromPolar, yearlyEnabled } from "@/lib/billing";
 
 export const metadata: Metadata = { title: "Plan & usage" };
 
-/* Settings → Plan & usage: your plan, Free vs Pro, and the way to upgrade
-   (Polar checkout) or manage billing (Polar portal). Coming back from a
+/* Settings → Plan & usage: your plan, the one paid plan (Pro, with the
+   founding price while it lasts), and the way to upgrade (Polar checkout)
+   or manage billing (Polar portal). Coming back from a
    checkout syncs the plan from Polar straight away, so it never waits on
    the webhook. */
 export default async function PlanSettingsPage({
@@ -83,22 +84,7 @@ export default async function PlanSettingsPage({
         />
       </SettingsCard>
 
-      <SettingsCard id="plans" title="Plans">
-        <div className="grid gap-3 p-3 sm:grid-cols-2">
-          <PlanCard plan={getPlan("free")} current={ent.planId === "free"} />
-          <PlanCard
-            plan={getPlan("pro")}
-            current={onPro}
-            action={
-              onPro ? null : (
-                <a href="/api/billing/checkout" className={`${BTN_PRIMARY} w-full`}>
-                  Upgrade to Pro
-                </a>
-              )
-            }
-          />
-        </div>
-      </SettingsCard>
+      {!onPro && <ProOffer spotsLeft={await foundingSpotsLeft()} yearly={yearlyEnabled()} />}
 
       <SettingsCard id="usage" title="Usage this month" description="Weekly re-checks count as scans.">
         <div className="px-5 py-2 sm:px-6">
@@ -109,39 +95,55 @@ export default async function PlanSettingsPage({
   );
 }
 
-function PlanCard({ plan, current, action }: { plan: Plan; current: boolean; action?: React.ReactNode }) {
+function ProOffer({ spotsLeft, yearly }: { spotsLeft: number | null; yearly: boolean }) {
+  const pro = getPlan("pro");
+  const F = PRICING.founding;
+  const founding = spotsLeft === null || spotsLeft > 0;
   const lines = [
-    `${plan.brands} ${plan.brands === 1 ? "brand" : "brands"}`,
-    `${plan.scansPerMonth ?? "Unlimited"} scans a month`,
-    "Real ChatGPT answers",
-    "Weekly re-check",
+    "25 buying questions per brand, re-checked every week",
+    `Up to ${pro.brands} brands and ${pro.scansPerMonth} scans a month`,
+    `${pro.contentPerMonth} pages a month written or improved by AI`,
+    "Every cited page, competitors and sentiment",
   ];
   return (
-    <div
-      className={`flex flex-col gap-4 rounded-[14px] border p-5 ${
-        current ? "border-accent/40 bg-accent/[0.04]" : "border-white/[0.08] bg-white/[0.015]"
-      }`}
-    >
-      <div>
-        <p className="text-body-15 font-[550] text-ink">{plan.name}</p>
-        <p className="mt-1 text-body-13 text-ink-muted">{plan.tagline}</p>
+    <SettingsCard id="plans" title="Spotlit Pro">
+      <div className="flex flex-col gap-5 p-5 sm:p-6">
+        <div>
+          {founding && (
+            <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-spot/[0.12] px-2.5 py-0.5 text-[12px] font-[500] text-spot">
+              Founding price{spotsLeft !== null ? ` · ${spotsLeft} of ${F.spots} spots left` : ""}
+            </p>
+          )}
+          <p className="text-ink">
+            <span className="numeric text-[32px] font-[600]">${founding ? F.monthly : PRICING.monthly}</span>
+            {founding && <span className="numeric ml-2 text-body-15 text-ink-muted line-through">${PRICING.monthly}</span>}
+            <span className="text-body-13 text-ink-muted"> / month</span>
+          </p>
+          <p className="mt-1 text-body-13 text-ink-muted">
+            {founding
+              ? `Kept for as long as you stay subscribed.${yearly ? ` Or $${F.yearly} a year (2 months free).` : ""}`
+              : yearly
+                ? `Or $${PRICING.yearly} a year (2 months free).`
+                : "Cancel any time."}
+          </p>
+        </div>
+        <ul className="flex flex-col gap-1.5 text-body-13 text-ink-secondary">
+          {lines.map((l) => (
+            <li key={l}>· {l}</li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <a href="/api/billing/checkout?interval=month" className={`${BTN_PRIMARY} min-w-40`}>
+            Get Pro monthly
+          </a>
+          {yearly && (
+            <a href="/api/billing/checkout?interval=year" className={`${BTN_SECONDARY} min-w-40`}>
+              Get Pro yearly
+            </a>
+          )}
+        </div>
+        <p className="text-body-13 text-ink-muted">Secure checkout by Polar · Cancel any time · 14-day refund</p>
       </div>
-      <p className="text-ink">
-        <span className="numeric text-[28px] font-[600]">${plan.price ?? 0}</span>
-        <span className="text-body-13 text-ink-muted"> / month</span>
-      </p>
-      <ul className="flex flex-col gap-1.5 text-body-13 text-ink-secondary">
-        {lines.map((l) => (
-          <li key={l}>· {l}</li>
-        ))}
-      </ul>
-      <div className="mt-auto">
-        {current ? (
-          <p className="text-body-13 text-ink-muted">Your plan</p>
-        ) : (
-          action ?? null
-        )}
-      </div>
-    </div>
+    </SettingsCard>
   );
 }

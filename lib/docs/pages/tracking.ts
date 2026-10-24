@@ -49,7 +49,7 @@ export const page: DocPage = {
           rows: [
             ["Last result", "**Re-scanned**, **Re-scanned · emailed**, **Failed**, **Skipped** or **Not run yet**."],
             ["Fair use", "Each re-scan counts as one of your 20 scans a month."],
-            ["Several brands", "On the free plan, tracked brands are re-scanned one at a time per account, so extra brands can take longer."],
+            ["Several brands", "Weekly tracking is on Pro (up to 5 brands). Brands are re-scanned in turn, so a busy week can take a day longer."],
           ],
         },
       ],

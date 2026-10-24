@@ -317,7 +317,7 @@ function DomainStep({ headingRef }: { headingRef: HeadingRef }) {
       >
         {host ? "Continue" : "Enter a domain to continue"}
       </button>
-      <p className="mt-4 text-body-13 text-ink-muted">Free plan, no card. A few minutes.</p>
+      <p className="mt-4 text-body-13 text-ink-muted">First scan free, no card. A few minutes.</p>
     </form>
   );
 }

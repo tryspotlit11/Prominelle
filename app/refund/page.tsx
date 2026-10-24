@@ -30,7 +30,7 @@ const HOW: [string, React.ReactNode][] = [
   ["who sells it", "Payments are processed by Polar (polar.sh), our merchant of record. Your receipt and card statement show Polar."],
   ["how to ask", "Email us from your account email with the receipt or order number. We reply within 2 business days."],
   ["how it is paid back", "To the card or method you paid with. Banks usually show it within 5–10 business days."],
-  ["free plan", "The free plan never charges you, so there is nothing to refund."],
+  ["free scan", "The free scan never charges you, so there is nothing to refund."],
 ];
 
 const TOC = [

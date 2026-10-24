@@ -53,7 +53,7 @@ export default function AuthShell({
         <ScanRecapLine domain={scanDomain} />
         <div className="mt-7">{card}</div>
         <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-body-13 text-ink-muted">
-          <li>Free plan, no card</li>
+          <li>First scan free, no card</li>
           <li>We never post as you</li>
           <li>Delete anytime</li>
         </ul>

@@ -9,7 +9,7 @@ export const page: DocPage = {
   updated: "2026-10-01",
   appPath: "/app/settings",
   achieve: [
-    "Know what the free plan includes and what fair use means.",
+    "Know what the free scan and Pro include, and what fair use means.",
     "Change your password or sign out.",
     "Understand exactly what deleting your account does.",
   ],
@@ -18,18 +18,18 @@ export const page: DocPage = {
       id: "plan-and-fair-use",
       title: "Plan and fair use",
       blocks: [
-        { t: "p", text: "Spotlit is free while we build it. A free account gets everything that is built today: scans, every source, all recommendations and weekly tracking. No card, no paid plans yet." },
+        { t: "p", text: "Your first scan is free, with no card: one brand and the full report. Spotlit Pro adds weekly tracking, up to 5 brands, 100 scans and 30 written pages a month. See [Pricing](/pricing)." },
         {
           t: "kv",
           rows: [
-            ["Scans", "Up to 20 a month. Weekly re-scans count toward it."],
+            ["Scans", "1 a month on the free scan, 100 on Pro. Weekly re-scans count toward it."],
             ["Resets", "On the 1st of each month. The meter shows the date."],
             ["Fixes and brands", "Also shown on the meter. Their limits are set high while we build."],
             ["Not counted", "Site checks, AI search predictions and the free tools at [/tools](/tools)."],
           ],
         },
-        { t: "callout", tone: "warn", title: "When you reach the limit", text: "New scans stop with “You've used all 20 scans on the Free plan this month.” Your existing reports stay available. Scans start again when the month resets." },
-        { t: "p", text: "Why a limit at all? Every question in a scan runs a live web search, and that is our one real cost. See [Pricing](/pricing)." },
+        { t: "callout", tone: "warn", title: "When you reach the limit", text: "New scans stop with a message that you've used this month's scans. Your existing reports stay available. Scans start again when the month resets, or right away on Pro." },
+        { t: "p", text: "Why a limit at all? Every question in a scan is asked in the real ChatGPT app, and that is our one real cost. See [Pricing](/pricing)." },
       ],
     },
     {
