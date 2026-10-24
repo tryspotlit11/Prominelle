@@ -175,10 +175,6 @@ export async function signInWithGoogleAction(formData: FormData) {
     provider: "google",
     options: {
       redirectTo: buildAuthCallbackUrl(next),
-      queryParams: {
-        access_type: "offline",
-        prompt: "consent",
-      },
     },
   });
 

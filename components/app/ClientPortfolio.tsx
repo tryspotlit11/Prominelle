@@ -144,7 +144,6 @@ export default function ClientPortfolio({
             <Th align="right" ariaSort={sort === "score" || sort === "delta" ? "descending" : undefined}>
               Visibility score
             </Th>
-            <Th align="right">Rank</Th>
             <Th align="right" ariaSort={sortedBy("lastScan")}>
               Last scan
             </Th>
@@ -186,10 +185,6 @@ export default function ClientPortfolio({
                     <span className="numeric text-body-15 font-[550] text-ink">{row.score ?? "—"}</span>
                     {row.score != null && <Change value={row.scoreDelta} />}
                   </span>
-                </Td>
-
-                <Td align="right" className="numeric">
-                  {row.rank ? `#${row.rank}` : "—"}
                 </Td>
 
                 <Td align="right" className="whitespace-nowrap">

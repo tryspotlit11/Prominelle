@@ -19,10 +19,6 @@ export async function GET(request: NextRequest) {
     provider: "google",
     options: {
       redirectTo: buildAuthCallbackUrl(next, request.nextUrl.origin),
-      queryParams: {
-        access_type: "offline",
-        prompt: "consent",
-      },
     },
   });
 

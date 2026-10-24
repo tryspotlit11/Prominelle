@@ -7,8 +7,10 @@ export function niceMax(v: number) {
   return Math.ceil(v / 50) * 50;
 }
 
+/* Pinned to UTC: the server renders in UTC and the browser in the reader's
+   zone, and a date near midnight would differ between the two (React #418). */
 export function shortDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 /* 0 → "0%", 0.4 → "0.4%", 12.6 → "13%". */
