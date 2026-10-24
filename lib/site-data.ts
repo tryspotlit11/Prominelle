@@ -69,6 +69,9 @@ export const PRODUCT_NAV: NavItem[] = [
   { label: "Sources", href: "/product/sources", desc: "Find the pages AI trusts", icon: "sources" },
   { label: "Fix & Prove", href: "/product/fix", desc: "Fix gaps, then prove it worked", icon: "fix" },
   { label: "Site check", href: "/tools/ai-crawler-check", desc: "Check AI crawlers can reach you", icon: "check", badge: "Free" },
+  /* Moved out of the top bar on 24 Oct (founder): small brands come first,
+     agencies later, so the page stays reachable but not headline. */
+  { label: "For agencies", href: "/agencies", desc: "Track every client in one place", icon: "agency" },
 ];
 
 export const RESOURCES_NAV: NavItem[] = [
@@ -82,7 +85,6 @@ export const RESOURCES_NAV: NavItem[] = [
 ];
 
 export const TOP_NAV = [
-  { label: "Agencies", href: "/agencies" },
   { label: "Pricing", href: "/pricing" },
 ] as const;
 
