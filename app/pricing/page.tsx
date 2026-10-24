@@ -32,42 +32,42 @@ export const metadata: Metadata = {
    tables. One plan needs none of them. */
 
 const LOOP: { icon: IconName; title: string; body: string }[] = [
-  { icon: "radar", title: "See who ChatGPT names", body: "Your 25 buying questions, the brands each answer names, and your rank." },
-  { icon: "sources", title: "See the pages behind it", body: "Every page each answer cited, with a link you can open." },
-  { icon: "fix", title: "Fix the gaps", body: "What to write and where to get listed, with drafts ready to use." },
-  { icon: "changelog", title: "Watch it move", body: "Re-checked every week, so you see what changed and why." },
+  { icon: "radar", title: "Track", body: "Who ChatGPT names for your 25 questions." },
+  { icon: "sources", title: "Understand", body: "Every page behind each answer." },
+  { icon: "fix", title: "Fix", body: "What to write and where to get listed." },
+  { icon: "changelog", title: "Prove", body: "Re-checked weekly, so you see it move." },
 ];
 
 const FAQ: FaqItem[] = [
   {
     q: "What is the founding price?",
-    a: `The first ${F.spots} customers pay $${F.monthly} a month (or $${F.yearly} a year) instead of $${PRICING.monthly} ($${PRICING.yearly}). You keep it for as long as you stay subscribed, even when we add more AI engines.`,
+    a: `${F.monthly} a month (${F.yearly} a year) instead of ${PRICING.monthly}, for the first ${F.spots} customers. Yours for as long as you stay subscribed, new AI engines included.`,
   },
   {
     q: "Is there a free plan?",
-    a: "Your first scan is free, with no card: one brand, the full report, every source. Weekly tracking, more brands and more scans are on Pro.",
+    a: "Your first scan is free, no card. Weekly tracking and more brands are on Pro.",
     link: { href: "/scan", label: "Run your free scan" },
   },
   {
     q: "Which AI do you track?",
-    a: "ChatGPT today, using answers from the real ChatGPT app, not an API imitation. Perplexity and Google AI come next.",
+    a: "ChatGPT today, from the real app, not an API. Perplexity and Google AI are next.",
   },
   {
     q: "Can I cancel?",
-    a: "Any time, from Settings → Plan. Pro runs to the end of the period you paid for. Ask within 14 days of your first payment and you get all of it back.",
+    a: "Anytime, in Settings → Plan. Changed your mind in the first 14 days? Full refund.",
     link: { href: "/refund", label: "Read the refund policy" },
   },
   {
     q: "Are there limits?",
-    a: `Up to ${PRO.brands} brands, ${PRO.scansPerMonth} scans and ${PRO.contentPerMonth} written pages a month. Weekly re-checks count as scans. Most brands use a fraction of this.`,
+    a: `${PRO.brands} brands, ${PRO.scansPerMonth} scans and ${PRO.contentPerMonth} written pages a month. Most brands use far less.`,
   },
   {
     q: "Can I use it for client work?",
-    a: `Yes. Track up to ${PRO.brands} brands, yours or your clients', each with its own report.`,
+    a: `Yes. Up to ${PRO.brands} brands, each with its own report.`,
   },
   {
     q: "What happens to my data if I stop?",
-    a: "Your reports stay in your account. You can ask us to delete the account and its reports at any time.",
+    a: "Your reports stay. Ask us anytime to delete them.",
     link: { href: "/privacy", label: "Read the privacy policy" },
   },
 ];
@@ -79,10 +79,10 @@ export default async function PricingPage() {
     <PageShell
       eyebrow="pricing"
       title="One plan. Everything in it."
-      subtitle="See what ChatGPT says about your brand, every page it trusts, and what to fix. One price, no add-ons."
+      subtitle="Real ChatGPT answers, every source, and what to fix. One price."
       actions={
         <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-body-13 text-ink-secondary">
-          {["First scan free, no card", "Cancel any time", "14-day refund"].map((t) => (
+          {["First scan free", "Cancel anytime", "14-day refund"].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
               {t}
@@ -97,8 +97,8 @@ export default async function PricingPage() {
     >
       <Section index="01" label="What you get" note="the whole loop">
         <SectionHeader
-          title="Track, understand, fix. Every week."
-          aside="No tiers to compare and no feature held back. Pro is the whole product."
+          title="The whole loop. One plan."
+          aside="No tiers, no add-ons. Pro is the whole product."
         />
         <Reveal className="mt-12">
           <ul className="grid gap-px overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2">
