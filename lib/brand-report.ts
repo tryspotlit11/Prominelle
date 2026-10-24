@@ -14,7 +14,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { listClientsShared } from "@/lib/clients";
 import { nextRescanDate } from "@/lib/rescan";
-import { getScan, listDashboardScans, type DashboardScanSummary } from "@/lib/store";
+import { getScanRepeatStats, listDashboardScans, type DashboardScanSummary } from "@/lib/store";
 import { buildReport, parseFilters, type ReportModel } from "@/lib/report-metrics";
 import type { RepeatStats } from "@/lib/variants";
 import type { TrackedRival } from "@/lib/scan-setup";
@@ -55,8 +55,8 @@ export async function loadBrandReport(params?: Params): Promise<BrandReport | nu
   const latest = history[0];
 
   /* the brand list is already in flight from the layout; fetch it beside the scan */
-  const [full, clients] = await Promise.all([
-    getScan(latest.id),
+  const [repeatStats, clients] = await Promise.all([
+    getScanRepeatStats(latest.id),
     getCurrentUser().then((u) => (u ? listClientsShared(u.id).catch(() => []) : [])),
   ]);
   const client = clients.find((c) => c.domain === domain);
@@ -69,8 +69,8 @@ export async function loadBrandReport(params?: Params): Promise<BrandReport | nu
   };
 
   const repeat: Record<string, RepeatStats> = {};
-  for (const q of full?.questions ?? []) {
-    const stats = q.slot ? full?.repeatStats?.[q.slot] : undefined;
+  for (const q of latest.questions ?? []) {
+    const stats = q.slot ? repeatStats?.[q.slot] : undefined;
     if (stats && stats.runCount > 0) repeat[q.slot || q.question] = stats;
   }
 

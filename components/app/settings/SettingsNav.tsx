@@ -17,7 +17,7 @@ const SECTIONS: { href: string; label: string; icon: IconName }[] = [
 export default function SettingsNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Settings" className="lg:sticky lg:top-10 lg:self-start">
+    <nav aria-label="Settings" className="min-w-0 lg:sticky lg:top-10 lg:self-start">
       <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
         {SECTIONS.map((s) => {
           const on = pathname === s.href;

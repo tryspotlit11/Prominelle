@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BTN_PRIMARY, BTN_QUIET, FOCUS, formatDate } from "@/components/app/features/ui";
 import type { BlockEdit, LinkEdit } from "@/lib/content/ai";
@@ -12,7 +12,11 @@ import AutoTextarea from "./AutoTextarea";
 import { GeoPanel, OptimizationPanel, OutlinePanel, PublishPanel, type Review } from "./EditorPanels";
 import Focus from "./Focus";
 import ImageDialog from "./ImageDialog";
-import RichEditor, { type RichEditorHandle } from "./RichEditor";
+import type { RichEditorHandle } from "./RichEditor";
+
+/* TipTap is ~150 kB: load it only when the article stage opens, not with the
+   page shell. lazy() still passes `ref` through to the editor. */
+const RichEditor = lazy(() => import("./RichEditor"));
 
 /* The article (RadarKit's editor, full screen): the page as rich text on
    the left, and on the right what makes ChatGPT quote it: the content
@@ -399,13 +403,15 @@ export default function ArticleEditor({ piece, setPiece, proof }: { piece: Conte
               />
             </div>
             <div className="mt-4">
-              <RichEditor
-                ref={editor}
-                initialMd={piece.body ?? ""}
-                onChange={onChange}
-                onImprove={selection}
-                onImage={() => setImage(true)}
-              />
+              <Suspense fallback={<div className="min-h-[60vh] animate-pulse" />}>
+                <RichEditor
+                  ref={editor}
+                  initialMd={piece.body ?? ""}
+                  onChange={onChange}
+                  onImprove={selection}
+                  onImage={() => setImage(true)}
+                />
+              </Suspense>
             </div>
             {optimizing && (
               <div aria-live="polite" className="pointer-events-none sticky bottom-24 z-10 mx-auto mt-4 w-fit rounded-full border border-spot/30 bg-[#16140f]/95 px-4 py-2 text-[12px] text-spot shadow-2xl backdrop-blur">

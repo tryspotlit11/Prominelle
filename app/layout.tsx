@@ -37,6 +37,9 @@ const DESCRIPTION =
    The share image comes from app/opengraph-image.tsx. */
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
+  /* "./" resolves to each page's own URL; pages that set `alternates`
+     themselves replace this object, so they repeat their canonical. */
+  alternates: { canonical: "./" },
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "Spotlit", title: TITLE, description: DESCRIPTION },

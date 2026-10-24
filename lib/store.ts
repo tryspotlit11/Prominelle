@@ -301,6 +301,13 @@ export async function getPreviousScan(
   }
 }
 
+/* Just the repeat-run stats of one scan. The report loader used to re-read
+   the whole scan row (every answer, ~100 kB+) only to get these. */
+export async function getScanRepeatStats(id: string): Promise<ScanData["repeatStats"] | undefined> {
+  const { data } = await createAdminClient().from("scans").select("repeat_stats").eq("id", id).maybeSingle();
+  return (data?.repeat_stats as ScanData["repeatStats"] | null) || undefined;
+}
+
 export interface SavedScanSummary {
   id: string;
   businessName: string;

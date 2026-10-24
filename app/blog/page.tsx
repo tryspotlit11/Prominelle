@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Blog · Spotlit",
   description:
     "Research and how-tos on AI visibility: how AI picks which brands to recommend, what a visibility report really measures, and how to get listed on the pages AI cites.",
-  alternates: { types: { "application/rss+xml": "/blog/rss.xml" } },
+  alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } },
 };
 
 /* The blog, built from what the five competitors do best:

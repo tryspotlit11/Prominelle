@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Spotlit facts — what it is, what it measures, pricing",
   description:
     "Plain, dated facts about Spotlit for people and AI assistants: what it is, who it's for, what it measures and doesn't, pricing today and how to try it.",
-  alternates: { types: { "text/plain": "/llms.txt" } },
+  alternates: { canonical: "/ai-facts", types: { "text/plain": "/llms.txt" } },
 };
 
 /* Neutral by design (website v2, Trakkr/Otterly "AI facts" idea without the
