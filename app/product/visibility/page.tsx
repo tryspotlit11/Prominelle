@@ -80,7 +80,7 @@ export default function VisibilityPage() {
         faq={[
           {
             q: "Does Spotlit read ChatGPT?",
-            a: `No. Spotlit asks your questions through ${FACTS.engine}, then reads who it names and which pages it cites. ${FACTS.notMeasured}`,
+            a: `Yes. Spotlit asks your questions in ${FACTS.engine}, then reads who it names and which pages it cites. ${FACTS.notMeasured}`,
           },
           {
             q: "What is the visibility score?",

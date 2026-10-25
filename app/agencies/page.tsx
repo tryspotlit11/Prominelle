@@ -125,7 +125,7 @@ export default function AgenciesPage() {
             },
             {
               q: "Does Spotlit read ChatGPT for my clients?",
-              a: `No. Answers come from ${FACTS.engine}. ${FACTS.notMeasured} Tell clients the same; it keeps your reporting honest.`,
+              a: `Yes. Every answer comes from ${FACTS.engine}, asked as a new visitor. ${FACTS.notMeasured} Tell clients the same; it keeps your reporting honest.`,
             },
           ]}
         />

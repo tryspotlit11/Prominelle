@@ -137,4 +137,4 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
 
 /* The one plain sentence about Spotlit for people and AI crawlers. */
 export const ENTITY_LINE =
-  "Spotlit is an AI visibility checker: it asks an AI model with live web search the questions buyers ask, shows which brands get named and every page each answer cites, and helps you fix the gaps.";
+  "Spotlit is an AI visibility checker: it asks the real ChatGPT app the questions buyers ask, shows which brands get named and every page each answer cites, and helps you fix the gaps.";

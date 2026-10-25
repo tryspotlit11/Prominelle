@@ -24,14 +24,14 @@ export const STEPS: Step[] = [
     body: "Questions buyers ask in your category, plus one about your brand, in your country and language. They are saved, so every re-check asks the same ones.",
   },
   {
-    title: "Search the live web",
-    chip: "Top 10 results",
-    body: "Each question runs a web search at scan time. The answer is built from today's pages, not from what a model remembers.",
+    title: "Ask ChatGPT",
+    chip: FACTS.engineShort,
+    body: "Each question goes to the real ChatGPT app, logged out, from your chosen country. Nothing is written by us.",
   },
   {
-    title: "Write the answer",
-    chip: FACTS.engineShort,
-    body: "Our own AI model answers using only those search results, as a ranked list, and keeps every page it used.",
+    title: "Save the answer",
+    chip: "Answer + sources",
+    body: "We keep the full answer as ChatGPT showed it, with every source it cited and every page it linked.",
   },
   {
     title: "Find brands and pages",
@@ -39,9 +39,9 @@ export const STEPS: Step[] = [
     body: "We find every brand named, its place in the list, and every page cited, then check which of those pages mention you.",
   },
   {
-    title: "Ask again",
+    title: "Re-check every week",
     chip: FACTS.repeatRuns,
-    body: "Answers change from run to run, so the key questions run again and two are asked in other words. You see how often you're named across runs.",
+    body: "Answers change from run to run, so the same questions are asked again each week. Trust the trend more than one scan.",
   },
   {
     title: "Score and compare",
@@ -55,10 +55,10 @@ export function ScanLog() {
   const rows: [string, string][] = [
     ["Read site", `${d.brandName} · ${d.category}`],
     ["Buying questions", `${d.questions.length} questions · Global · English`],
-    ["Live web search", "10 results per question"],
+    ["Asked ChatGPT", `${d.questions.length} questions · live`],
     ["Answers written", `${d.questions.length} answers, ${d.sourceList.length} sites cited`],
     ["Brands and pages", `${d.competitors.length + 1} brands · ${d.gaps.length} gaps`],
-    ["Repeat runs", "3 runs on 2 key questions"],
+    ["Next re-check", "in 7 days, same questions"],
   ];
   return (
     <InView>

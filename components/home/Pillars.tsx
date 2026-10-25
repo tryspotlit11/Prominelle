@@ -24,7 +24,7 @@ const ROWS: {
     title: "See who AI names, and where you rank.",
     body: "Every buying question, every answer, every brand it names. Your score sits next to your competitors', with the change since your last scan.",
     spec: [
-      ["How we check", "Our AI model answers your buying questions with live web search"],
+      ["How we check", "The real ChatGPT app answers your buying questions, collected live"],
       ["You get", "Visibility score, rank vs competitors, trend over time"],
     ],
     href: "/product/visibility",

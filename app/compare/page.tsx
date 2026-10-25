@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const FAQ: FaqItem[] = [
   {
     q: "Does Spotlit read ChatGPT or Perplexity?",
-    a: `No. Spotlit answers with ${FACTS.engine}. The other tools on this page say they track the AI engines themselves, and that is where they are stronger today.`,
+    a: `ChatGPT, yes: every answer comes from ${FACTS.engine}. Perplexity, Gemini and Google AI are not tracked yet. The other tools on this page track several engines, and that is where they are stronger today.`,
     link: { href: "/method", label: "How every answer is made" },
   },
   {

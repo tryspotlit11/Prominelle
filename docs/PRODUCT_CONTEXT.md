@@ -323,7 +323,7 @@
 
 - **Payments/checkout:** Polar sandbox integration built 11 Oct (test pricing, see §5 Plans). Not live: needs the founder's Polar sandbox values, then a production account (KYC + review + refund policy page) and the webhook URL on the deployed site. Users still can't change their own plan (018); only the service role/webhook can.
 - **Real AI-app data:** ChatGPT is the only engine and works locally with real calls (11 Oct), but is not on the deployed site.
-- **Marketing copy is now wrong:** /about, /contact, /method, /docs, the compare pages, MethodCard and Pillars still say answers are simulated and that we don't read ChatGPT. Rewrite before launch, once the deployed site runs on Bright Data. Perplexity, Google AI Mode and Gemini are not built; Bright Data has scrapers for them (§6).
+- **Engine copy (fixed in code 26 Oct, not committed or deployed):** every public page that said "simulated" or "we don't read ChatGPT" now says the answers are real ChatGPT answers, logged out, and that ChatGPT is the only engine today. Details are in MARKETING_CONTEXT §5. Perplexity, Google AI Mode and Gemini are not built; Bright Data has scrapers for them (§6).
 - **Promised but missing:**
   - Sentiment and "API access" are listed in plan features but have no clear implementation.
   - The report source table says "full source list · coming soon".

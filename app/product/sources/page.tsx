@@ -62,7 +62,7 @@ export default function SourcesPage() {
             text: "Every cited page with its link, the questions it answered, and whether it mentions you.",
             visual: <PagesTable />,
             spec: [
-              ["How we check", "The pages our AI model read through live web search, per question."],
+              ["How we check", "The sources ChatGPT cited and linked in each answer."],
               ["You get", "Every page, tagged, with no row limit and CSV export."],
             ],
           },
@@ -72,7 +72,7 @@ export default function SourcesPage() {
             text: "Answers start with web searches. See them, and whether a page of yours turns up.",
             visual: <SearchMapFragment />,
             spec: [
-              ["How we check", "The searches our model ran. Follow-up searches we predict are labelled Predicted."],
+              ["How we check", "Likely follow-up searches for each question, labelled Predicted."],
               ["You get", "Which searches have a page of yours, and which don't."],
             ],
           },
@@ -80,7 +80,7 @@ export default function SourcesPage() {
         faq={[
           {
             q: "Where do the sources come from?",
-            a: `From the live web search that ${FACTS.engine} runs for each question. Every page an answer cites is listed with its link. ${FACTS.notMeasured}`,
+            a: `From the answers of ${FACTS.engine}. Every page an answer cites is listed with its link. ${FACTS.notMeasured}`,
           },
           {
             q: "What counts as a gap?",

@@ -31,10 +31,9 @@ export const metadata: Metadata = {
     "AI answers are built from other people's pages. Spotlit shows which pages shape the answers in your category, and where to get listed first.",
 };
 
-/* Claim boundary (docs/MARKETING_CONTEXT.md §2): the scan is our own AI
-   model answering from a live web search. The model behind it can change,
-   so this page describes the method, not a vendor. Nothing here says we
-   read ChatGPT, Claude, Perplexity or any other AI app. */
+/* Claim boundary (PRODUCT_CONTEXT §6): since 11 Oct every scan answer comes
+   from the real ChatGPT app (logged out, collected live). ChatGPT is the only
+   engine today; never claim Perplexity, Claude or Gemini until they're built. */
 
 const STEPS = [
   {
@@ -43,7 +42,7 @@ const STEPS = [
   },
   {
     title: "We ask what buyers ask",
-    body: "An AI model answers your category's buying questions from a live web search. We save every page it cites.",
+    body: "We ask the real ChatGPT app your category's buying questions. We save every answer and every page it cites.",
   },
   {
     title: "We rank where to get listed",
@@ -55,8 +54,8 @@ const STEPS = [
    a minute — the only reason a line about honesty is worth printing. */
 const PRINCIPLES = [
   { icon: <LinkIcon />, title: "Every finding links to a page", body: "Each source in a report is saved with its URL. Open it and check it yourself." },
-  { icon: <ClockIcon />, title: "Live, not remembered", body: "Answers come from a web search run at scan time, not from what a model memorised in training." },
-  { icon: <EyeIcon />, title: "Clear about what we measure", body: "We run our own AI model with live web search. We don't read ChatGPT, Claude, Perplexity or any other app." },
+  { icon: <ClockIcon />, title: "Live, not remembered", body: "Every answer is collected from ChatGPT at scan time, then saved in full. Nothing is written by us." },
+  { icon: <EyeIcon />, title: "Clear about what we measure", body: "Today we track the real ChatGPT app. Perplexity, Gemini and Google AI come next. We never claim engines we don't track." },
   { icon: <LayersIcon />, title: "Snapshots, labelled as snapshots", body: "Every report records its questions and date. We don't draw trend lines we don't have." },
   { icon: <TargetIcon />, title: "A mention is not a customer", body: "Mentions, citations, visits, leads and customers are different things. We say which one we saw." },
   { icon: <ShieldIcon />, title: "No borrowed proof", body: "No invented logos, testimonials or numbers. Any count on this site comes from real scans." },

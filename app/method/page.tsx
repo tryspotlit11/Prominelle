@@ -34,11 +34,10 @@ const MEASURED = [
 ];
 
 const NOT_MEASURED = [
-  "What ChatGPT, Perplexity, Claude, Gemini or Google AI Overviews show inside their own apps",
+  "Perplexity, Claude, Gemini or Google AI Overviews (ChatGPT only, for now)",
+  "Your own signed-in ChatGPT, with its history and memory",
   "Real people's chats, or how often people ask a question",
   "Traffic, leads or revenue that came from AI",
-  "Sentiment: whether AI speaks well or badly of you",
-  "Results per country inside the AI apps",
 ];
 
 const LIMITS: { title: string; body: string; means: string }[] = [
@@ -48,14 +47,14 @@ const LIMITS: { title: string; body: string; means: string }[] = [
     means: "Read one scan as a snapshot. Trust the trend over several weekly scans more than any single number.",
   },
   {
-    title: "The engine is simulated",
-    body: `Answers come from ${FACTS.engine}. Real AI apps use their own models, searches and memory, so they can name different brands.`,
-    means: "Use Spotlit to see which pages shape answers in your category and what to fix, not as a copy of what ChatGPT shows.",
+    title: "One engine, logged out",
+    body: `Answers come from ${FACTS.engine}, as a new visitor with no history. A signed-in user with memory or past chats can see a different list.`,
+    means: "Read it as what ChatGPT tells a new buyer. Perplexity, Gemini and Google AI are not tracked yet.",
   },
   {
-    title: "Country is a search lean, not a local app",
-    body: "Choosing a country makes the web search favour that country's pages, and the answer comes back in your language.",
-    means: "It is not a reading of ChatGPT as seen from that country.",
+    title: "Country means where ChatGPT is asked from",
+    body: "Choosing a country asks ChatGPT from that country, in your language.",
+    means: "It is one country-level reading, not a city-level or per-user one.",
   },
   {
     title: "Small question sets move in big steps",
@@ -101,7 +100,7 @@ export default function MethodPage() {
             <AnswerFragment q={2} />
             <SourcesFragment limit={4} className="mt-12" />
             <p className="mt-4 text-body-13 text-ink-muted">
-              The answer is written only from the pages the search found. Each page is saved, and checked for your name.
+              Each answer is saved in full, with every page ChatGPT cited, and checked for your name.
             </p>
           </div>
         </div>

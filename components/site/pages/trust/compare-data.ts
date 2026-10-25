@@ -123,7 +123,7 @@ export const ROWS: Row[] = [
     hint: "Where they are stronger today",
     cells: {
       reachradar: {
-        text: `Simulated: ${FACTS.engine}. We don't read AI apps`,
+        text: "Real ChatGPT app, collected live. ChatGPT only today",
         mark: "partial",
       },
       profound: {
@@ -180,7 +180,7 @@ export const ROWS: Row[] = [
    is the better pick. */
 export const CHOOSE: Record<string, string> = {
   reachradar:
-    "You want to start free with no card, see every page behind the answers, and work through a ranked fix list with before/after proof. Simulated answers are fine for now.",
+    "You want to start free with no card, see every page behind the answers, and work through a ranked fix list with before/after proof. ChatGPT alone is enough for now.",
   profound:
     "You're an enterprise brand that needs many engines, SSO and SOC 2 with a sales-led setup, or an agency that wants prospect audit workspaces.",
   peec: "You want daily tracking of the real AI engines with public prices, unlimited users, and plans for brands and for agencies.",
@@ -194,10 +194,6 @@ export const CHOOSE: Record<string, string> = {
 
 /* Where the paid tools are ahead today. Said plainly. */
 export const THEY_LEAD: { title: string; body: string }[] = [
-  {
-    title: "Real AI app data",
-    body: "They track answers from the AI engines themselves (ChatGPT, AI Overviews and others). We simulate with our own model and a live web search.",
-  },
   {
     title: "More engines, every day",
     body: "Their plans cover 3 to 9 engines, most with daily runs. We run one engine, with weekly re-checks.",

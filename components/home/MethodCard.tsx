@@ -2,22 +2,22 @@ import Reveal from "@/components/motion/Reveal";
 import SectionHead from "@/components/home/SectionHead";
 
 const MEASURED = [
-  "Answers from an AI model with live web search",
+  "Real answers from the ChatGPT app, collected live",
   "Every page each answer cited, and how often",
   "Whether your brand is named, and where in the answer",
   "The buying questions your category is judged on",
 ];
 
 const NOT_MEASURED = [
-  "Direct readings from ChatGPT, Claude, Perplexity, Copilot or Grok",
-  "Sentiment — how favourably you're described",
+  "Perplexity, Claude, Gemini, Copilot or Grok (ChatGPT only, for now)",
+  "Your own signed-in ChatGPT history or memory",
   "Traffic or revenue that comes from AI answers",
   "Paid placements or ads inside AI tools",
 ];
 
 /* Facts about our own method — the only numbers this section can back. */
 const FACTS = [
-  { k: "Live", v: "Every answer is generated with a live web search at scan time, not from a model's memory." },
+  { k: "Live", v: "Every answer is collected from the real ChatGPT app at scan time. Nothing is written by us." },
   { k: "Linked", v: "Every cited page is saved with its URL, so you can open and check it yourself." },
   { k: "Dated", v: "Each report records the questions and the date, so a re-scan compares like with like." },
 ];
@@ -30,7 +30,7 @@ export default function MethodCard() {
         <SectionHead
           eyebrow="Method"
           title="What we measure — and what we don't."
-          sub="Spotlit runs its own AI model with live web search. It shows how web-grounded AI answers are put together — it doesn't read your ChatGPT history or claim to see inside every AI app."
+          sub="Spotlit asks the real ChatGPT app your buyers' questions, as a new visitor. It doesn't read your own ChatGPT history or claim engines it doesn't track."
         />
 
         <Reveal delay={100} className="mt-14 grid gap-4 md:grid-cols-2">
