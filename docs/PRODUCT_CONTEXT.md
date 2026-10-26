@@ -1,7 +1,23 @@
 # Spotlit product context (formerly ReachRadar)
 
-**Updated:** 3 October 2026
-**Purpose:** The durable record of what ReachRadar is, how it was built, where it stands, what is and is not built, and the founder's rules and decisions. Read this before any product, build, design, engine or competitor task. It lives in git so it moves with the code to any computer. Marketing lives in [MARKETING_CONTEXT.md](MARKETING_CONTEXT.md).
+**Updated:** 26 October 2026
+**Purpose:** The durable record of what Spotlit is, how it was built, where it stands, what is and is not built, and the founder's rules and decisions. Read this before any product, build, design, engine or competitor task. It lives in git so it moves with the code to any computer. Marketing lives in [MARKETING_CONTEXT.md](MARKETING_CONTEXT.md). Feature results and user signals live in the [product tracker](tracking/product-tracker.md).
+
+## 0. Start here: build the right things (from 26 Oct 2026)
+
+**Founder direction, 26 Oct:** the product runs the same system as marketing (MARKETING_CONTEXT §0). Every feature, fix and experiment is recorded with its reason and its result, and checked against real customers, so we keep building the right things. Product gets 20–30% of the founder's time, and marketing gets 70–80%.
+
+- **Now (26 Oct):** live on tryspotlit.com. One plan: Pro $29/mo, with a $19 founding price for the first 100 customers. The first scan is free. ChatGPT is the only engine. Payments are live through Polar. **Observed (Supabase, 26 Oct):** 5 accounts, all created before launch; **0 new sign-ups and 1 scan since launch on 24 Oct**; no confirmed paying customer. §3 below is an older snapshot from 29 Sep.
+- **80/20 build rule.** Build something only when at least one of these is true:
+  1. It blocks a user from getting value or from paying (a bug or a broken step).
+  2. Real users asked for it or got stuck there: 2 or more people, or 1 paying customer, logged in the tracker.
+  3. It feeds the 30-day marketing test directly, such as recording the sign-up source or a shareable result.
+  Otherwise, park it in the tracker. With 0 users today, most new features fail this test, because users are the bottleneck (§1).
+- **Every build gets one row** in the tracker's feature log with the reason (the signal), how we'll know it worked, and a check date. At each review it gets marked **worked**, **didn't work**, or **not enough data**.
+- **Customer signals:** every reply, complaint, request or drop-off from a real user goes into the tracker's signal log. Any tab can add one, including the Outreach tab.
+- **Review:** on Fridays, together with marketing (30 Oct, 6 Nov, 13 Nov, 20 Nov; month-end review 26 Nov). Questions: where did users stop? What did 2+ users ask for? Did last week's build move its number? What will we not build?
+- **Tabs:** the Product tab follows the rules in MARKETING_CONTEXT §0: read first, re-read a file before editing it, edit only your own lines, the founder decides, and one commit at the end of the day.
+- **Proposed first bets (Open, the founder decides):** P1, record where each sign-up came from (the code captures no source today); P2, a shareable "Does ChatGPT recommend you?" result. Details are in the tracker.
 
 ## How to read and update this file
 
@@ -9,6 +25,7 @@
 - Update it at the end of every task that changes something here, without being asked (see `AGENTS.md`). Edit sections in place; add a dated line to the decision history for anything important. Never store secrets.
 - A plan, research note or proposal is not a built feature. Built is not the same as live or used by customers.
 - Recheck the code before relying on a "Built" line. This file preserves context; the code is the truth.
+- Several tabs share this file at the same time. Follow the rules in §0.
 
 ## 1. Founder and how to work with them
 
@@ -351,6 +368,7 @@
 
 ## Decision history
 
+- **26 Oct (build-the-right-things system):** The founder asked for the marketing tracking system to cover the product too. Added §0 (current state, 80/20 build rule, review dates, tab rules) and `docs/tracking/product-tracker.md` (feature log, customer signals, weekly numbers, numbers query). Observed in Supabase: 0 new sign-ups and 1 scan since launch; found in the code: no sign-up source is recorded (proposed bet P1). Source: chat, 26 Oct.
 - **24 Oct (payments live, Observed):** After the founder switched Vercel to production Polar and redeployed: `/pricing` shows "100 of 100 spots left" and the yearly toggle; signed in as the founder, `/api/billing/checkout?interval=month` opened a polar.sh production checkout at $19/mo and `?interval=year` at $190/yr; signed-out checkout redirects to sign-in and back; Polar production webhook verified via API (tryspotlit.com/api/webhooks/polar, raw, 2026-10, order + 11 subscription events) and the endpoint rejects unsigned calls (403). Mobile 375px: no horizontal overflow on /, /pricing, /scan, /product/visibility, /compare, /app. Pages served from Vercel CDN (HIT, ~0.35 s TTFB from Pakistan). PSI not run (API daily quota exhausted). Local == GitHub main. Not yet done: one real purchase + refund (founder). The founder's own account is now on the free scan (2 brands vs limit 1) until they buy Pro. Source: chat, 24 Oct.
 - **24 Oct (Polar production objects, Observed):** With the founder's production token (kept only in gitignored `.env.production.local`), `scripts/polar-setup.mjs` reused the existing production product "Spotlit Pro" ($29/mo) and created "Spotlit Pro (yearly)" ($290/yr) plus two forever discounts ($10 off monthly, $100 off yearly; max 100 each, 1 per customer). Throwaway API checkouts confirmed totals of $19 and $190. Still to do by the founder: production webhook, Vercel env switch to production, redeploy, one real purchase + refund. Source: chat, 24 Oct.
 - **24 Oct (launch pricing, DECIDED + Built):** Founder chose one plan: Spotlit Pro $29/mo ($290/yr), founding price $19/mo ($190/yr) for the first 100 customers, kept while subscribed; weekly tracking, 25 prompts, ChatGPT only; no free plan — the first scan stays free (Free = 1 brand, 1 scan/month, full report, no weekly tracking; `lib/rescan.ts` now skips free accounts). Built: `PRICING` in `lib/plans.ts`; `lib/billing.ts` supports monthly + yearly products and applies the founding discount at checkout while the shared count of both discounts is under 100 (falls back to list price if Polar refuses); `/api/billing/checkout?interval=month|year` (signed-out visitors sign in and come back to checkout); new `/pricing` (one premium card, monthly/yearly toggle when a yearly product exists, live spots-left from Polar, cached 5 min, page ISR 300 s) after studying RadarKit/Profound/Trakkr pricing pages; Settings → Plan shows one Pro offer; copy across site/docs moved from "free plan" to "first scan free". `scripts/polar-setup.mjs` creates/reuses the Polar products and discounts and prints env ids. Blocked: the sandbox token lacks products/discounts scopes, so Polar objects are not created yet; production needs a new token from the founder. Checked in dev (desktop + mobile, no overflow); checkout with the discount not yet tested end to end. Source: chat, 24 Oct.

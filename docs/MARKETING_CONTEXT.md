@@ -1,7 +1,57 @@
-# ReachRadar marketing context
+# Spotlit marketing context (formerly ReachRadar)
 
 **Updated:** 26 October 2026
-**Purpose:** The durable record of the founder's perspective, decisions, experiments, failures, and lessons. Read this before any ReachRadar marketing work. Detailed research and drafts remain in `marketing/`.
+**Purpose:** The durable record of the founder's perspective, decisions, experiments, failures, and lessons. Read this before any Spotlit marketing work. Detailed research and drafts remain in `marketing/`. Numbers live in [marketing tracker](tracking/marketing-tracker.md); the product side runs the same system in [PRODUCT_CONTEXT §0](PRODUCT_CONTEXT.md).
+
+## 0. Start here: the 30-day test (27 Oct – 25 Nov 2026)
+
+**Founder direction, 26 Oct:** the founder accepted the 80/20 plan in §1 and will run it as a 30-day test. Marketing gets 70–80% of the founder's time and product gets 20–30%. Every decision is made 80/20. Every approach, experiment, mistake and result gets recorded, so the weekly and month-end reviews can decide what to improve, what to change, and what to stop.
+
+- **Goal:** paying customers. The only funnel we judge is **messages → replies → free scans → paid**. Likes and views are not customers.
+- **Buyers:** two types, and both use LinkedIn and X: (1) brands and businesses (founders, marketing leads) and (2) agencies that serve client brands. The product decision of 24 Oct says small brands come first.
+- **Starting point (Observed, Supabase, 26 Oct):** 5 accounts, all created before launch (founder/test accounts). **0 new sign-ups and 1 scan since launch on 24 Oct.** No confirmed paying customer. The app does not record where a sign-up came from (no UTM or ref capture in the code), so channel attribution is manual for now (see PRODUCT_CONTEXT §0).
+- **Time split (marketing time):** outreach 40% · data posts + replies 25% · getting listed + SEO pages 15% · agency partners + communities 10% · learning + measuring 10% · Instagram/TikTok/Facebook 0% (re-post the same short video only).
+- **Daily:** 30 personal messages, each with one real ChatGPT finding · 20 good replies on LinkedIn and X · 1 post.
+- **Weekly:** 1 industry scan → 1 data post + 1 dated site page · pitch 3 list authors · 1 short video · Friday review.
+- **Ramp (honest limits):** cold email needs a second domain and 2–4 weeks of warm-up, so email can join in weeks 3–4 at the earliest. LinkedIn limits invites and free-tier notes (§4). In week 1, messages go to people who already accepted on LinkedIn and to X. Judge outreach only after about 900 messages.
+- **Reviews:** Fri 30 Oct (week 1, short) · Fri 6 Nov · Fri 13 Nov · Fri 20 Nov · **month-end review Thu 26 Nov**.
+
+### Tabs (parallel sessions)
+
+Open every tab in the folder `H:\Hafiz\Reachflow\Reach Radar`, so `AGENTS.md` loads automatically.
+
+| Tab | Job | Writes to |
+|---|---|---|
+| Outreach | Finds buyers, gets the 1-credit preview finding, drafts each message, handles follow-ups and agency offers | [outreach log](tracking/outreach-log.csv), tracker daily log, §4 |
+| Content | Weekly industry scan, data posts for LinkedIn + X, accounts worth replying under, re-posts, Reddit, YouTube demos | Tracker daily log, §3 |
+| Listings & SEO | Pitches to list authors, comparison pages ("Profound alternatives", "Spotlit vs Peec"), directories, the public proof series | Tracker daily log, §5 |
+| Product | Features, fixes and experiments in the app | PRODUCT_CONTEXT and the [product tracker](tracking/product-tracker.md) |
+| Review & learning | Friday review, numbers (Supabase, Polar, Vercel), competitor news and tools (capped at 10%) | Tracker weekly scoreboard, §8, proposals in §0 |
+
+### Rules for every tab
+
+1. **Read first:** §0, then the section for your job, then the tracker. Re-read a file right before editing it, because another tab may have changed it. Edit only your own lines. Never rewrite another tab's work.
+2. **80/20 test for every choice:** does it bring a paying customer closer this month? If not, add it to "Ideas parked" below and move on.
+3. **Write each thing in one place:** numbers go in the tracker daily log, people go in the outreach log, and decisions, lessons and mistakes go in this file (dated, with the tab name).
+4. **Only the founder changes the plan.** The Review tab proposes changes on Friday. After the founder decides, update §0.
+5. **Sent and posted mean the founder confirmed it.** Claude drafts; the founder sends and posts, or approves each send in chat. No LinkedIn automation tools (ban risk).
+6. **Claims:** no fake numbers, logos or reviews. Never claim an exact "AI rank". Write "On [date], ChatGPT named…".
+7. **Cost:** outreach uses the 1-credit preview finding. A full scan costs 26 Bright Data credits, and 5,000 are free each month. Log the credits used each week.
+8. **Git:** commit once at the end of the day, from one tab only, as the Spotlit GitHub account. Never commit secrets, and never put personal emails or phone numbers in the outreach log.
+
+### Fix before marketing (status 26 Oct)
+
+- ✅ The website says answers come from the real ChatGPT app (live, commit aa38408).
+- ✅ The X name and bio say Spotlit. ❌ The X photo and header still show ReachRadar (manual upload needed).
+- ⚠️ The LinkedIn profile is now "Spotlit Team". That is still a company name and still breaks LinkedIn's real-name rule (§3). The profile location also reads Pakistan (§4). Both decisions are the founder's and are open.
+- ⚠️ The Facebook Page "Spotlit AI" exists, but its photo and cover are not uploaded.
+- ❓ Instagram, Reddit, GitHub, YouTube and TikTok names: unknown.
+- ❌ Cold-email domain not bought and warm-up not started. Start this week so email can join in weeks 3–4.
+
+### Ideas parked (not now, by 80/20)
+
+- Agent automation: only after the content and outreach process has been done by hand about 10 times.
+- Original content for Instagram, TikTok or Facebook, publicity stunts, and a Discord community.
 
 ## How to read and update this file
 
@@ -9,6 +59,7 @@
 - A draft, plan, automation run, scraped post, or competitor example is not a published post, customer outcome, or proof of growth.
 - Update the relevant section after a meaningful decision or result. Add the date and a source. Keep superseded decisions visible briefly so a new task understands why the approach changed. Do not append every daily news idea here; keep those in dated research notes.
 - Check live product behavior, platform rules, account status, and analytics again before making a new public claim. This file preserves context, not a permanent guarantee that old facts remain current.
+- Several tabs share this file at the same time. Follow the rules in §0.
 
 ## 1. Founder perspective and current stage
 
@@ -17,7 +68,8 @@
 - **Founder direction:** Accounts were created across X, Reddit, LinkedIn, YouTube, TikTok, Instagram, Facebook, and Threads. Managing every channel equally is too much work. An introductory post and video were uploaded across several channels. Early accounts had little or no audience. [Organic social task](#source-tasks)
 - **Founder direction:** Give readers useful AI visibility and marketing lessons, with only occasional direct promotion. Content should be specific, easy to understand, credible, and native to each platform. The founder also wants video eventually, especially short, premium introductions using the real ReachRadar logo and real app visuals. [Organic social task](#source-tasks)
 - **Founder direction, 26 October (post-launch):** Spotlit is live on tryspotlit.com (free plan + Pro $29, $19 founding price for the first 100). The founder now spends 70–80% of time on marketing and 20–30% on product. Five plans: (1) content, with X + LinkedIn as the main channels, Instagram a bit, TikTok/Facebook light; (2) outreach by DM and email; (3) SEO and AI visibility, using Spotlit on itself, plus an agent; (4) Spotlit tracking data turned into blog and social content; (5) learn from competitors (Profound, Peec, RadarKit) and elite founders/marketers.
-- **Claude recommendation, 26 October (Open, awaiting founder):** keep plans 2 and 4 as the centre. Make outreach #1, value-first: one real ChatGPT finding per prospect, about 30 a day, roughly 900 in 30 days as a fair test. Build one loop where a weekly industry scan feeds a data post, outreach, a dated site page and listicle pitches. Add a shareable free check, pitches to third-party "best AI visibility tools" lists, comparison pages (Profound dropped its self-serve plan), an agency/affiliate program, Reddit, short YouTube demos, and a public "can we get ChatGPT to name Spotlit" proof series. Instagram, TikTok and Facebook get reposts only. Build the agent after the process has been done by hand. Cap learning at about 10% of marketing time. Proposed split of marketing time: outreach 40%, data content and replies 25%, getting listed and SEO 15%, partners and communities 10%, learning and measuring 10%. Results are **unknown**. [Research and plan](../marketing/research/2026-10-26-marketing-system/research-and-plan.md)
+- **Founder direction, 26 October (later):** accepted the recommendation below ("I will definitely use your approach"). Agreed: buyers are on LinkedIn and X; Instagram, TikTok and Facebook get re-posts only; outreach comes first, then posts built on Spotlit's own data. The founder will run the work in separate tabs (outreach, content, competitor learning, tools research). Every decision, approach, mistake and result is to be recorded here and reviewed after one week and after one month. Now the 30-day test in §0.
+- **Claude recommendation, 26 October (accepted the same day, see above):** keep plans 2 and 4 as the centre. Make outreach #1, value-first: one real ChatGPT finding per prospect, about 30 a day, roughly 900 in 30 days as a fair test. Build one loop where a weekly industry scan feeds a data post, outreach, a dated site page and listicle pitches. Add a shareable free check, pitches to third-party "best AI visibility tools" lists, comparison pages (Profound dropped its self-serve plan), an agency/affiliate program, Reddit, short YouTube demos, and a public "can we get ChatGPT to name Spotlit" proof series. Instagram, TikTok and Facebook get reposts only. Build the agent after the process has been done by hand. Cap learning at about 10% of marketing time. Proposed split of marketing time: outreach 40%, data content and replies 25%, getting listed and SEO 15%, partners and communities 10%, learning and measuring 10%. Results are **unknown**. [Research and plan](../marketing/research/2026-10-26-marketing-system/research-and-plan.md)
 - **Working decision:** The first business outcome is a few people who use ReachRadar, find value, and return. The first-user plan proposed five such people and a 30-day learning cycle. That is a target, not an achieved result. [First-user plan](../marketing/research/2026-09-05-first-users/reachradar-30-day-marketing-plan.md)
 
 ## 2. Audience, offer, and positioning
@@ -190,21 +242,49 @@
 - **Observed, September 22:** Apify research now works for both platforms through the saved OAuth authorization and official REST API. Two discovery rounds cost $0.34335 in Actor usage under a $1 aggregate maximum. The reusable flow is: capped run → download dataset → deduplicate → reject promotional copies/noise → verify the winning claim against a primary source → draft separately for X and LinkedIn. Token refresh is automatic in the local helper. [Live social working note](../marketing/research/2026-09-20-live-social/2026-09-22-working-note.md)
 - **Working limit:** Keep automated likes, follows, comments, unsolicited messages, and public posting outside research-and-draft automations unless a later task expressly handles them through allowed account methods. Do not mistake a connected tool for an approved marketing tactic. [Hermes research](../marketing/research/2026-09-09-hermes/hermes-marketing-research.md)
 
-## 8. Measurement and next decisions
+## 8. Measurement, experiments and mistakes
 
-| Question | What to record | Current state |
+Weekly numbers and the daily log are in the [marketing tracker](tracking/marketing-tracker.md). This section keeps what the numbers taught us.
+
+| Question | What to record | Current state (26 Oct) |
 |---|---|---|
-| Are we reaching the right people? | Relevant replies, conversations, requests for a check | Early low-view screenshots only; later channel results unknown |
-| Does the offer work? | Checks offered, accepted, completed; objections | No verified totals in reviewed materials |
-| Does the product help? | First useful report, second use, client decision | Unknown |
-| Does content lead to product use? | Tagged visits, scan attempts/completions by channel | Unknown |
-| Will anyone pay? | Explicit paid-pilot agreement, conversion, retention | Unknown |
+| Are we reaching the right people? | Replies from buyers (brands, agencies), conversations | Not measured yet; 30-day test starts 27 Oct |
+| Does the offer work? | Messages → replies → free scans; objections | 0 new sign-ups since launch (24 Oct) |
+| Does the product help? | First report read, second visit, weekly tracking kept | See the [product tracker](tracking/product-tracker.md) |
+| Does content lead to product use? | Scans per channel (asked by hand until the app records the source) | Unknown |
+| Will anyone pay? | Pro checkouts, payments, refunds | 0 confirmed paying customers |
 
-**Next useful test:** verify the live offer and one end-to-end scan; help a few relevant agencies with a limited check; record where they stop; then choose which channel and content angles deserve more work. Revisit the audience hypothesis if the conversations do not show a real problem. [First-user plan](../marketing/research/2026-09-05-first-users/reachradar-30-day-marketing-plan.md)
+### Experiments (30-day test)
+
+Each experiment gets a result at a review: **worked**, **didn't work**, or **not enough data**. Keep failed ones; they are lessons too.
+
+| # | Experiment | Started | We measure | Result |
+|---|---|---|---|---|
+| M1 | Value-first outreach: one real ChatGPT finding per message, no pitch | 27 Oct | Reply rate (benchmark 3–10%), free scans | Unknown |
+| M2 | Comment first, then connect on LinkedIn | 6 Oct | Acceptance vs the cold batches (one accepted in ~20 min on 8 Oct) | Not enough data |
+| M3 | Weekly data post from a Spotlit industry scan (LinkedIn + X, no link in the post) | Week 1 | Buyer replies, profile visits, scans | Unknown |
+| M4 | Replies under bigger accounts instead of only our own posts | 27 Oct | Profile visits, follows from buyers | Unknown |
+| M5 | Pitch "best AI visibility tools" list authors (3 a week, offer free Pro) | Week 1 | Pitches → listings won | Unknown |
+| M6 | Public proof series: "Can we make ChatGPT name Spotlit?" | Week 1 | Weekly ChatGPT result for Spotlit; replies | Unknown |
+
+### Mistakes and lessons log
+
+Add new ones at the top: date — what went wrong — the lesson.
+
+- **26 Oct** — The site still said "the engine is simulated" after real ChatGPT answers went live. — Re-check public copy whenever the product changes.
+- **6 Oct** — Most cold LinkedIn invites went unaccepted. Likely causes: a brand-named personal profile, a Pakistan location, no note, cold senior targets. — Warm up first (comment, then connect) and fix profile trust.
+- **28–29 Sep** — Three invites went out before the "Open to work" check. — Check before sending, not after.
+- **24 Sep** — Claude called a draft "strong reach potential" with no evidence, and one X post went out with an assistant drafting note in it. — Run a final copy check, and never predict reach.
+- **18 Sep** — Scraper runs went over the stated budget cap. — Set a real total cap before every run.
+- **18 Sep** — A separate task missed the strategy context. — This file exists for that reason. Every tab reads §0 first.
+- **Sep** — A target of 50 LinkedIn invites ended at 16 verified sends when LinkedIn limited invites. — A target is not a result. Report only what was verified.
+
+**Next useful test:** run §0 as written for 30 days, then let the month-end review decide which channel and which message deserve more time. Revisit the buyer types if the conversations do not show a real problem. [First-user plan](../marketing/research/2026-09-05-first-users/reachradar-30-day-marketing-plan.md)
 
 ## Decision history
 
-- **26 Oct (post-launch marketing system):** The founder moved to 70–80% marketing and shared five plans. Claude reviewed them and proposed one loop: a weekly scan feeds posts, outreach, site pages and listicle pitches, with outreach as #1. Also found: the site still says the engine is simulated, and the LinkedIn name breaks LinkedIn's real-name rule. Awaiting the founder's decision. See §1. [Research and plan](../marketing/research/2026-10-26-marketing-system/research-and-plan.md)
+- **26 Oct (plan accepted; 30-day test set up):** The founder accepted the 80/20 plan and asked for one shared record across parallel tabs, with weekly and month-end reviews. Built: §0 (plan, tabs, rules, review dates), §8 experiments and mistakes log, `docs/tracking/` (marketing tracker, outreach log, product tracker), and the same system for product in PRODUCT_CONTEXT §0. Day-0 baseline from Supabase: 0 sign-ups and 1 scan since launch. Source: chat, 26 Oct.
+- **26 Oct (post-launch marketing system):** The founder moved to 70–80% marketing and shared five plans. Claude reviewed them and proposed one loop: a weekly scan feeds posts, outreach, site pages and listicle pitches, with outreach as #1. Also found: the site still says the engine is simulated, and the LinkedIn name breaks LinkedIn's real-name rule. Accepted the same day (line above). See §1. [Research and plan](../marketing/research/2026-10-26-marketing-system/research-and-plan.md)
 - **3 Oct (product renamed to Spotlit):** The site and app now say Spotlit. Social handles (@ReachRadara11, LinkedIn page), bios, and earlier posts still say ReachRadar. Rename them before the next public post; the domain `tryspotlit.com` is not yet bought. Earlier entries in this file keep the old name because they record what was true then.
 - **26 Oct (Spotlit social assets made):** Profile PNGs (from `spotlit-icon.svg`) and covers for LinkedIn (personal + company), X, Facebook, YouTube and GitHub are in `marketing/brand/spotlit/social/` and `.../covers/`. Covers use only site tokens (bg #0a0a0a, ink #fafafa, gold `--spot` as a thin rim glint). The first blue version was wrong (taken from an old concept page) and was deleted. Cover line: "Buyers ask AI who to buy from. Does it name you?" Whether each is uploaded is **unknown**.
 - **26 Oct (LinkedIn renamed, done in browser):** Profile is now "Spotlit Team" (URL slug auto-changed to `spotlit-team-519729430`), headline, About and Experience (Founder, Spotlit) rewritten, and every old "ReachRadar" in the 8 posts that had it replaced with Spotlit. Old "Gemini with Google Search grounding" claim removed. Two posts (Sep 4, Aug 28) had no old name and were left as is. Nothing deleted. X, Instagram, Reddit, GitHub not yet done (**unknown**). The company-page name on the "Spotlit" experience line is plain text, not linked to a LinkedIn company page.

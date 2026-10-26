@@ -1,0 +1,64 @@
+# Product tracker: are we building the right things?
+
+The numbers and signals behind [PRODUCT_CONTEXT §0](../PRODUCT_CONTEXT.md). Decisions and lessons go there, not here.
+
+**How to use**
+- Before building, add a row to the feature log (why, how we'll know, check date). If the row fails the 80/20 build rule in PRODUCT_CONTEXT §0, park it instead.
+- Any tab that hears from a real user adds a row to the customer signals log.
+- The Review tab fills the weekly numbers every Friday and marks each feature row: **worked**, **didn't work**, or **not enough data**.
+
+## Feature log
+
+| # | Date | Feature / change | Why (customer signal) | How we'll know it worked | Check on | Status | Result |
+|---|---|---|---|---|---|---|---|
+| P1 | 26 Oct | Record where each sign-up came from (ref/UTM saved at sign-up) | We cannot tell which channel brings users: the code captures no source (Observed 26 Oct) | Share of new sign-ups with a known source | 6 Nov | Proposed, founder decides | — |
+| P2 | 26 Oct | Shareable "Does ChatGPT recommend you?" result (link or image) | Marketing plan: HubSpot Website Grader grew this way; our free finding exists but can't be shared | Shares; scans started from a shared link | 13 Nov | Proposed, founder decides | — |
+| P3 | 24 Oct | Pro checkout with $19 founding price (built, live) | Needed before anyone can pay | Checkouts started → paid → refunds | Weekly | Live; the founder's real purchase + refund test not done | — |
+
+## Parked (failed the build rule for now)
+
+| Date | Idea | Why parked | Revisit when |
+|---|---|---|---|
+
+## Customer signals log
+
+Real users only. No personal emails or phone numbers.
+
+| Date | Who (brand / agency) | Source (outreach, email, in-app) | What they said or did | Where they got stuck | Asked for | Action taken |
+|---|---|---|---|---|---|---|
+
+## Weekly product numbers
+
+| Week | Dates | New sign-ups | First scan done | Came back (2nd visit or scan) | Pro checkouts started | Paid (new) | Refunds | Bugs / errors seen |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 24–26 Oct | 0 | 1 (one user) | ? | ? | 0 confirmed | 0 | ? |
+| W1 | 27–30 Oct | | | | | | | |
+| W2 | 31 Oct – 6 Nov | | | | | | | |
+| W3 | 7–13 Nov | | | | | | | |
+| W4 | 14–20 Nov | | | | | | | |
+| W5 | 21–25 Nov | | | | | | | |
+
+Baseline note (Supabase, 26 Oct): 5 accounts in total, all created before launch (founder/test). 2 profiles are marked `pro`, which is not proof of payment. Check Polar for real orders.
+
+**Numbers query** (Supabase project "Spotlit Project"; change the date to the start of the week; exclude the founder's own accounts):
+
+```sql
+select
+ (select count(*) from auth.users where created_at >= '2026-10-27') as new_signups,
+ (select count(*) from public.scans where created_at >= '2026-10-27') as scans,
+ (select count(distinct user_id) from public.scans where created_at >= '2026-10-27') as scanning_users;
+```
+
+## Weekly product review
+
+Copy this block for each review, newest at the top.
+
+```
+### Week N product review (date)
+- Where did users stop? (sign-up → scan → report → Pro)
+- What did 2+ users ask for?
+- Did last week's build move its number?
+- What will we NOT build this week?
+- Founder decided:
+- Updated in PRODUCT_CONTEXT: §0 / §9 / decision history
+```
