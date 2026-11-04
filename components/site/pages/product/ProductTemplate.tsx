@@ -144,7 +144,7 @@ export function CrossSell({
         <div>
           <h2 className="head-fade max-w-[16ch] text-title-32">{title}</h2>
           <p className="mt-3 max-w-[38ch] text-body-15 text-ink-secondary">
-            Scan, fix, prove. Each part feeds the next, in one free account.
+            Scan, fix, prove. Each part feeds the next, in one account.
           </p>
         </div>
         <ul className={`grid gap-3 ${links.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>

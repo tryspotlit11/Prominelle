@@ -9,9 +9,10 @@ export const guide: Guide = {
   cover: "answer",
   featured: true,
   published: "2026-10-01",
+  updated: "2026-11-05",
   author: { name: "Spotlit team", role: "Research & product" },
   basis:
-    "Based on how Spotlit's own scans work (live web search, then an AI model answers from those results) and on public documentation from [Google](https://developers.google.com/search/docs/appearance/ai-features) and [OpenAI](https://developers.openai.com/api/docs/bots). We don't see inside other companies' systems, so we describe the general pattern, not their exact rules.",
+    "Based on the real ChatGPT answers Spotlit's scans collect and on public documentation from [Google](https://developers.google.com/search/docs/appearance/ai-features) and [OpenAI](https://developers.openai.com/api/docs/bots). We don't see inside other companies' systems, so we describe the general pattern, not their exact rules.",
   sections: [
     {
       id: "the-short-version",
@@ -161,7 +162,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "Spotlit does steps 2 and 3 for you. It runs its own AI model with live web search, asks your buyer questions several times, and shows every page each answer was built from. It does not read ChatGPT or Perplexity directly, so treat it as a close look at the same kind of process, not a copy of one app's answer.",
+          text: "Spotlit does steps 2 and 3 for you. It asks your buyer questions in the real ChatGPT app as a new visitor, and shows every page each answer cites. Today it tracks ChatGPT only. One answer is a sample, so read the trend over weekly scans.",
         },
       ],
     },

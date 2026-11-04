@@ -25,6 +25,7 @@ export default function FilterBar({
   filters,
   kinds,
   live,
+  sample,
   summary,
 }: {
   filters: ReportFilters;
@@ -32,6 +33,8 @@ export default function FilterBar({
   kinds: QuestionKind[];
   /** every answer in view came from the real ChatGPT app */
   live: boolean;
+  /** the /demo report: a fictional brand with made-up answers */
+  sample: boolean;
   summary: ReactNode;
 }) {
   const router = useRouter();
@@ -79,11 +82,13 @@ export default function FilterBar({
           <span className="absolute inset-0 rounded-full bg-accent/60 motion-safe:animate-ping" />
           <span className="relative h-2 w-2 rounded-full bg-accent" />
         </span>
-        {live ? "ChatGPT · real answers" : "Includes older simulated answers"}
+        {sample ? "Sample data · fictional brand" : live ? "ChatGPT · real answers" : "Includes older simulated answers"}
         <Hint
           label="About the engine"
           text={
-            live
+            sample
+              ? "This sample uses a made-up brand and made-up answers, to show what a report looks like. Your own scans show real ChatGPT answers."
+              : live
               ? "Every answer here was collected from the real ChatGPT app at scan time, logged out, from the market you chose — the answer a buyer sees."
               : "Scans saved before 11 Oct were answered by Spotlit's own model from a live web search, not by ChatGPT. Newer scans are real ChatGPT answers."
           }

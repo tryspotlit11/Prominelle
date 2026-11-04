@@ -1,3 +1,4 @@
+import { FACTS } from "@/lib/site-data";
 import type { DocPage } from "../types";
 
 export const page: DocPage = {
@@ -6,7 +7,7 @@ export const page: DocPage = {
   title: "FAQ",
   lead: "Short answers to the questions people ask most about Spotlit.",
   icon: "guide",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   achieve: [
     "Get quick answers about data, results and cost.",
     "Find the right page for more detail.",
@@ -19,10 +20,10 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "Is this what ChatGPT says about my brand?", a: "No. Answers come from Spotlit's own AI model with live web search. We don't read ChatGPT, Perplexity, Claude, Gemini or Google AI Overviews. See [How answers are made](/docs/method)." },
-            { q: "Why does ChatGPT show me something different?", a: "Each AI app uses its own search, model and settings, and answers change from run to run. Our numbers show a careful estimate and a trend, not a copy of any app." },
+            { q: "Is this what ChatGPT says about my brand?", a: "Yes. Every answer comes from the real ChatGPT app, asked as a new visitor with no history. Today we track ChatGPT only; Perplexity, Gemini and Google AI come next. See [How answers are made](/docs/method)." },
+            { q: "Why does ChatGPT show me something different?", a: "We ask as a new visitor. Your own account can use memory and past chats, and answers change from run to run. Read the trend over several scans, not one answer." },
             { q: "What is my exact AI rank?", a: "There isn't a stable one. Places move between runs, so we show rates and average positions across many answers instead." },
-            { q: "Are the fan-out searches real?", a: "They are predicted by our AI model and marked **Predicted**. We can't see the searches any AI app runs." },
+            { q: "Are the fan-out searches real?", a: "They are predicted by our own AI model and marked **Predicted**. ChatGPT doesn't always search or report its searches, so we don't rely on them here." },
           ],
         },
       ],
@@ -64,7 +65,7 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "What does it cost?", a: "Nothing today. Spotlit is free while we build it: free account, no card, fair use of 20 scans a month. See [Account, plan and data](/docs/account)." },
+            { q: "What does it cost?", a: `${FACTS.priceDetail}. ${FACTS.price}. See [Pricing](/pricing).` },
             { q: "What happens to my data if I delete my account?", a: "Your sign-in is removed. Saved scans stay in our database but are no longer linked to any account. See the [Privacy policy](/privacy)." },
             { q: "How do I get help?", a: "Use the [contact page](/contact)." },
           ],

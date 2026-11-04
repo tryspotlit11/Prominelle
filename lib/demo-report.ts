@@ -174,6 +174,7 @@ function answerFor(p: (typeof PROMPTS)[number], scan: number) {
       position: named ? list.indexOf(BRAND) + 1 : null,
       latencyMs: 4200 + ((scan * 7 + p.at * 13) % 9) * 310,
       searchQuery: p.question.toLowerCase().replace(/[?:]/g, ""),
+      engine: "sample",
     } satisfies QuestionData,
     named: list,
   };

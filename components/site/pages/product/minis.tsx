@@ -249,7 +249,7 @@ export function ChangesMini() {
   );
 }
 
-/* bento: repeat runs per key question */
+/* bento: the same key questions, week by week */
 export function RunsMini() {
   const short = ["Best tools 2026", "For small business", "For automation"];
   return (
@@ -263,7 +263,7 @@ export function RunsMini() {
               <span className="min-w-0">
                 <span className="block truncate text-body-13 text-ink">{short[k]}</span>
                 <span className="block text-[11px] text-ink-muted">
-                  Named {hits} of {runs.length} runs
+                  Named {hits} of {runs.length} weeks
                 </span>
               </span>
               <span className="flex gap-1.5" aria-hidden>
@@ -295,7 +295,7 @@ export function QuestionTable() {
           <span>Question</span>
           <span>Who AI listed</span>
           <span>You</span>
-          <span className="hidden sm:block">Runs</span>
+          <span className="hidden sm:block">Weeks</span>
         </div>
         <ul>
           {UNBRANDED.map((q, k) => {
@@ -562,11 +562,11 @@ export function StatusMini() {
   );
 }
 
-/* bento: before/after with the run-to-run spread */
-export function SpreadMini() {
+/* bento: before/after on the same questions */
+export function BeforeAfterMini() {
   const rows = [
-    { k: "Before", v: 12, lo: 6, hi: 18 },
-    { k: "After", v: 33, lo: 27, hi: 39 },
+    { k: "Before", v: 12 },
+    { k: "After", v: 33 },
   ];
   const max = 45;
   return (
@@ -580,8 +580,8 @@ export function SpreadMini() {
             </p>
             <div className="relative mt-2 h-2 rounded-full bg-white/[0.05]">
               <span
-                className="absolute inset-y-0 rounded-full bg-white/[0.12]"
-                style={{ left: `${(r.lo / max) * 100}%`, width: `${((r.hi - r.lo) / max) * 100}%` }}
+                className="absolute inset-y-0 left-0 rounded-full bg-white/[0.12]"
+                style={{ width: `${(r.v / max) * 100}%` }}
                 aria-hidden
               />
               <span
@@ -594,7 +594,7 @@ export function SpreadMini() {
         ))}
       </ul>
       <p className="fx-rise mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-[500] text-accent" style={i(3)}>
-        <span aria-hidden>✓</span> Moved beyond the run-to-run spread
+        <span aria-hidden>✓</span> Named more often after the fix
       </p>
     </InView>
   );

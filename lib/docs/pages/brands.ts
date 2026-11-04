@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Brands, agencies and clients",
   lead: "Track more than one brand, switch between them, and see which one needs attention first.",
   icon: "agency",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   appPath: "/app/clients",
   achieve: [
     "Add a brand, including a client's brand.",
@@ -68,7 +68,7 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "How many brands can I track?", a: "The brand limit is set high while Spotlit is free. Your usage shows under **Plan usage** on [Account](/docs/account). Every scan still counts toward the 20 scans a month." },
+            { q: "How many brands can I track?", a: "The free scan covers 1 brand, and Pro covers up to 5. Your usage shows under **Plan usage** on [Account](/docs/account). Every scan counts toward your monthly limit." },
             { q: "Can I scan a competitor's site?", a: "Yes, any public website. It becomes a brand in your account and counts as one scan." },
             { q: "Why does a page show a different brand than I expected?", a: "Check the brand switcher in the sidebar. Every page follows it." },
           ],

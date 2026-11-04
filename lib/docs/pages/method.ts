@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "How answers are made",
   lead: "Exactly how Spotlit produces and reads AI answers, and what that means for how you use the numbers.",
   icon: "method",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   achieve: [
     "Know where every answer comes from.",
     "Know how mentions, positions and scores are worked out.",
@@ -17,12 +17,12 @@ export const page: DocPage = {
       id: "where-answers-come-from",
       title: "Where answers come from",
       blocks: [
-        { t: "p", text: "Every answer is written by Spotlit's own AI model from a live web search, at the time of the scan. That is the same basic way AI assistants build answers: search first, then write from what they found." },
+        { t: "p", text: "Every answer comes from the real ChatGPT app, collected live at the time of the scan. We ask logged out, as a new visitor with no history, so you see what a new buyer can see." },
         {
           t: "callout",
-          tone: "warn",
-          title: "Not read from AI apps",
-          text: "We do not read answers from ChatGPT, Perplexity, Claude, Gemini or Google AI Overviews. Real AI apps use their own search, models and settings, and can name different brands. Read our answers as a careful estimate of how an AI answer can look, not as a copy of any app.",
+          tone: "note",
+          title: "ChatGPT only, for now",
+          text: "Today we track ChatGPT. Perplexity, Gemini and Google AI come next. A signed-in user with memory or past chats can see a different list.",
         },
       ],
     },
@@ -33,13 +33,13 @@ export const page: DocPage = {
         {
           t: "steps",
           items: [
-            { title: "Search", body: "We run a live web search for the question, leaning to your chosen country, and keep up to 10 results. If a search comes back empty, we retry once, then search without the country lean." },
-            { title: "Write", body: "A large language model (LLM) writes an answer from those results, in your chosen language." },
+            { title: "Ask", body: "We send the question to the real ChatGPT app, from your chosen country." },
+            { title: "Collect", body: "We save ChatGPT's answer as it came back, with its layout and source links." },
             { title: "Read", body: "We find each tracked brand's name in the answer, and its place when the answer lists brands. We record the pages the answer cited." },
             { title: "Classify sources", body: "Each cited site is sorted into a kind (review site, community, list, reference, other, yours or a rival's) and checked for your brand name." },
           ],
         },
-        { t: "p", text: "A scan does this for each of your questions, plus the one about your brand. A few questions are asked several times in the same scan, and some in slightly different wording, to measure how much answers vary." },
+        { t: "p", text: "A scan does this once for each of your questions, plus the one about your brand. If ChatGPT doesn't answer a question in time, that question is left out of the scan, never guessed." },
       ],
     },
     {
@@ -73,7 +73,7 @@ export const page: DocPage = {
       id: "market",
       title: "Country and language",
       blocks: [
-        { t: "p", text: "Your market changes two things: the search leans to pages from your country, and the answer is written in your language. It is not a reading taken from inside that country, the way a person there would see it." },
+        { t: "p", text: "Your market changes two things: ChatGPT is asked from your chosen country, and your questions are written in your language. With **Global**, no country is set." },
       ],
     },
     {
@@ -85,7 +85,7 @@ export const page: DocPage = {
           items: [
             "**Answers vary.** The same question can name different brands on different runs. We don't show a precise “AI rank”; read rates and trends.",
             "**Name matching is text matching.** An unusual spelling of a brand can be missed, and two similar names can be confused.",
-            "**Fan-outs are predicted.** The searches on [AI searches](/docs/fan-outs) come from our AI model, not from any AI app.",
+            "**Fan-outs are predicted.** The searches on [AI searches](/docs/fan-outs) come from our own AI model, not from ChatGPT. It helps with jobs like this, but never writes an answer we score.",
             "**A mention is not a visit.** We measure mentions and citations, not clicks, traffic or leads.",
             "**No proven levers.** Studies have not shown that llms.txt or structured data alone get a brand named more often.",
             "**Change is not cause.** [Results](/docs/fix-results) records what changed, not why.",

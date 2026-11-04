@@ -53,8 +53,8 @@ export interface QuestionData {
   /** Topic of the question (see ScanQuestion.kind). */
   kind?: string;
   /** "chatgpt" = the real ChatGPT app (Bright Data); missing on older scans,
-      which were all simulated */
-  engine?: "chatgpt" | "simulated";
+      which were all simulated. "sample" = made up for the /demo report */
+  engine?: "chatgpt" | "simulated" | "sample";
   /** web searches the engine ran for this answer (live answers only) */
   fanOuts?: string[];
   /** the answer as ChatGPT laid it out (cards, pictures, chips, tables) */

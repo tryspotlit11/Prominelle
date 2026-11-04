@@ -225,8 +225,9 @@ export interface Run {
   places: Record<string, number>;
   /** The web search the engine ran for this answer. */
   search: string;
-  /** "chatgpt" = real ChatGPT app answer; "simulated" = our own engine */
-  engine: "chatgpt" | "simulated";
+  /** "chatgpt" = real ChatGPT app answer; "simulated" = our own engine;
+      "sample" = made up for the /demo report */
+  engine: "chatgpt" | "simulated" | "sample";
   /** the answer as ChatGPT laid it out; absent on older scans */
   blocks?: AnswerBlock[];
   links?: AnswerLink[];

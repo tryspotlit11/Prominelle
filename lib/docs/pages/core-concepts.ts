@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Core concepts",
   lead: "The few ideas behind every number in Spotlit, in plain words.",
   icon: "method",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   achieve: [
     "Understand what a scan actually does.",
     "Tell a mention, a citation, a visit and a lead apart.",
@@ -17,13 +17,13 @@ export const page: DocPage = {
       id: "how-a-scan-works",
       title: "How a scan works",
       blocks: [
-        { t: "p", text: "A scan asks AI the questions your buyers ask, then reads every answer. For each question, Spotlit searches the live web, its AI model writes an answer from the pages it found, and we check which brands the answer names and which pages it used." },
+        { t: "p", text: "A scan asks ChatGPT the questions your buyers ask, then reads every answer. For each question, Spotlit asks the real ChatGPT app as a new visitor, and we check which brands the answer names and which pages it used." },
         {
           t: "steps",
           items: [
             { title: "Question", body: "A buying question such as “best email tool for small shops”." },
-            { title: "Live web search", body: "The engine searches the web for that question, leaning to your chosen country." },
-            { title: "Answer", body: "Our AI model writes an answer from those pages, in your chosen language." },
+            { title: "Ask ChatGPT", body: "We send that question to the real ChatGPT app, from your chosen country." },
+            { title: "Answer", body: "ChatGPT answers, and we save the answer as it came back." },
             { title: "Reading", body: "We note which brands it named, in what order, and which pages it cited." },
           ],
         },
@@ -36,8 +36,8 @@ export const page: DocPage = {
         {
           t: "cards",
           items: [
-            { title: "Prompt", text: "A buyer question we ask AI. Each brand has up to 10, plus one about the brand itself.", outcome: "The same questions every scan, so results compare." },
-            { title: "Answer", text: "What the AI wrote for one prompt in one scan. You can open and read every one.", outcome: "You see what a buyer would read." },
+            { title: "Prompt", text: "A buyer question we ask AI. Each brand has up to 25, plus one about the brand itself.", outcome: "The same questions every scan, so results compare." },
+            { title: "Answer", text: "What ChatGPT answered for one prompt in one scan. You can open and read every one.", outcome: "You see what a buyer would read." },
             { title: "Mention", text: "The answer names your brand somewhere in its text.", outcome: "Counts toward your visibility rate." },
             { title: "Position", text: "Your place when the answer lists brands. #1 means named first.", outcome: "Lower is better." },
             { title: "Source", text: "A web page the answer was built from (also called a citation).", outcome: "Shows which sites shape the answer." },
@@ -67,7 +67,7 @@ export const page: DocPage = {
       id: "answers-vary",
       title: "Answers vary from run to run",
       blocks: [
-        { t: "p", text: "Ask AI the same question twice and you can get different brands in a different order. So we don't show one precise “AI rank”. We show rates over many answers, and we ask a few questions several times in each scan to measure the spread." },
+        { t: "p", text: "Ask AI the same question twice and you can get different brands in a different order. So we don't show one precise “AI rank”. We show rates over many answers, and weekly scans ask the same questions again so you can see the trend." },
         { t: "callout", tone: "tip", text: "Compare scans over weeks rather than reacting to one number. Small moves are often normal variation." },
       ],
     },

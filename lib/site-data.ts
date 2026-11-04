@@ -25,16 +25,14 @@ export const CTA = {
 
 /* Facts that may be printed anywhere. Update here, nowhere else. */
 export const FACTS = {
-  scanTime: "about 2 minutes",
+  scanTime: "a few minutes",
   /* lib/plans.ts PRICING — launch pricing (24 Oct): one plan, founding
      price for the first 100 customers, first scan free */
-  price: `Pro ${PRO.price}/month, ${PRICING.founding.monthly} founding price for the first ${PRICING.founding.spots}`,
+  price: `Pro $${PRO.price}/month, $${PRICING.founding.monthly} founding price for the first ${PRICING.founding.spots}`,
   priceDetail: "First scan free, no card",
   fairUse: `${FREE.scansPerMonth} free scan, then ${PRO.scansPerMonth} scans a month on Pro`,
   /* lib/scan-setup.ts MAX_PROMPTS = 25 */
   questionsPerScan: "25 buying questions",
-  /* lib/scan-jobs.ts: one live answer per question, no repeats */
-  repeatRuns: "one live ChatGPT answer per question",
   engine: "the real ChatGPT app, collected live",
   engineShort: "Real ChatGPT answers",
   notMeasured: "Today we track ChatGPT. Perplexity, Gemini and Google AI come next.",

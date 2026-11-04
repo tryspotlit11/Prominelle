@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Tracking and scan history",
   lead: "Tracking re-scans a brand about once a week with the same questions, and Scan history shows how its score moved.",
   icon: "changelog",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   appPath: "/app/schedule",
   achieve: [
     "Turn weekly re-scans on or off for a brand.",
@@ -22,9 +22,9 @@ export const page: DocPage = {
         {
           t: "list",
           items: [
-            "The first brand you scan is tracked automatically.",
+            "On Pro, the first brand you scan is tracked automatically.",
+            "A free account gets its first scan and no re-scans.",
             "Re-scans run in a queue, so one can land a day or so late.",
-            "A free account that hasn't signed in for 30 days stops being re-scanned until you come back.",
             "When a re-scan finishes and there is an earlier scan to compare with, we can email you a short summary of what changed.",
           ],
         },
@@ -48,7 +48,7 @@ export const page: DocPage = {
           t: "kv",
           rows: [
             ["Last result", "**Re-scanned**, **Re-scanned · emailed**, **Failed**, **Skipped** or **Not run yet**."],
-            ["Fair use", "Each re-scan counts as one of your 20 scans a month."],
+            ["Fair use", "Each re-scan counts as one of your 100 scans a month on Pro."],
             ["Several brands", "Weekly tracking is on Pro (up to 5 brands). Brands are re-scanned in turn, so a busy week can take a day longer."],
           ],
         },

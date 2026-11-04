@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "AI searches (fan-outs)",
   lead: "AI searches predicts the web searches AI runs behind your buyers' questions, and checks whether your site has a page for each.",
   icon: "research",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   appPath: "/app/fan-outs",
   achieve: [
     "Understand what a fan-out search is.",
@@ -31,7 +31,7 @@ export const page: DocPage = {
           t: "callout",
           tone: "warn",
           title: "These are predictions",
-          text: "We can't see the real searches ChatGPT or any other AI app runs. Our AI model predicts likely searches from each prompt. Every screen marks them **Predicted**. Treat them as content ideas, not as a record.",
+          text: "ChatGPT doesn't always search or report its searches, so this page doesn't rely on them. Our own AI model predicts likely searches from each prompt. Every screen marks them **Predicted**. Treat them as content ideas, not as a record.",
         },
       ],
     },
@@ -81,7 +81,7 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "Is this the same as the Searches tab on a prompt?", a: "That tab shows the real search our engine ran for the answer, plus the predicted searches for that prompt." },
+            { q: "Is this the same as the Searches tab on a prompt?", a: "That tab shows the searches ChatGPT ran for the answer when it reports them, plus the predicted searches for that prompt." },
             { q: "Does a page for every search guarantee a mention?", a: "No. It makes it more likely AI can find a relevant page of yours. Whether an answer names you depends on many sources." },
             { q: "Does predicting use a scan?", a: "No. It doesn't run a scan and doesn't count toward your monthly scans." },
           ],

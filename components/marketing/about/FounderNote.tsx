@@ -37,7 +37,7 @@ export default function FounderNote() {
                 each answer was built from, and ranks where to get listed first. You can open and check every finding
                 yourself.
               </p>
-              <p>It&apos;s early, it&apos;s free while we build, and I read every email.</p>
+              <p>It&apos;s early, your first scan is free, and I read every email.</p>
             </blockquote>
             <figcaption className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.07] pt-6">
               <span className="flex items-center gap-3">

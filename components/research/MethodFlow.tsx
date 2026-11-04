@@ -8,11 +8,11 @@ export default function MethodFlow({ runs }: { runs: string }) {
   const steps = [
     {
       title: "Freeze the questions",
-      body: "Each domain gets a fixed prompt set: the same questions, worded identically, locked on first scan.",
+      body: "Each domain had a fixed prompt set: the same questions, worded identically, locked on first scan.",
     },
     {
       title: "Repeat each one",
-      body: `Each question runs ${runs} times through the same pipeline: Tavily search, then a Gemini answer.`,
+      body: `Each question ran ${runs} times through our earlier pipeline: Tavily search, then a Gemini answer.`,
     },
     {
       title: "Record every run",

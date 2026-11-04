@@ -9,7 +9,7 @@ import { FACTS } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "AI visibility tool for agencies — Spotlit",
   description:
-    "Scan prospects before the call, track every client's AI visibility weekly, export the data and show before-and-after results. Free while we build.",
+    "Scan prospects before the call, track every client's AI visibility weekly, export the data and show before-and-after results. First scan free.",
 };
 
 /* For agencies — the same kit as the product pages, with the agency loop
@@ -28,7 +28,7 @@ export default function AgenciesPage() {
       closingSub={`Any domain, ${FACTS.scanTime}. Bring the answer to your first call.`}
     >
       <Section index="01" label="The agency loop" flush>
-        <SectionHeader align="center" title="Pitch. Deliver. Report. Prove." sub="One loop for every client, in one free account." />
+        <SectionHeader align="center" title="Pitch. Deliver. Report. Prove." sub="One loop for every client, in one account." />
         <LoopStrip />
       </Section>
 
@@ -72,7 +72,7 @@ export default function AgenciesPage() {
               id: "prove",
               tag: "04 · prove",
               title: "Show what your work moved",
-              text: "Each finished fix gets a dated before and after, next to how much answers vary anyway.",
+              text: "Each finished fix gets a dated before and after, on the same questions.",
               visual: <ProveFragment />,
               spec: [
                 ["How we check", "The same frozen questions, before and after."],
@@ -112,7 +112,7 @@ export default function AgenciesPage() {
             },
             {
               q: "How many clients can I track?",
-              a: "It's free while we build, with a fair-use limit of 20 scans a month across all brands. Weekly re-checks count, so about four brands on weekly checks fit. Re-checks pause if you don't sign in for 30 days.",
+              a: "Pro tracks up to 5 brands, with a fair-use limit of 100 scans a month across all of them. Weekly re-checks count toward that limit.",
               link: { href: "/pricing", label: "See pricing" },
             },
             {

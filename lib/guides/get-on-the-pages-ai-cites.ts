@@ -8,9 +8,10 @@ export const guide: Guide = {
   category: "How-to",
   cover: "fix",
   published: "2026-10-01",
+  updated: "2026-11-05",
   author: { name: "Spotlit team", role: "Research & product" },
   basis:
-    "Based on how Spotlit's scans record the pages behind each answer (its own AI model with live web search, not readings of ChatGPT or other apps), plus the FTC's public [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
+    "Based on how Spotlit's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
   sections: [
     {
       id: "before-you-start",
@@ -61,7 +62,7 @@ export const guide: Guide = {
         {
           t: "callout",
           tone: "tip",
-          text: "Spotlit does the asking, repeating and counting for you. The Sources page lists every site and page your answers were built from, with a **Gaps** view of cited sites that aren't your own. You still need to open the key pages and confirm who they list.",
+          text: "Spotlit does the asking and counting for you, and asks again each week when tracking is on. The Sources page lists every site and page your answers were built from, with a **Gaps** view of cited sites that aren't your own. You still need to open the key pages and confirm who they list.",
         },
         {
           t: "p",

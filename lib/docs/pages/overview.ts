@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Overview",
   lead: "Overview tells you where your brand stands in AI answers and the one fix to do next.",
   icon: "radar",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   appPath: "/app",
   achieve: [
     "Read the verdict and the four headline numbers.",
@@ -69,7 +69,7 @@ export const page: DocPage = {
             ["Date range", "**Latest scan**, **Last 7 days**, **Last 30 days**, **Last 90 days** or **All time**. With none chosen, we pick the shortest range that holds two scans, so a trend can show."],
             ["Question type", "Narrow to one kind of question, such as **Discovery** or **Comparison**."],
             ["Freshness", "“Checked 2 days ago · next check …”, or a link to **turn on weekly checks**."],
-            ["Engine label", "**Spotlit AI · live web search**. Hover the info icon for what that means."],
+            ["Engine label", "**ChatGPT · real answers**. Hover the info icon for what that means."],
             ["Run a new scan", "Starts the scan flow at [/scan](/scan)."],
           ],
         },

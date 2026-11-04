@@ -90,7 +90,7 @@ const LIVE = [
   "Every scan saved in your dashboard",
 ];
 
-const PLANNED = ["Paid plans with more volume", "Team seats", "White-label client reports", "API access"];
+const PLANNED = ["A larger plan with more volume", "Team seats", "White-label client reports", "API access"];
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
@@ -161,7 +161,7 @@ export default async function AboutPage() {
       <Section index="03" label="How we work" note="evidence first">
         <SectionHeader
           title="Evidence first. Limits stated."
-          aside="This category is full of big claims. Here are ours, and each one can be checked against a report in about 2 minutes."
+          aside="This category is full of big claims. Here are ours, and each one can be checked against a report in a few minutes."
         />
         <Reveal delay={80} className="mt-14">
           <ul className="grid gap-px overflow-hidden rounded-[20px] border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">

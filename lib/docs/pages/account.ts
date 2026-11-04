@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Account, plan and data",
   lead: "Manage your profile and password, check your plan usage, and delete your account.",
   icon: "docs",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   appPath: "/app/settings",
   achieve: [
     "Know what the free scan and Pro include, and what fair use means.",
@@ -24,7 +24,7 @@ export const page: DocPage = {
           rows: [
             ["Scans", "1 a month on the free scan, 100 on Pro. Weekly re-scans count toward it."],
             ["Resets", "On the 1st of each month. The meter shows the date."],
-            ["Fixes and brands", "Also shown on the meter. Their limits are set high while we build."],
+            ["Fixes and brands", "Also shown on the meter."],
             ["Not counted", "Site checks, AI search predictions and the free tools at [/tools](/tools)."],
           ],
         },
@@ -82,7 +82,7 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "Will Spotlit always be free?", a: "Paid plans are planned for later. Today there are none, and nothing is charged." },
+            { q: "Is there a free plan?", a: "Your first scan is free, with no card. Weekly tracking and more brands are on Pro. See [Pricing](/pricing)." },
             { q: "Can I sign in with Google?", a: "Yes. Sign-up and sign-in support Google as well as email and password." },
             { q: "Does a failed scan count?", a: "A scan counts once it is saved. If a scan fails before it finishes, it isn't saved." },
           ],

@@ -8,7 +8,7 @@ import { FACTS } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "AI visibility tracking — Spotlit",
   description:
-    "See which brands AI names for your buyers' questions, your visibility score against competitors, and how it moves week to week. Free while we build.",
+    "See which brands AI names for your buyers' questions, your visibility score against competitors, and how it moves week to week. First scan free.",
 };
 
 /* Visibility — "who AI names, where you rank, what changed". Product
@@ -49,8 +49,8 @@ export default function VisibilityPage() {
           },
           {
             title: "Trust the trend, not one answer",
-            line: "Key questions run three times, so one lucky answer isn't a win.",
-            caption: "Repeat runs · key questions",
+            line: "Weekly re-checks ask the same questions, so one lucky answer isn't a win.",
+            caption: "Same questions · week by week",
             ui: <RunsMini />,
           },
         ]}
@@ -88,11 +88,11 @@ export default function VisibilityPage() {
           },
           {
             q: "How often is it re-checked?",
-            a: "Your first brand is re-checked every week automatically, and you can switch weekly checks on for other brands. Re-checks count toward the fair-use limit.",
+            a: "On Pro, your first brand is re-checked every week automatically, and you can switch weekly checks on for other brands. Re-checks count toward the fair-use limit.",
           },
           {
             q: "Why ask the same question more than once?",
-            a: `AI answers change from run to run. We do ${FACTS.repeatRuns} and show the spread, so one answer is never read as a trend.`,
+            a: "AI answers change from run to run. Each scan asks every question once, then weekly re-checks ask again, so one answer is never read as a trend.",
           },
           {
             q: "What does it cost?",

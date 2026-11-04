@@ -1,21 +1,21 @@
 /* Shared by the homepage FAQ and its JSON-LD schema. Kept out of the
    component files so both can import it without a client-module hop.
 
-   Claim boundary (docs/MARKETING_CONTEXT.md §2): the scan is our own
-   web-search-to-answer run. Never imply we read ChatGPT, Perplexity or any
-   other app directly. */
+   Claim boundary (docs/PRODUCT_CONTEXT.md §6): every scan answer comes from
+   the real ChatGPT app. Never claim Perplexity, Gemini or Google AI until
+   they are built. */
 export const FAQ_DATA = [
   {
     q: "Is the scan free?",
-    a: "Yes. A scan is free — no card. You run it from a free account, so the report is saved for you. Paste your domain and you get the full source list in about 2 minutes.",
+    a: "Your first scan is free, with no card. You run it from a free account, so the report is saved for you. Paste your domain and you get the full source list in a few minutes. Weekly tracking is on Pro.",
   },
   {
     q: "Does this show what ChatGPT says about my brand?",
-    a: "Not directly. Spotlit runs its own AI model with live web search and asks it the buying questions in your category. That is the same basic way AI search tools build answers — search first, then answer from what they found — so the pages it surfaces are the kind those tools lean on. It does not log into ChatGPT, Perplexity or any other app.",
+    a: "Yes. Spotlit asks the buying questions in your category in the real ChatGPT app, logged out, as a new visitor. Your own signed-in ChatGPT can differ, because it uses memory and past chats. Today we track ChatGPT only; Perplexity, Gemini and Google AI come next.",
   },
   {
     q: "How accurate is it?",
-    a: "Every URL in your report came from a live web search, not from a model's memory. What varies is the answer itself: AI responses aren't fixed, so a re-scan next week may surface a slightly different mix of sources. The report records the questions and date so you can compare fairly.",
+    a: "Every answer in your report is what ChatGPT really said, and you can open each page it cited. What varies is the answer itself: AI responses aren't fixed, so a re-scan next week may surface a slightly different mix of sources. The report records the questions and date so you can compare fairly.",
   },
   {
     q: "Who is Spotlit for?",

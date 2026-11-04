@@ -47,7 +47,7 @@ export const FACT_BLOCKS: FactBlock[] = [
       "Every page each answer cites, grouped by site, and whether that page mentions you.",
       "Which competitors are named on the same questions, and how often.",
       "A 0–100 visibility score, and how it changes from scan to scan.",
-      `How stable results are, from ${FACTS.repeatRuns}.`,
+      "How results move over time, from weekly re-checks of the same questions.",
       "Whether AI crawlers can reach your website (a free check).",
     ],
     links: [{ label: "How every answer is made", href: "/method" }],

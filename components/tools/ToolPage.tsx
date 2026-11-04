@@ -99,8 +99,8 @@ export default function ToolPage({
                   <div className="relative">
                     <h3 className="text-body-17 font-[500] text-ink">Track this every week</h3>
                     <p className="mt-1 text-body-15 text-ink-secondary">
-                      Free account, no card. The full scan re-checks your site weekly and shows whether AI names you,
-                      with every page behind each answer.
+                      First scan free, no card. It shows whether AI names you, with every page behind each answer.
+                      Pro re-checks your site weekly.
                     </p>
                     <PrimaryButton className="mt-5" />
                   </div>

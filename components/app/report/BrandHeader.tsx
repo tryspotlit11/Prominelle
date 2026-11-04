@@ -89,6 +89,7 @@ export default function BrandHeader({
         filters={model.filters}
         kinds={showKinds ? model.kindsPresent : []}
         live={model.runs.length > 0 && model.runs.every((r) => r.engine === "chatgpt")}
+        sample={model.runs.some((r) => r.engine === "sample")}
         summary={
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1">

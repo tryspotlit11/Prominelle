@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageShell from "@/components/page/PageShell";
 import { FixFragment, ProveFragment } from "@/components/site/fragments";
 import { HeroActions, HeroStage, ProductBody } from "@/components/site/pages/product/ProductTemplate";
-import { DraftMini, PlaybookCard, RankedFixMini, RecordCard, SpreadMini, StatusMini } from "@/components/site/pages/product/minis";
+import { BeforeAfterMini, DraftMini, PlaybookCard, RankedFixMini, RecordCard, StatusMini } from "@/components/site/pages/product/minis";
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -49,9 +49,9 @@ export default function FixPage() {
           },
           {
             title: "Prove it, or don't",
-            line: "Before and after, next to the run-to-run spread, so noise is never called a win.",
+            line: "Before and after on the same questions. We show what changed, not why.",
             caption: "Answers naming you",
-            ui: <SpreadMini />,
+            ui: <BeforeAfterMini />,
           },
         ]}
         rowsTitle="From a gap to a result you can show."
@@ -69,7 +69,7 @@ export default function FixPage() {
           {
             tag: "proof",
             title: "Before and after, dated",
-            text: "Mark a fix done. The next re-scan records what changed, next to how much answers vary anyway.",
+            text: "Mark a fix done. The next re-scan records what changed on the same questions.",
             visual: <RecordCard />,
             spec: [
               ["How we check", "The same frozen questions, before and after the fix."],
@@ -88,7 +88,7 @@ export default function FixPage() {
           },
           {
             q: "How do you know a fix worked?",
-            a: `We compare scans before and after the fix on the same questions, and show how much answers varied between runs. A change inside that spread is not called a result. ${FACTS.notMeasured}`,
+            a: `We compare scans before and after the fix on the same questions. Answers vary anyway, so read the change over several weeks, and we don't claim what caused it. ${FACTS.notMeasured}`,
           },
           {
             q: "Does Spotlit do the fixes for me?",

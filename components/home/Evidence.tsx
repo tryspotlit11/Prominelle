@@ -11,11 +11,11 @@ import { FACTS } from "@/lib/site-data";
 const STEPS = [
   { n: "01", t: "We ask your buying questions", d: `${FACTS.questionsPerScan}, written for your market, frozen so re-scans compare like with like.` },
   { n: "02", t: "We record every answer", d: "Which brands are named, in what order, and every page each answer cited — with the URL." },
-  { n: "03", t: "We repeat the key questions", d: `Answers vary run to run, so we run ${FACTS.repeatRuns} and show the spread.` },
+  { n: "03", t: "We ask again each week", d: "Answers vary run to run, so weekly re-checks ask the same questions. Trust the trend more than one scan." },
 ];
 
 const MEASURE = ["Who AI names for your questions", "Every page each answer cited", "Your rank vs competitors, over time"];
-const NOT = ["Direct readings from ChatGPT, Perplexity or other AI apps", "Traffic or revenue from AI answers", "Sentiment scores we can't explain"];
+const NOT = ["Perplexity, Gemini or Google AI, for now", "Traffic or revenue from AI answers", "Sentiment scores we can't explain"];
 
 export default function Evidence() {
   return (

@@ -12,7 +12,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "One AI answer is a sample, not a score — Spotlit research",
   description:
-    "We re-ran the same buyer questions through one AI search-and-answer pipeline to see how much brand mentions and positions move between runs. Method, live data and every limitation included.",
+    "Before Spotlit moved to real ChatGPT answers, we re-ran the same buyer questions through our earlier search-and-answer pipeline to see how much brand mentions and positions move between runs. Method, data and every limitation included.",
 };
 
 /* ── presentation helpers ──────────────────────────────────────────────
@@ -69,21 +69,21 @@ const LIMITS: { title: string; body: React.ReactNode }[] = [
     title: "Pipeline-specific.",
     body: (
       <>
-        Our pipeline uses Tavily web search, then an AI model answers from
-        those results (the model provider can differ between runs). A different
-        search provider or LLM would produce different variance characteristics.
-        We are measuring variance in our pipeline, not in &ldquo;AI&rdquo;
-        generically.
+        Our earlier pipeline used Tavily web search, then an AI model answered
+        from those results (the model provider could differ between runs). A
+        different search provider or LLM would produce different variance
+        characteristics. We measured variance in that pipeline, not in ChatGPT
+        or in &ldquo;AI&rdquo; generically.
       </>
     ),
   },
   {
     title: "Repeat count.",
-    body: "We run 3–5 repeats per question. Higher repeat counts would produce tighter confidence intervals. The variance we report is itself an estimate.",
+    body: "We ran 3–5 repeats per question. Higher repeat counts would produce tighter confidence intervals. The variance we report is itself an estimate.",
   },
   {
     title: "Temporal.",
-    body: "All data is from scans run through the current version of the pipeline. AI model behaviour changes over time; this snapshot may not hold in six months.",
+    body: "All data is from scans saved before 11 October 2026, when Spotlit moved to real ChatGPT answers. AI model behaviour changes over time, so this snapshot may not hold.",
   },
   {
     title: "No causal claims.",
@@ -197,13 +197,13 @@ export default async function ResearchPage() {
     <PageShell
       eyebrow="Original research"
       title="One AI answer is a sample, not a score."
-      subtitle="We asked the same buyer questions several times through one search-and-answer pipeline and recorded whether each brand was named, and where. Here is what moved, with the method and every limit stated."
+      subtitle="Before Spotlit moved to real ChatGPT answers, we asked the same buyer questions several times through our earlier search-and-answer pipeline and recorded whether each brand was named, and where. Here is what moved, with the method and every limit stated."
       actions={
         <>
           {refreshed && (
             <Pill>
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-              Live data, refreshed {refreshed}
+              Older scans, refreshed {refreshed}
             </Pill>
           )}
           {data && (
@@ -244,7 +244,7 @@ export default async function ResearchPage() {
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 11v5M12 7.5v.5" />
                 </svg>
-                <span>An early, small sample from real Spotlit scans. Read it as a direction, not a benchmark.</span>
+                <span>An early, small sample from Spotlit scans saved before 11 October, from our earlier pipeline. It is not ChatGPT data. Read it as a direction, not a benchmark.</span>
               </p>
             ) : null}
             <nav aria-label="On this page">
@@ -265,8 +265,8 @@ export default async function ResearchPage() {
           </div>
         </div>
       }
-      closingTitle="See how steady your own AI answers are."
-      closingSub="Every free scan re-asks key buyer questions three times and shows whether the answer held, next to every page the answers were built from. One domain, about 2 minutes, free account."
+      closingTitle="See what ChatGPT says about your brand."
+      closingSub="Your first scan asks the real ChatGPT app your buyer questions and shows every answer, next to the pages it cites. One domain, a few minutes, free account."
       closingId="domain-research"
       wide
     >
@@ -387,7 +387,7 @@ export default async function ResearchPage() {
           <div>
             <SectionHeader
               title="How we measured"
-              sub="Same questions, repeated through the same pipeline, recorded on every run."
+              sub="Same questions, repeated through our earlier pipeline, recorded on every run."
             />
             <div className="mt-10">
               <MethodFlow runs="3–5" />

@@ -66,6 +66,7 @@ export default function AnswerModal({
   /* every scan since 11 Oct is a real ChatGPT answer; older saved scans
      came from the retired simulated engine and are labelled as such */
   const live = run.engine === "chatgpt";
+  const sample = run.engine === "sample";
   const searched = run.search && run.search !== run.question;
 
   async function copy() {
@@ -92,7 +93,7 @@ export default function AnswerModal({
             ) : (
               <>
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ink-faint" />
-                Older answer · simulated
+                {sample ? "Sample answer · fictional brand" : "Older answer · simulated"}
               </>
             )}
           </span>
@@ -143,9 +144,9 @@ export default function AnswerModal({
             )}
             <div className="min-w-0 flex-1">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                {/* say plainly whose answer this is: the real ChatGPT app,
-                    or the retired simulation (scans saved before 11 Oct) */}
-                <span className="text-body-13 font-[550] text-ink">{live ? "ChatGPT" : "Older simulated answer"}</span>
+                {/* say plainly whose answer this is: the real ChatGPT app, the
+                    /demo sample, or the retired simulation (scans saved before 11 Oct) */}
+                <span className="text-body-13 font-[550] text-ink">{live ? "ChatGPT" : sample ? "Sample answer" : "Older simulated answer"}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-[600] ${
                     run.youNamed ? "bg-accent/15 text-accent" : "bg-danger/[0.1] text-danger"
@@ -249,7 +250,7 @@ export default function AnswerModal({
               <h3 className="text-[12px] font-[550] tracking-wide text-ink-muted uppercase">Search behind it</h3>
               <p className="mt-2.5 rounded-[10px] border border-white/[0.08] bg-[#0d0d0d] px-3 py-2 font-mono text-[12px] leading-5 text-ink-secondary">{run.search}</p>
               <p className="mt-1.5 text-[11px] text-ink-muted">
-                {live ? "ChatGPT searched the web for this before answering." : "The engine searched the web for this, then wrote the answer from the pages it found."}
+                {live ? "ChatGPT searched the web for this before answering." : sample ? "A made-up search, for this sample." : "The engine searched the web for this, then wrote the answer from the pages it found."}
               </p>
             </section>
           )}

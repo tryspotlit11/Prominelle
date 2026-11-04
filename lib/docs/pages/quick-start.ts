@@ -4,9 +4,9 @@ export const page: DocPage = {
   slug: "quick-start",
   group: "start",
   title: "Quick start",
-  lead: "Run your first AI visibility scan and read the results in about 5 minutes.",
+  lead: "Run your first AI visibility scan and read the results in about 10 minutes.",
   icon: "radar",
-  updated: "2026-10-01",
+  updated: "2026-11-05",
   appPath: "/scan",
   achieve: [
     "Run your first scan, from website to dashboard.",
@@ -31,22 +31,22 @@ export const page: DocPage = {
           t: "callout",
           tone: "note",
           title: "Where the answers come from",
-          text: "Answers are written by Spotlit's own AI model from a live web search. They are not read from ChatGPT, Perplexity, Claude, Gemini or Google AI Overviews. See [How answers are made](/docs/method).",
+          text: "Every answer comes from the real ChatGPT app, asked as a new visitor. Today we track ChatGPT only. See [How answers are made](/docs/method).",
         },
       ],
     },
     {
       id: "five-steps",
       title: "Five steps to your first scan",
-      time: "about 5 minutes",
+      time: "about 10 minutes",
       blocks: [
         {
           t: "steps",
           items: [
             {
               title: "Enter your website",
-              time: "under 1 minute",
-              body: "Go to [/scan](/scan), type your domain in **Website** and press **Continue**. We read your site, work out what you sell, find competitors in a live AI answer and write buyer questions. This takes about 10 seconds.",
+              time: "about 1 minute",
+              body: "Go to [/scan](/scan), type your domain in **Website** and press **Continue**. We read your site, work out what you sell, find competitors and write buyer questions. This takes about a minute.",
             },
             {
               title: "Check your brand",
@@ -65,7 +65,7 @@ export const page: DocPage = {
             },
             {
               title: "Create your account and run the scan",
-              time: "about 2 minutes",
+              time: "a few minutes",
               body: "If you are signed out, **Continue** takes you to a free sign-up, then the scan starts. If you are signed in, press **Run scan**. Keep the tab open. Your dashboard opens by itself when the scan is done.",
             },
           ],
@@ -113,10 +113,10 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "How long does a scan take?", a: "Usually 1 to 2 minutes after you confirm the setup. Reading your site first takes about 10 seconds." },
-            { q: "Do I need a card?", a: "No. Spotlit is free while we build it. A free account has a fair-use limit of 20 scans a month. See [Account and plan](/docs/account)." },
+            { q: "How long does a scan take?", a: "Usually a few minutes after you confirm the setup, because each question goes to the real ChatGPT app. Reading your site first takes about a minute." },
+            { q: "Do I need a card?", a: "No. Your first scan is free, with no card. Weekly tracking and more brands are on Pro. See [Account and plan](/docs/account)." },
             { q: "Can I change my questions later?", a: "After the first scan of a site, its questions and market are locked, so every later scan asks the same thing and results compare fairly. Editing them afterwards isn't available yet." },
-            { q: "Is this what ChatGPT says about me?", a: "Not directly. It shows how an AI answer built from today's web can look. Real AI apps can answer differently. See [How answers are made](/docs/method)." },
+            { q: "Is this what ChatGPT says about me?", a: "Yes, as a new visitor sees it. Your own signed-in ChatGPT can differ, because it uses memory and past chats. See [How answers are made](/docs/method)." },
           ],
         },
       ],

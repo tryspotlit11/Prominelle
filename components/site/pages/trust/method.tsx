@@ -40,7 +40,7 @@ export const STEPS: Step[] = [
   },
   {
     title: "Re-check every week",
-    chip: FACTS.repeatRuns,
+    chip: "Same questions, weekly",
     body: "Answers change from run to run, so the same questions are asked again each week. Trust the trend more than one scan.",
   },
   {

@@ -16,7 +16,7 @@ export default function ClosingCTA() {
           See which pages AI trusts in your category.
         </h2>
         <p className="mx-auto mt-5 max-w-[42ch] text-body-17 text-ink-secondary">
-          One domain, about 2 minutes, free account. You get the full source
+          One domain, a few minutes, free account. You get the full source
           list even if AI never names you.
         </p>
         <div className="mx-auto mt-9 max-w-[480px] text-left">
