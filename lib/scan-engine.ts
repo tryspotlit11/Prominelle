@@ -1,6 +1,6 @@
 import { v4 as uuid } from "uuid";
 import { deriveBrandInfo, cleanDomain } from "@/lib/derive";
-import { rankedBrands } from "@/lib/brands";
+import { isOwnVariant, marketWords, rankedBrands } from "@/lib/brands";
 import {
   categoryQuestions,
   brandQuestions,
@@ -200,14 +200,18 @@ export async function finishScan(
 
   /* ── 4 · Competitors ───────────────────────────────────────── */
   const discoveryAnswer = categoryAnswers.find(a => a.scanQ.slot === "discovery");
+  const own = [brand.brandName, brand.category, host, host.replace(/\.\w+$/, "")];
   const rawCompetitors = rankedBrands(
     discoveryAnswer?.text || "",
-    [brand.brandName, brand.category, host, host.replace(/\.\w+$/, "")],
+    own,
     10,
+    /* the category questions' own words ("Temecula", "SEO") name no one */
+    marketWords(categoryAnswers.map((a) => a.question), [brand.brandName, ...confirmedCompetitors]),
   );
 
+  /* a variant of your own name ("Service Zoom Marketing Agency") is you */
   const competitors = confirmedCompetitors.length > 0
-    ? confirmedCompetitors.slice(0, MAX_TRACKED)
+    ? confirmedCompetitors.filter((c) => !isOwnVariant(c.toLowerCase().replace(/[^a-z0-9]/g, ""), own)).slice(0, MAX_TRACKED)
     : rawCompetitors.filter(comp => {
         let count = 0;
         for (const a of categoryAnswers) {

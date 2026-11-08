@@ -15,7 +15,7 @@
    with twenty weekly scans read the same way.
    ───────────────────────────────────────────────────────────────────── */
 
-import { listEntryNames } from "@/lib/brands";
+import { isOwnVariant, listEntryNames, marketWords } from "@/lib/brands";
 import { UNRANKED, answerPositions, classifySource, clean, type SourceKind as BaseKind } from "@/lib/verdict";
 import type { DashboardScanSummary, QuestionData } from "@/lib/store";
 import type { TrackedRival } from "@/lib/scan-setup";
@@ -453,11 +453,20 @@ export function buildReport(
      one, applied to every scan on read; otherwise every competitor any
      scan in range tracked, latest scan's first. */
   const rivalSet = new Set<string>();
+  /* "Service Zoom Marketing Agency" is Service Zoom: never its own rival */
+  const ownNames = [yourName, latest.domain, (latest.domain || "").replace(/\.\w+$/, "")];
+  const isRival = (name: string) => !!name && brandKey(name) !== brandKey(yourName) && !isOwnVariant(brandKey(name), ownNames);
   if (tracked.length) {
-    for (const r of tracked) if (r.name && brandKey(r.name) !== brandKey(yourName)) rivalSet.add(r.name);
+    for (const r of tracked) if (isRival(r.name)) rivalSet.add(r.name);
   } else {
-    for (const s of inRange) for (const c of s.competitors) if (c && c !== yourName) rivalSet.add(c);
+    for (const s of inRange) for (const c of s.competitors) if (isRival(c)) rivalSet.add(c);
   }
+  /* The category questions' own words: "Best SEO agency in Temecula, CA"
+     makes "Temecula SEO" a restated question, not a brand (lib/brands). */
+  const market = marketWords(
+    inRange.flatMap((s) => s.questions.filter((q) => q.type === "category").map((q) => q.question)),
+    [yourName, ...rivalSet],
+  );
   /* longest alias first, so "On Running" is read before "On" */
   const aliasPairs: [string, string][] = tracked
     .flatMap((r) => (r.aliases ?? []).map((a): [string, string] => [a, r.name]))
@@ -470,6 +479,9 @@ export function buildReport(
   const trackedKeys = [yourName, ...rivalSet, ...aliasPairs.map(([a]) => a)].map(brandKey).filter(Boolean);
   const overlaps = (k: string) =>
     trackedKeys.some((t) => t === k || (Math.min(t.length, k.length) >= 4 && (t.startsWith(k) || k.startsWith(t))));
+  /* every site any answer in range links: a plain-words name with its own
+     site ("We Make Websites" ↔ wemakewebsites.com) is a real company */
+  const sites = new Set(inRange.flatMap((s) => s.questions.flatMap((q) => blockDomains(q.blocks, q.links).map(domainLabel))));
   const heads = new Map<string, { name: string; n: number }>();
   for (const s of inRange)
     for (const q of s.questions) {
@@ -477,7 +489,7 @@ export function buildReport(
       const linked = blockDomains(q.blocks, q.links);
       /* two products of one maker in one answer count once */
       const here = new Set<string>();
-      for (const entry of listEntryNames(text)) {
+      for (const entry of listEntryNames(text, market, sites)) {
         /* "1. Hemp — durable plant fiber": a material table, not a brand.
            A one-word name the same answer also writes in lower case
            ("start with hemp, … cork") is a thing, not a company. */

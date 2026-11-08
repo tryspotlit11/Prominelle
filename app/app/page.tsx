@@ -57,7 +57,7 @@ export default async function OverviewPage({
       report={report}
       nextPage={next}
       blockedBy={productNames(site?.bots ?? [])}
-      headerActions={user ? <ShareReport scanId={report.latestId} initialUrl={shareUrl} /> : null}
+      headerActions={user ? <ShareReport key={report.latestId} scanId={report.latestId} initialUrl={shareUrl} /> : null}
     />
   );
 }

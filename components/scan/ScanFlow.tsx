@@ -432,8 +432,16 @@ function BrandStep({
   const scanFor: ScanFor = p.scanFor ?? "own";
   const client = scanFor === "client";
   const ready = p.brand.brandName.trim().length >= 2 && p.brand.nounPhrase.trim().length >= 3;
+  /* "What you sell" is the person's own word for the category, so the
+     category follows it. Before 9 Nov only nounPhrase changed and the
+     report kept the guess from the website: a Service Zoom scan typed as
+     "SEO agency in Temecula, California" was headed "field service
+     management software". */
   const setBrand = (field: "brandName" | "nounPhrase", value: string) =>
-    update({ ...p, brand: { ...p.brand, [field]: value } });
+    update({
+      ...p,
+      brand: { ...p.brand, [field]: value, ...(field === "nounPhrase" ? { category: value.trim().toLowerCase() } : {}) },
+    });
 
   return (
     <form

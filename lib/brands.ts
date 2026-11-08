@@ -64,6 +64,104 @@ const NON_BRANDS = new Set(
     .filter(Boolean),
 );
 
+/* Web crawlers, never a competitor. Answers about robots.txt list them just
+   like products ("1. OAI-SearchBot — ChatGPT search"), and a live
+   tryspotlit.com scan ranked one #8. Named one by one, because "ends in bot"
+   would also catch real brands these answers rank: Geekbot, Chatbot.com.
+   Stored as normalizeKey leaves them: "Google-Extended" → googleextended. */
+const CRAWLERS = new Set(
+  `oaisearchbot oaiadsbot gptbot chatgptuser
+   claudebot claudesearchbot claudeuser claudeweb
+   perplexitybot perplexityuser mistralaiuser
+   googlebot googlebotimage googlebotnews googleextended googleother
+   googlecloudvertexbot adsbotgoogle storebotgoogle
+   bingbot bingpreview msnbot adidxbot
+   applebot applebotextended amazonbot bytespider ccbot
+   metaexternalagent metaexternalfetcher facebookbot facebookexternalhit
+   duckduckbot duckassistbot yandexbot baiduspider petalbot
+   ahrefsbot semrushbot mj12bot linkedinbot twitterbot`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+/* Service and plan vocabulary. A list head made only of these words names
+   a kind of work, a step or a price tier, not a company. On a live Service
+   Zoom scan (9 Nov) "Technical SEO", "Comprehensive SEO", "Week 1 — …" and
+   "Google Search Ads" were ranked as brands, "Technical" #2. Kept narrow on
+   purpose: a real name needs only one word outside this list ("Map Ranking
+   Marketing Agency", "Prime Media Consulting", "ROTR Media"). */
+const GENERIC = new Set(
+  `technical comprehensive local basic advanced complete full premium standard
+   starter custom ongoing monthly weekly yearly national regional organic paid
+   onpage offpage content link links linkbuilding keyword keywords search ads ad
+   adwords maps map ppc email video videos social media marketing agency agencies
+   service services strategy strategies audit audits optimization optimisation
+   package packages plan plans tier tiers option options step steps phase phases
+   week weeks day days month months stage stages result results review reviews
+   listing listings profile profiles website websites web site sites design
+   development consulting consultant consultants company companies firm firms
+   expert experts specialist specialists cost costs budget price prices business
+   businesses customer customers lead leads generation management software
+   platform tool app apps campaign campaigns tracking analytics report reporting
+   direct comparison overview summary example examples tip tips
+   free cheap affordable small large enterprise new near me area`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+/* Places are where the buyer is, not who they buy from: "Temecula SEO" was
+   read as the brand "Temecula" and ranked #1 at 65%. US states, countries
+   and the large cities answers name most; the scan's own market words (the
+   city in "SEO agency in Temecula, California") come in per call. */
+const PLACES = new Set(
+  `alabama alaska arizona arkansas california colorado connecticut delaware
+   florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana
+   maine maryland massachusetts michigan minnesota mississippi missouri montana
+   nebraska nevada hampshire jersey mexico york carolina dakota ohio oklahoma
+   oregon pennsylvania rhode tennessee texas utah vermont virginia washington
+   wisconsin wyoming
+   usa us america american uk britain england scotland wales ireland canada
+   australia zealand india pakistan germany france spain italy netherlands
+   dubai uae emirates singapore europe asia africa
+   los angeles san diego francisco jose chicago houston dallas austin phoenix
+   seattle denver boston miami atlanta orlando tampa vegas portland london
+   toronto sydney melbourne county city valley beach north south east west
+   northern southern southwest southeast inland empire downtown`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+/* The words a scan's own questions are built from ("Best SEO agency in
+   Temecula, CA" → best, seo, agency, temecula, ca). A list head made only
+   of these and the vocabulary above restates the question, it names no one.
+   Pass only the category questions: a brand question names rivals, and so
+   does a comparison ("Missoma vs Daisy London", "Best WebFX alternatives"),
+   so those are skipped, as are the words of any name in `names`. */
+const COMPARISON = /\bvs\b|\bversus\b|\balternatives?\b|\bcompar/i;
+
+export function marketWords(questions: Iterable<string>, names: string[] = []): Set<string> {
+  const out = new Set<string>();
+  for (const q of questions) {
+    if (!q || COMPARISON.test(q)) continue;
+    for (const w of q.toLowerCase().split(/[^a-z0-9]+/)) if (w.length >= 2) out.add(w);
+  }
+  for (const n of names) for (const w of n.toLowerCase().split(/[^a-z0-9]+/)) out.delete(w);
+  return out;
+}
+
+/* Every meaningful word is vocabulary, a place or the scan's own question
+   words: "Temecula", "Technical", "Week 1", "Google Search Ads". */
+function isGenericPhrase(name: string, market?: Set<string>): boolean {
+  const words = name
+    .split(/\s+/)
+    .map((w) => w.toLowerCase().replace(/[^a-z0-9]/g, ""))
+    .filter((w) => w && !/^\d+$/.test(w));
+  if (words.length === 0) return true;
+  return words.every(
+    (w) => STOP.has(w) || NON_BRANDS.has(w) || GENERIC.has(w) || PLACES.has(w) || CALENDAR.has(w) || !!market?.has(w),
+  );
+}
+
 function isStop(token: string): boolean {
   const t = token.toLowerCase().replace(/[^a-z0-9]/g, "");
   return !t || STOP.has(t) || CALENDAR.has(t) || NON_BRANDS.has(t);
@@ -81,6 +179,9 @@ function isNonBrandPhrase(name: string): boolean {
     .filter(Boolean);
 
   if (words.length === 0) return true;
+
+  /* one crawler name is enough: "Allow GPTBot", "OAI-SearchBot Access" */
+  if (CRAWLERS.has(key) || words.some((w) => CRAWLERS.has(w))) return true;
 
   /* numerals and roman numerals are qualifiers, never the brand itself:
      "SOC 2", "Type II", "ISO 27001" */
@@ -127,7 +228,7 @@ export interface BrandHit {
  * your goals") and feature lists ("2. Ease of use") have lowercase words;
  * product names don't.
  */
-export function listEntryNames(text: string): string[] {
+export function listEntryNames(text: string, market?: Set<string>, sites?: Set<string>): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   for (const line of text.split("\n")) {
@@ -142,11 +243,24 @@ export function listEntryNames(text: string): string[] {
     if (name.length < 2 || name.length > 32) continue;
     if (words.every(isStop) || isNonBrandPhrase(name)) continue;
     const key = normalizeKey(name);
+    /* plain words are no brand, unless the answer links a site of that
+       name: "We Make Websites" ↔ wemakewebsites.com is a real agency */
+    if (isGenericPhrase(name, market) && !sites?.has(key)) continue;
     if (!key || seen.has(key)) continue;
     seen.add(key);
     out.push(name);
   }
   return out;
+}
+
+/* "Service Zoom Marketing Agency" is Service Zoom, not a rival of it: a
+   name that starts with an excluded brand name (4+ letters) is that brand.
+   Checked on the 9 Nov Service Zoom scan, where it was listed separately. */
+export function isOwnVariant(key: string, exclude: string[]): boolean {
+  return exclude.some((e) => {
+    const k = normalizeKey(e || "");
+    return k.length >= 4 && key !== k && key.startsWith(k);
+  });
 }
 
 /**
@@ -156,17 +270,17 @@ export function listEntryNames(text: string): string[] {
  * ("Log emails and meetings") that the looser reader can mistake for
  * names; the ranked list never does. Checked live 8 Oct.
  */
-export function rankedBrands(text: string, exclude: string[] = [], limit = 5): string[] {
+export function rankedBrands(text: string, exclude: string[] = [], limit = 5, market?: Set<string>): string[] {
   const blocked = new Set(exclude.filter(Boolean).map(normalizeKey));
   const out: string[] = [];
   const seen = new Set<string>();
   const add = (name: string) => {
     const key = normalizeKey(name);
-    if (!key || seen.has(key) || blocked.has(key) || out.length >= limit) return;
+    if (!key || seen.has(key) || blocked.has(key) || isOwnVariant(key, exclude) || out.length >= limit) return;
     seen.add(key);
     out.push(name);
   };
-  for (const name of listEntryNames(text)) add(name);
+  for (const name of listEntryNames(text, market)) add(name);
   /* two or more ranked entries are the answer's own verdict; the loose
      reader only helps when there is no list at all */
   if (out.length < 2) for (const b of extractBrands(text, exclude, limit)) add(b.name);
@@ -216,10 +330,10 @@ export function extractBrands(
     const name = words.join(" ");
     if (name.length < 3 || name.length > 32) return;
     if (words.every(isStop)) return;
-    if (isNonBrandPhrase(name)) return;
+    if (isNonBrandPhrase(name) || isGenericPhrase(name)) return;
 
     const key = normalizeKey(name);
-    if (!key || blocked.has(key)) return;
+    if (!key || blocked.has(key) || isOwnVariant(key, exclude)) return;
 
     /* a multi-word name at a sentence start is safe — grammar doesn't
        capitalise two words in a row */
