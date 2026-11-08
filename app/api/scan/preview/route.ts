@@ -12,6 +12,7 @@ import { detectMarket, type Market } from "@/lib/markets";
 import { getPreviousScan, getPromptSetForDomain } from "@/lib/store";
 import { getCurrentUser } from "@/lib/auth";
 import { findClient } from "@/lib/clients";
+import { scanBlockFor } from "@/lib/entitlements";
 import { BlockedHostError } from "@/lib/net-guard";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import {
@@ -147,13 +148,27 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    /* A signed-in account over its plan limit hears it here, before any
+       site read or ChatGPT spend, not at the end of the flow. Signed-out
+       visitors are not checked: they get a new account at sign-up. */
+    const viewer = await getCurrentUser();
+    if (viewer) {
+      const known = await findClient(viewer.id, host);
+      const block = await scanBlockFor(viewer.id, Boolean(known));
+      if (block) {
+        return NextResponse.json(
+          { error: block.message, limit: block.kind, upgradeUrl: block.upgradeUrl },
+          { status: 402 },
+        );
+      }
+    }
+
     const { fromSite: _fromSite, ...brand } = await deriveBrandInfo(host);
     const exclude = [brand.category, host, host.replace(/\.\w+$/, "")];
 
     /* ── scanned before: reuse the frozen setup ─────────────────── */
     /* only this person's own earlier scan: a signed-out visitor, or someone
        else's scan of the same domain, never unlocks another account's setup */
-    const viewer = await getCurrentUser();
     const frozenSet = await getPromptSetForDomain(host, viewer?.id ?? null);
     if (frozenSet?.length) {
       const previous = await getPreviousScan(host, viewer?.id ?? null);

@@ -30,7 +30,8 @@ export interface Plan {
   fixesPerMonth: number;
   /** content pieces (new pages or improved pages) a month; TEST values */
   contentPerMonth: number | null;
-  brands: number;
+  /** null = unlimited */
+  brands: number | null;
   seats: number;
   features: FeatureKey[];
 }
@@ -151,15 +152,18 @@ export const PLANS: Plan[] = [
   },
   {
     id: "team",
-    name: "Team",
-    tagline: "Scale across brands",
-    price: 79,
-    yearlyPrice: 66,
+    /* Internal, never sold (9 Nov): the founder's own accounts, set by hand
+       in profiles.plan, for outreach — scanning many prospects' brands.
+       Unlimited brands and scans. New brands are not weekly-tracked by
+       default (lib/clients.ts), so this adds no rescan load. */
+    name: "Founder",
+    tagline: "Internal: unlimited brands and scans",
+    price: null,
+    yearlyPrice: null,
     scansPerMonth: null,
-    fixesPerMonth: 60,
+    fixesPerMonth: 999,
     contentPerMonth: 100,
-    /* 20 = the agency target (1 agency = 20 clients). */
-    brands: 20,
+    brands: null,
     seats: 10,
     features: [
       "basic_report",

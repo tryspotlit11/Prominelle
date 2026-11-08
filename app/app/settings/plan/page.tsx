@@ -74,7 +74,8 @@ export default async function PlanSettingsPage({
           }
           description={`${current.tagline}. Usage resets ${resets}.`}
           control={
-            onPro ? (
+            /* the internal Founder plan has no Polar subscription to manage */
+            ent.planId === "pro" ? (
               <a href="/api/billing/portal" className={`${BTN_SECONDARY} min-h-9 text-body-13`}>
                 Manage billing
                 <ArrowRightIcon size={13} />

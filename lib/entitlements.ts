@@ -158,3 +158,53 @@ export async function assertCan(
     upgradeUrl: upgradeUrl(feature),
   };
 }
+
+/* ── Can this account scan this domain? ──────────────────────────────────
+   One answer for both the scan flow's first step (/api/scan/preview) and
+   the scan itself (/api/scan), so a person over a limit hears it before
+   they spend minutes setting a scan up, not after (9 Nov: a free account
+   with one brand went through the whole flow for a second brand and only
+   then saw "The scan didn't finish"). A brand the account already tracks
+   (even archived) is a repeat scan and never counts against the brand
+   limit. */
+export interface ScanBlock {
+  kind: "scans" | "brands";
+  message: string;
+  /** where to send them: /pricing on the free scan, Settings → Plan on Pro */
+  upgradeUrl: string;
+}
+
+export async function scanBlockFor(
+  userId: string,
+  isKnownBrand: boolean,
+  ent?: Entitlements,
+): Promise<ScanBlock | null> {
+  const e = ent ?? (await getEntitlements(userId));
+  const free = e.planId === "free";
+  const upgrade = free ? "/pricing" : "/app/settings/plan";
+
+  const scan = await assertCan(userId, "scan", e);
+  if (!scan.ok) {
+    return {
+      kind: "scans",
+      message: free
+        ? "You've used this month's free scan. Pro runs 100 scans a month across 5 brands."
+        : scan.reason,
+      upgradeUrl: upgrade,
+    };
+  }
+  if (!isKnownBrand) {
+    const brand = await assertCan(userId, "add_client", e);
+    if (!brand.ok) {
+      const limit = e.clients.limit ?? 0;
+      return {
+        kind: "brands",
+        message: free
+          ? `The free scan covers ${limit} brand, and you already have one. Pro tracks up to ${getPlan("pro").brands} brands, each re-checked weekly.`
+          : `Your plan tracks ${limit} brands. Archive one in Settings → Brands to scan another, or ask us for more.`,
+        upgradeUrl: upgrade,
+      };
+    }
+  }
+  return null;
+}

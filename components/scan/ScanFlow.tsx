@@ -237,6 +237,24 @@ function ErrorCard({ message, onRetry }: { message: string; onRetry: () => void 
   );
 }
 
+/* Over a plan limit: say so plainly and show the way up. The dashboard
+   stays one click away; "Try again" would only hit the same limit. */
+function LimitCard({ message, upgradeUrl }: { message: string; upgradeUrl: string }) {
+  return (
+    <div role="alert" className="mt-8 rounded-[16px] border border-white/[0.08] bg-white/[0.02] p-5">
+      <p className="text-body-15 text-ink">{message}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Link href={upgradeUrl} className="btn-primary inline-flex min-h-11 items-center rounded-[12px] px-5 text-body-15 font-[500]">
+          {upgradeUrl === "/pricing" ? "See Pro" : "See your plan"}
+        </Link>
+        <Link href="/app" className="btn-ghost inline-flex min-h-11 items-center rounded-[12px] px-5 text-body-15 font-[500]">
+          Open your dashboard
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function useElapsed(running: boolean) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -333,6 +351,8 @@ const READ_STAGES = [
 
 function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: HeadingRef; onDone: (p: ScanPreview) => void }) {
   const [error, setError] = useState("");
+  /* set when the account is over a plan limit (402): show the way up, not "try again" */
+  const [upgradeUrl, setUpgradeUrl] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const elapsed = useElapsed(!error);
   const done = useRef(onDone);
@@ -346,6 +366,7 @@ function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: 
     }
     const ctrl = new AbortController();
     setError("");
+    setUpgradeUrl(null);
     fetch("/api/scan/preview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -354,6 +375,7 @@ function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: 
     })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
+        if (res.status === 402 && body.upgradeUrl) setUpgradeUrl(body.upgradeUrl);
         if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
         done.current(body as ScanPreview);
       })
@@ -372,10 +394,12 @@ function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: 
       </span>
       <div className="mt-5">
         <Title headingRef={headingRef} sub={error ? undefined : "Up to a minute: we wait for a real ChatGPT answer. You'll check everything before the scan runs."}>
-          {error ? "We couldn't read that site" : "Analyzing your brand"}
+          {upgradeUrl ? "You've reached your plan's limit" : error ? "We couldn't read that site" : "Analyzing your brand"}
         </Title>
       </div>
-      {error ? (
+      {error && upgradeUrl ? (
+        <LimitCard message={error} upgradeUrl={upgradeUrl} />
+      ) : error ? (
         <ErrorCard message={error} onRetry={() => setAttempt((a) => a + 1)} />
       ) : (
         <div className="mt-8 rounded-[16px] border border-white/[0.07] bg-white/[0.015] p-2">
@@ -945,7 +969,7 @@ function RunStep({
   onElapsed: (s: number) => void;
 }) {
   const router = useRouter();
-  const [error, setError] = useState<{ message: string; capped?: boolean } | null>(null);
+  const [error, setError] = useState<{ message: string; capped?: boolean; upgradeUrl?: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   /* answers ChatGPT has returned so far, from the background job */
   const [progress, setProgress] = useState<{ answered: number; total: number } | null>(null);
@@ -1035,7 +1059,11 @@ function RunStep({
         }
         if (!res.ok || !body.job) {
           /* 402: plan limit · 409: another brand's scan is still running */
-          setError({ message: body.error || "The scan failed. Please try again.", capped: res.status === 402 || res.status === 409 });
+          setError({
+            message: body.error || "The scan failed. Please try again.",
+            capped: res.status === 402 || res.status === 409,
+            upgradeUrl: res.status === 402 && typeof body.upgradeUrl === "string" ? body.upgradeUrl : undefined,
+          });
           return;
         }
         follow(body.job as Job);
@@ -1053,9 +1081,11 @@ function RunStep({
   return (
     <section>
       <Title headingRef={headingRef} sub={error ? undefined : "Usually 2–5 minutes. Keep this tab open — your dashboard opens by itself."}>
-        {error ? "The scan didn't finish" : `Scanning ${p.brand.brandName}`}
+        {error?.upgradeUrl ? "You've reached your plan's limit" : error ? "The scan didn't finish" : `Scanning ${p.brand.brandName}`}
       </Title>
-      {error ? (
+      {error?.upgradeUrl ? (
+        <LimitCard message={error.message} upgradeUrl={error.upgradeUrl} />
+      ) : error ? (
         <div role="alert" className="mt-8 rounded-[16px] border border-white/[0.08] bg-white/[0.02] p-5">
           <p className="text-body-15 text-ink">{error.message}</p>
           <div className="mt-5 flex flex-wrap gap-3">

@@ -4,11 +4,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { EngineUnavailableError } from "@/lib/scan-engine";
 import { startScanJob, ScanBusyError } from "@/lib/scan-jobs";
 import { liveEngineEnabled } from "@/lib/brightdata";
-import { getEntitlements, assertCan } from "@/lib/entitlements";
+import { getEntitlements, scanBlockFor } from "@/lib/entitlements";
 import { BlockedHostError } from "@/lib/net-guard";
 import { findClient } from "@/lib/clients";
 import { cleanDomain } from "@/lib/derive";
-import { getPlan } from "@/lib/plans";
 import { parseSetup, type ScanFor } from "@/lib/scan-setup";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -54,31 +53,14 @@ export async function POST(req: NextRequest) {
     /* the plan is read once and reused so the repeat-run count matches
        what the user actually pays for */
     const ent = await getEntitlements(currentUser.id);
-    const gate = await assertCan(currentUser.id, "scan", ent);
-    if (!gate.ok) {
+    /* plan limits: same check the flow's first step ran (lib/entitlements) */
+    const known = await findClient(currentUser.id, cleanDomain(domain));
+    const block = await scanBlockFor(currentUser.id, Boolean(known), ent);
+    if (block) {
       return NextResponse.json(
-        {
-          error: gate.reason,
-          usage: ent.scans,
-        },
+        { error: block.message, limit: block.kind, upgradeUrl: block.upgradeUrl },
         { status: 402 },
       );
-    }
-
-    /* A brand the account already tracks (even archived) is always a repeat
-       scan; only a new brand counts against the plan's brand limit. */
-    const known = await findClient(currentUser.id, cleanDomain(domain));
-    if (!known) {
-      const brandGate = await assertCan(currentUser.id, "add_client", ent);
-      if (!brandGate.ok) {
-        return NextResponse.json(
-          {
-            error: `Your ${getPlan(ent.planId).name} plan tracks ${ent.clients.limit} ${ent.clients.limit === 1 ? "brand" : "brands"}. Upgrade to scan another.`,
-            usage: ent.clients,
-          },
-          { status: 402 },
-        );
-      }
     }
 
     if (setup) await rememberAccountType(currentUser, setup.scanFor);
