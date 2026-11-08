@@ -17,6 +17,7 @@ export default function LatestAnswers({
   you,
   sites,
   showPrompt = true,
+  promptLinks = true,
 }: {
   runs: Run[];
   brands: Brand[];
@@ -24,6 +25,8 @@ export default function LatestAnswers({
   sites: SiteInfo;
   /** On a prompt's own page every row is the same prompt: show the date instead. */
   showPrompt?: boolean;
+  /** The public share page has no prompt pages: hide "Open this prompt". */
+  promptLinks?: boolean;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const byName = useMemo(() => new Map(brands.map((b) => [b.name, b])), [brands]);
@@ -115,7 +118,7 @@ export default function LatestAnswers({
           brands={byName}
           you={you}
           sites={sites}
-          showPromptLink={showPrompt}
+          showPromptLink={showPrompt && promptLinks}
         />
       )}
     </>

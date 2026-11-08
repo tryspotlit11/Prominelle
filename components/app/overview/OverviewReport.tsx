@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import BrandHeader from "@/components/app/report/BrandHeader";
 import Card from "@/components/app/report/Card";
 import DomainSources from "@/components/app/report/DomainSources";
@@ -21,18 +22,26 @@ import { isGap, latestChange, placeOf, rankBy, type TrendPoint } from "@/lib/rep
    the AI Radar, the answers themselves), then the next step.
 
    Shared by the signed-in Overview (app/app/page.tsx) and the homepage's
-   sample dashboard (app/demo), so the two can never drift apart. It reads
-   nothing itself: the page hands it the report and the next fix. */
+   sample dashboard (app/demo), and the public share link (app/s/[token]),
+   so they can never drift apart. It reads nothing itself: the page hands
+   it the report and the next fix. `shared` drops what only the owner can
+   use (filters, "Run a new scan", links into the app). */
 export default function OverviewReport({
   report,
   nextPage,
   blockedBy = [],
+  headerActions,
+  shared = false,
 }: {
   report: BrandReport;
   /** The tracked question a new page would help most (Content), if any. */
   nextPage: { key: string; question: string; why: string } | null;
   /** AI tools that can't read the site (latest Site check). Shown as an alarm. */
   blockedBy?: string[];
+  /** Extra buttons beside the brand name (the owner's "Share report"). */
+  headerActions?: ReactNode;
+  /** The public, read-only share page: no owner-only controls or app links. */
+  shared?: boolean;
 }) {
   const { model, category } = report;
   const you = model.brands.find((b) => b.isYou)!;
@@ -73,7 +82,7 @@ export default function OverviewReport({
 
   return (
     <div className="flex flex-col gap-6">
-      <BrandHeader report={report} page="Overview" />
+      <BrandHeader report={report} page="Overview" actions={headerActions} filters={!shared} readOnly={shared} />
 
       {/* Site check is a background alarm: silent when fine, here when an
           AI tool can't read the site (that blocks every answer). */}
@@ -196,8 +205,14 @@ export default function OverviewReport({
         </Card>
 
         <div className="flex flex-col gap-4">
-          <Card id="next-page" title="Your next page" hint="The tracked question where a page on your site would help most: ChatGPT names rivals there, not you." bodyClassName="px-5 pb-5 sm:px-6">
-            {nextPage ? (
+          {!(shared && !gap) && (
+          <Card
+            id="next-page"
+            title={shared ? "Where to start" : "Your next page"}
+            hint={shared ? "A site ChatGPT read for these answers that doesn't mention you yet. Getting listed there is a fast way in." : "The tracked question where a page on your site would help most: ChatGPT names rivals there, not you."}
+            bodyClassName="px-5 pb-5 sm:px-6"
+          >
+            {nextPage && !shared ? (
               <div className="flex flex-col gap-3">
                 <p className="text-body-15 font-[550] text-ink">&ldquo;{nextPage.question}&rdquo;</p>
                 <p className="line-clamp-3 text-body-13 text-ink-secondary">{nextPage.why}</p>
@@ -212,15 +227,18 @@ export default function OverviewReport({
                 <p className="text-body-13 text-ink-secondary">
                   AI cited it {gap.cited} {gap.cited === 1 ? "time" : "times"} here and it doesn&apos;t mention you yet.
                 </p>
-                <Link href="/app/sources?tab=gaps" className={`inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
-                  See every gap
-                  <ArrowRightIcon size={13} />
-                </Link>
+                {!shared && (
+                  <Link href="/app/sources?tab=gaps" className={`inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
+                    See every gap
+                    <ArrowRightIcon size={13} />
+                  </Link>
+                )}
               </div>
             ) : (
               <p className="text-body-13 text-ink-secondary">ChatGPT names you in every question you track. See how your pages are doing in <Link href="/app/record" className={LINK}>Results</Link>.</p>
             )}
           </Card>
+          )}
 
           <RankingCard brands={model.brands} deltas={model.deltas} answers={model.answers} />
         </div>
@@ -263,13 +281,13 @@ export default function OverviewReport({
         hint="The newest AI answers to your prompts. Open one to read it in full, with every brand marked and every page it read."
         description="Read what buyers read: open an answer to see who it named and why."
         actions={
-          <Link href="/app/prompts" className={`inline-flex min-h-8 items-center gap-1.5 text-body-13 ${LINK}`}>
+          shared ? undefined : <Link href="/app/prompts" className={`inline-flex min-h-8 items-center gap-1.5 text-body-13 ${LINK}`}>
             All prompts
             <ArrowRightIcon size={13} />
           </Link>
         }
       >
-        <LatestAnswers runs={answers} brands={brandList} you={model.you} sites={sites} />
+        <LatestAnswers runs={answers} brands={brandList} you={model.you} sites={sites} promptLinks={!shared} />
       </Card>
 
       {/* ── Sources snapshot ─────────────────────────────────────── */}
@@ -278,13 +296,13 @@ export default function OverviewReport({
         title="Where AI gets its answers"
         hint="Every site AI built its answers from, grouped by type. The type tells you how to get on a site."
         actions={
-          <Link href="/app/sources" className={`inline-flex min-h-8 items-center gap-1.5 text-body-13 ${LINK}`}>
+          shared ? undefined : <Link href="/app/sources" className={`inline-flex min-h-8 items-center gap-1.5 text-body-13 ${LINK}`}>
             All sources
             <ArrowRightIcon size={13} />
           </Link>
         }
       >
-        <DomainSources domains={model.domains} total={model.totalCitations} limit={6} />
+        <DomainSources domains={model.domains} total={model.totalCitations} limit={6} moreLink={!shared} />
       </Card>
     </div>
   );

@@ -109,18 +109,22 @@ export default function PrivacyPage() {
       planet={false}
       closing={false}
     >
-      <LegalLayout updated="Last updated · 19 October 2026" toc={TOC}>
+      <LegalLayout updated="Last updated · 9 November 2026" toc={TOC}>
         {/* Not a section — this is the one thing on the page that can catch
             somebody out, so it sits above the numbered list rather than
             waiting its turn inside it. */}
         <LegalCallout
           id="read-first"
           label="Read this one first"
-          statement="Your reports are only shown inside your signed-in dashboard."
+          statement="Your reports are only shown inside your signed-in dashboard, unless you share one."
         >
           Until 8 October 2026 anyone holding a report link could open it.
           Those public report pages are gone: old links now ask you to sign in
-          and only show a scan to the account that ran it. Email{" "}
+          and only show a scan to the account that ran it. Since 9 November
+          2026 you can press Share report to make a public, read-only link to
+          one scan. Anyone with that link can see that scan&apos;s report (not
+          your email or your other brands), search engines are told not to
+          list it, and you can turn it off at any time. Email{" "}
           <Mailto>{EMAIL}</Mailto> if you have a question about an old link.
         </LegalCallout>
 

@@ -13,10 +13,13 @@ export default function DomainSources({
   domains,
   total,
   limit = 8,
+  moreLink = true,
 }: {
   domains: DomainStat[];
   total: number;
   limit?: number;
+  /** The public share page has no Sources page: hide "All N websites". */
+  moreLink?: boolean;
 }) {
   const segments = KIND_ORDER.map((k) => ({
     key: k,
@@ -67,10 +70,12 @@ export default function DomainSources({
             ))}
           </tbody>
         </table>
-        <Link href="/app/sources" className={`mt-3 inline-flex min-h-8 items-center gap-1.5 text-body-13 ${LINK}`}>
-          All {domains.length} websites
-          <ArrowRightIcon size={13} />
-        </Link>
+        {moreLink && (
+          <Link href="/app/sources" className={`mt-3 inline-flex min-h-8 items-center gap-1.5 text-body-13 ${LINK}`}>
+            All {domains.length} websites
+            <ArrowRightIcon size={13} />
+          </Link>
+        )}
       </div>
     </div>
   );

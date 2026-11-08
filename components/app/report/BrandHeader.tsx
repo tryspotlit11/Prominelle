@@ -18,6 +18,7 @@ export default function BrandHeader({
   showKinds = true,
   crumbs = [],
   title,
+  readOnly = false,
 }: {
   report: BrandReport;
   /** The page name, shown in the breadcrumb (Overview, Prompts…). */
@@ -31,6 +32,8 @@ export default function BrandHeader({
   crumbs?: { label: string; href: string }[];
   /** Override the H1 (a prompt page shows the prompt). */
   title?: ReactNode;
+  /** The public share page (app/s/[token]): no breadcrumb, no "Run a new scan". */
+  readOnly?: boolean;
 }) {
   const { model, category, latestId, freshness } = report;
   const { you } = model;
@@ -38,6 +41,7 @@ export default function BrandHeader({
 
   return (
     <div className="flex flex-col gap-5">
+      {!readOnly && (
       <nav aria-label="Breadcrumb" className="text-body-13 text-ink-muted">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>Reports</li>
@@ -57,6 +61,7 @@ export default function BrandHeader({
           </li>
         </ol>
       </nav>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
@@ -74,10 +79,12 @@ export default function BrandHeader({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {actions}
-          <Link href="/scan" className={BTN_PRIMARY}>
-            <Icon name="scan" size={16} />
-            Run a new scan
-          </Link>
+          {!readOnly && (
+            <Link href="/scan" className={BTN_PRIMARY}>
+              <Icon name="scan" size={16} />
+              Run a new scan
+            </Link>
+          )}
         </div>
       </div>
 
