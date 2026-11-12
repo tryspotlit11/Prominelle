@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Providers from "./providers";
+import GoogleAnalytics from "@/components/site/GoogleAnalytics";
 import { VIEWER_HINT_SCRIPT } from "@/lib/viewer-hint";
 import { siteOrigin } from "@/lib/site-url";
 import "./globals.css";
@@ -60,6 +61,7 @@ export default function RootLayout({
       </head>
       <body className="bg-bg text-ink antialiased">
         <Providers>{children}</Providers>
+        <GoogleAnalytics />
       </body>
     </html>
   );
