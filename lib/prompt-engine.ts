@@ -186,9 +186,21 @@ Respond with ONLY this JSON:
 
   type Raw = { buyer?: unknown; questions?: unknown; brand?: unknown };
   let parsed: Raw | null = null;
-  for (const model of ["gemini-3.6-flash", undefined]) {
+  /* Time budget. The route is cut off at 120 s and the evidence above takes
+     up to ~15 s. Gemini 3.6 Flash thinks before it writes: on 19 Nov 2026 it
+     took ~54 s for this prompt and spent ~1,900 of the 4,096 tokens on
+     thinking. With no cap of its own it ran past the route's old 60 s limit,
+     the request died, and the Questions step silently kept the 7 template
+     questions (every new brand from ~13 Nov had 4–8 questions instead of 25).
+     So: Flash gets 40 s and room to think (8,192 tokens), then Flash-Lite
+     (~11 s) gets two 25 s tries. Worst case stays under the route limit. */
+  const tries: { model?: string; timeoutMs: number; maxAttempts: number }[] = [
+    { model: "gemini-3.6-flash", timeoutMs: 40_000, maxAttempts: 1 },
+    { model: undefined, timeoutMs: 25_000, maxAttempts: 2 },
+  ];
+  for (const { model, timeoutMs, maxAttempts } of tries) {
     try {
-      const raw = await ungroundedQuery(prompt, { model, temperature: 0.4, maxTokens: 4096, ...(model ? { maxAttempts: 1 } : {}) });
+      const raw = await ungroundedQuery(prompt, { model, temperature: 0.4, maxTokens: 8192, timeoutMs, maxAttempts });
       const json = raw.match(/\{[\s\S]*\}/);
       if (json) {
         parsed = JSON.parse(json[0]) as Raw;

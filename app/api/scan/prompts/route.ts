@@ -11,7 +11,10 @@ import { cleanCompetitors, cleanHost, parseSetup, templatePrompts } from "@/lib/
    (lib/prompt-engine.ts). One model call, no Bright Data credits. Any failure
    falls back to the template questions, so the step never blocks. */
 
-export const maxDuration = 60;
+/* 120, not 60: the question writer can take ~55 s on its own, and at 60 the
+   request was cut off and the step fell back to 7 template questions
+   (lib/prompt-engine.ts keeps its own budget under this). */
+export const maxDuration = 120;
 
 const LIMIT = 20;
 const WINDOW_MS = 10 * 60 * 1000;
