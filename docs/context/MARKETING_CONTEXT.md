@@ -27,7 +27,7 @@
 
 ### Tabs (parallel sessions)
 
-Open every tab in the folder `H:\Hafiz\Reachflow\Reach Radar`, so `AGENTS.md` loads automatically.
+Open every tab in the folder `H:\Hafiz\Reachflow\Spotlit`, so `AGENTS.md` loads automatically.
 
 | Tab | Job | Writes to |
 |---|---|---|

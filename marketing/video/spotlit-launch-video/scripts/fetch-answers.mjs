@@ -8,7 +8,7 @@ const DATASET = "gd_m7aof0k82r803d5bjm";
 const OUT = path.resolve("scripts/fresh");
 fs.mkdirSync(OUT, { recursive: true });
 
-const env = fs.readFileSync("H:/Hafiz/Reachflow/Reach Radar/.env.local", "utf8");
+const env = fs.readFileSync(new URL("../../../../.env.local", import.meta.url), "utf8");
 const KEY = env.match(/^\s*BRIGHTDATA_API_KEY\s*=\s*(.+?)\s*$/m)?.[1]?.replace(/^["']|["']$/g, "");
 if (!KEY) throw new Error("BRIGHTDATA_API_KEY missing");
 const H = { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
