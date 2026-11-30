@@ -1,0 +1,196 @@
+{
+ "a_spotlit": {
+  "question": "What is the best AI visibility monitoring software right now?",
+  "w": 1088,
+  "bubble": {
+   "x": 326.56,
+   "y": 108,
+   "w": 416.44,
+   "h": 42.39,
+   "fontSize": "14px",
+   "lineHeight": "22.4px"
+  },
+  "aside": {
+   "x": 767,
+   "y": 88,
+   "w": 320,
+   "h": 3387.39
+  },
+  "header": {
+   "x": 1,
+   "y": 1,
+   "w": 1086,
+   "h": 87
+  },
+  "footer": {
+   "x": 1,
+   "y": 3475.39,
+   "w": 1086,
+   "h": 57
+  },
+  "pill": {
+   "x": 132.66,
+   "y": 174.14,
+   "w": 102.44,
+   "h": 20.5
+  },
+  "missing": {
+   "x": 788,
+   "y": 400.5,
+   "w": 279,
+   "h": 36
+  },
+  "legend": {
+   "x": 537.36,
+   "y": 170.39,
+   "w": 205.64,
+   "h": 28
+  },
+  "chatgpt": {
+   "x": 31,
+   "y": 178.39,
+   "w": 20,
+   "h": 20
+  },
+  "heads": [
+   {
+    "x": 69,
+    "y": 437.39,
+    "w": 674,
+    "h": 36,
+    "text": "My top AI visibility monitoring tools for 2026"
+   },
+   {
+    "x": 173,
+    "y": 574.39,
+    "w": 570,
+    "h": 32,
+    "text": "1. Profound"
+   },
+   {
+    "x": 173,
+    "y": 927.39,
+    "w": 570,
+    "h": 32,
+    "text": "2. Peec AI"
+   },
+   {
+    "x": 173,
+    "y": 1221.39,
+    "w": 570,
+    "h": 32,
+    "text": "3. Otterly.AI"
+   },
+   {
+    "x": 173,
+    "y": 1546.39,
+    "w": 570,
+    "h": 32,
+    "text": "4. Scrunch AI"
+   },
+   {
+    "x": 173,
+    "y": 1802.39,
+    "w": 570,
+    "h": 32,
+    "text": "5. Semrush AI Visibility Toolkit"
+   },
+   {
+    "x": 69,
+    "y": 2109.39,
+    "w": 674,
+    "h": 36,
+    "text": "Quick comparison"
+   },
+   {
+    "x": 69,
+    "y": 2599.39,
+    "w": 674,
+    "h": 36,
+    "text": "What actually matters when choosing"
+   },
+   {
+    "x": 69,
+    "y": 3090.39,
+    "w": 674,
+    "h": 36,
+    "text": "My recommendation"
+   },
+   {
+    "x": 69,
+    "y": 3349.39,
+    "w": 674,
+    "h": 36,
+    "text": "Let me narrow it down"
+   }
+  ],
+  "panelRows": [
+   {
+    "x": 788,
+    "y": 136,
+    "w": 279,
+    "h": 31.5,
+    "text": "#1Profound"
+   },
+   {
+    "x": 788,
+    "y": 173.5,
+    "w": 279,
+    "h": 31.5,
+    "text": "#2Peec"
+   },
+   {
+    "x": 788,
+    "y": 211,
+    "w": 279,
+    "h": 31.5,
+    "text": "#3Otterly.AI"
+   },
+   {
+    "x": 788,
+    "y": 248.5,
+    "w": 279,
+    "h": 31.5,
+    "text": "#4Scrunch"
+   },
+   {
+    "x": 788,
+    "y": 286,
+    "w": 279,
+    "h": 31.5,
+    "text": "#5Semrush"
+   },
+   {
+    "x": 788,
+    "y": 323.5,
+    "w": 279,
+    "h": 31.5,
+    "text": "—Measure"
+   },
+   {
+    "x": 788,
+    "y": 361,
+    "w": 279,
+    "h": 31.5,
+    "text": "—Ahrefs"
+   }
+  ],
+  "panelSections": [
+   {
+    "x": 788,
+    "y": 108,
+    "w": 279,
+    "h": 328.5
+   },
+   {
+    "x": 788,
+    "y": 460.5,
+    "w": 279,
+    "h": 113
+   }
+  ],
+  "cropH": 2300,
+  "date": "23 Oct 2026",
+  "brand": "Spotlit scan"
+ }
+}

@@ -1,6 +1,6 @@
 # RadarKit — website teardown (1 Oct 2026)
 
-_Scope: the public website only (radarkit.ai). The app is covered in [RadarKit deep dive](../2026-09-29-radarkit-deep-dive.md). Method: read-only probes in headless Edge at 1440×900 and 390×844 on 1 Oct 2026, page HTML/CSS, the public sitemap, the public WordPress REST counts and `/llms.txt`. Nothing was submitted, signed up for or accepted. Marketing copy is paraphrased; short quotes are marked with quotation marks. Key screenshots: `Competitors/radarkit/website-2026-10-01/` (01 hero, 02 mega menu, 03 feature row, 04 pricing, 05 feature-page bento, 06 blog post)._
+_Scope: the public website only (radarkit.ai). The app is covered in [RadarKit deep dive](../2026-09-29-radarkit-deep-dive.md). Method: read-only probes in headless Edge at 1440×900 and 390×844 on 1 Oct 2026, page HTML/CSS, the public sitemap, the public WordPress REST counts and `/llms.txt`. Nothing was submitted, signed up for or accepted. Marketing copy is paraphrased; short quotes are marked with quotation marks. Key screenshots: `marketing/competitors/screenshots/radarkit/website-2026-10-01/` (01 hero, 02 mega menu, 03 feature row, 04 pricing, 05 feature-page bento, 06 blog post)._
 
 ## 1. Snapshot
 

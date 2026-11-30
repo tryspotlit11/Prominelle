@@ -168,7 +168,7 @@ ReachRadar already has pieces of layers 1, 2 and 3:
 2. **The Actions page is the highest-leverage copy.** Take Peec's structure (Owned/Editorial/UGC/Reference, Low/Med/High, to-do/done/dismiss, Impact tab). Add what Peec refuses to do: **the ready-to-use artefact**, then **the measured before/after**.
 3. **First agent is a Plan agent.** It reads our existing scan, audit and sources, then outputs 3–4 prioritised tasks. It is the cheapest, uses only data we already have, and is RadarKit's entry point. Content, outreach and Reddit agents come later.
 4. **Agency:** finish the portfolio, then add a **prospect pitch audit**, which is almost free since an anonymous scan already does it, then a branded PDF. Skip custom domains for now.
-5. **The honest gap is the engine, not the UI.** RadarKit and Peec collect from real engine UIs across countries; ours is a web-search + Gemini simulation. The UI can be copied in weeks, but data credibility is where they beat us. This belongs to the engine phase and must not be hidden in marketing ([MARKETING_CONTEXT](../../docs/MARKETING_CONTEXT.md) claim boundary).
+5. **The honest gap is the engine, not the UI.** RadarKit and Peec collect from real engine UIs across countries; ours is a web-search + Gemini simulation. The UI can be copied in weeks, but data credibility is where they beat us. This belongs to the engine phase and must not be hidden in marketing ([MARKETING_CONTEXT](../../docs/context/MARKETING_CONTEXT.md) claim boundary).
 
 ## 6. Next step: see the real dashboards (zero budget)
 

@@ -1,6 +1,6 @@
 # Profound — website teardown (1 Oct 2026)
 
-_Scope: the public marketing site www.tryprofound.com only (not the app). Method: read-only probes in headless Edge at 1440×900 (and 390×844 for mobile) on 1 Oct 2026 across 30+ pages, the public sitemap (645 URLs), page text, computed CSS, response headers, plus Profound's newsroom/blog and third-party sources for funding and G2 (links at the end). Nothing was submitted, no account was created, and the cookie banner was never accepted. Marketing copy is paraphrased; a few short exact phrases are in quotes. Navigation labels, page names, prices, counts and design values are recorded exactly. Screenshots: [`Competitors/profound/website-2026-10-01/`](../../../Competitors/profound/website-2026-10-01/)._
+_Scope: the public marketing site www.tryprofound.com only (not the app). Method: read-only probes in headless Edge at 1440×900 (and 390×844 for mobile) on 1 Oct 2026 across 30+ pages, the public sitemap (645 URLs), page text, computed CSS, response headers, plus Profound's newsroom/blog and third-party sources for funding and G2 (links at the end). Nothing was submitted, no account was created, and the cookie banner was never accepted. Marketing copy is paraphrased; a few short exact phrases are in quotes. Navigation labels, page names, prices, counts and design values are recorded exactly. Screenshots: [`marketing/competitors/screenshots/profound/website-2026-10-01/`](../screenshots/profound/website-2026-10-01/)._
 
 ## 1. Snapshot
 
@@ -61,7 +61,7 @@ Overall impression:
 
 ## 3. Header
 
-Screens: [home-hero.jpg](../../../Competitors/profound/website-2026-10-01/home-hero.jpg), [menu-platform.jpg](../../../Competitors/profound/website-2026-10-01/menu-platform.jpg), [menu-resources.jpg](../../../Competitors/profound/website-2026-10-01/menu-resources.jpg), [menu-solutions.jpg](../../../Competitors/profound/website-2026-10-01/menu-solutions.jpg).
+Screens: [home-hero.jpg](../screenshots/profound/website-2026-10-01/home-hero.jpg), [menu-platform.jpg](../screenshots/profound/website-2026-10-01/menu-platform.jpg), [menu-resources.jpg](../screenshots/profound/website-2026-10-01/menu-resources.jpg), [menu-solutions.jpg](../screenshots/profound/website-2026-10-01/menu-solutions.jpg).
 
 | Part | Finding |
 |---|---|
@@ -175,7 +175,7 @@ Desktop height 13,283px (about 15 screens), mobile 15,233px, about 1,085 words, 
 ## 6. Key page templates
 
 ### Pricing (`/pricing`)
-Screen: [pricing-top.jpg](../../../Competitors/profound/website-2026-10-01/pricing-top.jpg). 6,805px, about 540 words.
+Screen: [pricing-top.jpg](../screenshots/profound/website-2026-10-01/pricing-top.jpg). 6,805px, about 540 words.
 
 1. Hero "Meet your AI Marketer" + one line; a segmented toggle **For brands | For agencies** (no monthly/annual toggle).
 2. Two plan cards for brands:
@@ -206,7 +206,7 @@ Screen: [pricing-top.jpg](../../../Competitors/profound/website-2026-10-01/prici
 **Why it works:** only two choices per audience; the free path removes risk while the table makes Enterprise look like the real plan; credits are explained in plain FAQ language; the only public price targets agencies, who become a self-serve channel (pitch workspaces are a prospecting tool). **Gated:** anything past 7 days, more engines, languages and regions, prompt editing, exports, API, history, Shopping, Projects, support and SSO.
 
 ### Product / feature page (`/features/answer-engine-insights`, `/features/aim`)
-Screen: [feature-page-hero.jpg](../../../Competitors/profound/website-2026-10-01/feature-page-hero.jpg). About 10,800px and 900–1,200 words each.
+Screen: [feature-page-hero.jpg](../screenshots/profound/website-2026-10-01/feature-page-hero.jpg). About 10,800px and 900–1,200 words each.
 
 Classic product template (Answer Engine Insights):
 1. Sticky secondary nav listing the product family (Answer Engine Insights · Prompt Tracking · Query Fanout · Benchmarking · Sentiment Tracking & Analysis · Citation Tracking & Analysis · FactCheck →).

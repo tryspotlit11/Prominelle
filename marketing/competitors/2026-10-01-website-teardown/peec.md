@@ -2,7 +2,7 @@
 
 _Source: public pages of https://peec.ai, probed on 1 Oct 2026 with headless Edge (1440×900 desktop, 390×844 mobile). About 40 pages opened, the sitemap counted, pricing toggles and FAQ accordions opened. No forms submitted, no sign-up, no cookie banner accepted. Company facts marked **reported** come from Peec's own AI Instructions page or from press (Sifted, TNW) and were not verified. Peec's **app** is covered in [Peec deep dive](../2026-09-29-peec-deep-dive.md); this file covers only the public website._
 
-_Screenshots: `Competitors/peec/website-2026-10-01/` (hero, Product, Resources and Pricing menus, pricing top, feature bento). Navigation labels, page names, prices and counts are recorded exactly. Marketing copy is paraphrased, with a few short quotes._
+_Screenshots: `marketing/competitors/screenshots/peec/website-2026-10-01/` (hero, Product, Resources and Pricing menus, pricing top, feature bento). Navigation labels, page names, prices and counts are recorded exactly. Marketing copy is paraphrased, with a few short quotes._
 
 ## 1. Snapshot
 

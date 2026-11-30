@@ -1,0 +1,31 @@
+{
+  "date": "5 Nov 2026",
+  "crm": {
+    "file": "f_crm.png",
+    "w": 1088,
+    "h": 2573,
+    "focus": {
+      "x": 69,
+      "y": 203
+    }
+  },
+  "agency": {
+    "file": "f_agency.png",
+    "w": 1088,
+    "h": 2163,
+    "focus": {
+      "x": 69,
+      "y": 203
+    }
+  },
+  "shoes": {
+    "file": "f_shoes.png",
+    "w": 1088,
+    "h": 1816,
+    "focus": {
+      "x": 69,
+      "y": 470
+    },
+    "ry": 190
+  }
+}

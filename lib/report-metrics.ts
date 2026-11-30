@@ -15,7 +15,7 @@
    with twenty weekly scans read the same way.
    ───────────────────────────────────────────────────────────────────── */
 
-import { isOwnVariant, listEntryNames, marketWords } from "@/lib/brands";
+import { cleanBrandName, isOwnVariant, listEntryNames, marketWords } from "@/lib/brands";
 import { UNRANKED, answerPositions, classifySource, clean, type SourceKind as BaseKind } from "@/lib/verdict";
 import type { DashboardScanSummary, QuestionData } from "@/lib/store";
 import type { TrackedRival } from "@/lib/scan-setup";
@@ -456,10 +456,21 @@ export function buildReport(
   /* "Service Zoom Marketing Agency" is Service Zoom: never its own rival */
   const ownNames = [yourName, latest.domain, (latest.domain || "").replace(/\.\w+$/, "")];
   const isRival = (name: string) => !!name && brandKey(name) !== brandKey(yourName) && !isOwnVariant(brandKey(name), ownNames);
+  /* Old scans stored names with the list number on ("1. First Page Sage",
+     "4. Graphite", "1"): strip it and merge into the real brand, one row
+     per brand. Counts are recomputed from the answers by name below. */
+  const rivalKeys = new Set<string>();
+  const addRival = (raw: string) => {
+    const name = cleanBrandName(raw);
+    const k = brandKey(name);
+    if (!k || rivalKeys.has(k) || !isRival(name)) return;
+    rivalKeys.add(k);
+    rivalSet.add(name);
+  };
   if (tracked.length) {
-    for (const r of tracked) if (isRival(r.name)) rivalSet.add(r.name);
+    for (const r of tracked) addRival(r.name);
   } else {
-    for (const s of inRange) for (const c of s.competitors) if (isRival(c)) rivalSet.add(c);
+    for (const s of inRange) for (const c of s.competitors) addRival(c);
   }
   /* The category questions' own words: "Best SEO agency in Temecula, CA"
      makes "Temecula SEO" a restated question, not a brand (lib/brands). */
@@ -469,7 +480,7 @@ export function buildReport(
   );
   /* longest alias first, so "On Running" is read before "On" */
   const aliasPairs: [string, string][] = tracked
-    .flatMap((r) => (r.aliases ?? []).map((a): [string, string] => [a, r.name]))
+    .flatMap((r) => (r.aliases ?? []).map((a): [string, string] => [a, cleanBrandName(r.name)]))
     .sort((a, b) => b[0].length - a[0].length);
 
   /* Plus every brand the answers RANKED that nobody tracks yet: a
@@ -531,7 +542,7 @@ export function buildReport(
   for (const r of allRuns) for (const d of blockDomains(r.blocks, r.links)) citedDomains.add(d);
   const you: Brand = { name: yourName, domain: latest.domain || null, isYou: true };
   /* a website the person saved for a competitor wins over a guess */
-  const savedSite = new Map(tracked.filter((r) => r.domain).map((r) => [r.name, r.domain!]));
+  const savedSite = new Map(tracked.filter((r) => r.domain).map((r) => [cleanBrandName(r.name), r.domain!]));
   const domainFor = (name: string) =>
     name === yourName ? you.domain : savedSite.get(name) ?? resolveBrandDomain(name, citedDomains);
   const isTracked = (name: string) => !untracked.has(name);

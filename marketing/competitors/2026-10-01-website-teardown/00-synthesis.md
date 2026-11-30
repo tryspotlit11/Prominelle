@@ -1,6 +1,6 @@
 # Website teardown — synthesis and ReachRadar plan (1 Oct 2026)
 
-_What five competitor websites teach us, and the 80/20 website plan for ReachRadar. Detail per competitor: [Profound](profound.md) · [Peec](peec.md) · [Trakkr](trakkr.md) · [RadarKit](radarkit.md) · [Otterly](otterly.md). Screens: `Competitors/<name>/website-2026-10-01/`. Method: read-only headless-browser probes (every header menu opened by hover), sitemap counts and page text, 1 Oct 2026. Competitor copy is paraphrased. This is a **proposal awaiting the founder's approval**, not built work._
+_What five competitor websites teach us, and the 80/20 website plan for ReachRadar. Detail per competitor: [Profound](profound.md) · [Peec](peec.md) · [Trakkr](trakkr.md) · [RadarKit](radarkit.md) · [Otterly](otterly.md). Screens: `marketing/competitors/screenshots/<name>/website-2026-10-01/`. Method: read-only headless-browser probes (every header menu opened by hover), sitemap counts and page text, 1 Oct 2026. Competitor copy is paraphrased. This is a **proposal awaiting the founder's approval**, not built work._
 
 ## 1. The five sites side by side
 

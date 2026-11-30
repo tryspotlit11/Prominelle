@@ -1,9 +1,0 @@
-{
-  "searchQueries": ["\"AI visibility\"", "\"AI agents\" marketing", "\"AI Overviews\" traffic", "ReachRadar"],
-  "maxPosts": 15,
-  "postedLimit": "week",
-  "sortBy": "relevance",
-  "profileScraperMode": "short",
-  "scrapeComments": false,
-  "scrapeReactions": false
-}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Inter; src: url("../../../video/spotlit-launch-video/public/fonts/inter-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; }
+:root { --bg:#040404; --ink:#fafafa; --soft:rgba(250,250,250,.66); --faint:rgba(250,250,250,.42); --spot:#ecd08c; --line:rgba(255,255,255,.09); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #222; font-family: Inter, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.slide { width: 1600px; height: 1000px; position: relative; overflow: hidden; background: var(--bg); }
+.slide::before { content:""; position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(60% 55% at 50% -8%, rgba(214,227,255,.10), transparent 70%),
+              radial-gradient(40% 40% at 85% 110%, rgba(236,208,140,.06), transparent 70%); }
+.slide::after { content:""; position:absolute; left:50%; top:0; width:900px; height:1px; transform:translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(214,227,255,.4), transparent); }
+.top { position:absolute; left:80px; right:80px; top:56px; display:flex; justify-content:space-between; align-items:center; z-index:2; }
+.brand { display:flex; align-items:center; gap:12px; font-size:26px; font-weight:600; letter-spacing:-.02em; }
+.brand svg { width:30px; height:30px; }
+.url { font-size:18px; color:var(--faint); letter-spacing:.01em; }
+.eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:17px; font-weight:550; color:var(--spot);
+  border:1px solid rgba(236,208,140,.22); background:rgba(236,208,140,.06); border-radius:99px; padding:7px 16px 7px 12px; }
+.eyebrow i { width:8px; height:8px; border-radius:50%; background:var(--spot); box-shadow:0 0 12px var(--spot); }
+h1 { font-size:68px; line-height:1.04; letter-spacing:-.035em; font-weight:650; margin-top:26px; }
+h1 em { font-style:normal; color:var(--spot); }
+p.sub { font-size:23px; line-height:1.5; color:var(--soft); margin-top:22px; letter-spacing:-.005em; }
+.frame { position:absolute; border-radius:22px; overflow:hidden; border:1px solid rgba(255,255,255,.12);
+  box-shadow: 0 40px 120px rgba(0,0,0,.7), 0 0 0 8px rgba(255,255,255,.025); background:#111; z-index:1; }
+.frame img { display:block; }
+.fade::after { content:""; position:absolute; left:0; right:0; bottom:0; height:180px; background:linear-gradient(transparent, var(--bg)); }
+.note { position:absolute; left:80px; bottom:48px; font-size:15px; color:var(--faint); z-index:2; }
+
+/* 1: ranking */
+#s1 .copy { position:absolute; left:80px; top:250px; width:720px; z-index:2; }
+#s1 .frame { right:110px; top:120px; width:560px; height:756px; }
+#s1 .frame img { width:560px; }
+#s1 .glow { position:absolute; right:60px; top:640px; width:660px; height:180px; z-index:0;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(236,208,140,.28), transparent 70%); filter: blur(10px); }
+.steps { margin-top:44px; display:grid; gap:16px; }
+.steps div { display:flex; gap:14px; align-items:baseline; font-size:21px; color:var(--soft); }
+.steps b { color:var(--ink); font-weight:600; min-width:26px; font-variant-numeric: tabular-nums; color:var(--spot); }
+
+/* 2 + 3: wide screen under the headline */
+.center { position:absolute; left:0; right:0; top:140px; text-align:center; z-index:2; }
+.center p.sub { max-width:900px; margin-left:auto; margin-right:auto; }
+#s2 .frame { left:100px; right:100px; top:410px; height:600px; }
+#s2 .frame img { width:1400px; }
+#s3 .frame { left:100px; right:100px; top:420px; height:513px; }
+#s3 .frame img { width:1400px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide" id="s1">
+  <div class="top">
+    <div class="brand"><svg viewBox="-2 2 62 60"><path fill="#FAFAFA" d="M6 29A27 27 0 0 1 60 29ZM-2 35H52A27 27 0 0 1 -2 35Z"/></svg>Spotlit</div>
+  </div>
+  <div class="copy">
+    <span class="eyebrow"><i></i>Real AI answers, starting with ChatGPT</span>
+    <h1>Does AI<br>recommend <em>you</em>?</h1>
+    <p class="sub">Spotlit asks AI the questions your buyers ask, then shows who it names instead of you.</p>
+    <div class="steps">
+      <div><b>01</b>Your rank against every brand it names</div>
+      <div><b>02</b>Every page the answers were built from</div>
+      <div><b>03</b>What to fix first</div>
+    </div>
+  </div>
+  <div class="glow"></div>
+  <div class="frame"><img src="../../../video/spotlit-launch-video/public/screens/ranking.png"></div>
+  <div class="note">Our own scan of tryspotlit.com, 23 Oct 2026. Yes, we came last.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2">
+  <div class="top">
+    <div class="brand"><svg viewBox="-2 2 62 60"><path fill="#FAFAFA" d="M6 29A27 27 0 0 1 60 29ZM-2 35H52A27 27 0 0 1 -2 35Z"/></svg>Spotlit</div>
+    <div class="url">tryspotlit.com</div>
+  </div>
+  <div class="center">
+    <span class="eyebrow"><i></i>Sources</span>
+    <h1>See every page AI trusts.</h1>
+    <p class="sub">Every site AI read for its answers, and the gaps where you're missing.</p>
+  </div>
+  <div class="frame fade"><img src="../../../video/spotlit-launch-video/public/screens/sources_table.png"></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3">
+  <div class="top">
+    <div class="brand"><svg viewBox="-2 2 62 60"><path fill="#FAFAFA" d="M6 29A27 27 0 0 1 60 29ZM-2 35H52A27 27 0 0 1 -2 35Z"/></svg>Spotlit</div>
+    <div class="url">tryspotlit.com</div>
+  </div>
+  <div class="center">
+    <span class="eyebrow"><i></i>Next step</span>
+    <h1>Know what to <em>write</em> first.</h1>
+    <p class="sub">The buyer questions where one new page helps most, and the page type to write.</p>
+  </div>
+  <div class="frame"><img src="../../../video/spotlit-launch-video/public/screens/write_first.png"></div>
+</section>
+
+</body>
+</html>

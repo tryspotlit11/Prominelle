@@ -1,6 +1,6 @@
 # Product tracker: are we building the right things?
 
-The numbers and signals behind [PRODUCT_CONTEXT §0](../PRODUCT_CONTEXT.md). Decisions and lessons go there, not here.
+The numbers and signals behind [PRODUCT_CONTEXT §0](../context/PRODUCT_CONTEXT.md). Decisions and lessons go there, not here.
 
 **How to use**
 - Before building, add a row to the feature log (why, how we'll know, check date). If the row fails the 80/20 build rule in PRODUCT_CONTEXT §0, park it instead.
@@ -13,6 +13,8 @@ The numbers and signals behind [PRODUCT_CONTEXT §0](../PRODUCT_CONTEXT.md). Dec
 |---|---|---|---|---|---|---|---|
 | P1 | 26 Oct | Record where each sign-up came from (ref/UTM saved at sign-up) | We cannot tell which channel brings users: the code captures no source (Observed 26 Oct) | Share of new sign-ups with a known source | 6 Nov | Proposed, founder decides | — |
 | P2 | 26 Oct → 9 Nov | Public read-only **share link** for one scan's report (`/s/<token>`, "Share report" on the Overview, preview image, $19 founding button) | Outreach without screenshots or live replies: the founder works ~00:00–03:00 PKT and the screenshot process was too slow (9 Nov). Marketing plan: HubSpot Website Grader grew this way | Replies and scans that come from shared links: `report_shares.views` per link, sign-ups/scans via `/scan?ref=share` (needs P1 to record the ref), Pro checkouts after a link was opened | 20 Nov | Built 9 Nov; table applied in Supabase; tested in dev with the SEO Optimizers scan (link made, opened signed out, answer window, preview image, turn off → 404, open count); **live 9 Nov** (commit 4ab10b7), checked on tryspotlit.com | — |
+| P4 | 12 Nov | Strip list numbers from brand names ("1. First Page Sage", "4. Graphite", "1") in new scans and when reports/share pages read old scans | GetBorvis share link (9 Nov scan) showed First Page Sage twice and a brand "1"; prospects get these links in DMs | Re-open that share link: each brand once, no "1"; no numbered-prefix brands in the next 5 scans | 19 Nov | Built (type check clean), not committed or deployed | Unknown |
+| P5 | 12 Nov | Google Analytics 4 tag on every page (`G-4LCJJDE4K9`; Consent Mode: EEA/UK/CH denied by default) | We cannot see visitors or where they come from (no analytics in the code, 12 Nov) | GA4 Realtime shows visits after deploy; Traffic acquisition lists LinkedIn and X | 19 Nov | **Live 12 Nov** (commit beea2ea); hit seen on tryspotlit.com | — |
 | P3 | 24 Oct | Pro checkout with $19 founding price (built, live) | Needed before anyone can pay | Checkouts started → paid → refunds | Weekly | Live; the founder's real purchase + refund test not done | — |
 
 ## Parked (failed the build rule for now)

@@ -1,6 +1,6 @@
 # Trakkr — website teardown (1 Oct 2026)
 
-_Researched 1 Oct 2026 from public pages only: headless Edge probes at 1440×900 and 390×844, a sitemap count, prerendered HTML, and the public JS/CSS bundles. Nothing was submitted, no account was made, no cookie banner was accepted. Trakkr's app and onboarding were covered earlier in [Otterly vs Trakkr](../otterly-vs-trakkr-teardown.md) and [Onboarding flows](../2026-09-27-onboarding-flows.md). Screenshots: `Competitors/trakkr/website-2026-10-01/` (hero, both mega menus, pricing top, homepage evidence section, customer-story chart). Marketing copy is paraphrased; the few short quotes are marked._
+_Researched 1 Oct 2026 from public pages only: headless Edge probes at 1440×900 and 390×844, a sitemap count, prerendered HTML, and the public JS/CSS bundles. Nothing was submitted, no account was made, no cookie banner was accepted. Trakkr's app and onboarding were covered earlier in [Otterly vs Trakkr](../otterly-vs-trakkr-teardown.md) and [Onboarding flows](../2026-09-27-onboarding-flows.md). Screenshots: `marketing/competitors/screenshots/trakkr/website-2026-10-01/` (hero, both mega menus, pricing top, homepage evidence section, customer-story chart). Marketing copy is paraphrased; the few short quotes are marked._
 
 ## 1. Snapshot
 

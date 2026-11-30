@@ -191,6 +191,27 @@ function isNonBrandPhrase(name: string): boolean {
   return meaningful.every((w) => NON_BRANDS.has(w));
 }
 
+/* A brand name with its list furniture removed: "1. First Page Sage",
+   "4) Graphite", "#2 Graphite", "- **WebFX**" → the bare name. ChatGPT writes
+   ranked entries as numbered items and some got stored with the number on
+   (share page of 9 Nov: "1. First Page Sage" ranked next to "First Page
+   Sage", plus a "brand" called "1"). Returns "" when nothing but a number
+   or marker is left. Safe to run on every stored name, old scans included. */
+const LIST_PREFIX = /^\s*(?:(?:#\d{1,3}[.):]?|#{1,6}|\d{1,3}[.):](?=\s|$)|[-*+•–—>])\s*)+/;
+
+export function cleanBrandName(name: string): string {
+  let s = (name ?? "").replace(/[*_`]+/g, "").trim();
+  for (let i = 0; i < 4; i++) {
+    const next = s.replace(LIST_PREFIX, "").trim();
+    if (next === s) break;
+    s = next;
+  }
+  s = s.replace(/^\[|\]$/g, "").trim();
+  /* a bare number or bare punctuation is no brand */
+  if (!/[A-Za-z]/.test(s)) return "";
+  return s;
+}
+
 function normalizeKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
@@ -232,9 +253,9 @@ export function listEntryNames(text: string, market?: Set<string>, sites?: Set<s
   const out: string[] = [];
   const seen = new Set<string>();
   for (const line of text.split("\n")) {
-    const marker = line.match(/^\s*\d{1,2}[.)]\s+/);
+    const marker = line.match(/^\s*(?:#{1,6}\s*)?(?:\*\*)?\d{1,2}[.)]\s+/);
     if (!marker) continue;
-    const head = stripMarkdown(line.slice(marker[0].length).split(HEAD_SPLIT)[0] ?? "").replace(/[.,;!?]+$/, "");
+    const head = cleanBrandName(stripMarkdown(line.slice(marker[0].length).split(HEAD_SPLIT)[0] ?? "")).replace(/[.,;!?]+$/, "");
     const words = head.split(/\s+/).filter(Boolean);
     while (words.length > 1 && isStop(words[words.length - 1])) words.pop();
     if (words.length === 0 || words.length > 4) continue;
@@ -274,7 +295,8 @@ export function rankedBrands(text: string, exclude: string[] = [], limit = 5, ma
   const blocked = new Set(exclude.filter(Boolean).map(normalizeKey));
   const out: string[] = [];
   const seen = new Set<string>();
-  const add = (name: string) => {
+  const add = (raw: string) => {
+    const name = cleanBrandName(raw);
     const key = normalizeKey(name);
     if (!key || seen.has(key) || blocked.has(key) || isOwnVariant(key, exclude) || out.length >= limit) return;
     seen.add(key);
@@ -323,7 +345,7 @@ export function extractBrands(
 
   const push = (raw: string, atStart: boolean, fromHead = false) => {
     /* trim stopwords off both ends: "Both Semrush And" → "Semrush" */
-    const words = raw.trim().split(/\s+/).filter(Boolean);
+    const words = cleanBrandName(raw).split(/\s+/).filter(Boolean);
     while (words.length > 1 && isStop(words[words.length - 1])) words.pop();
     while (words.length > 1 && isStop(words[0])) words.shift();
 

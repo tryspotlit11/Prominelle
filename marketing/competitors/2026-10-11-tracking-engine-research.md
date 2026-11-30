@@ -1,6 +1,6 @@
 # Tracking engine: how we work today vs competitors (11 Oct 2026)
 
-_Builds on [engine research, 28 Sep](2026-09-28-engine-research.md) and §6 of `docs/PRODUCT_CONTEXT.md`. Prices are from public pricing pages and third-party reviews; check them again before relying on them._
+_Builds on [engine research, 28 Sep](2026-09-28-engine-research.md) and §6 of `docs/context/PRODUCT_CONTEXT.md`. Prices are from public pricing pages and third-party reviews; check them again before relying on them._
 
 ## How our tracking works today (code, 11 Oct)
 

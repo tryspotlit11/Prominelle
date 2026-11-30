@@ -28,3 +28,7 @@ npm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 /.next-prod/
+
+# rendered videos (too big for GitHub; kept on disk)
+/marketing/video/*/out/
+/.next-ga/
