@@ -89,6 +89,8 @@ Buy links, link swaps or PBNs; mass AI-written or template pages (Google's 2025�
 
 ## Decision history
 
+- **30 Nov (Search Console check; Observed):** 34 indexed, 16 not. Sitemap OK (39 URLs, read 23 Nov). Not indexed on purpose: /app, /auth (robots), /scan, /demo (noindex), redirects, the OG image. Real gap: 8 pages "Discovered, not indexed" (/product/sources, /tools/llms-txt, docs quick-start, core-concepts, method, prompts, site-checks, fix-results). Indexing requested for 7; daily quota hit before /docs/fix-results (request it next session). /demo removed from the sitemap (noindex + sitemap = mixed signal). Search Console already linked to GA4 (12 Nov). 2 web clicks so far.
+
 - **29 Nov 2026:** File created. Founder made SEO its own mission next to GEO, to learn what works and feed it into product and marketing. Web research done (sources below) and site code checked. Proposed: setup → money pages → tools → outside mentions → weekly article, one shared page set for SEO and GEO. Founder to decide. Source: SEO tab, 29 Nov.
 
 ## Sources (29 Nov research; mostly vendor blogs, numbers approximate)

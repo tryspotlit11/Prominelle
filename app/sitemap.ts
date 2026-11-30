@@ -8,7 +8,7 @@ import { siteOrigin } from "@/lib/site-url";
 const PAGES = [
   "",
   "/pricing",
-  "/demo",
+  /* "/demo" is noindex (app/demo/page.tsx), so it stays out */
   "/about",
   "/agencies",
   "/method",
