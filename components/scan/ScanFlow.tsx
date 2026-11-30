@@ -24,6 +24,7 @@ import {
   type ScanPreview,
 } from "@/lib/scan-setup";
 import { clearPreview, loadPreview, savePreview } from "@/lib/scan-storage";
+import { track } from "@/lib/analytics";
 
 /* The free scan, one decision per page, each with its own URL so Back
    works (the setup lives in localStorage via lib/scan-storage):
@@ -377,6 +378,7 @@ function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: 
         const body = await res.json().catch(() => ({}));
         if (res.status === 402 && body.upgradeUrl) setUpgradeUrl(body.upgradeUrl);
         if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
+        track("free_scan_result");
         done.current(body as ScanPreview);
       })
       .catch((err: Error) => {
@@ -1074,6 +1076,7 @@ function RunStep({
           });
           return;
         }
+        track("scan_start");
         follow(body.job as Job);
       })
       .catch((err: Error) => {
