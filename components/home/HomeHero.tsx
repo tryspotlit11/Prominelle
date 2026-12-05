@@ -4,7 +4,6 @@ import ScanForm from "@/components/sections/ScanForm";
 import HeroGlobe from "@/components/home/HeroGlobe";
 import AppDemo from "@/components/home/AppDemo";
 import Link from "next/link";
-import ProductHuntBadge from "@/components/site/ProductHuntBadge";
 import { MetricChips } from "@/components/site/fragments";
 import { CTA } from "@/lib/site-data";
 import type { LedgerStats } from "@/lib/store";
@@ -72,11 +71,6 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
               {CTA.secondary}
             </Link>
           </p>
-        </Reveal>
-
-        {/* Product Hunt launch, 5 Dec 2026 */}
-        <Reveal load delay={260} className="mt-6 flex justify-center">
-          <ProductHuntBadge />
         </Reveal>
 
         {showProof && (
