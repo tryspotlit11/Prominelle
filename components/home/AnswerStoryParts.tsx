@@ -11,11 +11,11 @@ const RIVALS = [...DEMO_SCAN.competitors, "Brevo"];
 const NAME_RE = new RegExp(`(${[BRAND, ...RIVALS].join("|")})`, "g");
 
 export const STEPS = [
-  { title: "A buyer asks AI", desc: "One plain question about your category." },
+  { title: "A buyer asks AI", desc: "\"Best email marketing tool for a startup?\" One plain question about your category." },
   { title: "AI searches the web", desc: "It turns that question into several live searches." },
-  { title: "It reads a short list of pages", desc: "Mostly review sites, roundups and forums — rarely your own site." },
-  { title: "It answers from those pages", desc: "Brands those pages mention get named. Brands they skip usually don't." },
-  { title: "Spotlit shows you the list", desc: "Every page behind the answer, and where to get listed first." },
+  { title: "It reads a short list of pages", desc: "Roundups, G2, Reddit, docs and rivals' pricing pages." },
+  { title: "It answers from those pages", desc: "Tools those pages mention make the shortlist. Tools they skip usually don't." },
+  { title: "Spotlit turns it into fixes", desc: "The pages to get onto and the pages to fix, ranked for this week." },
 ];
 
 export function Heading({ className = "" }: { className?: string }) {

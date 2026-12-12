@@ -107,7 +107,7 @@ export default function BrandHeader({
                 freshness.nextCheck ? (
                   <>next check {shortDate(freshness.nextCheck)}</>
                 ) : (
-                  <>next check due</>
+                  <>next check within a day</>
                 )
               ) : (
                 <Link href="/app/schedule" className="text-accent hover:text-accent-hover">

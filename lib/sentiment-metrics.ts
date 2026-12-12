@@ -51,12 +51,14 @@ export function buildSentiment(model: ReportModel): SentimentReport {
     .reverse()
     .map((s) => ({ date: s.date, score: mean(done.filter((r) => r.scanId === s.id).map((r) => r.sentiment!.score)) }));
 
-  /* Themes: phrases grouped by theme name. */
+  /* Themes: phrases grouped by theme name, synonyms merged ("Rating",
+     "Overall Quality", "Ranking" are all one "Overall" idea). */
   const themes = new Map<string, ThemeStat & { keys: Set<string> }>();
   for (const r of done)
     for (const p of r.sentiment!.phrases) {
-      const k = p.theme.toLowerCase();
-      const t = themes.get(k) ?? { theme: p.theme, polarity: p.polarity, positive: 0, negative: 0, mixed: 0, count: 0, prompts: 0, examples: [], keys: new Set() };
+      const name = canonTheme(p.theme);
+      const k = name.toLowerCase();
+      const t = themes.get(k) ?? { theme: name, polarity: p.polarity, positive: 0, negative: 0, mixed: 0, count: 0, prompts: 0, examples: [], keys: new Set() };
       t[p.polarity] += 1;
       t.count += 1;
       t.keys.add(r.key);
@@ -102,4 +104,62 @@ export function buildSentiment(model: ReportModel): SentimentReport {
     .sort((a, b) => a.score - b.score);
 
   return { named: named.length, analysed: done.length, score: yourScore, counts, trend, themes: themeList, brands, prompts };
+}
+
+/* The model names themes freely; these are the same idea under other
+   words. Keys are lower case, punctuation-free. */
+const THEME_SYNONYMS: Record<string, string> = {
+  overall: "Overall",
+  "overall rating": "Overall",
+  "overall quality": "Overall",
+  "overall recommendation": "Overall",
+  rating: "Overall",
+  ranking: "Overall",
+  quality: "Overall",
+  recommendation: "Overall",
+  reputation: "Overall",
+  ai: "AI features",
+  "ai features": "AI features",
+  "ai capabilities": "AI features",
+  "ai search": "AI features",
+  "ai assistant": "AI features",
+  "ai integration": "AI features",
+  features: "Features",
+  functionality: "Features",
+  "feature set": "Features",
+  capabilities: "Features",
+  "ease of use": "Ease of use",
+  usability: "Ease of use",
+  "user experience": "Ease of use",
+  simplicity: "Ease of use",
+  flexibility: "Flexibility",
+  customization: "Flexibility",
+  customizability: "Flexibility",
+  versatility: "Flexibility",
+  value: "Value",
+  "value proposition": "Value",
+  "value for money": "Value",
+  price: "Pricing",
+  pricing: "Pricing",
+  cost: "Pricing",
+  "knowledge base": "Knowledge management",
+  "knowledge management": "Knowledge management",
+  documentation: "Documentation",
+  "document management": "Documentation",
+  docs: "Documentation",
+  integration: "Integrations",
+  integrations: "Integrations",
+  support: "Support",
+  "customer support": "Support",
+};
+
+/** One display name per theme idea, with "AI" written as AI. */
+export function canonTheme(raw: string): string {
+  const key = raw.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  if (THEME_SYNONYMS[key]) return THEME_SYNONYMS[key];
+  if (!key) return raw;
+  /* sentence case, keeping well-known acronyms upper case */
+  const words = key.split(" ").map((w) => (/^(ai|seo|crm|api|ui|ux|roi|b2b|saas)$/.test(w) ? w.toUpperCase() : w));
+  const s = words.join(" ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }

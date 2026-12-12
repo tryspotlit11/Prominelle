@@ -32,14 +32,18 @@ function formatDate(iso: string | null | undefined): string {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 
+/* The re-scan job runs every day at 06:00 UTC (vercel.json) and takes any
+   tracked brand last re-scanned 7+ days ago — not "every Monday". */
 function nextRun(lastRescanAt: string | null): string {
-  if (!lastRescanAt) return "Next Monday";
+  if (!lastRescanAt) return "Within a day";
   const d = new Date(lastRescanAt);
   d.setDate(d.getDate() + 7);
-  return d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
+  if (d.getTime() <= Date.now()) return "Within a day";
+  return d.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
 const RUN_STATUS: Record<string, { tone: Tone; label: string }> = {
@@ -152,13 +156,15 @@ export default function SchedulePanel({
         }
       >
         Run a scan and its website becomes a brand you can monitor. Weekly
-        re-scans ask the same questions every Monday, so changes are easy to
+        re-scans ask the same questions every 7 days, so changes are easy to
         compare.
       </EmptyState>
     );
   }
 
-  const onCount = state.filter((r) => r.client.trackingEnabled).length;
+  /* a free account's first brand is saved with tracking on, but free plans
+     get no re-scans (lib/rescan.ts): never show it as on */
+  const onCount = canTrack ? state.filter((r) => r.client.trackingEnabled).length : 0;
 
   return (
     <Section
@@ -199,7 +205,7 @@ export default function SchedulePanel({
                 <Td>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Toggle
-                      on={client.trackingEnabled}
+                      on={canTrack && client.trackingEnabled}
                       disabled={!canTrack || busy === client.id}
                       label={`Weekly re-scan for ${name}`}
                       onChange={v => toggle(client.id, v)}
@@ -219,7 +225,7 @@ export default function SchedulePanel({
                 <Td className="numeric whitespace-nowrap">{formatDate(client.lastRescanAt)}</Td>
 
                 <Td className="numeric whitespace-nowrap">
-                  {client.trackingEnabled ? nextRun(client.lastRescanAt) : "—"}
+                  {canTrack && client.trackingEnabled ? nextRun(client.lastRescanAt) : "—"}
                 </Td>
 
                 <Td>

@@ -16,7 +16,8 @@ export default function Delta({
   className?: string;
 }) {
   if (value === null || value === undefined) return null;
-  if (value === 0)
+  /* judge the change as shown: 0.04 at 1 decimal is ±0, not a red "0.0" */
+  if (Number(Math.abs(value).toFixed(decimals)) === 0)
     return <span className={`numeric text-[11px] text-ink-faint ${className}`}>±0</span>;
   const good = lowerIsBetter ? value < 0 : value > 0;
   const n = Math.abs(value);

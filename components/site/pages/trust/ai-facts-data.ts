@@ -34,9 +34,9 @@ export const FACT_BLOCKS: FactBlock[] = [
     id: "who",
     title: "Who it is for",
     items: [
-      "SEO and content agencies that report on AI visibility for clients.",
-      "In-house marketing teams.",
-      "Founders and brands who want to know if AI names them.",
+      "B2B SaaS companies that want ChatGPT to put them on buyers’ shortlists.",
+      "Web app and mobile app companies, from seed stage to growth stage.",
+      "The founder, head of marketing or growth lead who owns AI search. Not built for agencies.",
     ],
   },
   {
@@ -49,6 +49,7 @@ export const FACT_BLOCKS: FactBlock[] = [
       "A 0–100 visibility score, and how it changes from scan to scan.",
       "How results move over time, from weekly re-checks of the same questions.",
       "Whether AI crawlers can reach your website (a free check).",
+      "A weekly plan of fixes (This week), each drafted, with a before-and-after receipt from the same questions.",
     ],
     links: [{ label: "How every answer is made", href: "/method" }],
   },
@@ -59,7 +60,6 @@ export const FACT_BLOCKS: FactBlock[] = [
       FACTS.notMeasured,
       "It does not see real people's chats, prompt volumes, or app results per country.",
       "It does not measure traffic, leads or revenue from AI.",
-      "It does not measure sentiment.",
     ],
   },
   {

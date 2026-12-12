@@ -75,7 +75,7 @@ export function promptOptions(report: BrandReport): PromptOption[] {
       const score = (KIND_WEIGHT[p.kind] ?? 0.8) * ((namedNow ? 0.3 : 1) + (1 - coverage) * 0.6 + Math.min(rivals.length, 4) * 0.1);
       const why = !namedNow
         ? rivals.length
-          ? `ChatGPT names ${rivals.slice(0, 2).map((r) => r.name).join(" and ")}${rivals.length > 2 ? " and others" : ""}, not you.`
+          ? `ChatGPT names ${rivals.slice(0, 2).map((r) => r.name).join(rivals.length > 2 ? ", " : " and ")}${rivals.length > 2 ? " and others" : ""}, not you.`
           : "ChatGPT doesn’t name you here yet."
         : coverage < 1
           ? `Named in ${p.named} of ${p.runs} answers. A strong page makes it steady.`

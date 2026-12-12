@@ -26,7 +26,7 @@ export default function HomeFAQ() {
       <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[minmax(0,19rem)_1fr] lg:gap-20">
         <Reveal>
           <p className="eyebrow">Questions</p>
-          <h2 className="head-fade mt-3 text-display-48">Before you scan</h2>
+          <h2 className="head-fade mt-3 text-display-48">Questions, answered.</h2>
         </Reveal>
 
         <Reveal>

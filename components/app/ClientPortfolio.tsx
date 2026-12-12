@@ -19,6 +19,7 @@ import {
   type Tone,
 } from "@/components/app/features/ui";
 import type { ClientPortfolioRow } from "@/lib/clients";
+import { ago } from "@/components/app/report/format";
 
 /* A worklist table, not a card grid: one row per brand, sorted by what needs
    attention first. Status is icon + words; colour only reinforces it. */
@@ -27,21 +28,16 @@ type SortKey = "attention" | "score" | "delta" | "lastScan";
 
 const SORT_LABELS: Record<SortKey, string> = {
   attention: "Needs attention first",
-  score: "Highest visibility score",
-  delta: "Biggest score change",
+  score: "Highest visibility rate",
+  delta: "Biggest visibility change",
   lastScan: "Most recently scanned",
 };
 
 function formatDate(iso: string | null): string {
   if (!iso) return "Never";
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 30) return `${days} days ago`;
-  return new Date(iso).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-  });
+  /* the same wording and UTC date as the report header ("Checked 2 days
+     ago", "Oct 23"), so one scan never reads as two different days */
+  return ago(iso);
 }
 
 function attentionStatus(row: ClientPortfolioRow): { tone: Tone; label: string } {
@@ -106,7 +102,7 @@ export default function ClientPortfolio({
     <Section
       id="brands"
       title="All brands"
-      description="Needs a look means the scan is out of date, or the score dropped."
+      description="Needs a look means the scan is out of date, or visibility dropped."
       actions={
         <div className="flex items-center gap-2">
           <label htmlFor={sortId} className="text-body-13 text-ink-muted">
@@ -142,7 +138,7 @@ export default function ClientPortfolio({
             <Th>Brand</Th>
             <Th ariaSort={sortedBy("attention")}>Status</Th>
             <Th align="right" ariaSort={sort === "score" || sort === "delta" ? "descending" : undefined}>
-              Visibility score
+              Visibility rate
             </Th>
             <Th align="right" ariaSort={sortedBy("lastScan")}>
               Last scan
@@ -182,7 +178,7 @@ export default function ClientPortfolio({
 
                 <Td align="right" className="whitespace-nowrap">
                   <span className="inline-flex items-baseline justify-end gap-2">
-                    <span className="numeric text-body-15 font-[550] text-ink">{row.score ?? "—"}</span>
+                    <span className="numeric text-body-15 font-[550] text-ink">{row.score == null ? "—" : `${row.score}%`}</span>
                     {row.score != null && <Change value={row.scoreDelta} />}
                   </span>
                 </Td>

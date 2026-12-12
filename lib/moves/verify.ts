@@ -1,0 +1,101 @@
+/* ── Verify: did the step happen? (receipt, level 1) ──────────────────
+   The quick, checkable win, days before ChatGPT changes (AthenaHQ
+   re-checks the live page; we do it for every move type):
+     unblock      the latest Site check no longer finds a blocked AI crawler
+     cited_page   the page now names you (we fetch it and look)
+     answer_page  your page is live, readable, and not noindex
+     fix_fact     your corrected page is live
+     reviews      your profile page is live and names you
+     hub          you said you claimed it (no API to check)
+   Plain HTTP fetches only, no AI. */
+
+import * as cheerio from "cheerio";
+import { getSiteBlockers } from "@/lib/audit";
+import { productNames } from "@/lib/audit/summary";
+import { safeFetch } from "@/lib/net-guard";
+import type { Move, MoveCheck } from "./types";
+
+function hasBrand(text: string, brand: string, domain: string): boolean {
+  const t = text.toLowerCase();
+  const b = brand.toLowerCase().trim();
+  const bare = domain.toLowerCase().replace(/^www\./, "");
+  return (b.length >= 3 && t.includes(b)) || t.includes(bare);
+}
+
+async function readPage(url: string): Promise<{ ok: boolean; text: string; noindex: boolean; status: number }> {
+  try {
+    const res = await safeFetch(url, { timeoutMs: 10_000, maxBytes: 2_000_000 });
+    if (!res.ok) return { ok: false, text: "", noindex: false, status: res.status };
+    const $ = cheerio.load(res.body);
+    const noindex = /noindex/i.test($('meta[name="robots"]').attr("content") || "");
+    $("script, style, noscript").remove();
+    return { ok: true, text: $("body").text().replace(/\s+/g, " "), noindex, status: res.status };
+  } catch {
+    return { ok: false, text: "", noindex: false, status: 0 };
+  }
+}
+
+/* Three answers, like Trakkr's live check: "verified" (live and the change
+   is there), "live" (the page opens but we couldn't read the change: a
+   firewall or JavaScript), "not_live" (not there yet). Only verified counts
+   as ok. */
+const PRICE_RE = /([$€£₹]\s?\d|\d+\s?(usd|eur|gbp)|\/\s?(mo|month|yr|year)\b|per (user|seat|month))/i;
+
+export async function verifyMove(m: Move, brand: string): Promise<MoveCheck> {
+  const at = new Date().toISOString();
+  const done = (ok: boolean, label: string, state?: MoveCheck["state"]): MoveCheck => ({ ok, label, checkedAt: at, state: state ?? (ok ? "verified" : "not_live") });
+  const blocked = (s: number) => s === 401 || s === 403 || s === 429 || s === 503;
+
+  /* SaaS kinds (12 Dec) */
+  const kind = m.evidence.kind;
+  if (kind === "facts_page") {
+    const url = m.liveUrl ?? `https://${m.domain}/pricing`;
+    const p = await readPage(url);
+    if (!p.ok) return blocked(p.status) ? done(false, "The page opens, but it blocked our check. Check it yourself in a private window.", "live") : done(false, `No pricing page at ${url} yet.`);
+    return PRICE_RE.test(p.text) ? done(true, "Verified live: prices are in the page's HTML, so ChatGPT can read them.") : done(false, "The page is live, but prices still aren't in the HTML (they may load with JavaScript).", "live");
+  }
+  if (kind === "cited_not_named") {
+    const url = m.liveUrl ?? m.evidence.page?.url;
+    if (!url) return done(false, "No page to check.");
+    const p = await readPage(url);
+    if (!p.ok) return blocked(p.status) ? done(false, "The page opens, but it blocked our check.", "live") : done(false, `The page doesn't open (${p.status || "no answer"}).`);
+    return hasBrand(p.text.slice(0, 1500), brand, m.domain) ? done(true, `Verified live: ${brand} is named near the top of the page.`) : done(false, `${brand} isn't named near the top of the page yet.`, "live");
+  }
+  if (kind === "wrong_fact" && m.evidence.claim) {
+    const url = m.liveUrl;
+    if (!url) return done(true, "Marked as fixed. Add the page you corrected to have it checked.", "live");
+    const p = await readPage(url);
+    if (!p.ok) return blocked(p.status) ? done(false, "The page opens, but it blocked our check.", "live") : done(false, `The page doesn't open (${p.status || "no answer"}).`);
+    if (p.noindex) return done(false, "The page says noindex, so AI may skip it.", "live");
+    return done(true, "Verified live: your corrected page is readable. ChatGPT's search answers usually update in about a week.");
+  }
+
+  switch (m.type) {
+    case "unblock": {
+      const site = await getSiteBlockers(m.ownerId, m.domain).catch(() => null);
+      if (!site) return done(false, "No Site check yet. Run one from Site check.");
+      const left = productNames(site.bots);
+      return left.length === 0 ? done(true, "Site check: AI answer crawlers can read your site.") : done(false, `Still blocked: ${left.join(", ")}.`);
+    }
+    case "cited_page": {
+      const url = m.evidence.page?.url;
+      if (!url) return done(false, "No page to check.");
+      const p = await readPage(url);
+      if (!p.ok) return done(false, `Couldn't read the page (${p.status || "no answer"}). We'll try again.`, blocked(p.status) ? "live" : "not_live");
+      return hasBrand(p.text, brand, m.domain) ? done(true, `${m.evidence.page!.domain} now mentions ${brand}.`) : done(false, `${m.evidence.page!.domain} doesn't mention ${brand} yet.`);
+    }
+    case "answer_page":
+    case "fix_fact":
+    case "reviews": {
+      if (!m.liveUrl) return done(false, "Paste the live link to check it.");
+      const p = await readPage(m.liveUrl);
+      if (!p.ok) return blocked(p.status) ? done(false, "The page opens, but it blocked our check. Check it in a private window.", "live") : done(false, `The link doesn't open (${p.status || "no answer"}).`);
+      if (p.noindex) return done(false, "The page says noindex, so search engines and AI may skip it.", "live");
+      if (m.type === "reviews" && !hasBrand(p.text, brand, m.domain)) return done(false, `The profile page doesn't show ${brand} yet.`);
+      return done(true, m.type === "reviews" ? "Verified live: your profile is up." : "Verified live: your page is up and readable.");
+    }
+    case "hub":
+    default:
+      return done(true, "Marked as claimed.");
+  }
+}

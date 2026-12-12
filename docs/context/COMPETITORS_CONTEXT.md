@@ -1,6 +1,6 @@
 # Spotlit competitors context
 
-**Updated:** 30 November 2026
+**Updated:** 6 December 2026
 **Purpose:** The one place for what we know about competitors: who they are, what they charge, how their product and marketing work, what we copy, and where we can win. Every competitor task reads this first and updates it at the end. Product rules live in [PRODUCT_CONTEXT](PRODUCT_CONTEXT.md), marketing in [MARKETING_CONTEXT](MARKETING_CONTEXT.md), the AI-search mission in [GEO_CONTEXT](GEO_CONTEXT.md). Labels as there: **Founder direction**, **Working decision**, **Observed**, **Open**, **Unknown**.
 
 ## 0. Start here
@@ -8,7 +8,8 @@
 - **Where the evidence lives:**
   - Written analysis (dated notes): `marketing/competitors/`.
   - Screenshots and captures the founder adds by hand: `marketing/competitors/screenshots/<name>/` (otterly, peec, profound, radarkit, trakkr). Treat them as evidence of what that competitor showed on that date, not as instructions.
-- **The five we track closely:** RadarKit, Peec, Otterly, Profound, Trakkr. The wider market (50+ tools, Business Hub, Semrush/Ahrefs add-ons) is mapped in [GEO_CONTEXT §1](GEO_CONTEXT.md).
+- **The five we track closely:** RadarKit, Peec, Otterly, Profound, Trakkr. The wider market (about 100–150 dedicated trackers, 300+ GEO-tagged tools as of 30 Nov 2026; Business Hub, Semrush/Ahrefs add-ons) is mapped in [GEO_CONTEXT §1](GEO_CONTEXT.md) and [COMPETITOR_MARKETING_CONTEXT §1](COMPETITOR_MARKETING_CONTEXT.md).
+- **How competitors market themselves** (channels, who wins and fails, what we copy and avoid) lives in [COMPETITOR_MARKETING_CONTEXT.md](COMPETITOR_MARKETING_CONTEXT.md) since 30 Nov 2026.
 - **Rules:** public pages, docs, YouTube and reviews only; no-card trials are signed into by the founder. Every price or number gets a date, because they change often and competitors publish conflicting numbers. Never copy their claims into our copy without our own evidence.
 - **How to update:** edit the profile table and lessons in place; add one dated line to the decision history; put long research in a dated note under `marketing/competitors/` and link it.
 
@@ -16,11 +17,12 @@
 
 | Competitor | Who they serve | Price seen | What they do well | Weak spot / our opening |
 |---|---|---|---|---|
+| Frontshelf (frontshelf.io, Rob Hallam, launched 30 Nov 2026) [1 Dec] | Brands that want done-for-you AEO | $1,000/month, "5 spots", refund after month one | Huge X reach (69.7K followers); launch post got about 103K views; line "ChatGPT is the new store" | A service at $1,000/month, not a self-serve tool. Spotlit's $19–29 self-serve scan sits far below it |
 | **RadarKit** | SMBs, agencies | $29 / $79 / $139 (1 Oct) | Track → Analyze → Act; every metric shows your number, rank and top 5; ~13 strong designed pages; alternatives posts, free tools, 20–30% lifetime affiliate (26 Oct) | Almost no social presence (95 LinkedIn followers, 26 Oct); thin reviews (11 Trustpilot, 27 Sep) |
-| **Peec** | In-house marketing teams, agencies | $95 / $245 / $495 monthly, $80 / $205 / $420 yearly (1 Oct) | "Start here 0/4" onboarding, verdict headline, chat-style answer view, gap analysis, movers; first customers from personal Loom videos to people posting about AI search (~4% response), 20% referral (26 Oct) | Only suggests, does not fix |
+| **Peec** | In-house marketing teams, agencies | $95 / $245 / $495 monthly, $80 / $205 / $420 yearly (1 Oct) | "Start here 0/4" onboarding, verdict headline, chat-style answer view, gap analysis, movers; first customers from personal Loom videos to people posting about AI search (~4% response); "20% referral" (26 Oct) not confirmed on 30 Nov (its agency page says no commission for first partners); $20M ARR, 4,000+ customers (self-reported, 3 Nov 2026) | Only suggests, does not fix |
 | **Otterly** | Small brands, agencies, SEO pros | $29 / $189 / $489, yearly $25 / $160 / $422, 7-day trial without card (1 Oct) | GEO Audit (crawl as ~20 bots + content checker), free Chrome extension, agency partner offer, ~3,700 programmatic benchmark pages | Live site blocks bots; no native white label (29 Nov) |
-| **Profound** | Enterprise brands | Trial + custom; agencies $99 + $399 per client workspace (1 Oct) | Original data studies ~3 posts/week, own "best tools" lists, free events, Agent Analytics from server logs, now leads with an "AI Marketer" agent | Enterprise price and focus; small founders are not served |
-| **Trakkr** | Brands, agencies | $100 / $500 / from $1,000, card trial (1 Oct) | Only one of the five that shows a live result before sign-up | Then asks for a card; withdrew ~2,500 generated pages for weak evidence |
+| **Profound** | Enterprise brands | Trial + custom; agencies $99 + $399 per client workspace (1 Oct). **30 Nov:** custom Enterprise only; Starter/Growth retired in Sep and the free trial gone in Nov (Reported) | Original data studies ~3 posts/week, own "best tools" lists, free events, Agent Analytics from server logs, now leads with an "AI Marketer" agent | Enterprise price and focus; small founders are not served |
+| **Trakkr** | Brands, agencies | $100 / $500 / from $1,000, card trial (1 Oct). **30 Nov:** $100 / $500 (agency mode on Scale, 10 brands) / Enterprise custom; Managed service $2,500/mo | Only one of the five that shows a live result before sign-up; the strongest proof loop (frozen measurement plan + verdicts, since 8 Sep) | Then asks for a card; withdrew ~2,500 generated pages for weak evidence |
 
 ## 2. Competitor learning (moved from PRODUCT_CONTEXT §7 on 30 Nov 2026)
 
@@ -62,11 +64,24 @@
     - Most build each page type from one reusable template.
     - None offers free use; all five publish conflicting numbers somewhere.
     - About 13 strong pages (RadarKit) can look world-class; scale (Trakkr's ~16,000 URLs) is not the lesson.
+  - **Improve layer and agents (30 Nov, web research; [plan + 5 notes](../../marketing/competitors/2026-11-30-optimization-agents/00-plan.md)):**
+    - Everyone runs the same loop: gap → bucket (technical / own pages / other sites / accuracy) → impact label → evidence + brief → statuses → hand-off (draft, CMS push, email) → chart markers. Nobody publishes the scoring formula; nobody proves cause (Peec's and AthenaHQ's own docs say so).
+    - Profound: weekly "Suggestions" (formerly Opportunities) → Projects → agents with triggers (schedule, metric drop, web monitor, Slack/GitHub) and Allow/Ask/Block approvals; publishes to WordPress/Webflow/Contentful/Sanity. Dropped its node builder for conversational agents.
+    - Trakkr: Ideas → 3 picks each Monday → Actions (Ready / In progress / Measuring) → CMS diff, GitHub PR, draft or a **work order for Claude/Cursor/ChatGPT**; frozen measurement plan per task, verdicts Earned / Below the bar / Coincided with a drop / Couldn't measure. Brands vs agencies = one product; agency mode adds a cross-client queue, Pitches, white-label portal.
+    - RadarKit: agents since 29 Jun (Plan → sheet → Content / Outreach from your Gmail / Reddit), Brand Kit, MCP since Sep; no measurement loop.
+    - Peec: Actions on every plan, a general agent (21 Oct), Routines (25 Nov). AthenaHQ: CMS push, then re-checks the live page ~24 h later (bought by Bloomreach 16 Nov). Scrunch: AI-bot-only pages at the CDN edge (bought by Sitecore 3 Jun). Outrank ($99): daily auto-published articles + link exchange, now sells "get recommended by ChatGPT". HubSpot AEO $50/mo since 14 Apr.
+    - Lesson: agents are now cheap and common, so an agent alone is no difference. The open lane is cheap, done-with-you moves with proof on real answers.
+  - **Category direction (6 Dec, web research; [notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md)):**
+    - Every leader follows one path: monitor → act (agents) → pay (ChatGPT ads) → sell (shopping) → serve agents (AI-only pages, agent-readiness).
+    - New since 30 Nov: Profound Amazon listing edits (24 Nov) and Prompt Analysis (12 Nov); Peec Agent (22 Oct), Routines (5 Nov), agent-readiness check (2 Dec); Otterly moved to credits (10 Nov) and swapped Copilot for Bing AI Mode (1 Dec); Evertune $60 Starter whose agent writes and launches ChatGPT ads (20 Oct); Bluefish Paid Media Briefs (27 Oct).
+    - **The basic dashboard is now free:** Google Search Console AI report with clicks, CTR and AI impression share (1 Dec), Merchant Center AI shopping share of voice, Bing AI insights, OpenAI Business Hub (10 Nov), HubSpot AEO $45–50.
+    - Open problems no leader owns: trust in the number (accuracy is the most-criticized feature on Reddit, SEJ 23 Nov), small owners (leaders moved up-market), data nobody acts on, AI getting facts wrong about small businesses (Profound FactCheck and Bluefish serve only enterprises).
 - **Method:** research from public pages, docs, YouTube and reviews. For no-card trials the founder signs up and logs in themselves; Claude then explores.
 
 ## 3. Where we can win (summary; details and current position in [GEO_CONTEXT §1–2](GEO_CONTEXT.md))
 
 - Fix plus proof of what changed: most tools stop at "you are not shown".
+- Receipts on real ChatGPT app answers under $29 (30 Nov): the proof-first tools are Trakkr ($100+, metrics from GSC/bot logs), AthenaHQ ($295+) and Profound (enterprise only).
 - Plain words for founders without an SEO team, instead of dashboards built for SEO pros.
 - Value before sign-up and no card (only Trakkr shows value first, then asks for a card).
 - Dated, checkable numbers: every one of the five publishes conflicting numbers somewhere.
@@ -77,10 +92,68 @@
 - **Product shape and onboarding:** [Top-5 product shape (27 Sep)](../../marketing/competitors/2026-09-27-top5-product-shape.md), [Onboarding flows (27 Sep)](../../marketing/competitors/2026-09-27-onboarding-flows.md).
 - **Engine:** [Engine research (28 Sep)](../../marketing/competitors/2026-09-28-engine-research.md), [Tracking engine research (11 Oct)](../../marketing/competitors/2026-10-11-tracking-engine-research.md), [Engine teardown](../../marketing/competitors/engine-teardown.md).
 - **Deep dives:** [RadarKit (29 Sep)](../../marketing/competitors/2026-09-29-radarkit-deep-dive.md), [Peec (29 Sep)](../../marketing/competitors/2026-09-29-peec-deep-dive.md), [Otterly vs Trakkr](../../marketing/competitors/otterly-vs-trakkr-teardown.md), [All tiers](../../marketing/competitors/all-tiers-deep-dive.md), [Tier 4](../../marketing/competitors/tier4-deep-dive.md).
-- **Websites:** [Website teardown synthesis (1 Oct)](../../marketing/competitors/2026-10-01-website-teardown/00-synthesis.md), one file per competitor in the same folder.
+- **Websites:** [Website teardown synthesis (1 Oct)](../../marketing/competitors/2026-10-01-website-teardown/00-synthesis.md), one file per competitor in the same folder. [Design study, 30 Nov](../../marketing/competitors/2026-11-30-website-design-study/README.md): measured type, buttons, motion and proof on Profound, Peec, Trakkr, Otterly, RadarKit and Outrank, and what Spotlit copied.
+- **Improve layer and agents (30 Nov):** [Plan](../../marketing/competitors/2026-11-30-optimization-agents/00-plan.md) · [Profound](../../marketing/competitors/2026-11-30-optimization-agents/01-profound.md) · [RadarKit + Trakkr](../../marketing/competitors/2026-11-30-optimization-agents/02-radarkit-trakkr.md) · [Peec, AthenaHQ, Scrunch, Writesonic, Otterly…](../../marketing/competitors/2026-11-30-optimization-agents/03-mid-market-action-layers.md) · [Execution-first tools](../../marketing/competitors/2026-11-30-optimization-agents/04-execution-tools.md) · [What moves AI visibility](../../marketing/competitors/2026-11-30-optimization-agents/05-what-moves-ai-visibility.md).
+- **Mission and direction (6 Dec):** [Research notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md): top-12 lanes and newest moves, future of AI search and AI shopping, white-space ranking.
 - **Market and strategy:** [Landscape map](../../marketing/competitors/landscape-map.md), [Who wins and why](../../marketing/competitors/who-wins-and-why.md), [Learning matrix](../../marketing/competitors/learning-matrix.md), [Product direction (Aug)](../../marketing/competitors/reachradar-direction.md), [Blueprint (29 Sep)](../../marketing/competitors/2026-09-29-reachradar-blueprint.md).
 - **Older build plans (history):** engine rebuild, engine v2, fix-prove, GEO audit, growth agency, scan phase, steal-13, architecture stress test (all in the same folder).
 
 ## Decision history
 
+- **12 Dec 2026 (visual teardowns of Outrank, RadarKit and Trakkr; round 2):** these update the 30 Nov notes.
+
+  **Trakkr ("Actions v4", 1 Dec)**
+  - Now measures the share of answers that name you, over 14 or 28 days after "Mark live".
+  - An action counts as "Earned" only at +25% and also +5 points or +3 citations.
+  - Live check before measuring.
+  - Has a "Check before shipping" step.
+  - Accuracy was renamed Fact Check.
+  - The "3 Monday picks" and auto-publish are no longer in its docs.
+  - Agent: a permission ladder that runs Tell → Handle it. "Handle it" is earned after 10 clean checks.
+
+  **RadarKit**
+  - New "Page Radar" (Oct).
+  - The Outreach agent sends from your Gmail on its own, sends follow-ups, and auto-haggles prices for paid links.
+  - The Reddit agent only drafts; you copy and post.
+  - PDF report limits went up to 10, 30 and 50 per plan.
+  - No changelog entries after Oct.
+
+  **Outrank**
+  - About $300K+ MRR (SR, Apr 2026).
+  - The backlink exchange is on by default, with no per-link approval.
+  - The paid marketplace shows no sponsored label.
+  - It checks whether ChatGPT cites you only on plans from $199.
+  - Its own study says SaaS/tech was the weakest niche.
+
+  Details: [§5](../../marketing/competitors/2026-12-12-saas-product-shape.md).
+- **12 Dec 2026 (SaaS product teardown):** Deep teardowns of the improve and agent layers of Peec, AthenaHQ, Profound, Gauge, Relixir, Searchable, Promptwatch, Knownwise, Monroya and AIclicks.
+
+  **Key new facts**
+  - **Peec:** Agent launched 13 Oct (press 23 Oct). Routines launched 5 Nov. Actions are grouped into 4 goals. Prices are $95, $245 and $495, plus agent credits.
+  - **Knownwise:** GitHub pull-request fixer bot, an MCP server, 6 AI engines, and 15 public /ai-recommends pages. It does not re-measure AI answers after a fix.
+  - **Monroya** (monroya.ai): "This week's 3 jobs", a live check, a stage ladder, and wins proven across repeated checks. It is the closest copy of our moves-and-receipts loop. Prices are $79, $199 and $299.
+  - **Profound:** Starter and Growth plans retired; enterprise only. Has Allow / Ask / Block controls on its agents.
+  - **Gauge:** "Which tool do coding agents pick?" product at $499. Its 14-day evaluation is honest about cause and effect.
+  - **Relixir:** its YC page now redirects to Naïve.
+  - **SaaS-only indie tools:** 4 of 6 are dead or paused (GenRankEngine, Mentioned, SeeMySaas, Bersyn).
+
+  Details: [marketing/competitors/2026-12-12-saas-product-shape.md](../../marketing/competitors/2026-12-12-saas-product-shape.md).
+- **12 Dec 2026 (SaaS distribution research):** SaaS-lane players found:
+  - AthenaHQ: 8 software pages, $295+. Bought by Bloomreach on 16 Nov 2026.
+  - Gauge: developer tools, $499+.
+  - LLM Pulse, Trakkr, Rankability and Goodie all have SaaS pages.
+  - Knownwise: a near-copy of our SaaS pitch at $49–149, but about 42 visits a month (Similarweb, estimate).
+  - Peec already sells to SaaS (Attio, n8n, ElevenLabs).
+
+  Similarweb traffic, Nov 2026, estimates:
+  - Profound ~558K, of which ~54K organic.
+  - Peec ~244K, 63% direct.
+  - Otterly ~96K.
+  - RadarKit ~32K.
+
+  Otterly's 3,700 benchmark pages are no longer in its sitemap. Details: [marketing/research/2026-12-12-saas-distribution/research-notes.md](../../marketing/research/2026-12-12-saas-distribution/research-notes.md).
+- **6 Dec 2026 (mission research tab):** Deep web research on the top 12 players, the future of AI search and AI shopping, and white space. Found the category path (monitor → act → pay → sell → serve agents), that the basic dashboard is now free (Search Console AI report 1 Dec, Business Hub, Bing, HubSpot), and the newest moves of Profound, Peec, Otterly, Evertune and Bluefish (§2). Claude proposed a new mission built on what leaders do not serve (AI accuracy + proof for small businesses); Open, see [GEO_CONTEXT §2](GEO_CONTEXT.md). Source: founder request in chat, 6 Dec; [notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md).
+- **30 Nov 2026 (website design tab):** Re-measured six competitor homepages. New since 1 Oct: Peec moved to Geist 64px/550 with CSS-only cursor and ticker motion; Profound's homepage now leads with an "AI Marketer" agent demo and a scroll-lit sentence over a network of source icons; Trakkr rebuilt around very short titles, verdict lines inside the UI ("You're #3, 4.2 behind PUMA.") and big real counters; RadarKit added Local Radar and Shopping Radar. Notes: [design study](../../marketing/competitors/2026-11-30-website-design-study/README.md). Source: founder request in chat, 30 Nov.
+- **30 Nov 2026 (Improve-agent research tab):** Researched how competitors built the improve/agent layer (Profound, RadarKit, Trakkr, Peec, AthenaHQ, Scrunch, Writesonic, Otterly, Outrank, OTTO, AirOps, Ahrefs and others) plus the evidence on what moves ChatGPT. Profound and Trakkr rows updated; lessons added to §2; notes indexed in §4. Source: founder request in chat, 30 Nov; notes in `marketing/competitors/2026-11-30-optimization-agents/`.
+- **30 Nov 2026 (competitor-marketing tab):** Created [COMPETITOR_MARKETING_CONTEXT.md](COMPETITOR_MARKETING_CONTEXT.md) for the new mission. Facts corrected from that research: about 100–150 dedicated trackers, not "50+"; Peec $20M ARR (self-reported, 3 Nov); Peec "20% referral" unconfirmed; Hall was acquired by Tracksuit (~21 Jul 2026), not shut down, so RadarKit's "went offline" claim is wrong; Scrunch acquired by Sitecore (3 Jun 2026); AthenaHQ acquired by Bloomreach (16 Nov 2026). Source: [report](../../marketing/research/2026-11-30-competitor-marketing/reports/AI%20visibility%20competitor%20marketing.md).
 - **30 Nov 2026:** Created this file so competitor knowledge has one home. Moved PRODUCT_CONTEXT §7 here word for word; added the profile table from dated facts already in PRODUCT, MARKETING and GEO context. Moved founder screenshots from `Competitors/` to `marketing/competitors/screenshots/`. Source: founder request in chat, 30 Nov (folder cleanup).

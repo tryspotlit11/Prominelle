@@ -543,8 +543,38 @@ export function buildReport(
   const you: Brand = { name: yourName, domain: latest.domain || null, isYou: true };
   /* a website the person saved for a competitor wins over a guess */
   const savedSite = new Map(tracked.filter((r) => r.domain).map((r) => [cleanBrandName(r.name), r.domain!]));
+  /* A product sold under its maker's site: "Confluence" lives at
+     atlassian.com/software/confluence. A cited page whose path names the
+     brand (first two path parts, exact) on a plain company site — not a
+     review, list or community site — is that brand's home. */
+  const ownSiteLabel = domainLabel(latest.domain || "");
+  const pathHome = new Map<string, string>();
+  /* a site that also publishes "best X" lists (zapier.com/apps/slack) is a publisher, not a maker */
+  const publishers = new Set<string>();
+  for (const r of allRuns)
+    for (const src of r.sources)
+      if (classifySource({ domain: src.domain, urls: [], titles: [src.title], citationCount: 0, brandPresent: false }) !== "web")
+        publishers.add(src.domain.replace(/^www\./, ""));
+  for (const r of allRuns)
+    for (const src of r.sources) {
+      const d = src.domain.replace(/^www\./, "");
+      if (!d || domainLabel(d) === ownSiteLabel || publishers.has(d)) continue;
+      let parts: string[];
+      try {
+        parts = new URL(src.url).pathname.toLowerCase().split("/").filter(Boolean).slice(0, 2);
+      } catch {
+        continue;
+      }
+      for (const p of parts) {
+        const k = slug(p);
+        if (k.length >= 4 && !pathHome.has(k)) pathHome.set(k, d);
+      }
+    }
+  const makerSite = (name: string) => pathHome.get(slug(name)) ?? null;
   const domainFor = (name: string) =>
-    name === yourName ? you.domain : savedSite.get(name) ?? resolveBrandDomain(name, citedDomains);
+    name === yourName
+      ? you.domain
+      : savedSite.get(name) ?? resolveBrandDomain(name, citedDomains) ?? makerSite(name);
   const isTracked = (name: string) => !untracked.has(name);
 
   /* Per-brand stats. */
@@ -677,8 +707,9 @@ export function buildReport(
     for (const src of s.sourceList) if (!presence.has(src.domain)) presence.set(src.domain, src.brandPresent);
   const ownLabel = domainLabel(latest.domain || "");
   const rivalLabels = new Set(
+    /* the same site each brand's logo uses: a saved site, a name match, or its maker's site */
     [...rivalSet, ...discovered]
-      .map((name) => resolveBrandDomain(name, citedDomains))
+      .map((name) => domainFor(name))
       .filter((d): d is string => Boolean(d))
       .map(domainLabel),
   );

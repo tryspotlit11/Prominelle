@@ -33,3 +33,17 @@ These quotes feed our posts, site pages, DMs and the product. On Friday, count w
 | 30 Nov | X | Founder hiring | "I need to hire an amazing AEO freelancer. Who should I work with?" (no way to judge a freelancer yet) | hiring for AI visibility | https://x.com/awilkinson/status/2124895560079720734 |
 | 30 Nov | LinkedIn | Brand manager | "I've received 2 referrals in the past 2 weeks from AI and their ChatGPT agent... Anyone else having this success too?" | traffic from AI | linkedin post by Chrissy Symeonakis, 30 Nov |
 | 30 Nov | LinkedIn | Shopify specialist's client | "We have 4,000 five star reviews. It'll figure it out." His brand was not among the four ChatGPT named for a symptom question | being skipped by ChatGPT | linkedin post by Carson Cobb, 30 Nov |
+| 30 Nov | X | Marketer replying under a Head of Growth post | "how do you even tell if aeo is working when the agent just picks and you never see the click?" | measuring AI visibility | https://x.com/Prathkum/status/2127108931961135268 |
+| 30 Nov | X | Ecommerce follower | "how much of that 0.2% started in chatgpt" (agentic checkout share, nobody can tell where the journey began) | traffic from AI | https://x.com/drewfallon12/status/2127082534517260667 |
+| 30 Nov | LinkedIn | B2B SaaS marketer (ERP) | Buyer researches in AI search for six months, sales logs "sales-sourced opportunity", marketing gets no credit: "not everything that influences revenue is easily measurable" | measuring AI visibility | linkedin post by Juanita Potgieter, 30 Nov |
+| 1 Dec | X | SEO agency lead | "I hate AEO reporting. Clients are asking for 'impact' updates and the reality is that there's no traffic being generated and no attributable 'lead gen'... everything has to be hyped and fluffed." | measuring AI visibility | https://x.com/gaetano_nyc/status/2127419377213448633 |
+| 1 Dec | X | Local SEO consultant (reply) | "explaining this to small business clients is gonna be fun. 'you're #1 but also traffic is down'" (CTR at #1 fell 44%) | traffic from AI | https://x.com/rustybrick/status/2127376674027184378 |
+| 1 Dec | LinkedIn | Ecommerce consultant | "When merchants you work with see AI agent traffic today, do they block it, allow it, or not notice it? And who in the business makes that call?" | traffic from AI | linkedin post by Vikrant Shukla, 1 Dec |
+| 2 Dec | X | Reader asking a local-SEO owner | "How do you track all this?" (a $416 plumbing job won from ChatGPT; he built his own attribution system) | measuring AI visibility | https://x.com/irentdumpsters/status/2127758384208531616 |
+| 2 Dec | X | Reader asking an indie founder | "Is that traffic converting better than Google?" (his traffic from ChatGPT and Claude grew 10x in 6 months) | traffic from AI | https://x.com/tibo_maker/status/2127733366032048248 |
+| 2 Dec | X | Reader under Shopify's $18.1B BFCM post | "Impressive, how much was agentic this year?" (nobody can say how much came from AI) | traffic from AI | https://x.com/harleyf/status/2127818611620458802 |
+
+2026-12-04 (3):
+- LinkedIn agentic commerce operator: "How are ya'll tracking inbound traffic, and appropriately attributing ppl vs agents?" (pain: cannot see AI agent traffic)
+- LinkedIn SEO freelancer: "If you asked ChatGPT for the top 20 brands in your industry, would yours be the answer?" (pain: good brands invisible in AI)
+- X irentdumpsters: "If you're selling a product online and it's a direct checkout and you don't have Apple Pay" (pain: simple conversion gaps owners miss)

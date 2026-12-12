@@ -10,7 +10,6 @@ const PAGES = [
   "/pricing",
   /* "/demo" is noindex (app/demo/page.tsx), so it stays out */
   "/about",
-  "/agencies",
   "/method",
   "/compare",
   "/research",

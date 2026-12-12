@@ -1,0 +1,8 @@
+[
+  { "brand": "Spotlit", "site": "https://tryspotlit.com", "pricing": "https://tryspotlit.com/pricing" },
+  { "brand": "JustClip", "site": "https://justclip.ai", "pricing": "https://justclip.ai/pricing" },
+  { "brand": "EventKoi", "site": "https://eventkoi.com", "pricing": "https://eventkoi.com/pricing" },
+  { "brand": "DiskMate", "site": "https://diskmate.app", "pricing": "https://diskmate.app" },
+  { "brand": "Minilytics", "site": "https://minilytics.app", "pricing": "https://minilytics.app" },
+  { "brand": "CareerOwl", "site": "https://careerowl.in", "pricing": "https://careerowl.in" }
+]

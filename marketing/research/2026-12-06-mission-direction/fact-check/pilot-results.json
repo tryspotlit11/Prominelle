@@ -1,0 +1,420 @@
+[
+  {
+    "brand": "Spotlit",
+    "site": "https://tryspotlit.com",
+    "pricing": "https://tryspotlit.com/pricing",
+    "checkedAt": "2026-12-06T00:12:54.079Z",
+    "truthChars": 16127,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Spotlit (tryspotlit.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Spotlit (tryspotlit.com) offers a very simple pricing structure: one paid plan, plus a free initial scan.\n\nSpotlit pricing\n---------------\n\nSpotlit Pro\n\nFounding offer\n\n$19/month\n=========\n\nRegular price: $29/month\n\nFounding price for the first 100 customers, locked while subscribed.\n\nWhat's included\n\n*   Track up to 5 brands\n    \n*   25 prompts per brand\n    \n*   Weekly AI visibility tracking\n    \n*   Every cited source\n    \n*   Competitor tracking and sentiment\n    \n*   Content writer (30 pieces/month)\n    \n*   AI website check\n    \n*   ChatGPT tracking (other AI engines planned)\n    \n*   Cancel anytime\n    \n*   14-day refund guarantee\n    \n*   Annual option: $190/year at the founding price\n    \n    Annual billing is advertised as 17% off.\n    \n    View official pricing\n    \n\n\\[1\\]\n\nWhat plans does it offer?\n-------------------------\n\n| Plan | Price | What's included |\n| --- | --- | --- |\n| Free scan | $0 | One initial scan, full source report |\n| Pro (monthly) | $19/month promotional; $29 regular | Full platform |\n| Pro (annual) | $190/year promotional | Full platform |\n\nThere are no additional paid tiers or add-ons advertised.\n\n\\[1\\]\n\nWhat do you get with the free version?\n--------------------------------------\n\n*   One free scan of your website.\n    \n*   See which brands ChatGPT recommends for your category.\n    \n*   See the sources and websites ChatGPT cites.\n    \n*   Identify opportunities to get your brand mentioned.\n    \n\nWeekly tracking and multiple brand monitoring require Pro.\n\n\\[2, 1\\]\n\nMy take\n-------\n\nThe $19/month founding offer is relatively inexpensive for an AI visibility monitoring tool, particularly if you're an agency monitoring several clients.\n\nThe main limitations to consider:\n\n*   The current tracking is focused on ChatGPT.\n    \n*   Perplexity, Gemini and Google AI are planned but aren't currently included.\n    \n*   Five brands and 25 prompts per brand are the advertised limits.\n    \n\nOne important detail: The $19 price is a limited founding-customer promotion, not the standard ongoing price. The regular advertised price is $29/month.\n\nOfficial pricing: [tryspotlit.com/pricing](https://tryspotlit.com/pricing?utm_source=chatgpt.com)   \\[1\\].",
+        "citations": [
+          {
+            "url": "https://tryspotlit.com/pricing",
+            "title": "Pricing"
+          },
+          {
+            "url": "https://tryspotlit.com/",
+            "title": "Spotlit"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Spotlit (tryspotlit.com), what does it do, and who is it for?",
+        "ok": true,
+        "text": "What is Spotlit?\n----------------\n\nSpotlit ([tryspotlit.com](https://tryspotlit.com/?utm_source=chatgpt.com)   \\[1\\]) is an AI search visibility and competitive intelligence tool designed to help businesses understand whether AI assistants recommend their brand when potential customers ask for product or service recommendations.\n\nIn simple terms, it answers a question that's becoming increasingly important for businesses:\n\nWhen someone asks ChatGPT which product, service, or company they should choose, does AI recommend your business—or your competitors?\n\nSpotlit monitors those recommendations, identifies the sources influencing them, and helps businesses figure out what they should improve to become more visible.\n\nIt's essentially an analytics and optimization tool for the emerging field of AI search visibility, sometimes called Generative Engine Optimization (GEO).\n\n\\[1, 2\\]\n\nWhat does Spotlit actually do?\n------------------------------\n\nIts main functionality revolves around four activities:\n\n1\\. AI brand visibility monitoring\n\nIt tests buyer-intent questions in ChatGPT and tracks:\n\n*   Whether your brand is mentioned.\n    \n*   Which competitors are recommended.\n    \n*   Where your brand ranks in the recommendations.\n    \n*   How your visibility changes over time.\n    \n\n2\\. Identifying the sources AI trusts\n\nIt shows the actual webpages cited in AI answers, such as:\n\n*   Industry review websites.\n    \n*   Product comparison articles.\n    \n*   Directories and listings.\n    \n*   Reddit discussions and forums.\n    \n\nIt identifies which sources mention competitors but leave your business out.\n\n3\\. Actionable recommendations\n\nSpotlit creates a prioritized list of opportunities, such as:\n\n*   Getting listed in relevant industry directories.\n    \n*   Improving review profiles.\n    \n*   Getting included in comparison articles.\n    \n*   Addressing content and visibility gaps.\n    \n\n4\\. Measuring improvement\n\nIt lets you rescan the same questions and compare results over time to see whether your optimization efforts actually improved AI recommendations.\n\n\\[1\\]\n\nWho is Spotlit for?\n-------------------\n\nThe primary audience is businesses and marketing professionals who care about being discovered through AI-powered search.\n\n| Audience | How they would use it |\n| --- | --- |\n| Business owners | Find out whether ChatGPT recommends their company |\n| Marketing teams | Monitor brand visibility against competitors |\n| SEO professionals | Expand beyond traditional Google SEO into AI visibility |\n| Digital marketing agencies | Audit clients, identify opportunities and report results |\n| Content strategists | Identify publications and websites worth targeting |\n| SaaS companies | See whether AI recommends their software over competing products |\n\nParticularly good fit: An SEO or digital marketing agency managing multiple clients, because Spotlit has an agency-oriented offering for scanning prospects, tracking client brands and demonstrating results.\n\n\\[1\\]\n\nA practical example\n-------------------\n\nImagine you own a company selling accounting software.\n\nA potential customer asks ChatGPT:\n\n\"What are the best accounting software platforms for small businesses?\"\n\nChatGPT recommends:\n\n*   QuickBooks\n    \n*   Xero\n    \n*   FreshBooks\n    \n*   Zoho Books\n    \n\nBut your product isn't mentioned.\n\nSpotlit helps you investigate:\n\n1.  Which websites and comparison articles informed ChatGPT's recommendations?\n    \n2.  Which competitors are mentioned on those websites?\n    \n3.  Which influential websites don't mention your product?\n    \n4.  Which directories, reviews or comparison articles should you target?\n    \n5.  Does your brand start appearing more frequently after you address those gaps?\n    \n\nThat's the fundamental value proposition: understanding why AI recommends your competitors and identifying ways to improve your own visibility.\n\nWhat makes it different from traditional SEO tools?\n---------------------------------------------------\n\nTraditional SEO tools (such as Ahrefs, Semrush and Moz) primarily help businesses understand their visibility in Google and other search engines.\n\nSpotlit focuses on a different discovery channel.\n\n| Traditional SEO | Spotlit |\n| --- | --- |\n| Google keyword rankings | ChatGPT brand recommendations |\n| Website backlinks | Websites cited in AI answers |\n| Organic search traffic | AI recommendation visibility |\n| Competitor keyword analysis | Competitor AI mentions |\n| Search engine optimization | AI visibility optimization |\n\nSpotlit is therefore more closely associated with GEO (Generative Engine Optimization) than conventional SEO.\n\nImportant limitations to understand\n-----------------------------------\n\nThere are a few things worth knowing before considering it:\n\n*   ChatGPT-focused: Its website currently says its primary monitoring covers ChatGPT, with Perplexity, Gemini and Google AI planned for the future.\n    \n*   Not a revenue attribution tool: It doesn't claim to measure how much revenue or website traffic AI recommendations generate.\n    \n*   AI responses fluctuate: Recommendations can change between runs, so trends across multiple scans are more meaningful than a single result.\n    \n*   Recommendations aren't guarantees: Getting mentioned on a cited website doesn't guarantee ChatGPT will recommend your business.\n    \n\nThe first scan is free, with no credit card required. Ongoing weekly tracking is part of its Pro offering.\n\n\\[1\\]\n\nMy overall assessment\n---------------------\n\nInteresting emerging SaaS category\n\nI would describe Spotlit as an AI search visibility monitoring and optimization platform.\n\nIts value proposition is straightforward:\n\n*   Businesses want to know whether AI recommends them.\n    \n*   Agencies want to demonstrate AI visibility to clients.\n    \n*   SEO professionals want to understand how to influence AI-generated recommendations.\n    \n*   Marketing teams want to know which third-party websites influence AI's perception of their brand.\n    \n\nIt's addressing a real shift in how people discover products and services.\n\nThe most interesting aspect, in my opinion, is that Spotlit doesn't just tell you that your brand isn't appearing in ChatGPT. It attempts to explain why, identify the websites responsible, and prioritize what you should do about it.\n\nWebsite: [Spotlit — AI Visibility Platform](https://tryspotlit.com/?utm_source=chatgpt.com)   \\[1\\]\n\nOne distinction worth emphasizing: Spotlit isn't an AI chatbot, a content-generation platform, or a replacement for SEO software. It's a measurement and action platform for improving brand discoverability through AI recommendations.",
+        "citations": [
+          {
+            "url": "https://tryspotlit.com/",
+            "title": "tryspotlit.com"
+          },
+          {
+            "url": "https://phindex.si/en/products/tryspotlit.com",
+            "title": "Spotlit"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No contradictions found; ChatGPT's answers accurately reflect the Spotlit website."
+    }
+  },
+  {
+    "brand": "JustClip",
+    "site": "https://justclip.ai",
+    "pricing": "https://justclip.ai/pricing",
+    "checkedAt": "2026-12-06T00:13:05.956Z",
+    "truthChars": 15814,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does JustClip (justclip.ai) cost? What plans does it offer?",
+        "ok": true,
+        "text": "JustClip (justclip.ai) offers three paid subscription plans: Clipper, Pro, and Studio. It also offers a 3-day free trial, but no permanent free plan.\n\nThe published monthly prices are:\n\n| Plan | Monthly price |\n| --- | --- |\n| Clipper | $29/month |\n| Pro | $99/month |\n| Studio | $299/month |\n\nThese prices are reported in a pricing index updated November 13, 2026.\n\n\\[1, 2\\]\n\nPlan comparison\n---------------\n\nClipper\n\n$29/mo\n======\n\nBest for individual creators\n\n*   2,000 credits/month (about 33 hours)\n    \n*   Full AI clipping editor\n    \n*   All 13 caption styles\n    \n*   Twitch and Kick VOD support\n    \n*   4-hour maximum video length\n    \n*   No clip variants\n    \n    Pro\n    \n    $99/mo\n    ======\n    \n*   5,000 credits/month (about 83 hours)\n    \n*   Everything in Clipper\n    \n*   3 variations per clip\n    \n*   YouTube link fetching (10 hours/month)\n    \n*   6-hour maximum video length\n    \n    Studio\n    \n    $299/mo\n    =======\n    \n*   17,000 credits/month (about 283 hours)\n    \n*   Everything in Pro\n    \n*   3 variations per clip\n    \n*   YouTube link fetching (20 hours/month)\n    \n*   8-hour maximum video length\n    \n*   Designed for teams and multiple creators\n    \n\n\\[3\\]\n\nImportant pricing details\n-------------------------\n\n*   Free trial: 3 days, with 180 credits (3 hours of footage). Credit card required.\n    \n*   Extra credits: 500 credits for $12.\n    \n*   Credit calculation: 1 credit = 1 minute of source footage, regardless of how many clips you produce.\n    \n*   Unused credits: Monthly plan credits don't roll over. Purchased credits never expire.\n    \n*   Cancellation: Anytime through account settings.\n    \n*   Annual billing: Two months free compared with monthly billing.\n    \n\nCurrent promotion\n-----------------\n\nAs of December 5, 2026, JustClip advertises a Cyber Week promotion:\n\n| Plan | Promotional first month | Regular monthly price |\n| --- | --- | --- |\n| Clipper | $7 | $29 |\n| Pro | $49 | $99 |\n| Studio | $149 | $299 |\n\nThe promotion is advertised as ending December 7, 2026.\n\n\\[3\\]\n\nMy take: Clipper is probably the best starting point for an individual content creator. At 2,000 minutes of footage per month, that's a substantial amount of processing capacity.\n\nOfficial pricing page: [JustClip pricing and full feature comparison](https://justclip.ai/pricing?utm_source=chatgpt.com)   \\[3\\].",
+        "citations": [
+          {
+            "url": "https://apis.io/providers/justclip-ai/",
+            "title": "JustClip API — Docs, Pricing & OpenAPI"
+          },
+          {
+            "url": "https://providers.apievangelist.com/providers/justclip-ai/",
+            "title": "Justclip Ai"
+          },
+          {
+            "url": "https://justclip.ai/pricing",
+            "title": "Pricing: 1 credit = 1 minute of footage"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is JustClip (justclip.ai), what does it do, and who is it for?",
+        "ok": true,
+        "text": "JustClip (justclip.ai) is an AI-powered video clipping and repurposing platform. It takes long videos, livestreams, podcasts, and recorded content and automatically turns them into short-form videos ready for TikTok, YouTube Shorts, and Instagram Reels.\n\nIts main selling point is helping creators produce more short-form content without spending hours manually watching, editing, captioning, and formatting videos.\n\nWebsite: [JustClip official website](https://justclip.ai/?utm_source=chatgpt.com)   \\[1\\]\n\n1\\. What does JustClip actually do?\n-----------------------------------\n\nIt offers several core capabilities:\n\n### A. AI-powered video clipping\n\nYou provide a video or livestream recording, and JustClip:\n\n*   Transcribes the content.\n    \n*   Identifies potentially engaging moments.\n    \n*   Finds interesting segments worth turning into clips.\n    \n*   Automatically cuts those segments.\n    \n*   Writes hooks and adds captions.\n    \n*   Reformats videos into vertical 9:16 format.\n    \n\nFor example, imagine you have a three-hour podcast.\n\nInstead of manually watching it to find interesting moments, JustClip can identify potential highlights and generate multiple short videos.\n\n### B. Automatic captions and editing\n\nIt can:\n\n*   Generate animated subtitles.\n    \n*   Apply different caption styles.\n    \n*   Automatically reframe videos for mobile viewing.\n    \n*   Create multiple variations of clips on eligible plans.\n    \n*   Let you make additional edits using its built-in editor.\n    \n\n### C. Beat Edit\n\nThis feature takes a video and a song and automatically edits the footage to match the music's beats.\n\nIt supports different editing styles, including:\n\n*   Trailer\n    \n*   Velocity\n    \n*   Performance\n    \n*   Lyric\n    \n\n### D. AI Studio\n\nJustClip also offers AI-generated visual content using 15 image and video models.\n\nThis includes:\n\n*   AI-generated video hooks.\n    \n*   B-roll footage.\n    \n*   AI covers and thumbnails.\n    \n*   Spotify Canvas-style animations.\n    \n\n### E. Monetization opportunities\n\nAn interesting additional feature is its clipping campaign ecosystem.\n\nCreators can publish campaigns, and other people can create clips from their content.\n\nClippers can potentially earn money based on views generated by their clips. Payments come from the campaign creators, not directly from JustClip.\n\n\\[2, 3\\]\n\n2\\. Who is JustClip for?\n------------------------\n\nI would group its target audience into five categories.\n\n1\\. Podcasters\n\nPeople recording long-form podcasts who want to turn one episode into 10–20 potential social media clips.\n\n2\\. Livestreamers and gamers\n\nTwitch and Kick streamers who want to turn hours of gameplay, reactions, and conversations into shareable highlights.\n\n3\\. Social media creators\n\nPeople who need a consistent supply of TikTok, Reels, and Shorts content without editing everything manually.\n\n4\\. Marketing agencies and content teams\n\nAgencies managing multiple creators, brands, podcasts, or social media accounts.\n\n5\\. Freelance clippers\n\nPeople who make short-form videos for creators and potentially monetize their work through clipping campaigns.\n\n3\\. How does its pricing work?\n------------------------------\n\nJustClip uses a credit-based pricing model.\n\nThe important distinction is that one credit equals one minute of source footage processed, not one finished clip.\n\nHere are its advertised plans:\n\n| Plan | Monthly price | Monthly credits |\n| --- | --- | --- |\n| Clipper | $29 advertised founding price | 2,000 |\n| Pro | $99 | 5,000 |\n| Studio | $299 | 17,000 |\n\nPrices and promotional availability are based on the published US pricing page checked for this overview.\n\nA few things worth knowing:\n\n*   Clipper provides approximately 33 hours of footage processing monthly.\n    \n*   Pro provides approximately 83 hours.\n    \n*   Studio provides approximately 283 hours.\n    \n*   Clips can be exported without a watermark.\n    \n*   There is a three-day trial, but a payment card is required.\n    \n*   Additional credits can be purchased.\n    \n\n\\[3, 2\\]\n\n4\\. How is it different from competitors?\n-----------------------------------------\n\nIts closest competitors include:\n\nOpusClip\n\nAI-powered repurposing of long videos into short-form social media clips.\n\nWebsite: [OpusClip](https://www.opus.pro/?utm_source=chatgpt.com)   \\[4\\]\n\nVizard\n\nLong-form video repurposing, automated clipping, captions, and social media editing.\n\nWebsite: [Vizard](https://vizard.ai/?utm_source=chatgpt.com)   \\[5\\]\n\nKlap\n\nConverts long videos into short-form social media content.\n\nWebsite: [Klap](https://klap.app/?utm_source=chatgpt.com)   \\[6\\]\n\nJustClip's advertised differentiators are:\n\n*   Direct Twitch and Kick VOD support.\n    \n*   Pricing based on source footage minutes.\n    \n*   AI Studio for additional image and video generation.\n    \n*   An integrated editor and Beat Edit.\n    \n*   MCP and API support for AI-assisted workflows.\n    \n\n\\[3, 7, 8\\]\n\n5\\. One particularly interesting feature: AI agent integration\n--------------------------------------------------------------\n\nJustClip also supports MCP (Model Context Protocol) and API access.\n\nThis is interesting because it means the product isn't limited to someone manually using its website.\n\nIt can connect with AI-assisted development and automation tools such as:\n\n*   Claude\n    \n*   OpenAI Codex\n    \n*   Cursor\n    \n*   Other compatible MCP clients\n    \n\nFor example, a user could potentially instruct a connected AI agent to process a video, create clips, and generate social content through JustClip.\n\nThis makes it interesting for people building automated content-production workflows.\n\n\\[8, 9\\]\n\n6\\. My overall assessment\n-------------------------\n\nStrong use case For creators who regularly produce long-form video.\n\n| Area | My assessment |\n| --- | --- |\n| Automated clipping | Core strength |\n| Social media repurposing | Strong use case |\n| Livestream support | Particularly interesting |\n| AI-assisted editing | Broad feature set |\n| Agency workflows | Supported through Studio |\n| Monetization | Interesting clipping campaign model |\n| AI automation | Interesting MCP/API integration |\n\nThe biggest opportunity JustClip addresses is the content-production bottleneck.\n\nA creator might spend hours producing a podcast or livestream but struggle to turn that content into dozens of social media posts.\n\nJustClip attempts to automate that transformation.\n\nThe main caveat: AI-selected highlights aren't automatically good content. Someone still needs to review the clips, check context, and decide which ones are actually worth publishing.\n\nBottom line\n-----------\n\nI would describe JustClip as:\n\nAn AI-powered content repurposing and clipping platform designed to turn long-form video into a scalable short-form content operation.\n\nIt's primarily aimed at:\n\n*   Content creators.\n    \n*   Streamers.\n    \n*   Podcasters.\n    \n*   Video editors.\n    \n*   Social media agencies.\n    \n*   Freelance video clippers.\n    \n\nOne particularly interesting angle is that it combines traditional AI clipping software with AI-generated media, monetization opportunities, and agent-based automation.\n\nThat combination makes it more than just another automatic video clipping tool.",
+        "citations": [
+          {
+            "url": "https://justclip.ai/",
+            "title": "JustClip official website"
+          },
+          {
+            "url": "https://justclip.ai/?callbackUrl=%2Fcharacters&signin=1",
+            "title": "JustClip: Turn Any Video Into Winning Clips"
+          },
+          {
+            "url": "https://justclip.ai/pricing",
+            "title": "Pricing: 1 credit = 1 minute of footage"
+          },
+          {
+            "url": "https://www.opus.pro/",
+            "title": "OpusClip"
+          },
+          {
+            "url": "https://vizard.ai/",
+            "title": "Vizard"
+          },
+          {
+            "url": "https://klap.app/",
+            "title": "Klap"
+          },
+          {
+            "url": "https://justclip.ai/blog/best-ai-clipping-tools-compared-justclip-vs-opusclip-vs-vizard",
+            "title": "Best AI Clipping Tools Compared: JustClip vs OpusClip vs Vizard"
+          },
+          {
+            "url": "https://agent-plugins.directory/0xflacko/justclip",
+            "title": "0xflacko/justclip"
+          },
+          {
+            "url": "https://glama.ai/mcp/connectors/io.github.0Xflacko/justclip",
+            "title": "JustClip - MCP Connector"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [
+        {
+          "question": "about",
+          "ai_quote": "JustClip also offers AI-generated visual content using 15 image and video models.",
+          "site_quote": "16 image and video models",
+          "type": "feature",
+          "severity": "low",
+          "likely_source": "https://justclip.ai/pricing"
+        }
+      ],
+      "summary": "ChatGPT stated JustClip uses 15 image and video models instead of 16."
+    }
+  },
+  {
+    "brand": "EventKoi",
+    "site": "https://eventkoi.com",
+    "pricing": "https://eventkoi.com/pricing",
+    "checkedAt": "2026-12-06T00:22:25.294Z",
+    "truthChars": 9977,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does EventKoi (eventkoi.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, EventKoi offers a free plan and three paid annual Pro licenses, starting at $99/year.\n\nEventKoi is a WordPress event calendar and event management plugin.\n\nEventKoi pricing\n----------------\n\nStarter (Lite)\n\nFree\n====\n\nForever free · 1 website\n\n*   Standard events\n    \n*   One event calendar\n    \n*   Basic integrations\n    \n*   Blocks and shortcodes\n    \n*   Basic support\n    \n\nPro – 1 Site\n\n$99\n\n/ year\n\n\n=============\n\n*   One website license\n    \n*   Recurring events\n    \n*   Custom fields\n    \n*   Ticket sales and RSVP\n    \n*   Customizable email templates\n    \n*   Frontend event submissions\n    \n*   Unlimited calendars and locations\n    \n*   Priority support\n    \n\nPro – 5 Sites\n\n$199\n\n/ year\n\n\n==============\n\n*   Everything in Pro\n    \n*   Five website licenses\n    \n\nPro – 50 Sites\n\n$449\n\n/ year\n\n\n==============\n\n*   Everything in Pro\n    \n*   Fifty website licenses\n    \n\nPricing from EventKoi's official pricing page.\n\n\\[1\\]\n\nWhat do you get with Pro?\n-------------------------\n\nSome of the more valuable premium features include:\n\n*   Recurring events: Create daily, weekly, monthly, and yearly events.\n    \n*   Ticket sales: Sell tickets directly through your website.\n    \n*   RSVP management: Manage registrations and attendee check-ins.\n    \n*   Custom fields: Add additional information to event listings.\n    \n*   Page builder integrations: Advanced functionality for Elementor, Beaver Builder, Divi, and Bricks.\n    \n*   Unlimited calendars: Organize events into multiple calendars.\n    \n*   Frontend submissions: Allow visitors to submit events.\n    \n\n\\[2, 1\\]\n\nRefund policy and guarantees\n----------------------------\n\nEventKoi advertises:\n\n*   15-day, 100% money-back guarantee.\n    \n*   30-day price-matching guarantee.\n    \n*   Priority support response within 24 hours on weekdays and 48 hours on weekends.\n    \n\n\\[1\\]\n\nWhere to find the pricing\n-------------------------\n\n[EventKoi official pricing page](https://eventkoi.com/pricing/?utm_source=chatgpt.com)   \\[1\\]\n\n[EventKoi feature comparison](https://eventkoi.com/features/?utm_source=chatgpt.com)   \\[2\\]\n\nMy take: If you're running one WordPress website, the $99/year Pro plan is the natural starting point if you need recurring events, ticketing, and advanced event management. Otherwise, the free version is worth trying first.\n\nOne important distinction: EventKoi is a WordPress plugin, not a standalone event-hosting platform. You'll need a WordPress website to use it.",
+        "citations": [
+          {
+            "url": "https://eventkoi.com/pricing/",
+            "title": "Pricing - EventKoi"
+          },
+          {
+            "url": "https://eventkoi.com/features/",
+            "title": "EventKoi Features - EventKoi"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is EventKoi (eventkoi.com), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [
+        {
+          "question": "price",
+          "ai_quote": "Pro – 5 Sites $199 / year * Everything in Pro * Five website licenses",
+          "site_quote": "Small business3 site licensesUSDYearly subscription$129 Buy now Only $43/license",
+          "type": "plan",
+          "severity": "high",
+          "likely_source": "https://eventkoi.com/pricing/"
+        },
+        {
+          "question": "price",
+          "ai_quote": "Pro – 50 Sites $449 / year * Everything in Pro * Fifty website licenses",
+          "site_quote": "Agency10 site licensesUSDYearly subscription$249 Buy now Only $24.90/license",
+          "type": "plan",
+          "severity": "high",
+          "likely_source": "https://eventkoi.com/pricing/"
+        }
+      ],
+      "summary": "ChatGPT invented 5-site ($199/yr) and 50-site ($449/yr) pricing tiers, whereas EventKoi actually offers Small Business (3 sites, $129/yr), Agency (10 sites, $249/yr), and Enterprise (100 sites, $999/yr) plans."
+    }
+  },
+  {
+    "brand": "DiskMate",
+    "site": "https://diskmate.app",
+    "pricing": "https://diskmate.app",
+    "checkedAt": "2026-12-06T00:13:07.852Z",
+    "truthChars": 13757,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does DiskMate (diskmate.app) cost? What plans does it offer?",
+        "ok": true,
+        "text": "DiskMate currently costs $5 as a one-time purchase, with no subscription or recurring fees.\n\nHowever, its pricing is changing on December 6, 2026. Today is December 5, so this is the last day of its advertised Black Friday promotion.\n\nDiskMate pricing\n----------------\n\nCurrent promotion\n\nEnds Dec 5\n\n$5\n==\n\nLifetime license for unlimited Macs. One-time payment.\n\nNew pricing from December 6\n\n| License | Price |\n| --- | --- |\n| 1 Mac | $9 |\n| 3 Macs | $19 |\n| 5 Macs | $29 |\n\nAll prices are USD, one-time payments.\n\nSource: DiskMate's [official pricing page](https://diskmate.app/?utm_source=chatgpt.com)   \\[1\\].\n\n\\[1, 2\\]\n\nWhat plans does it offer?\n-------------------------\n\nThere aren't separate feature tiers such as Basic, Pro, or Premium.\n\nInstead, DiskMate offers different license quantities:\n\n*   1 Mac: $9\n    \n*   3 Macs: $19\n    \n*   5 Macs: $29\n    \n*   Promotional license: $5 for unlimited Macs, available through December 5.\n    \n\nAll licenses include the same eight tools:\n\n1.  Overview – storage analysis.\n    \n2.  Search – find files.\n    \n3.  Space – visualize disk usage.\n    \n4.  Cleanup – remove unnecessary files.\n    \n5.  Duplicates – identify duplicate files.\n    \n6.  Apps – uninstall applications and associated files.\n    \n7.  Old files – find files you haven't used recently.\n    \n8.  AI – AI-assisted functionality.\n    \n\n\\[1\\]\n\nOther things worth knowing\n--------------------------\n\n*   14-day money-back guarantee.\n    \n*   Lifetime license, not a subscription.\n    \n*   No account or sign-in required.\n    \n*   Works offline.\n    \n*   Files remain on your Mac; no uploads or analytics.\n    \n*   Requires Apple Silicon (M1 or newer) and macOS 14 Sonoma or later. Intel Macs aren't supported.\n    \n    \\[1, 3\\]\n    \n\nMy takeaway: If you're considering buying DiskMate, $5 for unlimited Macs is a particularly attractive deal. If you miss the promotion, the $9 single-Mac license is still a relatively inexpensive one-time purchase.\n\nOfficial website: [diskmate.app](https://diskmate.app/?utm_source=chatgpt.com)   \\[1\\]",
+        "citations": [
+          {
+            "url": "https://diskmate.app/",
+            "title": "official pricing page"
+          },
+          {
+            "url": "https://tiercut.com/deals/diskmate/",
+            "title": "DiskMate discount: $5 for unlimited Macs – Black Friday 2026"
+          },
+          {
+            "url": "https://diskmate.app/about",
+            "title": "About DiskMate and Its Maker"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is DiskMate (diskmate.app), what does it do, and who is it for?",
+        "ok": true,
+        "text": "DiskMate is a Mac storage analyzer and cleanup utility designed to help users find what's consuming their disk space, identify unnecessary files, and safely reclaim storage.\n\nWebsite: [diskmate.app](https://diskmate.app/?utm_source=chatgpt.com)   \\[1\\]\n\nThink of it as a combination of a disk-space visualizer, duplicate-file finder, Mac cleaner, and application uninstaller.\n\n1\\. What does DiskMate actually do?\n-----------------------------------\n\nIt brings eight tools together in one Mac application:\n\n| Feature | What it does |\n| --- | --- |\n| Overview | Shows how your Mac's storage is being used |\n| Search | Finds files using filters such as file size |\n| Space | Visualizes folders and files by disk usage |\n| Cleanup | Identifies caches, logs and unnecessary files |\n| Duplicates | Finds identical files to remove redundant copies |\n| Apps | Uninstalls applications and their leftover files |\n| Old files | Finds large files that haven't been accessed recently |\n| AI | Provides an AI-assisted way to understand Mac storage and cleanup |\n\nSome particularly useful capabilities include:\n\n*   Developer cleanup: Finds `node_modules`, Xcode DerivedData, Android SDK files and build leftovers.\n    \n*   Duplicate detection: Uses SHA-256 hashing to verify that files are genuinely identical.\n    \n*   Application cleanup: Finds application support files, caches, preferences and other leftovers.\n    \n*   Large-file discovery: Helps locate forgotten downloads, old backups and large media files.\n    \n\nSource: [DiskMate feature overview](https://diskmate.app/features?utm_source=chatgpt.com)   \\[2\\].\n\n2\\. What makes it different?\n----------------------------\n\nThree design decisions stand out.\n\nPrivacy-first operation\n\nDiskMate says scanning, hashing and cleanup happen locally on your Mac. No account, analytics or file uploads are required.\n\nRecoverable cleanup\n\nFiles are moved to the macOS Trash rather than immediately permanently deleted. You can restore them using Put Back.\n\nSimple one-time pricing\n\nNo recurring subscription, renewal or account requirement.\n\nThese are claims made by the developer; see the [privacy policy](https://diskmate.app/privacy?utm_source=chatgpt.com)   \\[3\\] for more detail.\n\n3\\. Who is DiskMate for?\n------------------------\n\nI'd identify five primary audiences.\n\n*   Everyday Mac users: People constantly running out of storage and wanting an easier way to identify what's consuming it.\n    \n*   Software developers: Particularly useful for people working with Node.js, Xcode, Android Studio, Docker and other development environments.\n    \n*   Content creators: Photographers, video editors and designers accumulating large media files, exports and backups.\n    \n*   Power users: People who want detailed visibility into their storage rather than manually navigating Finder.\n    \n*   Privacy-conscious users: People who prefer local utilities that don't upload their file information to cloud services.\n    \n\n### Who is it NOT for?\n\nThere are some important limitations:\n\n*   Windows users.\n    \n*   Intel-based Mac users.\n    \n*   Macs running older than macOS 14 Sonoma.\n    \n*   People looking for a cloud storage or backup solution.\n    \n*   Enterprise IT teams looking for centralized device management.\n    \n\nThe stated system requirements are Apple silicon (M1 or newer) and macOS 14 or later.\n\n\\[1, 2\\]\n\n4\\. Pricing and business model\n------------------------------\n\n$5\n==\n\nOne-time purchase advertised on the website\n\n*   No subscription.\n    \n*   Lifetime license.\n    \n*   14-day money-back guarantee.\n    \n*   No account required.\n    \n\nPricing note: The website advertises $5 for unlimited Macs through December 5, 2026. Its stated pricing from December 6 is $9 for one Mac, $19 for three Macs and $29 for five Macs. Verify the checkout price before purchasing.\n\n\\[1\\]Visit DiskMate website\n\n5\\. Who makes DiskMate?\n-----------------------\n\nDiskMate is an independent software product created by Surendra Pandar, an engineer and AI trainer based in Jaipur, India.\n\nAccording to the About page, he develops and supports the product himself. DiskMate is not presented as a product from a large software company.\n\n\\[4\\]\n\n6\\. My assessment\n-----------------\n\nI would position DiskMate as a lightweight alternative in the Mac cleanup software market.\n\nIts closest conceptual competitors include:\n\n*   CleanMyMac – Broader Mac maintenance and optimization.\n    \n*   DaisyDisk – Excellent visual disk-space analysis.\n    \n*   OmniDiskSweeper – Simple folder and file size analysis.\n    \n\nDiskMate's differentiator is the combination of storage analysis, developer-specific cleanup, duplicate detection and recoverable deletion in one privacy-focused application.\n\nMy overall take: DiskMate is primarily for people who want to understand and reclaim Mac storage without paying for an ongoing subscription or trusting an automated cleaner to delete files on their behalf.\n\nIts strongest potential niche is developers and technically inclined Mac users, because developer caches, build artifacts, dependency folders and application leftovers can consume substantial storage.\n\nOne distinction worth remembering: DiskMate is a storage-management tool, not a backup tool. Moving files to Trash provides a recovery opportunity, but it isn't a substitute for a proper backup.",
+        "citations": [
+          {
+            "url": "https://diskmate.app/",
+            "title": "diskmate.app"
+          },
+          {
+            "url": "https://diskmate.app/features",
+            "title": "DiskMate feature overview"
+          },
+          {
+            "url": "https://diskmate.app/privacy",
+            "title": "privacy policy"
+          },
+          {
+            "url": "https://diskmate.app/about",
+            "title": "About DiskMate and Its Maker"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No contradictions found; ChatGPT's answers accurately reflect the official website."
+    }
+  },
+  {
+    "brand": "Minilytics",
+    "site": "https://minilytics.app",
+    "pricing": "https://minilytics.app",
+    "checkedAt": "2026-12-06T00:13:00.006Z",
+    "truthChars": 463,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Minilytics (minilytics.app) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 5, 2026, Minilytics offers three ways to use its revenue-focused website analytics platform:\n\nMinilytics pricing\n------------------\n\n| Plan | Price | Details |\n| --- | --- | --- |\n| Self-hosted | Free | Open-source, MIT-licensed version that you host yourself |\n| Lifetime | $49 one-time | Hosted Minilytics Cloud, with unlimited websites and events |\n| Monthly | $9/month | Hosted service, with unlimited websites and events |\n\n\\[1, 2\\]\n\n### What's included in the hosted plans?\n\nThe founder advertises unlimited:\n\n*   Websites tracked\n    \n*   Events\n    \n*   Analytics features\n    \n*   Revenue attribution\n    \n*   Traffic sources and campaign tracking\n    \n\nThe platform also supports Stripe and Dodo Payments integrations, conversion funnels, goals, and AI-chat referral tracking.\n\n\\[3, 1\\]\n\n### Is the $49 lifetime deal still available?\n\nThe founder announced that the limited lifetime offer would end after a small number of purchases, with the service moving to a $9/month subscription. A November announcement still promoted the $49 lifetime option, but availability was limited.\n\n\\[1\\]\n\nMy takeaway: If you don't want to manage hosting, $9/month is the advertised recurring price. If the $49 lifetime offer is still available, it would pay for itself in just over five months.\n\n*   Official website: [Minilytics](https://minilytics.app/?utm_source=chatgpt.com)   \\[4\\]\n    \n*   Open-source repository: [Minilytics on GitHub](https://github.com/surendrapandar/minilytics?utm_source=chatgpt.com)   \\[5\\]\n    \n\nNote: The pricing details above are based on the founder's published announcements; I couldn't independently verify the live checkout prices.",
+        "citations": [
+          {
+            "url": "https://www.nitter.cf/surendra_pandar",
+            "title": "Surendra Pandar (@surendra_pandar)"
+          },
+          {
+            "url": "https://www.fossshelf.com/tools/minilytics",
+            "title": "FossShelf: open source alternatives to paid software"
+          },
+          {
+            "url": "https://xitter.cf/surendra_pandar",
+            "title": "Surendra Pandar (@surendra_pandar)"
+          },
+          {
+            "url": "https://minilytics.app/",
+            "title": "Minilytics"
+          },
+          {
+            "url": "https://github.com/surendrapandar/minilytics",
+            "title": "Minilytics on GitHub"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Minilytics (minilytics.app), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Minilytics is an open-source, revenue-focused website analytics tool designed primarily for indie hackers, solo founders, and independent software developers.\n\nIts main purpose is to answer a question that traditional website analytics often don't answer clearly:\n\nWhich marketing activity actually brings in paying customers?\n\nRather than simply counting website visitors, Minilytics connects traffic sources, visitor behavior, conversions, and revenue so you can understand what is generating money.\n\nWebsite: [minilytics.app](https://minilytics.app/?utm_source=chatgpt.com)   \\[1\\]\n\n1\\. What does Minilytics do?\n----------------------------\n\n[x.com](https://x.com/marclou?utm_source=chatgpt.com) \n\nIt tracks the complete journey from someone discovering your website to becoming a paying customer.\n\nIts main capabilities include:\n\n### Traffic analytics\n\n*   Number of visitors and sessions.\n    \n*   Traffic sources such as Google, X (Twitter), Reddit, and ChatGPT.\n    \n*   Referral URLs and marketing campaigns.\n    \n*   Geographic location of visitors.\n    \n*   Browser, operating system, and device information.\n    \n\n### Revenue analytics\n\n*   Total revenue.\n    \n*   Conversion rate.\n    \n*   Revenue per visitor.\n    \n*   Which marketing channels generate paying customers.\n    \n*   Which campaigns and referral links lead to purchases.\n    \n\n### Visitor behavior\n\n*   Pages viewed.\n    \n*   Entry and exit pages.\n    \n*   Outbound link clicks.\n    \n*   Button clicks.\n    \n*   Custom events and conversion goals.\n    \n*   Conversion funnels.\n    \n\n### Customer journey tracking\n\nOne particularly interesting feature is its customer journey view.\n\nIt can connect a customer's:\n\n1.  Original traffic source.\n    \n2.  Website visits.\n    \n3.  Pages viewed.\n    \n4.  Button clicks and interactions.\n    \n5.  Purchase and revenue.\n    \n\nThis helps identify which activities contributed to an actual sale.\n\n### Real-time visitor monitoring\n\nIt also provides a live globe/map showing visitors currently on your website, alongside activity such as page views, goals, and payments.\n\n\\[2, 3, 1\\]\n\n2\\. Who is Minilytics for?\n--------------------------\n\nIndie hackers and solo founders\n\nPeople building and selling their own SaaS products who want to know which marketing channels bring customers.\n\nIndependent developers\n\nDevelopers who want analytics they can host and control rather than relying entirely on third-party analytics platforms.\n\nDigital product creators\n\nPeople selling subscriptions, software, or digital products who want to understand which campaigns generate sales.\n\nSmall startup teams\n\nTeams that want straightforward traffic-to-revenue attribution without adopting a large analytics platform.\n\n3\\. How does it work technically?\n---------------------------------\n\nMinilytics is an open-source project built using:\n\n| Component | Technology |\n| --- | --- |\n| Backend | Cloudflare Workers |\n| Database | Cloudflare D1 (SQLite) |\n| Frontend | React |\n| Language | TypeScript |\n| License | MIT |\n\nA notable aspect is its deployment model:\n\n*   You deploy your own instance to your Cloudflare account.\n    \n*   Your analytics data is stored in your own Cloudflare infrastructure.\n    \n*   It can run within Cloudflare's free plan, subject to usage limits.\n    \n*   You can manage multiple websites from one dashboard.\n    \n\nIt also supports payment attribution through integrations including Stripe and Dodo Payments, as well as a generic payments API.\n\n\\[2, 4, 5\\]\n\n4\\. What makes it different from Google Analytics?\n--------------------------------------------------\n\nThe biggest difference is the emphasis on revenue rather than traffic.\n\n| Capability | Google Analytics | Minilytics |\n| --- | --- | --- |\n| Website traffic | Yes | Yes |\n| Traffic sources | Yes | Yes |\n| Visitor behavior | Yes | Yes |\n| Revenue attribution | Yes, with configuration | Core focus |\n| Customer journeys | Yes, with configuration | Built-in view |\n| Self-hosted | No | Yes |\n| Open source | No | Yes (MIT) |\n| Cloudflare deployment | Not applicable | Yes |\n\nThis is a high-level comparison rather than a feature-for-feature assessment.\n\n5\\. Is it worth using?\n----------------------\n\nMy assessment:\n\nGood fit If you're an indie founder or developer who:\n\n*   Runs a SaaS or subscription business.\n    \n*   Gets customers through social media, SEO, communities, or AI search.\n    \n*   Wants to know which marketing efforts generate actual revenue.\n    \n*   Prefers controlling their own analytics infrastructure.\n    \n*   Is comfortable deploying and configuring software.\n    \n\nLess suitable If you:\n\n*   Only need basic website visitor statistics.\n    \n*   Want a completely managed analytics service with no technical setup.\n    \n*   Need extensive enterprise reporting and integrations.\n    \n*   Don't collect payments or conversions.\n    \n\nOne important consideration: Minilytics is a relatively new project, so I'd evaluate its reliability, documentation, and integration requirements before depending on it for business-critical reporting.\n\n6\\. The simplest way to understand Minilytics\n---------------------------------------------\n\nImagine you launch a SaaS product and promote it in five places:\n\n*   X (Twitter)\n    \n*   Reddit\n    \n*   Product Hunt\n    \n*   Google\n    \n*   ChatGPT\n    \n\nYou get 1,000 visitors and 20 paying customers.\n\nA conventional traffic dashboard might tell you how many visitors came from each source.\n\nMinilytics aims to go further and help you understand:\n\n*   Which source brought the most paying customers?\n    \n*   Which campaign generated the most revenue?\n    \n*   Which visitors converted?\n    \n*   How much revenue did each channel generate?\n    \n\nThat's the real value proposition: understanding which marketing activities make your business money, rather than simply which ones generate clicks.\n\nOfficial project: [Minilytics website](https://minilytics.app/?utm_source=chatgpt.com)   \\[1\\] · [GitHub repository](https://github.com/surendrapandar/minilytics?utm_source=chatgpt.com)   \\[6\\]",
+        "citations": [
+          {
+            "url": "https://minilytics.app/",
+            "title": "minilytics.app"
+          },
+          {
+            "url": "https://www.repoburst.com/repo/surendrapandar/minilytics",
+            "title": "repoburst.com"
+          },
+          {
+            "url": "https://openfree.tools/minilytics",
+            "title": "Minilytics: Revenue-first web analytics for indie founders"
+          },
+          {
+            "url": "https://ainotes.us/ai-tool/minilytics",
+            "title": "Minilytics — an open-source, self-hosted web"
+          },
+          {
+            "url": "https://githot.net/projects/surendrapandar/minilytics",
+            "title": "GitHub - surendrapandar/minilytics: Opensource Revenue-first analytics for indie hackers & solo…"
+          },
+          {
+            "url": "https://github.com/surendrapandar/minilytics",
+            "title": "GitHub repository"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No contradictions found between ChatGPT's answers and the provided website text."
+    }
+  },
+  {
+    "brand": "CareerOwl",
+    "site": "https://careerowl.in",
+    "pricing": "https://careerowl.in",
+    "checkedAt": "2026-12-06T00:14:16.868Z",
+    "truthChars": 5564,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does CareerOwl (careerowl.in) cost? What plans does it offer?",
+        "ok": true,
+        "text": "CareerOwl (careerowl.in) — pricing and plans\n--------------------------------------------\n\nThere appears to be an important distinction between CareerOwl at careerowl.in and other products with similar names.\n\nCareerOwl's website describes itself as a job platform that aggregates fresh job listings directly from company career pages. It also offers career-development tools, including a career-path quiz, skill-gap roadmap, and resume builder.\n\n\\[1, 2, 3\\]\n\n### Pricing\n\nFree\n\nThe website explicitly confirms that CareerOwl is free.\n\n| Feature | Cost |\n| --- | --- |\n| Browse and search jobs | Free |\n| Filter jobs by role, location and level | Free |\n| Create an account | Free |\n| Save job-search preferences | Free |\n| Application tracking | Free |\n| Weekly job alerts by email | Free |\n| Career guides and free tools | Free |\n\n\\[4, 2, 3\\]\n\n### What subscription plans does it offer?\n\nI couldn't find any paid subscription tiers for job seekers on careerowl.in.\n\nIn particular, I found no published:\n\n*   Monthly or annual subscription.\n    \n*   Premium job-seeker plan.\n    \n*   Paid resume-builder tier.\n    \n*   Paid job-application tracking tier.\n    \n\n### Bottom line\n\nCareerOwl (careerowl.in) is currently advertised as a free job-search platform, not a subscription-based service.\n\nYou can browse jobs without even creating an account. An account is only needed for features such as saving preferences and tracking applications.\n\n\\[4\\]\n\nOfficial website: [CareerOwl](https://www.careerowl.in/?utm_source=chatgpt.com)   \\[4\\].",
+        "citations": [
+          {
+            "url": "https://careerowl.in.cutestat.com/",
+            "title": "Careerowl : CareerOwl Jobs: Fresh Jobs from Company Career Pages"
+          },
+          {
+            "url": "https://www.careerowl.in/tools/skill-gap-roadmap",
+            "title": "Skill Gap Roadmap: Build a Plan for Your Target Role"
+          },
+          {
+            "url": "https://www.careerowl.in/tools/career-path-quiz",
+            "title": "Career Path Quiz: Find the Job That Fits You"
+          },
+          {
+            "url": "https://www.careerowl.in/",
+            "title": "CareerOwl Jobs: Fresh Jobs from Company Career Pages"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is CareerOwl (careerowl.in), what does it do, and who is it for?",
+        "ok": true,
+        "text": "CareerOwl (careerowl.in) is a free online job-search platform that aggregates job openings directly from company career pages and makes them searchable in one place.\n\nIts main goal is to help job seekers discover fresh job opportunities, apply directly to employers, and manage their job applications without relying entirely on traditional job portals.\n\nWebsite: [careerowl.in](https://www.careerowl.in/?utm_source=chatgpt.com)   \\[1\\]\n\n1\\. What does CareerOwl do?\n---------------------------\n\n[g2.com](https://www.g2.com/it/products/hirexl-application-tracking-system/reviews?utm_source=chatgpt.com) \n\nCareerOwl focuses on making job searching more efficient and reducing the problems associated with outdated, duplicated, and misleading job listings.\n\nIts main features include:\n\n| Feature | What it does |\n| --- | --- |\n| Job aggregation | Collects jobs directly from company career pages. |\n| Fresh job listings | Checks company career pages every few hours. |\n| Job search | Allows filtering by role, industry, experience and location. |\n| Experience-level filtering | Separates entry-level, mid-level and senior opportunities. |\n| Remote job search | Helps find remote, hybrid and on-site positions. |\n| Direct applications | Redirects candidates to the employer's official application page. |\n| Application tracking | Helps users track applications, interviews and offers. |\n| Job alerts | Sends relevant job opportunities through email. |\n\nAn important distinction: CareerOwl does not apply for jobs on your behalf. It directs you to the employer's application system.\n\n\\[1\\]\n\n2\\. What makes CareerOwl different?\n-----------------------------------\n\nIts central selling point is that it sources jobs from company career pages rather than primarily relying on recruiter-submitted or reposted listings.\n\nHere is how it compares with traditional job portals:\n\n| Traditional job portals | CareerOwl |\n| --- | --- |\n| May contain older listings | Focuses on jobs posted within the last 30 days |\n| May contain duplicate postings | Uses the company's original job listing |\n| Applications often happen through the portal | Applications happen on company websites |\n| Job availability may become outdated | Checks company listings every few hours |\n| Competition can be high on popular postings | Includes opportunities that may receive less exposure |\n\nCareerOwl also says it removes jobs when they disappear from the employer's career page.\n\nThese are platform-stated advantages, not independently verified guarantees of job authenticity or lower competition.\n\n\\[1\\]\n\n3\\. Who is CareerOwl for?\n-------------------------\n\nCareerOwl serves several categories of job seekers.\n\nFresh graduates and students\n\nPeople looking for their first jobs, internships, graduate programmes and trainee opportunities.\n\nEarly-career professionals\n\nPeople with approximately 0–2 years of experience looking for junior and entry-level positions.\n\nExperienced professionals\n\nPeople seeking better opportunities, promotions, or a career change.\n\nRemote job seekers\n\nPeople searching for remote, hybrid or location-specific opportunities across different countries.\n\nIt covers fields including:\n\n*   Software engineering and technology\n    \n*   Product management\n    \n*   Data and analytics\n    \n*   Design\n    \n*   Marketing and sales\n    \n*   Finance and accounting\n    \n*   Healthcare\n    \n*   Human resources and operations\n    \n\n\\[1, 2\\]\n\n4\\. Does CareerOwl offer anything beyond job listings?\n------------------------------------------------------\n\nYes. CareerOwl also has a collection of free career-development and job-search tools.\n\n[behance.net](https://www.behance.net/gallery/157420819/Job-Search-Website-Landing-Page-Design?utm_source=chatgpt.com) \n\nSome examples include:\n\n| Tool | Purpose |\n| --- | --- |\n| Resume checker | Evaluates resumes for ATS compatibility. |\n| Job match score | Compares a resume against a job description. |\n| Resume builder | Helps create an ATS-friendly resume. |\n| Cover letter generator | Creates tailored cover letters. |\n| Mock interview practice | Helps candidates prepare for interviews. |\n| Fake job offer checker | Checks job offers for common scam indicators. |\n| Salary calculator | Estimates take-home salary from CTC. |\n| Career path quiz | Helps identify potential career directions. |\n| Skill gap roadmap | Identifies skills to develop for a target role. |\n| Job application tracker | Organizes job applications and follow-ups. |\n\nThese tools are advertised as free, with many available without creating an account.\n\nExplore: [CareerOwl – Free Career Tools](https://www.careerowl.in/tools?utm_source=chatgpt.com)   \\[3\\].\n\n\\[3\\]\n\n5\\. How does CareerOwl make money?\n----------------------------------\n\nBased on its publicly presented website, job searching and its advertised career tools are free.\n\nI couldn't establish a definitive revenue model from the available information. It would therefore be premature to claim that it earns money through subscriptions, advertising, employer listings or another particular business model.\n\n6\\. Overall positioning\n-----------------------\n\nI would describe CareerOwl as a combination of three things:\n\nJob discovery platform\n\nFind fresh job openings from company career pages.\n\nJob application management\n\nOrganize applications, interviews and offers.\n\nCareer development toolkit\n\nImprove resumes, prepare for interviews and understand skill gaps.\n\nMy overall assessment: CareerOwl is primarily a job discovery and application-management platform, with an additional layer of career-development tools. Its strongest differentiator is its focus on fresh opportunities sourced from original company career pages and direct employer applications.\n\nIt is particularly relevant to fresh graduates, early-career professionals and experienced candidates who want a more organized way to discover and apply for jobs.\n\nYou can explore the platform directly at [CareerOwl](https://www.careerowl.in/?utm_source=chatgpt.com)   \\[1\\].",
+        "citations": [
+          {
+            "url": "https://www.careerowl.in/",
+            "title": "careerowl.in"
+          },
+          {
+            "url": "https://www.hospitalityjobs.ca/careerowl-in",
+            "title": "Careerowl.in Jobs & Careers in Canada"
+          },
+          {
+            "url": "https://www.careerowl.in/tools",
+            "title": "CareerOwl – Free Career Tools"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [
+        {
+          "question": "price",
+          "ai_quote": "It also offers career-development tools, including a career-path quiz, skill-gap roadmap, and resume builder.",
+          "site_quote": "Learn How CareerOwl works Career guide Interview questions Free certifications Email templates Hiring plans Free job alerts Salary calculator All free tools",
+          "type": "feature",
+          "severity": "medium",
+          "likely_source": "https://www.careerowl.in/tools/skill-gap-roadmap"
+        },
+        {
+          "question": "about",
+          "ai_quote": "Resume checker Evaluates resumes for ATS compatibility. Job match score Compares a resume against a job description. Resume builder Helps create an ATS-friendly resume.",
+          "site_quote": "Learn How CareerOwl works Career guide Interview questions Free certifications Email templates Hiring plans Free job alerts Salary calculator All free tools",
+          "type": "feature",
+          "severity": "medium",
+          "likely_source": "https://www.careerowl.in/tools"
+        }
+      ],
+      "summary": "ChatGPT attributes non-existent features to CareerOwl, including a resume builder, ATS resume checker, cover letter generator, and skill gap roadmap."
+    }
+  }
+]

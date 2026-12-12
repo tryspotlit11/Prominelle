@@ -6,9 +6,9 @@ import { BeforeAfterMini, DraftMini, PlaybookCard, RankedFixMini, RecordCard, St
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Fix AI visibility gaps and prove results — Spotlit",
+  title: "Weekly AI visibility fixes for SaaS, with proof — Spotlit",
   description:
-    "A ranked worklist of pages to get listed on, with drafts ready to send, then dated before-and-after results from your re-scans.",
+    "Every week, 3 fixes ranked by impact and drafted for you: a pitch email, a page, or a prompt for Cursor or Claude Code. Then a before-and-after receipt from the real ChatGPT app.",
 };
 
 /* Fix & Prove — "what to fix, why first, did it work". Product template:
@@ -17,12 +17,12 @@ export default function FixPage() {
   return (
     <PageShell
       eyebrow="fix & prove"
-      title="Fix the gaps, then prove it worked"
-      subtitle="A ranked worklist of pages to get on first — then before-and-after numbers from your re-scans."
+      title="3 fixes a week. Proof each one worked."
+      subtitle="Ranked by impact and drafted for you. You ship them; we re-ask ChatGPT and show what changed."
       actions={<HeroActions />}
       visual={<HeroStage main={<FixFragment />} side={<ProveFragment />} />}
       wide
-      closingTitle="Get your first fix list free."
+      closingTitle="Get your first fixes free."
     >
       <ProductBody
         current="/product/fix"
@@ -37,13 +37,13 @@ export default function FixPage() {
           },
           {
             title: "Get a draft to send",
-            line: "Each fix comes with a ready draft: a pitch, a post or code.",
+            line: "Each fix comes ready: a pitch email, a page draft, or a prompt for Cursor or Claude Code.",
             caption: "Draft",
             ui: <DraftMini />,
           },
           {
             title: "Track every fix",
-            line: "Move each fix from to-do to done, per brand.",
+            line: "Start a fix, ship it, and we check it is live before the clock starts.",
             caption: "Fixes by status",
             ui: <StatusMini />,
           },
@@ -73,7 +73,7 @@ export default function FixPage() {
             visual: <RecordCard />,
             spec: [
               ["How we check", "The same frozen questions, before and after the fix."],
-              ["You get", "A dated results record per brand, ready to show a client."],
+              ["You get", "A dated receipt per fix, ready to show your team."],
             ],
           },
         ]}

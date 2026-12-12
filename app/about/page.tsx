@@ -28,7 +28,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: "About — Spotlit",
   description:
-    "AI answers are built from other people's pages. Spotlit shows which pages shape the answers in your category, and where to get listed first.",
+    "Spotlit helps B2B SaaS, web app and mobile app teams get onto ChatGPT's shortlist: see which tools it names, the pages behind the answer, and ship weekly fixes with proof.",
 };
 
 /* Claim boundary (PRODUCT_CONTEXT §6): since 11 Oct every scan answer comes
@@ -38,15 +38,15 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     title: "We work out your market",
-    body: "From your domain alone, we find your brand, your category and the competitors buyers compare you with.",
+    body: "From your domain alone, we find your product, your software category and the rival tools buyers compare you with.",
   },
   {
     title: "We ask what buyers ask",
     body: "We ask the real ChatGPT app your category's buying questions. We save every answer and every page it cites.",
   },
   {
-    title: "We rank where to get listed",
-    body: "Pages AI cites that don't mention you, ranked by how often they're used. That's your worklist.",
+    title: "We turn it into weekly fixes",
+    body: "Pages AI cites that skip you, questions you lose and facts it gets wrong become 3 drafted fixes a week, each with a receipt.",
   },
 ];
 
@@ -63,20 +63,20 @@ const PRINCIPLES = [
 
 const AUDIENCES = [
   {
-    icon: <UsersIcon />,
-    title: "SEO and content agencies",
-    body: "Clients are asking why AI recommends a competitor. Show them the pages behind the answer and a ranked list of where to get listed, in one report you can share.",
+    icon: <RocketIcon />,
+    title: "B2B SaaS teams",
+    body: "Buyers ask ChatGPT for a shortlist before they ever book a demo. See if you are on it, why a rival is, and what moves you up.",
     lead: true,
   },
   {
-    icon: <RocketIcon />,
-    title: "Marketing teams",
-    body: "Find the review sites, roundups and forums that shape your category's AI answers, and decide where to earn a place first.",
+    icon: <UsersIcon />,
+    title: "Web app companies",
+    body: "Find the roundups, G2 pages, Reddit threads and docs that shape your category's AI answers, and earn a place on them.",
   },
   {
     icon: <BadgeIcon />,
-    title: "Founders and brands",
-    body: "See whether AI names you when buyers ask, and which pages to get onto first. Free account, no card.",
+    title: "Mobile app companies",
+    body: "When someone asks AI which app to download, be in the answer. Same questions every week, so you see what changed.",
   },
 ];
 
@@ -84,13 +84,13 @@ const AUDIENCES = [
 const LIVE = [
   "AI visibility scan from your domain",
   "Every cited source, linked",
-  "A ranked worklist of pages to get listed on",
-  "Fix playbooks and a before-and-after record",
+  "This week: 3 ranked fixes, each one drafted",
+  "A before-and-after receipt for every fix",
   "A weekly re-check of your tracked brand",
   "Every scan saved in your dashboard",
 ];
 
-const PLANNED = ["A larger plan with more volume", "Team seats", "White-label client reports", "API access"];
+const PLANNED = ["More AI engines: Perplexity, Gemini, Google AI", "A pricing and facts check for SaaS", "GitHub pull requests for fixes", "Team seats"];
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
@@ -103,8 +103,8 @@ export default async function AboutPage() {
   return (
     <PageShell
       eyebrow="about"
-      title="We show where AI answers come from."
-      subtitle="When a buyer asks AI what to use, the answer is built from review sites, roundups and forums. Spotlit shows you which pages, so you know where to be listed."
+      title="We help SaaS get recommended by AI."
+      subtitle="When a buyer asks ChatGPT which tool to use, it answers from a few pages and names a few products. Spotlit shows you which ones, and helps your product become one of them."
       actions={<HeroActions />}
       visual={<FounderNote />}
       closingId="domain-about"
@@ -176,10 +176,10 @@ export default async function AboutPage() {
         </Reveal>
       </Section>
 
-      <Section index="04" label="Who it's for" note="agencies first">
+      <Section index="04" label="Who it's for" note="software only">
         <SectionHeader
-          title="Built for the people clients ask."
-          aside="Agencies first, because their clients are already asking about AI. Useful to anyone who needs to know why a competitor keeps getting recommended."
+          title="Built only for software."
+          aside="B2B SaaS, web apps and mobile apps. One kind of buyer and one kind of question, so every check and every fix is made for it."
         />
         <Reveal delay={80} className="mt-14 grid gap-4 lg:grid-cols-[1.3fr_1fr_1fr]">
           {AUDIENCES.map((a) => (
@@ -202,11 +202,6 @@ export default async function AboutPage() {
                 <IconTile accent={a.lead}>{a.icon}</IconTile>
                 <h3 className="mt-5 text-title-20 text-ink">{a.title}</h3>
                 <p className="mt-2 text-body-15 text-ink-secondary">{a.body}</p>
-                {a.lead && (
-                  <div className="mt-5">
-                    <TextLink href="/agencies">Spotlit for agencies</TextLink>
-                  </div>
-                )}
               </div>
             </div>
           ))}

@@ -1,26 +1,31 @@
 import Navbar from "@/components/chrome/Navbar";
 import Footer from "@/components/chrome/Footer";
 import HomeHero from "@/components/home/HomeHero";
-import SourceStrip from "@/components/home/SourceStrip";
+import SourceWall from "@/components/home/SourceWall";
+import WhyNow from "@/components/home/WhyNow";
+import Outcomes from "@/components/home/Outcomes";
 import AnswerStory from "@/components/home/AnswerStory";
-import Pillars from "@/components/home/Pillars";
-import Audiences from "@/components/home/Audiences";
-import Evidence from "@/components/home/Evidence";
-import ToolsStrip from "@/components/home/ToolsStrip";
+import Bento from "@/components/home/Bento";
+import RealAnswers from "@/components/home/RealAnswers";
+import HomePricing from "@/components/home/HomePricing";
 import HomeFAQ from "@/components/home/HomeFAQ";
 import ClosingCTA from "@/components/home/ClosingCTA";
 import Spotlight from "@/components/home/Spotlight";
-import Section from "@/components/site/Section";
 import { getLedgerStats } from "@/lib/store";
 
 /* Ledger stats are read on the server so the Supabase client stays out of
    the browser bundle. Recomputed at most every 10 minutes. */
 export const revalidate = 600;
 
-/* Homepage v2 (1 Oct 2026), built from the five-competitor website
-   teardown: hero + live product → how it works (pinned) → the platform in
-   four product rows → brands | agencies → evidence → free tools → FAQ →
-   closing scan. Every section shows real product UI, labelled as sample. */
+/* Homepage v3 (30 Nov 2026), from a six-competitor design study (Profound,
+   Peec, Trakkr, Otterly, RadarKit, Outrank; notes in
+   marketing/competitors/2026-11-30-website-design-study/). One idea per
+   screen, short titles, and real things only:
+
+   hero (promise + the real app) → the sites ChatGPT cites (live data) →
+   why it matters (scroll-lit sentence) → how AI decides (pinned story) →
+   See it. Fix it. Prove it. (product bento) → real answers (trust) →
+   simple pricing → questions → closing scan with the report you get. */
 export default async function Home() {
   const stats = await getLedgerStats();
 
@@ -32,36 +37,33 @@ export default async function Home() {
       <main id="main">
         <HomeHero stats={stats} />
 
-        {/* real sources from our own scans (hidden until there's data) */}
-        <SourceStrip stats={stats} />
+        {/* real sources from our own scans (hidden until there's data).
+            Not .cv-auto: the pinned story below measures everything above it. */}
+        <SourceWall stats={stats} />
 
-        {/* the one pinned, scroll-driven moment. Never .cv-auto:
-            ScrollTrigger measures it and everything above it. */}
+        {/* CSS sticky + scroll-driven words; no JS. Never .cv-auto: its
+            sticky frame must lay out with the page. */}
+        <WhyNow />
+
+        {/* results right after the problem (12 Dec, SaaS-only). Not .cv-auto:
+            it sits above the pinned story, which measures everything above it. */}
+        <Outcomes />
+
+        {/* the one GSAP-pinned moment. Never .cv-auto: ScrollTrigger
+            measures it and everything above it. */}
         <AnswerStory />
 
         {/* .cv-auto: skipped by layout/paint until near the viewport */}
         <div className="cv-auto">
-          <Section index="02" label="Platform" note="track · understand · fix · prove">
-            <Pillars />
-          </Section>
+          <Bento />
         </div>
 
         <div className="cv-auto">
-          <Section index="03" label="Who it's for" note="brands and agencies">
-            <Audiences />
-          </Section>
+          <RealAnswers />
         </div>
 
         <div className="cv-auto">
-          <Section index="04" label="Evidence" note="method and limits, dated">
-            <Evidence />
-          </Section>
-        </div>
-
-        <div className="cv-auto">
-          <Section index="05" label="Free tools" note="no account needed">
-            <ToolsStrip />
-          </Section>
+          <HomePricing />
         </div>
 
         <div className="cv-auto">

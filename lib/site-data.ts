@@ -64,13 +64,10 @@ export type NavItem = {
 };
 
 export const PRODUCT_NAV: NavItem[] = [
-  { label: "Visibility", href: "/product/visibility", desc: "See who AI recommends, and why", icon: "radar" },
-  { label: "Sources", href: "/product/sources", desc: "Find the pages AI trusts", icon: "sources" },
-  { label: "Fix & Prove", href: "/product/fix", desc: "Fix gaps, then prove it worked", icon: "fix" },
+  { label: "Visibility", href: "/product/visibility", desc: "See who ChatGPT recommends", icon: "radar" },
+  { label: "Sources", href: "/product/sources", desc: "Find the pages ChatGPT trusts", icon: "sources" },
+  { label: "Fix & Prove", href: "/product/fix", desc: "Ship weekly fixes, prove they worked", icon: "fix" },
   { label: "Site check", href: "/tools/ai-crawler-check", desc: "Check AI crawlers can reach you", icon: "check", badge: "Free" },
-  /* Moved out of the top bar on 24 Oct (founder): small brands come first,
-     agencies later, so the page stays reachable but not headline. */
-  { label: "For agencies", href: "/agencies", desc: "Track every client in one place", icon: "agency" },
 ];
 
 export const RESOURCES_NAV: NavItem[] = [
@@ -122,7 +119,6 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
   {
     title: "Company",
     links: [
-      { label: "For agencies", href: "/agencies" },
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
       { label: "AI facts", href: "/ai-facts" },
@@ -135,4 +131,4 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
 
 /* The one plain sentence about Spotlit for people and AI crawlers. */
 export const ENTITY_LINE =
-  "Spotlit is an AI visibility checker: it asks the real ChatGPT app the questions buyers ask, shows which brands get named and every page each answer cites, and helps you fix the gaps.";
+  "Spotlit is AI visibility software for B2B SaaS, web app and mobile app companies: it asks the real ChatGPT app the questions software buyers ask, shows which tools get named and every page each answer cites, and gives a weekly plan of fixes with before-and-after proof.";

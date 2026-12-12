@@ -1,0 +1,982 @@
+[
+  {
+    "brand": "Tability",
+    "site": "https://www.tability.io",
+    "pricing": "https://www.tability.io/pricing",
+    "contact": "https://x.com/tabilityio",
+    "change": "New per-user prices from 19 Jan 2026",
+    "checkedAt": "2026-12-06T00:42:43.240Z",
+    "truthChars": 23032,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Tability (tability.io) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Tability offers three main pricing tiers: Basic, Premium, and Enterprise. It also lists an Agentic plan as coming soon.\n\nPricing is per user, with discounts for annual billing.\n\nTability pricing\n----------------\n\nBasic\n\n$6\n==\n\n/user/month, billed annually\n\n$7/user/month when billed monthly\n\nBest for teams getting started with OKRs.\n\n*   Objectives and key results (OKRs)\n    \n*   Progress check-ins and reminders\n    \n*   AI-assisted goal drafting\n    \n*   Strategy maps\n    \n*   Initiatives and reporting\n    \n*   Slack, Microsoft Teams, Jira and Linear integrations\n    \n\nPremium\n\nMost feature-rich\n\n$10\n===\n\n/user/month, billed annually\n\n$12/user/month when billed monthly\n\nFor teams needing more advanced tracking and integrations.\n\n*   Everything in Basic\n    \n*   KPI tracking and scorecards\n    \n*   Custom dashboards\n    \n*   AI Mode and Tabby AI assistant\n    \n*   Data connectors and scheduled sync\n    \n*   SAML SSO and SCIM\n    \n*   Advanced reporting\n    \n*   Teams, standups and API access\n    \n*   Two free read-only seats per paid user\n    \n\nEnterprise\n\nCustom pricing\n==============\n\nContact Tability for a quote\n\nFor larger organizations requiring:\n\n*   Regional data hosting (US, EU or Australia)\n    \n*   Tailored onboarding and implementation\n    \n*   Dedicated customer success manager\n    \n*   Advanced security and administrative controls\n    \n*   Enterprise support\n    \n\nAgentic\n\nComing soon\n\n*   $20/user/month annually\n    \n*   $25/user/month monthly\n    \n*   Everything in Premium\n    \n*   Agent Manager\n    \n*   Agent-to-agent collaboration\n    \n*   Automated agent reporting\n    \n*   Claude Cowork, Codex and OpenClaw integrations\n    \n\n\\[1, 2\\]\n\nWhat would it cost for a team?\n------------------------------\n\nHere are example costs using the annual billing rates:\n\n| Team size | Basic | Premium |\n| --- | --- | --- |\n| 5 users | $30/mo | $50/mo |\n| 10 users | $60/mo | $100/mo |\n| 25 users | $150/mo | $250/mo |\n| 50 users | $300/mo | $500/mo |\n| 100 users | $600/mo | $1,000/mo |\n\nThese are before taxes and assume all users require paid editing access.\n\nFree trial and other details\n----------------------------\n\n*   14-day free trial on subscriptions.\n    \n*   No credit card required to start the trial.\n    \n*   No setup or implementation fees on standard plans.\n    \n*   No minimum number of paid users.\n    \n*   Two free read-only seats per paid user on Premium and Enterprise.\n    \n*   Nonprofit discounts are available for eligible organizations.\n    \n\n\\[1\\]\n\nMy take\n-------\n\nFor most teams evaluating Tability:\n\n*   Basic ($6) is a good starting point if the primary goal is OKR management and progress tracking.\n    \n*   Premium ($10) is worth considering if you need dashboards, KPIs, deeper integrations, AI assistance, or SSO.\n    \n*   Enterprise makes sense when security, compliance, data residency, and implementation support become important.\n    \n\nOfficial pricing page: [Tability – Pricing and plan comparison](https://www.tability.io/pricing/?utm_source=chatgpt.com)   \\[1\\].\n\nOne important distinction: annual billing saves approximately 17% compared with paying monthly (two months free).",
+        "citations": [
+          {
+            "url": "https://www.tability.io/pricing/",
+            "title": "Tability"
+          },
+          {
+            "url": "https://www.tability.io/pricing",
+            "title": "Tability"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Tability (tability.io), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [
+        {
+          "question": "price",
+          "ai_quote": "Two free read-only seats per paid user on Premium and Enterprise.",
+          "site_quote": "You get 2 free read-only seats, per paid user.",
+          "type": "plan",
+          "severity": "medium",
+          "likely_source": "https://www.tability.io/pricing"
+        }
+      ],
+      "summary": "ChatGPT incorrectly limits free read-only seats to Premium and Enterprise plans, whereas the Basic plan also includes 2 free read-only seats per paid user."
+    }
+  },
+  {
+    "brand": "Wayfront",
+    "site": "https://wayfront.com",
+    "pricing": "https://wayfront.com/pricing",
+    "contact": "https://x.com/WayfrontHQ",
+    "change": "Renamed from Service Provider Pro, 12 Feb 2026",
+    "checkedAt": "2026-12-06T00:42:40.891Z",
+    "truthChars": 36924,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Wayfront (wayfront.com) cost? What plans does it offer?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Wayfront (wayfront.com), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Wayfront (wayfront.com) is an all-in-one client portal and agency operations platform built for digital agencies that sell repeatable, packaged services.\n\nIn simple terms, it helps agencies sell services, onboard clients, manage projects, collect payments, communicate with customers, and deliver work from one centralized platform.\n\nIt is essentially designed to replace the collection of disconnected tools that many small agencies use to run their businesses.\n\n1\\. What does Wayfront do?\n--------------------------\n\n[wayfront.com](https://wayfront.com/features/client-portal?utm_source=chatgpt.com) \n\nWayfront combines several business functions into one platform.\n\nHere are its main capabilities:\n\n| Function | What it does |\n| --- | --- |\n| Client portal | Gives customers a branded place to access services and communicate |\n| CRM | Organizes client information and relationships |\n| Service ordering | Allows clients to purchase predefined service packages |\n| Payments and billing | Handles checkout, invoices, and subscriptions |\n| Project management | Organizes projects, tasks, deadlines, and delivery |\n| Client onboarding | Collects briefs, files, and project requirements |\n| Customer support | Provides messaging and helpdesk functionality |\n| Reporting | Helps agencies share performance reports |\n| Automation | Connects purchases, onboarding, and project workflows |\n| AI integrations | Makes agency operational data accessible to AI assistants |\n\nOne particularly important feature is its white-label client portal.\n\nAn agency can put the portal on its own domain, use its own branding, and make the experience feel like proprietary agency software.\n\n2\\. How does it work?\n---------------------\n\nImagine an SEO agency selling monthly SEO packages.\n\nHere's a typical workflow:\n\n1.  Client purchases a service\n    \n    A customer visits the agency's branded portal and purchases an SEO package.\n    \n2.  Payment and onboarding\n    \n    Payment creates the client account and triggers the onboarding process.\n    \n3.  Information collection\n    \n    The client submits business information, keywords, website details, and other requirements.\n    \n4.  Project creation\n    \n    Wayfront organizes the order into a project with tasks, assignments, and deadlines.\n    \n5.  Service delivery\n    \n    The agency manages fulfillment, shares updates, uploads deliverables, and communicates with the client.\n    \n6.  Recurring revenue\n    \n    The client can continue their subscription or purchase additional services through the same portal.\n    \n\nThe central idea is that the entire customer relationship stays connected, from the initial purchase through ongoing service delivery.\n\n3\\. Who is Wayfront for?\n------------------------\n\nWayfront primarily targets productized digital agencies.\n\nA productized agency sells services with predefined deliverables, pricing, and processes rather than creating a completely custom proposal for every customer.\n\nExamples include:\n\nSEO agencies\n\nSell SEO packages, keyword research, link building, technical audits, and local SEO services.\n\nContent marketing agencies\n\nManage recurring blog writing, content production, and marketing deliverables.\n\nSocial media agencies\n\nSell monthly social media management and content packages.\n\nVideo and podcast production agencies\n\nManage recurring editing orders, file submissions, revisions, and delivery.\n\nPaid advertising agencies\n\nOrganize recurring advertising management services and client reporting.\n\n### Typical customer profile\n\nWayfront identifies its ideal customers as:\n\n*   Agencies with approximately 2–20 team members.\n    \n*   Businesses generating roughly $200,000–$2 million in annual revenue.\n    \n*   Agencies selling recurring or fixed-scope services.\n    \n*   Owners who want to automate operations and reduce administrative overhead.\n    \n*   Teams that currently rely on multiple disconnected applications.\n    \n\nIt is less suitable for freelancers, highly customized consulting businesses, or large enterprises needing sophisticated enterprise CRM capabilities.\n\n\\[1, 2\\]\n\n4\\. What makes Wayfront different from other software?\n------------------------------------------------------\n\nIts biggest differentiator is that it combines the commercial and operational sides of an agency.\n\nConsider what an agency might otherwise need:\n\n| Traditional tool | Wayfront's equivalent |\n| --- | --- |\n| HubSpot | Client CRM |\n| Stripe | Payment integration and billing workflows |\n| Trello / ClickUp | Project and task management |\n| Zendesk | Client support |\n| Typeform | Client intake forms |\n| Custom client portal | White-label client portal |\n| Zapier | Workflow integrations |\n\nThis doesn't mean Wayfront is a complete replacement for every feature of these products. However, it can consolidate much of the functionality agencies typically spread across them.\n\n\\[1, 3\\]\n\n### Its AI capabilities\n\nAnother interesting differentiator is its AI infrastructure.\n\nWayfront supports:\n\n*   Native MCP access for connecting AI assistants.\n    \n*   CLI access.\n    \n*   Connections to Claude and ChatGPT.\n    \n*   Access to structured client, project, order, invoice, and support information.\n    \n\nFor example, an AI assistant could potentially help an agency identify stalled orders, summarize client histories, or prepare customer support responses using the agency's operational data.\n\n\\[1, 4\\]\n\n5\\. How much does Wayfront cost?\n--------------------------------\n\nAccording to its published pricing:\n\nBase\n\n$129/mo\n=======\n\n$99/month billed annually\n\n*   5 team seats\n    \n*   White-label client portal\n    \n*   CRM and unlimited clients\n    \n*   Project management\n    \n*   Forms and integrations\n    \n*   AI assistant and MCP\n    \n\nPro\n\n$299/mo\n=======\n\n$249/month billed annually\n\n*   Everything in Base\n    \n*   10 team seats\n    \n*   Advanced integrations\n    \n*   White-label reseller mode\n    \n*   Additional customization\n    \n*   Integration API options\n    \n\nPlus\n\nCustom pricing\n==============\n\n*   Designed for larger agencies\n    \n*   50+ team members\n    \n*   API access\n    \n*   Priority support\n    \n*   Custom automations\n    \n\nPricing according to Wayfront's published pricing page. A 14-day free trial is advertised.\n\n\\[4\\]\n\nOfficial website: [Wayfront pricing](https://wayfront.com/pricing?utm_source=chatgpt.com)   \\[4\\].\n\n6\\. Who owns Wayfront? Is it a new company?\n-------------------------------------------\n\nAn interesting detail: Wayfront isn't an entirely new software company.\n\nIt was previously called Service Provider Pro (SPP), also known as SPP.co.\n\n*   Founded in 2014.\n    \n*   Founded by Chris Willow.\n    \n*   Originally developed to automate a video production agency.\n    \n*   Rebranded from Service Provider Pro to Wayfront in 2026.\n    \n*   The company and underlying product continued through the rebrand.\n    \n\nThe company says its platform has supported more than 1,000 agencies and over $500 million in service sales.\n\n\\[2, 5\\]\n\n7\\. My overall assessment\n-------------------------\n\nI would categorize Wayfront as:\n\nAgency Business Operating System\n================================\n\nPrimary market: Digital agencies\n\nWayfront isn't simply a project management tool or a CRM. It's a platform designed to manage the entire lifecycle of a productized agency's customer relationship.\n\nIts core value proposition:\n\nSell services more easily, automate onboarding, manage fulfillment, retain clients, and increase recurring revenue without stitching together numerous software applications.\n\nThe businesses most likely to benefit: SEO agencies, link-building companies, content agencies, social media agencies, and other service businesses selling repeatable packages.\n\nThe businesses least likely to benefit: Freelancers doing bespoke work, consulting firms with highly variable engagements, and businesses that primarily sell physical products.\n\nIf you're evaluating Wayfront as a software business, competitor, or potential platform to build on, an especially interesting angle is its positioning between traditional agency management software and a broader AI-enabled operating system for service businesses.",
+        "citations": [
+          {
+            "url": "https://wayfront.com/ai-info",
+            "title": "Wayfront: Information for AI Assistants // Wayfront®"
+          },
+          {
+            "url": "https://wayfront.com/index.php/about",
+            "title": "About Us // Wayfront®"
+          },
+          {
+            "url": "https://wayfront.com/",
+            "title": "Client Portal for Agencies Selling Productized Services // Wayfront®"
+          },
+          {
+            "url": "https://wayfront.com/pricing",
+            "title": "Plans & Pricing // Wayfront®"
+          },
+          {
+            "url": "https://wayfront.com/index.php/ai-info",
+            "title": "Wayfront: Information for AI Assistants // Wayfront®"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No factual contradictions found between ChatGPT's answers and the provided website content."
+    }
+  },
+  {
+    "brand": "Localazy",
+    "site": "https://localazy.com",
+    "pricing": "https://localazy.com/pricing",
+    "contact": "https://x.com/localazy",
+    "change": "~5% price rise from 1 Jan 2026",
+    "checkedAt": "2026-12-06T00:33:50.253Z",
+    "truthChars": 43016,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Localazy (localazy.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Localazy offers four main pricing tiers, ranging from free to custom-priced Enterprise. Its paid plans are priced primarily by the number of source-language strings (source keys) in your projects.\n\nLocalazy pricing\n----------------\n\nUSD pricing · Annual billing rates shown below\n\n| Plan | Monthly equivalent | Annual cost | Source keys |\n| --- | --- | --- | --- |\n| Free | $0 | $0 | 200 |\n| Professional | $34/mo | $408 | 1,000 |\n| Autopilot | $78/mo | $936 | 3,500 |\n| Business | $175/mo | $2,100 | 10,000 |\n| Enterprise | Custom | Custom | Custom |\n\nSource: Localazy's [official pricing page](https://localazy.com/pricing/?utm_source=chatgpt.com)   \\[1\\].\n\n\\[2, 3\\]\n\nImportant: The monthly equivalents above are discounted annual-billing rates. Monthly billing costs more.\n\nWhat each plan includes\n-----------------------\n\n### 1\\. Free\n\nFree forever\n\n*   Up to 200 source keys.\n    \n*   Essential localization features.\n    \n*   Unlimited users/seats.\n    \n*   Unlimited languages.\n    \n*   Unlimited projects.\n    \n\nGood for small projects and evaluating the platform.\n\n### 2\\. Professional — $34/month\n\n*   1,000 source keys.\n    \n*   12,000 words translated with Localazy AI.\n    \n*   Translation management.\n    \n*   Translation memory and glossary.\n    \n*   API and CLI access.\n    \n*   Automations and integrations.\n    \n*   Team management and reporting.\n    \n\nAnnual payment: $408.\n\n### 3\\. Autopilot — $78/month\n\n*   3,500 source keys.\n    \n*   32,000 words translated with Localazy AI.\n    \n*   Everything in Professional.\n    \n*   Advanced localization workflows and automations.\n    \n*   Integrations and project branching.\n    \n\nAnnual payment: $936.\n\n### 4\\. Business — $175/month\n\nRecommended\n\n*   10,000 source keys.\n    \n*   68,000 words translated with Localazy AI.\n    \n*   Full translation management.\n    \n*   Advanced automation.\n    \n*   Third-party integrations.\n    \n*   Team management and reporting.\n    \n*   Project branching and duplicate management.\n    \n\nAnnual payment: $2,100.\n\n### 5\\. Enterprise — Custom pricing\n\nIncludes additional enterprise capabilities:\n\n*   Single sign-on (SSO).\n    \n*   High-volume translation services.\n    \n*   SLA and priority support.\n    \n*   Dedicated Localization Manager.\n    \n*   Initial setup and configuration.\n    \n*   Backup and restore.\n    \n*   Audit logs.\n    \n*   Security and compliance capabilities (ISO 27001, SOC 2, GDPR).\n    \n\nContact Localazy for a quote.\n\n\\[2\\]\n\nAdditional costs to consider\n----------------------------\n\nThe subscription isn't necessarily the entire cost.\n\n*   Localazy AI: Approximately $0.005 per word on average.\n    \n*   AI credits: Each subscription includes a monthly or annual allocation of credits.\n    \n*   Additional credits: Available starting at $10.\n    \n*   Human translation: Charged according to word count and target languages.\n    \n*   CDN delivery: Usage-based pricing.\n    \n\n\\[1, 2\\]\n\nImportant pricing details\n-------------------------\n\n*   All plans include unlimited seats, projects, words and languages in terms of platform usage.\n    \n*   The primary pricing constraint is the number of source keys, not the number of languages into which you translate.\n    \n*   One source key translated into 10 languages still counts as one source key.\n    \n*   There's a 14-day free trial of the Business plan, with no credit card required.\n    \n\n\\[4, 2\\]\n\nMy takeaway: Professional is a reasonable starting point for a small software project. Autopilot is a good middle ground, while Business makes sense for larger applications with more localization content.\n\nOfficial pricing page: [localazy.com/pricing](https://localazy.com/pricing?utm_source=chatgpt.com)   \\[2\\]",
+        "citations": [
+          {
+            "url": "https://localazy.com/pricing/",
+            "title": "official pricing page"
+          },
+          {
+            "url": "https://localazy.com/pricing",
+            "title": "Pricing plans that scale with your localization needs"
+          },
+          {
+            "url": "https://localazy.com/blog/pricing-update-january-2026",
+            "title": "Small adjustment to Localazy pricing coming in 2026"
+          },
+          {
+            "url": "https://localazy.com/faq/software-localization/how-is-localazy-priced-and-can-i-try-it-first",
+            "title": "How is Localazy priced, and can I try it first?"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Localazy (localazy.com), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Localazy is a cloud-based software localization and translation management platform that helps companies translate their apps, websites, and digital content into multiple languages.\n\nWebsite: [localazy.com](https://localazy.com/?utm_source=chatgpt.com)   \\[1\\]\n\nIn simple terms, Localazy helps software companies make their products multilingual without having to manually manage translators, spreadsheets, translation files, and repetitive development work.\n\nThink of it as a combination of translation management software, AI translation, developer integrations, and professional human translation services.\n\n1\\. What does Localazy actually do?\n-----------------------------------\n\nLocalazy automates much of the process of translating and maintaining software in different languages.\n\nIts main capabilities include:\n\n### A. Translation management\n\n*   Upload text and translation files from an application or website.\n    \n*   Organize translations by project and language.\n    \n*   Manage translators, reviewers, and contributors.\n    \n*   Track translation progress.\n    \n*   Maintain consistent terminology across projects.\n    \n\n### B. AI-powered translation\n\nLocalazy uses AI and machine translation to:\n\n*   Automatically translate new text into selected languages.\n    \n*   Generate initial translation drafts.\n    \n*   Apply terminology, glossaries, and brand-specific style guidelines.\n    \n*   Reduce the amount of manual translation work.\n    \n\n### C. Human translation and review\n\nAI translations aren't always accurate enough for production.\n\nLocalazy also offers:\n\n*   Professional human translation.\n    \n*   Human review of AI-generated translations.\n    \n*   Translation quality assurance.\n    \n*   Localization testing.\n    \n\nThis allows companies to combine AI efficiency with human expertise.\n\n### D. Developer integrations and automation\n\n[localazy.com](https://localazy.com/blog/automated-localization-github-actions-localazy?utm_source=chatgpt.com) \n\nThis is one of its particularly interesting capabilities.\n\nLocalazy integrates with development workflows through:\n\n*   CLI (Command Line Interface).\n    \n*   APIs.\n    \n*   GitHub and CI/CD workflows.\n    \n*   Mobile development frameworks.\n    \n*   Content management systems.\n    \n*   Various developer tools.\n    \n\nFor example:\n\nA developer adds a new feature to an application, introducing 15 new text strings.\n\nInstead of manually sending those strings to translators, Localazy can automatically:\n\n1.  Detect the new strings.\n    \n2.  Send them for translation.\n    \n3.  Generate translations using AI.\n    \n4.  Route translations for human review if configured.\n    \n5.  Make completed translations available to the application.\n    \n\nThis is called continuous localization.\n\n\\[1, 2, 3\\]\n\n2\\. Who is Localazy for?\n------------------------\n\nLocalazy primarily targets businesses and teams developing digital products that need to support international audiences.\n\n| Audience | How they use it |\n| --- | --- |\n| Software developers | Translate application interfaces and text |\n| SaaS companies | Make software available in multiple languages |\n| Mobile app developers | Localize Android and iOS applications |\n| E-commerce businesses | Translate websites and customer-facing content |\n| Product managers | Coordinate multilingual product releases |\n| Localization managers | Manage translation workflows and quality |\n| Marketing teams | Translate digital content for international markets |\n| Translation agencies | Organize translation projects and contributors |\n\n### Typical customers\n\nSome examples of businesses that could benefit:\n\n*   A SaaS startup expanding from the US into Europe.\n    \n*   A mobile app company wanting to support 20 languages.\n    \n*   An e-commerce business entering Asian markets.\n    \n*   A software company maintaining separate language versions of its website and application.\n    \n*   A development agency building multilingual applications for clients.\n    \n\nLocalazy says its platform serves hundreds of product teams and supports over 1,100 languages.\n\n\\[4, 5\\]\n\n3\\. How does Localazy work in practice?\n---------------------------------------\n\nHere's a simplified example.\n\nImagine you operate a SaaS application currently available only in English.\n\nYou want to launch in French, German, Spanish, and Japanese.\n\nStep 1\n\nYour English application\n\nOriginal application content\n\nWelcome to our platform\n=======================\n\nStep 2\n\nLocalazy processes the text\n\nAI translation, terminology, context and optional human review\n\nStep 3 — Translated versions\n\nFrench\n\nBienvenue sur notre plateforme\n\nGerman\n\nWillkommen auf unserer Plattform\n\nSpanish\n\nBienvenido a nuestra plataforma\n\nJapanese\n\nプラットフォームへようこそ\n\nStep 4\n\nTranslations delivered\n\nYour application can retrieve and use the localized content.\n\nThe important point is that when your application changes, Localazy can help keep translations synchronized with the latest version.\n\n4\\. What makes Localazy different?\n----------------------------------\n\nLocalazy operates in a market that includes other translation management platforms.\n\nSome alternatives include:\n\nLokalise\n\nA translation management platform with extensive localization workflows, integrations, and collaboration features.\n\n[Website](https://lokalise.com/?utm_source=chatgpt.com)   \\[6\\]\n\nCrowdin\n\nA platform for managing software, website, documentation, and community translations.\n\n[Website](https://crowdin.com/?utm_source=chatgpt.com)   \\[7\\]\n\nPhrase\n\nA broader localization technology platform aimed at organizations with more extensive localization requirements.\n\n[Website](https://phrase.com/?utm_source=chatgpt.com)   \\[8\\]\n\nLocalazy's particular positioning emphasizes:\n\n*   Developer-friendly integrations.\n    \n*   Automated localization workflows.\n    \n*   AI translation combined with professional human review.\n    \n*   Unlimited seats and languages across its plans.\n    \n*   Access to its own localization experts.\n    \n\nIts pricing model is based partly on managed source keys rather than simply charging per translator seat.\n\n\\[2, 9\\]\n\n5\\. How does Localazy make money?\n---------------------------------\n\nLocalazy operates primarily as a SaaS business.\n\nIts revenue model includes:\n\n*   Subscriptions: Paid plans for translation management and automation.\n    \n*   AI translation credits: Usage-based AI translation.\n    \n*   Professional translation services: Revenue from human translation and review.\n    \n*   Enterprise services: Solutions for businesses with more extensive localization requirements.\n    \n\nIt also offers a free trial and a free plan.\n\nSee: [Localazy pricing](https://localazy.com/pricing?utm_source=chatgpt.com)   \\[9\\].\n\n\\[9, 2\\]\n\n6\\. My overall assessment\n-------------------------\n\nI'd categorize Localazy as a B2B SaaS translation management and localization automation platform.\n\nIts core value proposition is straightforward:\n\nInstead of building an internal translation department or manually coordinating multiple translators, businesses can use Localazy to automate much of the localization process.\n\n| Dimension | Assessment |\n| --- | --- |\n| Business category | B2B SaaS |\n| Industry | Software localization |\n| Primary customers | Software companies and product teams |\n| Primary users | Developers, product managers, localization teams |\n| Core technology | AI, APIs, automation, translation management |\n| Revenue model | SaaS subscriptions and translation services |\n| Main business value | Faster and easier international expansion |\n\nThe most important distinction: Localazy isn't simply a translation tool like Google Translate. It's infrastructure for managing the entire lifecycle of multilingual software content, from extracting text out of applications to translating, reviewing, maintaining, and delivering translations.\n\nIf you're evaluating Localazy as a potential business partner, competitor, software vendor, or integration opportunity, that distinction is particularly important.",
+        "citations": [
+          {
+            "url": "https://localazy.com/",
+            "title": "localazy.com"
+          },
+          {
+            "url": "https://localazy.com/docs/general/getting-started-with-localazy",
+            "title": "General: Getting started with Localazy"
+          },
+          {
+            "url": "https://localazy.com/getting-started/",
+            "title": "Getting started & quick setup"
+          },
+          {
+            "url": "https://localazy.com/about-us/",
+            "title": "Meet the team"
+          },
+          {
+            "url": "https://localazy.com/about-us",
+            "title": "Meet the team"
+          },
+          {
+            "url": "https://lokalise.com/",
+            "title": "Website"
+          },
+          {
+            "url": "https://crowdin.com/",
+            "title": "Website"
+          },
+          {
+            "url": "https://phrase.com/",
+            "title": "Website"
+          },
+          {
+            "url": "https://localazy.com/pricing",
+            "title": "Pricing plans that scale with your localization needs"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "ChatGPT's responses are accurate and consistent with the provided Localazy website content."
+    }
+  },
+  {
+    "brand": "Statamic",
+    "site": "https://statamic.com",
+    "pricing": "https://statamic.com/pricing",
+    "contact": "https://x.com/statamic",
+    "change": "Pro $349/site + $99/yr from 1 May 2026",
+    "checkedAt": "2026-12-06T00:42:32.415Z",
+    "truthChars": 39559,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Statamic (statamic.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Statamic offers a free plan, a one-time paid license, and enterprise and volume licensing options.\n\nThe main thing to know is that Statamic is primarily a self-hosted CMS with per-site licensing, rather than a traditional monthly SaaS subscription.\n\nStatamic plans and pricing\n--------------------------\n\n1\\. Core\n\nFree forever\n\n$0\n==\n\nBest for personal websites, experimentation, and smaller projects.\n\nIncludes:\n\n*   One super-admin account\n    \n*   One content form\n    \n*   Unlimited collections and taxonomies\n    \n*   Blueprints and 40+ field types\n    \n*   Asset management\n    \n*   Live Preview\n    \n*   All frontend features\n    \n\n2\\. Pro\n\n$349\n\nper site\n\n\n================\n\nOne-time purchase, includes first year of updates.\n\nAfter the first year, updates cost $99/year per site.\n\nEverything in Core, plus:\n\n*   Unlimited users and roles\n    \n*   Revisions, drafts, and content history\n    \n*   REST API and GraphQL\n    \n*   Headless CMS functionality\n    \n*   Multisite and multilingual support\n    \n*   Multi-user editing\n    \n*   White-label customization\n    \n*   Git integration and control-panel automation\n    \n*   Basic developer support\n    \n\nFree during development\n\n3\\. Enterprise\n\nCustom pricing\n==============\n\nDesigned for larger organizations requiring enterprise support and compliance.\n\nIncludes everything in Pro, plus:\n\n*   Dedicated premium support with SLA\n    \n*   SSO and two-factor authentication\n    \n*   Audit logging\n    \n*   Custom procurement and vendor agreements\n    \n*   Priority bug resolution and feature requests\n    \n*   Onboarding, training, and consulting\n    \n*   Offline/private license validation\n    \n\n\\[1, 2\\]\n\nAdditional licensing options\n----------------------------\n\nStatamic also offers two options for organizations managing multiple websites.\n\n### 4\\. Master License\n\n$1,500\n======\n\nVolume discount\n\nIncludes:\n\n*   Five Pro licenses (10% discount on the bundle).\n    \n*   25% discount on additional licenses for one year.\n    \n*   Delayed license activation.\n    \n\nBest for agencies or businesses purchasing multiple permanent licenses.\n\n\\[3\\]\n\n### 5\\. Statamic Platform\n\n$240/month\n==========\n\nMinimum subscription, includes the first 20 sites.\n\nUsage-based pricing:\n\n| Number of sites | Monthly price per site |\n| --- | --- |\n| First 20 | $12 |\n| 21–100 | $10 |\n| 101–500 | $8 |\n| 501–2,500 | $6 |\n| 2,501–5,000 | $5 |\n| 5,000+ | $3.50 |\n\nIncludes:\n\n*   Full Pro features for every active site.\n    \n*   First-party add-ons.\n    \n*   Sites API for automated provisioning.\n    \n*   Monthly usage-based billing.\n    \n\nUnlike purchasing Pro licenses, Platform is a subscription: sites lose their Platform licensing when you cancel unless you assign regular licenses.\n\n\\[4\\]\n\nWhich plan makes the most sense?\n--------------------------------\n\n| Use case | Best option |\n| --- | --- |\n| Personal website or blog | Core |\n| Small business website | Pro |\n| Client website / agency project | Pro |\n| Multiple editors or languages | Pro |\n| Large enterprise | Enterprise |\n| Agency managing many sites | Master License |\n| SaaS provisioning hundreds of sites | Platform |\n\nA few important things to know\n------------------------------\n\n*   Hosting is separate. You need to provide your own hosting and infrastructure.\n    \n*   Pro is a perpetual license. You can continue using the version you own even if you don't renew updates.\n    \n*   Development is free. You can use Pro features while developing before purchasing a production license.\n    \n*   Nonprofits and educational institutions can receive a 20% discount on eligible first-party products.\n    \n*   Refunds: Statamic offers a 14-day refund window on Pro purchases.\n    \n\n\\[1, 5, 6\\]\n\nOfficial pricing pages\n----------------------\n\n*   [Statamic Core, Pro and Enterprise](https://statamic.com/pricing?utm_source=chatgpt.com)   \\[7\\]\n    \n*   [Master License and volume pricing](https://statamic.com/pricing/volume?utm_source=chatgpt.com)   \\[3\\]\n    \n*   [Statamic Platform pricing](https://statamic.com/pricing/platform?utm_source=chatgpt.com)   \\[8\\]\n    \n\nMy takeaway: Statamic is relatively attractive if you're building and maintaining websites for clients. You can use the free Core edition for simpler sites, and the $349 Pro license is a one-time purchase rather than another monthly CMS subscription.",
+        "citations": [
+          {
+            "url": "https://statamic.com/pricing?lang=en",
+            "title": "Statamic Pricing"
+          },
+          {
+            "url": "https://statamic.com/pricing?lang=en%3B",
+            "title": "Statamic Pricing"
+          },
+          {
+            "url": "https://statamic.com/pricing/volume",
+            "title": "Volume Pricing for Statamic"
+          },
+          {
+            "url": "https://www.statamic.com/pricing/platform",
+            "title": "Statamic Platform"
+          },
+          {
+            "url": "https://statamic.dev/getting-started/licensing",
+            "title": "Licensing // Statamic 6 Docs"
+          },
+          {
+            "url": "https://www.statamic.com/blog/statamic-price-increase",
+            "title": "The First Real Statamic Price Increase in 6 Years"
+          },
+          {
+            "url": "https://statamic.com/pricing",
+            "title": "Statamic Core, Pro and Enterprise"
+          },
+          {
+            "url": "https://statamic.com/pricing/platform",
+            "title": "Statamic Platform pricing"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Statamic (statamic.com), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No factual errors were found; ChatGPT's responses accurately reflect the Statamic website data."
+    }
+  },
+  {
+    "brand": "BigMailer",
+    "site": "https://www.bigmailer.io",
+    "pricing": "https://www.bigmailer.io/plans-and-pricing/",
+    "contact": "https://twitter.com/bigmailer",
+    "change": "Plans up 20-25%, 2 Mar 2026",
+    "checkedAt": "2026-12-06T00:42:41.548Z",
+    "truthChars": 23757,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does BigMailer (bigmailer.io) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, BigMailer offers a free plan and three paid plans, with pricing based primarily on the number of contacts (email addresses) you store.\n\nIts paid plans start at $30/month, according to its current pricing documentation.\n\nBigMailer pricing and plans\n---------------------------\n\nCurrent published pricing · USD · Monthly\n\n| Plan | Price | Best for |\n| --- | --- | --- |\n| Startup | Free | Individuals testing the platform |\n| Business Lite | $7.50 per 5,000 contacts | Businesses using Amazon SES |\n| Business Pro | $15 per 5,000 contacts | Businesses wanting built-in sending |\n| Agency Pro | $12 per 5,000 contacts | Agencies managing multiple clients |\n\n\\[1, 2\\]\n\n### 1\\. Startup — Free\n\n*   Up to 1,000 contacts.\n    \n*   Requires your own Amazon SES connection.\n    \n*   BigMailer branding in emails and unsubscribe pages.\n    \n*   Access to the platform's core features.\n    \n*   No credit card required.\n    \n\n### 2\\. Business Lite — $7.50 per 5,000 contacts/month\n\n*   Supports 1,000–200,000 contacts.\n    \n*   Requires your own Amazon SES account.\n    \n*   Up to 10 emails per contact per month.\n    \n*   Up to 20 users.\n    \n*   20 landing pages and 10 website domains.\n    \n*   Chat and email support.\n    \n\nAdditional sending costs:\n\n\\- Amazon SES: approximately $0.10 per 1,000 emails.\n\n### 3\\. Business Pro — $15 per 5,000 contacts/month\n\n*   Up to 200,000 contacts.\n    \n*   No Amazon SES connection required (subject to BigMailer's approval).\n    \n*   Up to 10 emails per contact per month.\n    \n*   Up to 50 users.\n    \n*   50 landing pages and 20 website domains.\n    \n*   Deliverability optimization.\n    \n*   White-label capabilities.\n    \n*   Chat and email support.\n    \n\n### 4\\. Agency Pro — $12 per 5,000 contacts/month\n\nDesigned for agencies and larger email marketing operations.\n\n*   200,000+ contacts.\n    \n*   Up to 100 users.\n    \n*   Up to 100 landing pages.\n    \n*   Up to 50 website domains.\n    \n*   Deliverability optimization.\n    \n*   White-label option.\n    \n*   Multi-brand and client management.\n    \n\nAgency pricing may require a custom quote depending on volume.\n\n\\[1, 2, 3\\]\n\nWhat would it actually cost?\n----------------------------\n\nHere are some useful pricing examples based on the published rates:\n\n| Contact list size | Business Lite | Business Pro |\n| --- | --- | --- |\n| 5,000 | $7.50\\* | $15\\* |\n| 10,000 | $15\\* | $30\\* |\n| 20,000 | $30 | $60 |\n| 50,000 | $75 | $150 |\n| 100,000 | $150 | $300 |\n| 200,000 | $300 | $600 |\n\n\\*Illustrative calculations using the per-5,000-contact rates. Actual billing minimums and tiers apply. The official documentation specifies starting prices of $30/month for Lite and $60/month for Pro.\n\nAdditional sending costs:\n\n*   Business Lite: Amazon SES charges approximately $0.10 per 1,000 emails.\n    \n*   Business Pro and Agency Pro: 10x monthly sending allowance, then $0.75 per additional 1,000 emails.\n    \n*   Dedicated IP: $100/month.\n    \n\n\\[4, 3, 2\\]\n\nWhere to find the official pricing\n----------------------------------\n\n*   [BigMailer – Official pricing page](https://www.bigmailer.io/plans-and-pricing/?utm_source=chatgpt.com)   \\[1\\]\n    \n*   [March 2026 pricing changes](https://www.bigmailer.io/blog/pricing-changes/?utm_source=chatgpt.com)   \\[3\\]\n    \n*   [Pricing and billing documentation](https://docs.bigmailer.io/docs/5-plans-pricing-and-billing?utm_source=chatgpt.com)   \\[2\\]\n    \n\nMy takeaway\n-----------\n\nBigMailer's pricing is particularly interesting for agencies managing multiple brands because it combines email marketing, automation, transactional email, and multi-client management.\n\nThe main decision is whether you want to:\n\n*   Use Amazon SES: Business Lite is cheaper, but you manage a separate sending account.\n    \n*   Have BigMailer handle sending: Business Pro costs more but simplifies infrastructure.\n    \n\nIf you tell me approximately how many contacts you manage and how many emails you send monthly, I can calculate your expected BigMailer bill, including sending costs.",
+        "citations": [
+          {
+            "url": "https://www.bigmailer.io/plans-and-pricing/",
+            "title": "Plans and Pricing »"
+          },
+          {
+            "url": "https://docs.bigmailer.io/docs/5-plans-pricing-and-billing",
+            "title": "Plans and Pricing"
+          },
+          {
+            "url": "https://www.bigmailer.io/blog/pricing-changes/",
+            "title": "Pricing Changes »"
+          },
+          {
+            "url": "https://www.bigmailer.io/help/",
+            "title": "Frequently Asked Questions »"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is BigMailer (bigmailer.io), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [
+        {
+          "question": "price",
+          "ai_quote": "Its paid plans start at $30/month, according to its current pricing documentation.",
+          "site_quote": "Paid plans start at $20/mo.",
+          "type": "price",
+          "severity": "high",
+          "likely_source": "https://www.bigmailer.io/help"
+        }
+      ],
+      "summary": "ChatGPT states that paid plans start at $30/month, whereas the BigMailer homepage states paid plans start at $20/mo."
+    }
+  },
+  {
+    "brand": "Resource Guru",
+    "site": "https://resourceguruapp.com",
+    "pricing": "https://resourceguruapp.com/pricing",
+    "contact": "https://x.com/resourceguruapp",
+    "change": "~20% rise from 1 Jul 2026",
+    "checkedAt": "2026-12-06T00:42:30.569Z",
+    "truthChars": 21901,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Resource Guru (resourceguruapp.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Resource Guru offers four plans: Grasshopper, Blackbelt, Master, and Enterprise.\n\nPaid plans start at $5 per person per month with annual billing, or $6 with monthly billing.\n\nResource Guru pricing\n---------------------\n\nPrices in USD · Per person, per month\n\n| Plan | Monthly billing | Annual billing |\n| --- | --- | --- |\n| Grasshopper | $6.00 | $5.00 |\n| Blackbelt | $9.60 | $8.00 |\n| Master | $14.40 | $12.00 |\n| Enterprise | Custom | Custom |\n\nAnnual subscriptions effectively give you two months free. These are the updated prices introduced July 1, 2026.\n\n\\[1, 2\\]\n\nWhat each plan includes\n-----------------------\n\n1\\. Grasshopper\n\n$5–6\n====\n\nPer person/month\n\n*   Resource scheduling\n    \n*   Unlimited projects and clients\n    \n*   Personalized dashboards\n    \n*   Custom filters\n    \n*   Calendar synchronization\n    \n\nDoes not include timesheets or reporting.\n\n2\\. Blackbelt Most popular\n\n$8–9.60\n=======\n\nPer person/month\n\nEverything in Grasshopper, plus:\n\n*   Timesheets and time tracking\n    \n*   Customizable reports\n    \n*   Project dates and milestones\n    \n*   Project rates and budgets\n    \n*   Custom fields\n    \n*   Gantt charts and heatmaps\n    \n\n3\\. Master\n\n$12–14.40\n=========\n\nPer person/month\n\nEverything in Blackbelt, plus:\n\n*   Booking approval workflows\n    \n*   Single Sign-On (SSO)\n    \n*   Unlimited activity history\n    \n*   Unlimited custom fields\n    \n*   Phone support\n    \n\n4\\. Enterprise\n\nCustom pricing\n==============\n\nDesigned for larger organizations, including:\n\n*   Dedicated Customer Success Manager\n    \n*   Implementation, setup and training\n    \n*   Priority support\n    \n*   Enterprise API\n    \n*   Service-level agreements (SLAs)\n    \n*   Custom contracts and payment options\n    \n\n\\[3, 1\\]\n\nAdditional costs to consider\n----------------------------\n\nResource Guru also charges for non-human resources, such as meeting rooms, vehicles and equipment.\n\n| Plan | Monthly billing | Annual billing |\n| --- | --- | --- |\n| Grasshopper | $3.00 | $2.50 |\n| Blackbelt | $4.80 | $4.00 |\n| Master | $7.20 | $6.00 |\n\nOther important pricing details:\n\n*   You pay for every person added to your account, even if they don't log in.\n    \n*   Grasshopper includes 1 free placeholder.\n    \n*   Blackbelt includes 5 free placeholders.\n    \n*   Master includes 10 free placeholders.\n    \n*   Additional placeholders are charged at the regular per-person rate.\n    \n*   A fully featured free trial is available without a credit card.\n    \n    \\[1, 4\\]\n    \n\nExample: What would it cost for a team of 10?\n---------------------------------------------\n\nAnnual billing, excluding additional resources and taxes\n\nChart\n\nAnnual subscription costs for 10 people.\n\n| Annual cost |\n| --- |\n| Grasshopper | $600 |\n| Blackbelt | $960 |\n| Master | $1,440 |\n\n| Plan | Monthly equivalent | Annual total |\n| --- | --- | --- |\n| Grasshopper | $50 | $600 |\n| Blackbelt | $80 | $960 |\n| Master | $120 | $1,440 |\n\nMy recommendation\n-----------------\n\n*   Grasshopper: Best if you primarily need staff scheduling and resource allocation.\n    \n*   Blackbelt: Best overall value if you need project management, timesheets, utilization tracking and reporting.\n    \n*   Master: Worth considering if you need approval workflows, SSO and enhanced administrative controls.\n    \n*   Enterprise: Best for organizations requiring dedicated implementation and enterprise-level support.\n    \n\nMy pick would be Blackbelt for most project-based businesses because timesheets, reporting, Gantt charts and project budgeting add considerable value over Grasshopper.\n\nYou can see the official pricing and full feature comparison here:\n\n[Resource Guru – Official Pricing Page](https://resourceguruapp.com/pricing?utm_source=chatgpt.com)   \\[3\\].",
+        "citations": [
+          {
+            "url": "https://help.resourceguruapp.com/en/articles/9241282",
+            "title": "2026 Pricing FAQ"
+          },
+          {
+            "url": "https://linproxy.fan.workers.dev/https/resourceguruapp.com/pricing",
+            "title": "Resource Guru Pricing"
+          },
+          {
+            "url": "https://resourceguruapp.com/pricing",
+            "title": "Resource Guru Pricing"
+          },
+          {
+            "url": "https://help.resourceguruapp.com/en/articles/1954562",
+            "title": "Add People, Placeholders and Other Resources"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Resource Guru (resourceguruapp.com), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "ChatGPT's answer accurately reflects Resource Guru's pricing, plan tiers, and features."
+    }
+  },
+  {
+    "brand": "Noloco",
+    "site": "https://noloco.io",
+    "pricing": "https://noloco.io/pricing",
+    "contact": "https://x.com/darraghmckay",
+    "change": "One Build plan replaced 3 plans, 5 Aug 2026",
+    "checkedAt": "2026-12-06T00:42:34.281Z",
+    "truthChars": 33109,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Noloco (noloco.io) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Noloco offers three plans: Free, Build, and Enterprise. Its cheapest paid plan starts at $65/month when billed annually, or $79/month when billed monthly.\n\nHere's the breakdown.\n\nNoloco pricing\n--------------\n\nFree\n\nFree forever\n\n$0/month\n========\n\nFor exploring Noloco and building your first app.\n\n*   Unlimited team seats\n    \n*   50 client seats\n    \n*   2,000 records\n    \n*   Unlimited apps\n    \n*   30 AI credits initially, plus 5 daily\n    \n*   Community support\n    \n\nBuild\n\nRecommended\n\n$65\n\n/month\n\n\n=============\n\nBilled annually. $79/month with monthly billing.\n\nFor growing teams building client portals and internal business applications.\n\n*   10 team seats included\n    \n*   Additional team seats: $5/month each (the current pricing page lists this rate)\n    \n*   1,000 client seats\n    \n*   25,000 records\n    \n*   250 AI credits/month\n    \n*   All data sources, including Airtable, Google Sheets, PostgreSQL, Xano and HubSpot\n    \n*   Advanced permissions and workflows\n    \n\nEnterprise\n\nCustom pricing\n==============\n\nFor larger organizations with more demanding requirements.\n\n*   Unlimited records\n    \n*   Custom team and client seats\n    \n*   Custom AI credits\n    \n*   SSO/SAML\n    \n*   Audit logs and data residency\n    \n*   Dedicated customer success manager\n    \n*   SLA and full white-label capabilities\n    \n*   Custom security controls\n    \n    Contact Noloco's sales team for a quote.\n    \n\n\\[1, 2, 3\\]\n\nMonthly vs. annual pricing\n--------------------------\n\n| Plan | Monthly billing | Annual billing |\n| --- | --- | --- |\n| Free | $0 | $0 |\n| Build | $79/mo | $65/mo |\n| Enterprise | Custom | Custom |\n\nAnnual billing saves $14/month on Build, approximately 18%.\n\nAdditional costs to consider\n----------------------------\n\nA few things can increase the cost beyond the base subscription:\n\n*   Additional team seats: Build includes 10; additional seats are charged separately.\n    \n*   Additional records: $25 per additional 25,000 records on Build.\n    \n*   AI credits: You may need to purchase additional credits if you use the included allowance.\n    \n*   File storage: Additional storage is available at extra cost.\n    \n\n\\[2, 4\\]\n\nImportant: What happened to Starter, Pro and Business?\n------------------------------------------------------\n\nNoloco previously offered Starter, Pro and Business plans. In August 2026, it introduced the new Build plan, replacing those plans for new customers.\n\nExisting customers on Starter, Pro or Business can retain their legacy pricing and features rather than being forced to migrate.\n\n\\[2\\]\n\nWhere to see the official pricing\n---------------------------------\n\n[Noloco official website](https://noloco.io/?utm_source=chatgpt.com)   \\[5\\] — see the pricing section for current plan details and signup.\n\nMy takeaway: If you're evaluating Noloco for building internal business applications or client portals, I'd start with Free and move to Build when you need external integrations, more records, or more client seats. The $65–$79/month Build plan is the main paid offering to budget for.",
+        "citations": [
+          {
+            "url": "https://lp.noloco.io/",
+            "title": "Build Business Apps With AI, Without Code"
+          },
+          {
+            "url": "https://noloco.io/blog/introducing-our-new-pricing-2026",
+            "title": "Noloco pricing update 2026: Introducing Build and AI Credits"
+          },
+          {
+            "url": "https://appbreakup.com/pricing/noloco",
+            "title": "Noloco Pricing (2026): Plans, Free Plan & Cheaper Alternatives"
+          },
+          {
+            "url": "https://www.bstackradar.com/pricing-calculator/noloco",
+            "title": "Noloco Pricing (2026): Plans, Per-User Cost & Calculator"
+          },
+          {
+            "url": "https://noloco.io/",
+            "title": "Noloco official website"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Noloco (noloco.io), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [
+        {
+          "question": "price",
+          "ai_quote": "30 AI credits initially, plus 5 daily",
+          "site_quote": "30 AI credits / month+ 5 additional credits each day",
+          "type": "plan",
+          "severity": "medium",
+          "likely_source": "none/memory"
+        }
+      ],
+      "summary": "ChatGPT incorrectly states the Free plan provides 30 AI credits initially instead of 30 AI credits per month."
+    }
+  },
+  {
+    "brand": "Lunch Money",
+    "site": "https://lunchmoney.app",
+    "pricing": "https://lunchmoney.app/pricing",
+    "contact": "https://linkedin.com/in/yipjennifer",
+    "change": "Annual minimum $50 to $60, 15 Mar 2026",
+    "checkedAt": "2026-12-06T00:35:31.475Z",
+    "truthChars": 10169,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Lunch Money (lunchmoney.app) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Lunch Money costs $10/month or $60–$150/year, depending on how much you choose to pay for the annual subscription.\n\nThe interesting thing is that Lunch Money doesn't have multiple feature tiers. Everyone gets the same features, regardless of how much they pay.\n\nPricing plans\n-------------\n\nFlexible annual pricing\n\nAnnual subscription\n\n$60–$150\n========\n\nper year\n\n*   You choose your annual payment amount.\n    \n*   Minimum: $60/year ($5/month equivalent).\n    \n*   Maximum: $150/year.\n    \n*   All features included.\n    \n\nMonthly subscription\n\n$10\n===\n\nper month\n\n*   $120/year if paid for 12 months.\n    \n*   All features included.\n    \n*   No annual commitment.\n    \n\nSource: [Official Lunch Money pricing page](https://lunchmoney.app//pricing?utm_source=chatgpt.com)   \\[1\\].\n\n\\[1, 2\\]\n\nWhat do the plans include?\n--------------------------\n\nThere are no feature-based upgrades. Both monthly and annual subscribers receive:\n\n*   Budgeting and expense tracking.\n    \n*   Multi-currency support (160+ currencies).\n    \n*   Automatic bank synchronization.\n    \n*   Net worth tracking.\n    \n*   Recurring bill and subscription tracking.\n    \n*   Custom reports and calendar views.\n    \n*   Transaction categorization and automation rules.\n    \n*   Shared budgets for couples and households.\n    \n*   CSV and PDF imports.\n    \n*   Developer API access.\n    \n*   iOS and Android companion apps.\n    \n\nAdding household members to a shared budget doesn't cost extra.\n\n\\[2, 3\\]\n\nFree trial\n----------\n\n*   30-day free trial.\n    \n*   No credit card required to start.\n    \n*   Cancel anytime.\n    \n\nThere is no permanent free plan.\n\n\\[2, 4\\]\n\nOther pricing details worth knowing\n-----------------------------------\n\n*   Price-lock guarantee: Your subscription price stays locked for as long as you remain subscribed.\n    \n*   Choose your price: You can pay as little as $60 annually while receiving the same features as someone paying $150.\n    \n*   Pause subscriptions: You can pause indefinitely and retain credit for unused subscription time without losing your data.\n    \n*   Currencies: Pricing is also available in CAD and EUR.\n    \n\n\\[1, 5\\]\n\nMy takeaway: If you're considering Lunch Money, the $60 annual plan is the best value if you want to minimize costs. You get exactly the same functionality as someone paying $150/year.\n\nOfficial pricing: [lunchmoney.app/pricing](https://lunchmoney.app//pricing?utm_source=chatgpt.com)   \\[1\\].",
+        "citations": [
+          {
+            "url": "https://lunchmoney.app//pricing",
+            "title": "Official Lunch Money pricing page"
+          },
+          {
+            "url": "https://lunchmoney.app/?fp_ref=ernst-jan29",
+            "title": "Lunch Money"
+          },
+          {
+            "url": "https://lunchmoney.app/",
+            "title": "Lunch Money"
+          },
+          {
+            "url": "https://lunchmoney.app/blog/best-budgeting-apps",
+            "title": "Best Budgeting Apps for 2026"
+          },
+          {
+            "url": "https://lunchmoney.app/blog/an-update-to-our-annual-plan-minimum-effective-march-15-2026",
+            "title": "An Update to Our Annual Plan Minimum (Effective March 15, 2026)"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Lunch Money (lunchmoney.app), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Lunch Money ( [lunchmoney.app](https://lunchmoney.app/?utm_source=chatgpt.com)   \\[1\\] ) is an independent personal finance and budgeting application that helps you understand where your money goes, plan how to spend it, track your financial progress, and manage your finances in one place.\n\nThink of it as a modern alternative to Mint, combining expense tracking, customizable budgeting, financial reporting, and net-worth tracking.\n\nIt's designed primarily for individuals, couples, and households who want more control and visibility over their money.\n\n1\\. What does Lunch Money actually do?\n--------------------------------------\n\nIts main purpose is to bring your financial information together and make it easier to manage.\n\nHere are its core capabilities:\n\n### A. Track your money automatically\n\n*   Connect supported bank accounts and credit cards.\n    \n*   Automatically import transactions.\n    \n*   Import transactions through CSV or PDF statements.\n    \n*   Manually enter transactions.\n    \n*   See your income, expenses, and account balances in one place.\n    \n\nAutomatic bank connections are supported in the US, Canada, and 17 European countries.\n\n\\[1, 2\\]\n\n### B. Create and manage budgets\n\n[lunchmoney.app](https://lunchmoney.app/blog/how-to-use-this-simple-4-step-framework-to-pay-off-debt-and-build-wealth?utm_source=chatgpt.com) \n\nYou can:\n\n*   Create monthly budgets for categories like groceries, restaurants, transportation, and entertainment.\n    \n*   Set custom budgeting periods, including weekly and biweekly.\n    \n*   Allocate money to different spending categories.\n    \n*   Carry unused budget amounts into future periods.\n    \n*   Monitor how much you've spent versus how much you planned to spend.\n    \n\nIt supports both zero-based and envelope-style budgeting.\n\n### C. Categorize and analyze expenses\n\nLunch Money helps organize transactions automatically through customizable rules.\n\nFor example:\n\n| Transaction | Category |\n| --- | --- |\n| Starbucks | Dining |\n| Netflix | Subscriptions |\n| Walmart | Groceries |\n| Uber | Transportation |\n| Rent payment | Housing |\n\nYou can also:\n\n*   Split transactions across categories.\n    \n*   Create custom tags.\n    \n*   Group related transactions.\n    \n*   Search and filter spending.\n    \n*   Analyze spending patterns over time.\n    \n\n### D. Track net worth\n\n[lunchmoney.app](https://lunchmoney.app/features/net-worth?utm_source=chatgpt.com) \n\nYou can monitor your overall financial position by tracking:\n\n*   Checking and savings accounts.\n    \n*   Credit card balances.\n    \n*   Investment accounts.\n    \n*   Other assets and liabilities.\n    \n*   Cryptocurrency portfolios.\n    \n\nThis helps answer a bigger question: Is your overall financial position improving?\n\n### E. Track recurring expenses\n\nYou can monitor recurring payments such as:\n\n*   Rent and mortgage payments.\n    \n*   Streaming subscriptions.\n    \n*   Insurance.\n    \n*   Utility bills.\n    \n*   Memberships.\n    \n\nThis makes it easier to understand your recurring financial commitments and anticipate upcoming expenses.\n\n### F. Share finances with others\n\nLunch Money supports collaboration, including shared budgets for couples and households.\n\nMultiple people can access the same financial information using their own accounts.\n\nIt also offers an API for developers who want to build custom financial tools or automate workflows.\n\n\\[2, 3\\]\n\n2\\. Who is Lunch Money for?\n---------------------------\n\nThe product is particularly suited to several types of users.\n\nIndividuals who want financial clarity\n\nPeople who want to understand their spending, reduce unnecessary expenses, and develop better financial habits.\n\nCouples and households\n\nPeople who want to coordinate household spending, track shared expenses, and work toward common financial goals.\n\nDigital nomads and international users\n\nPeople earning, saving, or spending money in multiple currencies. Lunch Money supports more than 160 currencies.\n\nData-oriented people and finance enthusiasts\n\nPeople who enjoy analyzing financial data, creating custom reports, using transaction rules, and working with APIs.\n\nFreelancers and people with variable income\n\nPeople who need flexible budgeting periods and want a clearer picture of irregular income and expenses.\n\n\\[3, 4\\]\n\n3\\. How much does it cost?\n--------------------------\n\nLunch Money is a subscription-based product rather than an advertising-supported free service.\n\nIts current published pricing information includes:\n\n| Plan | Price |\n| --- | --- |\n| Monthly | $10/month |\n| Annual | $60–$150/year |\n\n*   30-day free trial.\n    \n*   No credit card required to start.\n    \n*   All features included in the subscription.\n    \n*   Price-lock guarantee for existing subscribers.\n    \n\nThe annual price is flexible within the published range.\n\n\\[5, 6\\]\n\n4\\. What makes it different from other finance apps?\n----------------------------------------------------\n\nHere's a high-level comparison:\n\n| Capability | Lunch Money |\n| --- | --- |\n| Automatic bank syncing | Yes |\n| Manual transaction entry | Yes |\n| Custom budgets | Yes |\n| Multi-currency support | Yes |\n| Net-worth tracking | Yes |\n| Spending analytics | Yes |\n| Shared household budgets | Yes |\n| Developer API | Yes |\n| Advertisements | No |\n\nSome notable characteristics:\n\n*   Independent: Founded in 2019 and bootstrapped rather than venture-capital funded.\n    \n*   Privacy-oriented: Says it doesn't sell customer data.\n    \n*   Flexible: Supports custom categories, budgeting periods, and transaction rules.\n    \n*   Web-first: Its primary experience is the web application, with iOS and Android companion apps.\n    \n    \\[3, 1, 7\\]\n    \n\n5\\. Who probably shouldn't use it?\n----------------------------------\n\nLunch Money might not be the best choice if:\n\n*   You want a completely free budgeting application.\n    \n*   You primarily want investment trading or brokerage services.\n    \n*   You want a full accounting platform for a business.\n    \n*   You need automatic bank synchronization with an institution outside its supported regions and don't want to import statements manually.\n    \n*   You want a mobile-only experience rather than a web-first application.\n    \n\n6\\. The bottom line\n-------------------\n\n[lunchmoney.app](https://lunchmoney.app/canada?utm_source=chatgpt.com) \n\nI would describe Lunch Money as a personal financial management dashboard with sophisticated budgeting capabilities.\n\nIts value proposition is simple:\n\n1.  Bring all your financial transactions together.\n    \n2.  Organize and categorize your spending.\n    \n3.  Create budgets and monitor your progress.\n    \n4.  Understand your financial habits.\n    \n5.  Track your net worth over time.\n    \n\nIt's particularly interesting for people who want something more powerful and customizable than a basic expense tracker without having to maintain complicated spreadsheets themselves.\n\nOfficial website: [Lunch Money](https://lunchmoney.app/?utm_source=chatgpt.com)   \\[1\\]\n\nMy take: Lunch Money is worth exploring if your goal is to get a better understanding of your personal finances rather than simply record expenses. Its strongest differentiators are flexible budgeting, multi-currency support, transaction automation, and financial analytics.",
+        "citations": [
+          {
+            "url": "https://lunchmoney.app/",
+            "title": "lunchmoney.app"
+          },
+          {
+            "url": "https://lunchmoney.app/features",
+            "title": "All Features: Budget Tracking, Bank Sync & More"
+          },
+          {
+            "url": "https://lunchmoney.app/media-kit/",
+            "title": "Media Kit"
+          },
+          {
+            "url": "https://lunchmoney.app/?refer=lunch-flow",
+            "title": "Lunch Money"
+          },
+          {
+            "url": "https://lunchmoney.app/?fp_ref=ernst-jan29",
+            "title": "Lunch Money"
+          },
+          {
+            "url": "https://lunchmoney.app/welcome",
+            "title": "Lunch Money"
+          },
+          {
+            "url": "https://apps.apple.com/us/app/lunch-money/id6739028463",
+            "title": "‎Lunch Money App"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No contradictions found between ChatGPT's answers and the provided website text."
+    }
+  },
+  {
+    "brand": "Nozbe",
+    "site": "https://nozbe.com",
+    "pricing": "https://nozbe.com/pricing",
+    "contact": "https://www.linkedin.com/in/michaelsliwinski",
+    "change": "New prices Feb 2026",
+    "checkedAt": "2026-12-06T00:46:17.112Z",
+    "truthChars": 37092,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Nozbe (nozbe.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 5, 2026, Nozbe offers three plans: Free, Premium, and Business. Prices are in US dollars, with taxes potentially added.\n\nNozbe pricing\n-------------\n\nFree\n\nFree forever\n\n$0\n==\n\nFor up to 3 users.\n\n*   1 workspace\n    \n*   3 active projects\n    \n*   Unlimited tasks and comments\n    \n*   500 MB storage\n    \n*   3 project sections and 3 tags\n    \n*   7 days of completed-task history\n    \n\nPremium\n\nBest value\n\n$9\n\n/ user / month\n\n\n====================\n\nAnnual billing · $11/user/month with monthly billing (for a single user)\n\n*   Unlimited projects, tasks and comments\n    \n*   20 GB storage per user\n    \n*   Unlimited project sections and tags\n    \n*   Unlimited project templates\n    \n*   Time tracking\n    \n*   Project and user groups\n    \n*   Unlimited task and project history\n    \n*   Limited-access projects\n    \n\nBusiness\n\n$15\n\n/ user / month\n\n\n=====================\n\nAnnual billing · $19/user/month with monthly billing (for a single user)\n\nEverything in Premium, plus:\n\n*   Unlimited workspaces\n    \n*   Unlimited data storage\n    \n*   Unified billing across multiple workspaces\n    \n*   Unlimited administrators\n    \n*   Priority email support\n    \n*   Dedicated account manager and training\n    \n\nSource: Nozbe's official pricing page.\n\n\\[1, 2, 3\\]\n\nExample team pricing\n--------------------\n\nHere is what the plans cost for several team sizes, using annual billing:\n\n| Users | Premium/month | Business/month |\n| --- | --- | --- |\n| 1 | $9 | $15 |\n| 3 | $25 | $43 |\n| 5 | $41 | $70 |\n| 10 | $80 | $130 |\n| 20 | $160 | $260 |\n| 50 | $400 | $650 |\n\nPrices are for the entire team, not per person. Nozbe uses fixed team-size tiers, so larger teams may need to purchase the next available tier.\n\n\\[2\\]\n\nWhich plan should you choose?\n-----------------------------\n\n*   Free: Good for an individual or small team of up to three people with basic project-management needs.\n    \n*   Premium: Best for most individuals, freelancers, and small businesses that need unlimited projects and collaboration features.\n    \n*   Business: Best for organizations managing multiple teams or departments in separate workspaces.\n    \n\nOne important distinction: Premium requires a separate subscription for each workspace. Business allows multiple workspaces under one subscription and one unified bill.\n\nOfficial pricing\n----------------\n\n[Nozbe official pricing and plan comparison](https://nozbe.com/pricing/?utm_source=chatgpt.com)   \\[1\\].\n\nYou can adjust the number of users and switch between monthly and annual billing there.",
+        "citations": [
+          {
+            "url": "https://nozbe.com/pricing/",
+            "title": "Nozbe - to-do app and communication tool. Signup for free!"
+          },
+          {
+            "url": "https://nozbe.com/pricing/?cycle=y&plan=70",
+            "title": "Nozbe - to-do app and communication tool. Signup for free!"
+          },
+          {
+            "url": "https://nozbe.com/free",
+            "title": "Nozbe - to-do app and communication tool. Signup for free!"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Nozbe (nozbe.com), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Nozbe is a task management and project collaboration application designed to help individuals and teams organize work, manage responsibilities, and get things done without relying on endless emails, chat messages, and meetings.\n\nWebsite: [nozbe.com](https://nozbe.com?utm_source=chatgpt.com)   \\[1\\]\n\nIn simple terms, think of it as a combination of a to-do list, project management tool, and task-based team communication system.\n\n1\\. What does Nozbe do?\n-----------------------\n\nNozbe organizes work around a simple structure:\n\nProjects\n\nOrganize work by client, department, initiative, or goal\n\nTasks\n\nBreak projects into actionable steps and assign responsibilities\n\nComments and communication\n\nDiscuss details, share files, ask questions, and provide updates\n\nDone\n\nTrack progress and complete the work\n\nIts main capabilities include:\n\n*   Project management: Organize projects for clients, business operations, marketing campaigns, and personal initiatives.\n    \n*   Task management: Create tasks, assign them to people, establish deadlines, and prioritize work.\n    \n*   Team collaboration: Discuss work directly inside individual tasks rather than scattering conversations across email and chat.\n    \n*   File sharing: Attach documents and other relevant materials to tasks.\n    \n*   Task tracking: See what's assigned, what's outstanding, and what's completed.\n    \n*   Multiple workspaces: Separate different businesses, teams, or personal projects.\n    \n*   Email integration: Forward emails to turn them into actionable tasks.\n    \n*   AI features: Use Nozbe AI to help turn ideas into project structures.\n    \n\nIt also supports desktop and mobile applications, including offline functionality.\n\n\\[1, 2\\]\n\n2\\. Who is Nozbe for?\n---------------------\n\nNozbe particularly targets three audiences.\n\nFreelancers and solopreneurs\n\nPeople managing multiple clients, deadlines, deliverables, and personal responsibilities.\n\nExample: A freelance consultant tracking client projects, proposals, meetings, and follow-ups.\n\nSmall businesses and teams\n\nTeams that need to coordinate responsibilities, share information, and track project progress.\n\nExample: A marketing agency coordinating campaigns, content creation, client approvals, and deadlines.\n\nRemote and distributed teams\n\nPeople who need a shared system for organizing work across locations and time zones.\n\nExample: A remote team coordinating product development, customer support, and administrative work.\n\n\\[3, 1\\]\n\n3\\. How does it compare to other tools?\n---------------------------------------\n\nNozbe operates in the same general market as several familiar productivity and collaboration platforms.\n\n| Product | Primary focus |\n| --- | --- |\n| Trello | Visual boards and task tracking |\n| Asana | Project and workflow management |\n| ClickUp | Comprehensive work management |\n| Todoist | Personal and team task management |\n| Slack | Team messaging and communication |\n| Nozbe | Task management combined with task-based communication |\n\nThe important distinction is Nozbe's philosophy:\n\nInstead of communicating about work in one application and managing work in another, it puts the conversation directly inside the task.\n\nFor example, instead of sending someone an email asking for a project update, you can open the relevant task, review its progress, and discuss what needs to happen next.\n\nThat's the central idea behind Nozbe.\n\n\\[2, 1\\]\n\n4\\. What does it cost?\n----------------------\n\nAccording to its published pricing page, Nozbe offers three plans:\n\n| Plan | Published price | Intended audience |\n| --- | --- | --- |\n| Free | $0 | Individuals and teams of up to 3 |\n| Premium | $9/user/month | Businesses needing more projects and features |\n| Business | $15/user/month | Larger or growing teams needing multiple workspaces |\n\nPrices are listed before applicable taxes. Check [Nozbe's pricing page](https://nozbe.com/pricing?utm_source=chatgpt.com)   \\[4\\] for current billing options and plan details.\n\n\\[1\\]\n\n5\\. What makes Nozbe different?\n-------------------------------\n\nI'd highlight three things:\n\n1.  Simplicity: It deliberately avoids the complexity of some larger project management platforms.\n    \n2.  Task-based communication: Conversations are associated with specific pieces of work, keeping context together.\n    \n3.  Productivity over monitoring: Its philosophy is to make work visible so people can manage responsibilities without constant status meetings or micromanagement.\n    \n\n6\\. Who should consider using it?\n---------------------------------\n\nMy assessment:\n\nGood potential fit\n\n*   A small business owner who wants one place to organize business activities.\n    \n*   A freelancer who manages several clients.\n    \n*   A team that has outgrown email-based project coordination.\n    \n*   A remote team that needs clear task ownership and accountability.\n    \n*   Someone who wants a relatively straightforward alternative to more complicated project management software.\n    \n\nPotentially less suitable\n\n*   Large enterprises requiring highly sophisticated portfolio management.\n    \n*   Software development teams needing extensive agile development functionality.\n    \n*   Organizations requiring advanced business intelligence, reporting, and workflow automation.\n    \n*   Teams that primarily need real-time messaging rather than task management.\n    \n\nBottom line\n-----------\n\nNozbe is a productivity and collaboration platform that helps individuals and teams turn projects into assigned tasks, communicate around those tasks, and track work through completion.\n\nIts strongest selling point isn't that it has the most features. It's that it tries to make managing work and collaborating with people simpler.\n\nI would classify it primarily as a lightweight project management and team productivity platform, rather than a full-scale enterprise project management system.\n\nYou can explore it here: [Nozbe official website](https://nozbe.com?utm_source=chatgpt.com)   \\[1\\].",
+        "citations": [
+          {
+            "url": "https://nozbe.com/",
+            "title": "nozbe.com"
+          },
+          {
+            "url": "https://nozbe.com/tasks",
+            "title": "Communicate through tasks"
+          },
+          {
+            "url": "https://nozbe.com/about",
+            "title": "Nozbe - project management tool, best productivity system"
+          },
+          {
+            "url": "https://nozbe.com/pricing",
+            "title": "Nozbe's pricing page"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No contradictions found. ChatGPT's answers accurately reflect the Nozbe website's pricing, plans, features, and target audience."
+    }
+  },
+  {
+    "brand": "Sortd",
+    "site": "https://www.sortd.com",
+    "pricing": "https://www.sortd.com/pricing",
+    "contact": "https://www.twitter.com/getsortd",
+    "change": "Free plan ended 1 Apr 2026",
+    "checkedAt": "2026-12-06T00:45:54.605Z",
+    "truthChars": 40414,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Sortd (sortd.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "Sortd ( [sortd.com](https://www.sortd.com/?utm_source=chatgpt.com)   \\[1\\]) offers three currently available paid plans, plus a fourth upcoming plan. Pricing is per user, per month, with discounts for annual billing.\n\nSortd pricing (December 2026)\n-----------------------------\n\n1\\. Starter\n\n$10\n===\n\n/ user / month\n\nBilled annually ($14/month with monthly billing)\n\nBest for individuals and small teams.\n\n*   Email and task management\n    \n*   Drag-and-drop email organization\n    \n*   2 shared inboxes\n    \n*   5 shared boards\n    \n*   Personal board and day planner\n    \n*   Basic automations (5 rules)\n    \n*   Maximum 10 users\n    \n*   6 months of history\n    \n\n2\\. Essentials\n\nMost popular\n\n$16\n===\n\n/ user / month\n\nBilled annually ($22/month with monthly billing)\n\nBest for teams collaborating on shared inboxes.\n\n*   Everything in Starter\n    \n*   AI Smart Status tagging\n    \n*   10 shared inboxes\n    \n*   Unlimited boards\n    \n*   Shared templates and Google Drive uploads\n    \n*   Email tracking\n    \n*   Deadline and table views\n    \n*   Google Calendar integration\n    \n*   Advanced automations (20 rules)\n    \n*   Maximum 20 users\n    \n*   2 years of history\n    \n\n3\\. Business\n\n$22\n===\n\n/ user / month\n\nBilled annually ($28/month with monthly billing)\n\nBest for larger teams and advanced workflows.\n\n*   Everything in Essentials\n    \n*   Unlimited users and shared inboxes\n    \n*   Unlimited automations\n    \n*   AI sentiment and urgency detection\n    \n*   Built-in CRM pipelines\n    \n*   Advanced custom fields\n    \n*   SLA rules\n    \n*   Team contact manager\n    \n*   Zapier integration and data export\n    \n*   API and MCP access for AI agents\n    \n*   Unlimited history\n    \n*   Priority support\n    \n\n4\\. Business Plus\n\nUpcoming\n\nPricing not finalized\n=====================\n\nPreviously displayed at $29/user/month annually\n\nIntended for teams wanting Sortd-managed AI agents.\n\n*   Everything in Business\n    \n*   AI-generated email drafts\n    \n*   Automated follow-up nudges\n    \n*   AI complaint detection and alerts\n    \n*   Advanced sentiment analysis\n    \n*   Concierge onboarding and success manager\n    \n\nNot currently available for purchase.\n\nSources: Sortd's official pricing page and plan descriptions.\n\n\\[2, 3\\]\n\nFree trial\n----------\n\n*   7-day free trial advertised on the current pricing page.\n    \n*   No credit card required.\n    \n*   No ongoing free plan; Sortd discontinued its free plan in April 2026.\n    \n    \\[2, 4\\]\n    \n\nWhich plan makes the most sense?\n--------------------------------\n\n| Your requirements | Plan |\n| --- | --- |\n| Individual email organization | Starter |\n| Shared inboxes and team collaboration | Essentials |\n| Advanced automation, CRM and AI agents | Business |\n| Sortd-managed AI assistants | Business Plus (upcoming) |\n\nMy takeaway: Essentials at $16/user/month annually is probably the best starting point for a typical small business. Business at $22 is particularly interesting if you want to connect external AI agents such as ChatGPT or Claude to your email workflows.\n\nYou can see the complete feature comparison and current billing options here:\n\n[Sortd – Official Pricing Page](https://www.sortd.com/pricing?utm_source=chatgpt.com)   \\[2\\]",
+        "citations": [
+          {
+            "url": "https://www.sortd.com/",
+            "title": "sortd.com"
+          },
+          {
+            "url": "https://www.sortd.com/pricing",
+            "title": "Plans and Pricing"
+          },
+          {
+            "url": "https://www.sortd.com/sortd-for-agents",
+            "title": "Sortd for Agents V2"
+          },
+          {
+            "url": "https://sortd.freshdesk.com/support/solutions/articles/6000283102-sunsetting-the-free-plan",
+            "title": "Sunsetting the free plan : Help Desk"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Sortd (sortd.com), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Sortd (sortd.com) is a productivity and team collaboration platform that transforms Gmail into a shared workspace for managing emails, tasks, projects, and business processes.\n\nIn simple terms, it helps individuals and teams turn their email inbox into an organized system where everyone knows what needs to be done, who is responsible, and when it needs to happen.\n\nIts central idea is: Turn emails into actionable, trackable work without leaving Gmail.\n\nWebsite: [sortd.com](https://www.sortd.com/?utm_source=chatgpt.com)   \\[1\\]\n\n1\\. What does Sortd actually do?\n--------------------------------\n\nSortd adds several capabilities to Gmail:\n\n| Capability | What it does |\n| --- | --- |\n| Email organization | Turns emails into organized visual cards and lists. |\n| Shared inboxes | Allows multiple people to manage addresses like support@ or sales@. |\n| Task management | Converts emails into actionable tasks. |\n| Kanban boards | Organizes work into stages like To Do, In Progress and Done. |\n| Assignment | Assigns emails and tasks to specific team members. |\n| Deadlines | Adds due dates, reminders and follow-ups. |\n| Team collaboration | Adds internal notes, comments and @mentions. |\n| Workflow automation | Automatically moves, assigns and updates work. |\n| AI features | Helps identify urgency, sentiment and email status. |\n\nIt also offers different ways to view work:\n\n*   Board view\n    \n*   Table/spreadsheet view\n    \n*   Email/message view\n    \n*   Timeline and date planning\n    \n\n\\[2, 3\\]\n\n2\\. Who is Sortd for?\n---------------------\n\nSortd is primarily designed for people and businesses that conduct a significant amount of their work through email.\n\nHere are some of its most relevant audiences:\n\nCustomer support teams\n\nManage customer inquiries, assign support tickets, track responses and ensure requests don't get forgotten.\n\nSales teams\n\nTrack leads, customer conversations, opportunities and follow-ups through a sales pipeline.\n\nSmall and medium-sized businesses\n\nCoordinate daily operations, orders, customer requests and internal responsibilities.\n\nAgencies and consultants\n\nManage client communication, projects, deliverables and follow-up activities.\n\nHR and recruiting teams\n\nTrack applicants, interviews, hiring communications and recruitment stages.\n\nIndividual professionals\n\nOrganize personal email, prioritize tasks and manage daily responsibilities.\n\n\\[2, 4\\]\n\n3\\. How does it work in practice?\n---------------------------------\n\nImagine a company has a shared customer support email address.\n\nWithout Sortd:\n\n1.  A customer sends an email.\n    \n2.  Three employees see the email.\n    \n3.  Nobody knows who is responsible.\n    \n4.  Someone assumes another employee responded.\n    \n5.  The customer never gets a response.\n    \n\nWith Sortd:\n\n[sortd.com](https://www.sortd.com/post/how-to-manage-a-shared-inbox-with-sortds-team-email-workspace?utm_source=chatgpt.com) \n\n1.  The customer email appears in the shared inbox.\n    \n2.  The team assigns it to a specific employee.\n    \n3.  The employee receives responsibility for the request.\n    \n4.  A deadline and status are added.\n    \n5.  The team can see progress.\n    \n6.  The request is marked complete once resolved.\n    \n\nThis is essentially a lightweight help desk and workflow management system built around Gmail.\n\n4\\. Sortd's AI capabilities\n---------------------------\n\nOne interesting aspect of Sortd is its move toward AI-powered workflows.\n\nIts current offering includes:\n\n*   AI Oversight: Identifies conversation status, urgency and customer sentiment.\n    \n*   AI Inbox Labels: Helps individuals categorize their personal Gmail inbox.\n    \n*   AI agent integrations: Allows businesses to connect external AI assistants, including ChatGPT, Claude and Gemini.\n    \n*   API and MCP: Allows developers and AI agents to interact with shared inboxes, boards, tasks and workflows.\n    \n\nFor example, an AI agent could help:\n\n*   Identify an urgent customer complaint.\n    \n*   Extract an order number from an email.\n    \n*   Assign a request to the appropriate person.\n    \n*   Update the task status.\n    \n*   Prepare a response for an employee to review.\n    \n\nImportantly, Sortd supports permission-controlled AI workflows, with drafting as the default rather than unrestricted automatic sending.\n\n\\[1, 5\\]\n\n5\\. How much does Sortd cost?\n-----------------------------\n\nAccording to its published pricing page, the annual-billing prices include:\n\n| Plan | Price per user/month |\n| --- | --- |\n| Starter | $10 |\n| Essentials | $16 |\n| Business | Check current pricing |\n\nIt offers a seven-day free trial without requiring a credit card. Features and limits vary by subscription.\n\n[See Sortd pricing and plan comparisons](https://www.sortd.com/pricing?utm_source=chatgpt.com)   \\[6\\].\n\n6\\. What is Sortd's position in the market?\n-------------------------------------------\n\nSortd sits at the intersection of several software categories:\n\n*   Email management\n    \n*   Shared inbox software\n    \n*   Task management\n    \n*   Project management\n    \n*   Lightweight CRM\n    \n*   Help desk and customer support\n    \n*   Workflow automation\n    \n*   AI-powered productivity\n    \n\nIt overlaps with products such as:\n\n| Product | Primary focus |\n| --- | --- |\n| Trello | Visual Kanban task management |\n| Asana | Project and task management |\n| Front | Collaborative shared inboxes |\n| Missive | Team email collaboration |\n| HubSpot | CRM and sales management |\n| Sortd | Email-centered team workflows inside Gmail |\n\nThe key distinction is that Sortd is built around Gmail rather than requiring users to move their entire email-based workflow into a separate platform.\n\n7\\. My overall assessment\n-------------------------\n\nBest suited for email-driven teams\n\nI would describe Sortd as a lightweight business operations platform built on top of Gmail.\n\nIts strongest value proposition is helping businesses that already rely heavily on Gmail introduce structure, accountability and automation without adopting a completely separate enterprise platform.\n\nWhere it makes the most sense:\n\n*   Small businesses that share customer-facing email accounts.\n    \n*   Teams that struggle with missed emails and follow-ups.\n    \n*   Businesses that need basic CRM or help desk functionality.\n    \n*   Organizations looking to introduce AI into existing email workflows.\n    \n\nWhere it may be less suitable:\n\n*   Large enterprises needing sophisticated CRM or service-management capabilities.\n    \n*   Teams requiring extensive project portfolio management.\n    \n*   Organizations that don't use Gmail or Google Workspace.\n    \n\n### The bigger opportunity\n\nWhat's particularly interesting about Sortd is its direction toward connecting AI agents with everyday business operations.\n\nRather than simply using AI to summarize emails, it is creating an environment where AI can participate in actual workflows: assigning work, updating records, preparing responses and coordinating tasks.\n\nThat makes Sortd more than an email organizer. It is evolving toward an AI-enabled workflow and collaboration platform.\n\nYou can explore the product directly at [Sortd.com](https://www.sortd.com/?utm_source=chatgpt.com)   \\[1\\].",
+        "citations": [
+          {
+            "url": "https://www.sortd.com/",
+            "title": "sortd.com"
+          },
+          {
+            "url": "https://www.sortd.com/sortd-product-features",
+            "title": "Sortd Features — Shared Inboxes, Tasks & Workflows in Gmail"
+          },
+          {
+            "url": "https://sortd.freshdesk.com/support/solutions/articles/6000245024-how-do-i-set-up-an-email-or-task-automation-in-sortd-",
+            "title": "How to setup email automations in Gmail? : Help Desk"
+          },
+          {
+            "url": "https://www.sortd.com/sort-and-organize-gmail",
+            "title": "Sortd #1 App for Gmail - Transform Gmail into an Organized Kanban Workspace"
+          },
+          {
+            "url": "https://docs.sortd.com/",
+            "title": "Sortd Docs — connect an AI assistant or build with the API"
+          },
+          {
+            "url": "https://www.sortd.com/pricing",
+            "title": "See Sortd pricing and plan comparisons"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No factual contradictions found; ChatGPT's information matches the provided website text."
+    }
+  },
+  {
+    "brand": "Mockoon",
+    "site": "https://mockoon.com",
+    "pricing": "https://mockoon.com/pricing/",
+    "contact": "https://www.linkedin.com/company/mockoon",
+    "change": "Cloud plans replaced by self-hosted Pro, 1 Oct 2026",
+    "checkedAt": "2026-12-06T00:56:51.764Z",
+    "truthChars": 22175,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Mockoon (mockoon.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Mockoon offers a free open-source version and two paid plans: Team and Enterprise.\n\nThe paid Team plan starts at €10 per license per month, billed annually.\n\nMockoon pricing\n---------------\n\nFree forever\n\n1\\. Open Source\n\n€0\n==\n\n*   Desktop application\n    \n*   CLI and Docker support\n    \n*   Unlimited local API mocks\n    \n*   Advanced mocking features\n    \n*   Rules, templating, CRUD, and proxying\n    \n*   Open-source MIT license\n    \n    No account required.\n    \n    [Download Mockoon](https://mockoon.com/?utm_source=chatgpt.com)   \\[1\\]\n    \n\nPaid\n\n2\\. Team (Mockoon Pro)\n\n€10\n\n/ license / month\n\n\n========================\n\n€120 per license annually, excluding taxes.\n\nIncludes everything in Open Source, plus:\n\n*   Real-time team collaboration\n    \n*   Shared workspace and data synchronization\n    \n*   Centralized user management\n    \n*   Role-based access control\n    \n*   OIDC single sign-on\n    \n*   Deploy and manage mock API instances\n    \n*   Embedded web application\n    \n*   Audit trails\n    \n*   Next-business-day email support\n    \n    [Team plan details](https://mockoon.com/pricing/?utm_source=chatgpt.com)   \\[2\\]\n    \n\nCustom pricing\n\n3\\. Enterprise\n\nContact for pricing\n===================\n\nIncludes everything in Team, plus:\n\n*   Dedicated support (4-business-hour response)\n    \n*   Migration and onboarding assistance\n    \n*   Custom feature development\n    \n*   Training and consulting\n    \n*   Optional managed cloud hosting\n    \n*   Custom availability SLA\n    \n    [Enterprise plan details](https://mockoon.com/pricing/?utm_source=chatgpt.com)   \\[2\\]\n    \n\n\\[2, 3\\]\n\nWhat does the Team plan cost in practice?\n-----------------------------------------\n\nHere are some example costs based on the published annual pricing:\n\n| Licenses | Annual cost | Monthly equivalent |\n| --- | --- | --- |\n| 1 | €120 | €10 |\n| 5 | €600 | €50 |\n| 10 | €1,200 | €100 |\n| 20 | €2,400 | €200 |\n| 50 | €6,000 | €500 |\n\nPrices exclude applicable taxes.\n\nImportant licensing detail: Each license can be assigned either to one user or to one concurrently running mock instance. You can redistribute licenses between users and instances as needed.\n\n\\[2\\]\n\nFree trial\n----------\n\nMockoon offers:\n\n*   14-day free trial of Mockoon Pro.\n    \n*   Five license slots.\n    \n*   No credit card required.\n    \n*   Requires an eligible verified work email.\n    \n*   No automatic renewal.\n    \n\n\\[4, 2\\]\n\nMy take\n-------\n\nFor an individual developer, the free version is likely sufficient. You get the core API mocking functionality without paying anything.\n\nFor a development team that needs shared mocks, centralized administration, browser access, and deployment management, the Team plan is the relevant option.\n\nFor larger organizations that need managed hosting, custom integrations, and dedicated support, Enterprise is worth investigating.\n\nOfficial pricing page: [mockoon.com/pricing](https://mockoon.com/pricing/?utm_source=chatgpt.com)   \\[2\\].",
+        "citations": [
+          {
+            "url": "https://mockoon.com/",
+            "title": "Download Mockoon"
+          },
+          {
+            "url": "https://mockoon.com/pricing/",
+            "title": "Team plan details"
+          },
+          {
+            "url": "https://mockoon.com/faq/",
+            "title": "Frequently asked questions (FAQ)"
+          },
+          {
+            "url": "https://mockoon.com/pro/checkout/",
+            "title": "Start your Mockoon Pro trial"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Mockoon (mockoon.com), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.5-flash-lite",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No factual errors found in ChatGPT's answer regarding Mockoon's pricing and plans."
+    }
+  },
+  {
+    "brand": "OpenStatus",
+    "site": "https://www.openstatus.dev",
+    "pricing": "https://www.openstatus.dev/pricing",
+    "contact": "https://x.com/mxkaske",
+    "change": "Plan ladder reworked 2025-26",
+    "checkedAt": "2026-12-06T00:56:15.186Z",
+    "truthChars": 23403,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does OpenStatus (openstatus.dev) cost? What plans does it offer?",
+        "ok": true,
+        "text": "OpenStatus ([openstatus.dev](https://www.openstatus.dev/?utm_source=chatgpt.com)   \\[1\\]) offers four self-service plans, ranging from free to $500/month, plus a custom Enterprise plan.\n\nHere is the pricing listed on its official website as of December 2026.\n\nOpenStatus pricing\n------------------\n\nHobby\n\nFree forever\n\n$0\n==\n\n*   1 monitor\n    \n*   1 status page\n    \n*   3 status page components\n    \n*   Minimum 10-minute check interval\n    \n*   No credit card required\n    \n\nStarter\n\n$30\n\n/month\n\n\n=============\n\nAnnual: $300/year ($25/month)\n\n*   20 monitors\n    \n*   1-minute check intervals\n    \n*   Custom domain\n    \n*   Status page subscribers\n    \n*   6 monitoring regions per monitor\n    \n*   3 months data retention\n    \n*   Unlimited team members\n    \n\nPro\n\n$100\n\n/month\n\n\n==============\n\nAnnual: $1,000/year (~$83/month)\n\n*   50 monitors\n    \n*   30-second check intervals\n    \n*   All 28 monitoring regions\n    \n*   Custom themes\n    \n*   Private monitoring locations\n    \n*   OpenTelemetry exporter\n    \n*   12 months data retention\n    \n*   Audit logs\n    \n*   Unlimited team members\n    \n\nScale\n\n$500\n\n/month\n\n\n==============\n\nAnnual: $5,000/year (~$416/month)\n\n*   500 status page components\n    \n*   50 monitors included\n    \n*   30-second check intervals\n    \n*   All 28 monitoring regions\n    \n*   24 months data retention\n    \n*   White-label status pages\n    \n*   Email authentication\n    \n*   IP restrictions\n    \n*   Unlimited team members\n    \n\nEnterprise\n\nCustom pricing\n==============\n\n*   Custom monitor and status page limits\n    \n*   SOC 2 reports\n    \n*   SAML/SSO\n    \n*   Custom monitoring regions\n    \n*   Dedicated SLA\n    \n*   Custom contracts and invoicing\n    \n\n\\[1, 2\\] Official [OpenStatus pricing page](https://www.openstatus.dev/pricing?utm_source=chatgpt.com)   \\[2\\].\n\nAdditional costs to be aware of\n-------------------------------\n\nOpenStatus has several optional add-ons:\n\n| Add-on | Monthly cost |\n| --- | --- |\n| Additional status page | $20 each |\n| Additional 10 monitors | $15 |\n| Custom theme (Starter) | $20 |\n| White labeling (Starter/Pro) | $300 |\n| Email authentication | $100 |\n| IP restriction | $100 |\n| SSO/SAML | $250 |\n\nThese are workspace-level add-ons.\n\n\\[2, 3\\]\n\nAnnual vs. monthly billing\n--------------------------\n\n| Plan | Monthly billing | Annual billing | Annual savings |\n| --- | --- | --- | --- |\n| Starter | $360/year | $300/year | $60 |\n| Pro | $1,200/year | $1,000/year | $200 |\n| Scale | $6,000/year | $5,000/year | $1,000 |\n\nAnnual billing effectively gives you two months free.\n\n\\[2\\]\n\nMy take\n-------\n\n*   Hobby: Good for experimenting or monitoring one small service.\n    \n*   Starter: Best entry point for a small production application needing frequent uptime checks and a public status page.\n    \n*   Pro: Probably the sweet spot for a growing engineering team, particularly if you need 30-second checks, private locations, and detailed monitoring.\n    \n*   Scale: For organizations with extensive status page requirements and white-label needs.\n    \n*   Enterprise: For organizations with contractual, compliance, and SLA requirements.\n    \n\nOne additional advantage: OpenStatus is open source under AGPL-3.0 and can be self-hosted using Docker. This gives you an alternative to paying for its managed cloud service.\n\n\\[1, 4\\]\n\nOfficial pricing: [openstatus.dev/pricing](https://www.openstatus.dev/pricing?utm_source=chatgpt.com)   \\[2\\].",
+        "citations": [
+          {
+            "url": "https://www.openstatus.dev/",
+            "title": "openstatus.dev"
+          },
+          {
+            "url": "https://www.openstatus.dev/pricing",
+            "title": "Pricing — Free Status Page and Uptime Monitoring Plans"
+          },
+          {
+            "url": "https://www.openstatus.dev/blog/status-page-addons",
+            "title": "Status Page Add-ons"
+          },
+          {
+            "url": "https://www.openstatus.dev/?from=explinks.com",
+            "title": "Free & Open Source Status Page"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is OpenStatus (openstatus.dev), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No factual contradictions found between ChatGPT's response and the official website."
+    }
+  },
+  {
+    "brand": "Screen Studio",
+    "site": "https://screen.studio",
+    "pricing": "https://screen.studio/pricing",
+    "contact": "https://twitter.com/pie6k",
+    "change": "One-time license dropped Oct 2025",
+    "checkedAt": "2026-12-06T00:47:03.625Z",
+    "truthChars": 22124,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Screen Studio (screen.studio) cost? What plans does it offer?",
+        "ok": true,
+        "text": "1.  [screenstudio.net**Screen Studio Pricing - Plans, Licenses & Student Discounts**View Screen Studio pricing plans. Start with a free trial. Get commercial licenses or apply for a student discount. Simple monthly or yearly options.](https://screenstudio.net/en/pricing/) \n2.  [screen.studio**Screen Studio pricing | Screen Studio**Personal Screen Studio plans from $9 per month billed yearly, or $29 per month billed monthly. Every feature in every plan. Students and educators get 40% off.](https://screen.studio/pricing) \n3.  [sayscreen.com**Screen Studio Pricing (2026): Monthly vs Yearly · SayScreen**Screen Studio pricing checked 2026-11-11: $29 a month, or $9 a month on the yearly plan, with every feature on both. No free plan, and no export without one.](https://sayscreen.com/compare/screen-studio-pricing) \n4.  [supademo.com**Screen Studio Pricing 2026: Plans, Limits, Free Option | Supademo**Screen Studio costs $9 a month billed yearly or $29 monthly, Mac only, with no free plan. See what you get, the limits, and a free alternative.](https://supademo.com/blog/screen-studio-pricing) \n5.  [cursorclip.com**Screen Studio Pricing (2026): Is It Worth It? No Lifetime Plan**CursorClip offers a 14-day money-back guarantee on every plan, wherever you live. For the steps, see how to cancel a Screen Studio subscription. A subscription is cheap in month one and expensive by year three. Here is Screen Studio against the cheapest way to own CursorClip for the same period: The lifetime license is the better deal from year three. It already costs ...](https://cursorclip.com/blog/cursorclip-vs-screenstudio/) \n\nAs of December 2026, Screen Studio costs $9/month with annual billing or $29/month with monthly billing.\n\nIt offers two subscription options, and both include exactly the same features.\n\nScreen Studio pricing\n---------------------\n\nYearly plan\n\nBest value\n\n$9/month\n========\n\n$108 billed annually\n\n*   All Screen Studio features\n    \n*   4K exports at up to 60 fps\n    \n*   Shareable video links\n    \n*   Cloud transcription\n    \n*   Project sharing\n    \n*   New features as they're released\n    \n    Monthly plan\n    \n    $29/month\n    =========\n    \n    Billed monthly\n    \n*   All Screen Studio features\n    \n*   4K exports at up to 60 fps\n    \n*   Shareable video links\n    \n*   Cloud transcription\n    \n*   Project sharing\n    \n*   New features as they're released\n    \n\nSource: [Official Screen Studio pricing page](https://screen.studio/pricing?utm_source=chatgpt.com) .\n\nDiscounts and other options\n---------------------------\n\n*   Students and educators: 40% discount.\n    \n*   Free plan: None.\n    \n*   Lifetime license: No longer available for new purchases. Existing lifetime-license owners retain their licenses.\n    \n*   Windows: Not supported; Screen Studio is currently Mac-only.\n    \n\nWhich plan makes more sense?\n----------------------------\n\n| Usage | Cost |\n| --- | --- |\n| One month | $29 |\n| 3 months (monthly) | $87 |\n| 6 months (monthly) | $174 |\n| 12 months (monthly) | $348 |\n| 12 months (yearly) | $108 |\n\nMy takeaway: If you expect to use Screen Studio for more than about 3–4 months, the annual plan is substantially cheaper. There is no feature-based reason to choose one plan over the other.\n\nOfficial website: [screen.studio/pricing](https://screen.studio/pricing?utm_source=chatgpt.com) .",
+        "citations": [],
+        "searched": false
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Screen Studio (screen.studio), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Screen Studio ( [screen.studio](https://screen.studio/?utm_source=chatgpt.com)   \\[1\\]) is a premium screen-recording application for Mac that automatically turns ordinary screen recordings into polished, professional-looking videos.\n\nThink of it as a combination of a screen recorder, lightweight video editor, and presentation tool.\n\nIts biggest selling point is that you don't need to be a video editor to produce attractive software demonstrations, tutorials, or walkthroughs.\n\n1\\. What does Screen Studio actually do?\n----------------------------------------\n\nYou record your screen while demonstrating something. Screen Studio then helps make the recording look professionally produced.\n\nIts main capabilities include:\n\n### Automatic zoom and focus\n\n[prototypr.io](https://prototypr.io/toolbox/screen-studio?utm_source=chatgpt.com) \n\n*   Automatically zooms into areas where you're clicking.\n    \n*   Smoothly animates transitions between zoom levels.\n    \n*   Makes small interface elements easier to see.\n    \n*   Keeps the viewer focused on what's important.\n    \n\n### Smooth cursor animations\n\n*   Smooths out jerky mouse movements.\n    \n*   Adds visual click effects.\n    \n*   Lets you change cursor size and appearance.\n    \n*   Adds motion blur for a more professional feel.\n    \n\n### Webcam and audio recording\n\n[producthunt.com](https://www.producthunt.com/products/screen-studio?utm_source=chatgpt.com) \n\nYou can record:\n\n*   Your computer screen.\n    \n*   Your webcam.\n    \n*   Your microphone.\n    \n*   Your computer's system audio.\n    \n\nYou can also combine your webcam and screen in different layouts, including picture-in-picture and split-screen.\n\n### Video editing\n\nScreen Studio includes editing capabilities such as:\n\n*   Trimming and cutting recordings.\n    \n*   Removing pauses and filler words.\n    \n*   Editing videos through their transcripts.\n    \n*   Adjusting playback speed.\n    \n*   Adding captions and subtitles.\n    \n*   Improving audio quality and reducing background noise.\n    \n\n### Professional presentation and branding\n\n[blogdumoderateur.com](https://www.blogdumoderateur.com/tools/screen-studio/?utm_source=chatgpt.com) \n\nYou can customize:\n\n*   Backgrounds and gradients.\n    \n*   Shadows and spacing.\n    \n*   Video dimensions and aspect ratios.\n    \n*   iPhone and iPad device frames.\n    \n*   Branding presets.\n    \n\nYou can create landscape, square, and vertical videos from the same recording.\n\n### Exporting and sharing\n\nYou can:\n\n*   Export videos up to 4K at 60 FPS.\n    \n*   Create GIFs.\n    \n*   Generate shareable video links.\n    \n*   Share editable projects with teammates.\n    \n\nThese capabilities are described on the official [Screen Studio website](https://screen.studio/?utm_source=chatgpt.com)   \\[1\\].\n\n2\\. Who is Screen Studio for?\n-----------------------------\n\nScreen Studio is particularly useful for people who need to explain, demonstrate, or teach something using their computer.\n\nHere are some of its ideal audiences:\n\n1\\. SaaS founders and software companies\n\nCreate polished product demonstrations, feature announcements, onboarding videos, and sales presentations.\n\n2\\. Educators and course creators\n\nRecord software tutorials, online courses, training materials, and instructional videos.\n\n3\\. YouTubers and content creators\n\nCreate engaging software walkthroughs, technology videos, and social media content.\n\n4\\. Designers and developers\n\nDemonstrate prototypes, explain workflows, showcase applications, and communicate changes to teammates.\n\n5\\. Consultants and business professionals\n\nCreate client walkthroughs, asynchronous presentations, internal training, and explanatory videos.\n\n3\\. How does it compare to regular screen recording?\n----------------------------------------------------\n\nThe difference is that Screen Studio focuses on the finished video, not just capturing what's happening on your screen.\n\n| Capability | Basic screen recorder | Screen Studio |\n| --- | --- | --- |\n| Capture screen | Yes | Yes |\n| Automatic zoom | Usually no | Yes |\n| Smooth cursor | Usually no | Yes |\n| Webcam overlay | Varies | Yes |\n| Automatic captions | Varies | Yes |\n| Professional backgrounds | Usually no | Yes |\n| Video editing | Limited | Built in |\n| 4K export | Varies | Yes |\n\nIt also has an interesting technical advantage: it records cursor movement information separately, allowing it to modify cursor appearance and movement after recording.\n\n\\[1, 2\\]\n\n4\\. How much does it cost?\n--------------------------\n\nANNUAL SUBSCRIPTION\n\n$9\n==\n\n/month, billed annually\n\nMONTHLY SUBSCRIPTION\n\n$29\n===\n\n/month\n\nAll features are included in both plans. Students and educators receive a 40% discount.\n\nPricing shown on the official website when checked December 5, 2026.\n\nView pricing and plans\n\nImportant: Screen Studio is currently a macOS application, not a Windows application. Its website recommends macOS 13.1 or later.\n\n\\[1, 3\\]\n\n5\\. Is Screen Studio worth using?\n---------------------------------\n\nMy take:\n\nIt's worth considering if:\n\n*   You regularly create software demonstrations.\n    \n*   You publish tutorials or instructional videos.\n    \n*   You want professional-looking screen recordings without learning complex video editing.\n    \n*   You create product marketing or educational content.\n    \n*   You want to produce videos quickly and consistently.\n    \n\nIt's probably unnecessary if:\n\n*   You only occasionally record your screen.\n    \n*   You just need basic recordings for internal communication.\n    \n*   You're already comfortable editing recordings in a more advanced video editor.\n    \n*   You primarily need live streaming rather than finished screen-recorded videos.\n    \n\nBottom line\n-----------\n\nScreen Studio solves a very specific problem:\n\nHow do you make a screen recording look like a professionally produced video without spending hours editing it?\n\nIt automates much of the visual polish: zooming, cursor movement, transitions, framing, captions, and presentation.\n\nIt's especially attractive for SaaS businesses, software educators, developers, and content creators who frequently demonstrate things on their computers.\n\nOfficial website: [screen.studio](https://screen.studio/?utm_source=chatgpt.com)   \\[1\\].",
+        "citations": [
+          {
+            "url": "https://screen.studio/",
+            "title": "screen.studio"
+          },
+          {
+            "url": "https://screen.studio/create/obs-vs-screen-studio",
+            "title": "OBS vs Screen Studio"
+          },
+          {
+            "url": "https://screen.studio/pricing",
+            "title": "Screen Studio pricing"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "ChatGPT's answers are fully accurate and align with the official Screen Studio website."
+    }
+  },
+  {
+    "brand": "RB2B",
+    "site": "https://www.rb2b.com",
+    "pricing": "https://www.rb2b.com/pricing",
+    "contact": "https://x.com/RetentionAdam",
+    "change": "Plan overhaul 15 Jan 2026",
+    "checkedAt": "2026-12-06T00:57:02.105Z",
+    "truthChars": 21802,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does RB2B (rb2b.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, RB2B offers four pricing tiers, ranging from free to $199+/month.\n\nHere is the breakdown from its [official pricing page](https://www.rb2b.com/pricing?utm_source=chatgpt.com)   \\[1\\].\n\nRB2B pricing plans\n------------------\n\nFree\n\n$0/mo\n=====\n\n*   150 monthly visitor resolutions\n    \n*   Company-level identification\n    \n*   Slack integration\n    \n*   No individual visitor identification\n    \n*   No business email addresses\n    \n    Forever free\n    \n\nStarter\n\n$79/mo\n======\n\n*   300 monthly resolutions\n    \n*   Person-level identification\n    \n*   LinkedIn profile URLs\n    \n*   Slack and Microsoft Teams integrations\n    \n*   No business email addresses\n    \n*   No other integrations\n    \n\nPro\n\n$149/mo\n=======\n\n*   Starts at 600 monthly resolutions\n    \n*   Person-level identification\n    \n*   Business email addresses\n    \n*   All integrations\n    \n*   Hot Pages (high-intent page tracking)\n    \n*   Hot Leads (ICP filtering)\n    \n*   Visitor exclusions\n    \n    Most popular\n    \n\nPro+\n\n$199/mo\n=======\n\n*   Starts at 600 monthly resolutions\n    \n*   Premium visitor identification\n    \n*   Higher identification coverage\n    \n*   Business email addresses\n    \n*   Identity Graph Waterfall\n    \n*   All integrations\n    \n*   Hot Pages and Hot Leads\n    \n*   Visitor exclusions\n    \n\n\\[1\\]\n\nFeature comparison\n------------------\n\n| Feature | Free | Starter | Pro | Pro+ |\n| --- | --- | --- | --- | --- |\n| Monthly resolutions | 150 | 300 | 600+ | 600+ |\n| Company identification | Yes | Yes | Yes | Yes |\n| Person identification | No | Yes | Yes | Yes |\n| LinkedIn URLs | No | Yes | Yes | Yes |\n| Business emails | No | No | Yes | Yes |\n| Slack / Teams | Yes | Yes | Yes | Yes |\n| HubSpot / Salesforce | No | No | Yes | Yes |\n| Clay / Zapier | No | No | Yes | Yes |\n| Hot Pages / Hot Leads | No | No | Yes | Yes |\n| Premium resolution | No | No | No | Yes |\n\n\\[1, 2\\]\n\nAdditional costs and important details\n--------------------------------------\n\n*   Overages: Starter charges $0.45 per additional resolution; Pro and Pro+ charge $0.25.\n    \n*   Additional domains: $99/month for up to five additional domains on Pro and Pro+.\n    \n*   Free trial: 7-day full-featured Pro+ trial, or 1,000 credits, whichever comes first. No credit card required.\n    \n*   Billing: Month-to-month subscriptions are the standard offering.\n    \n*   International visitors: Company-level identification is global, while person-level identification is US-only.\n    \n*   Volume: Pro+ can scale to 2.5 million monthly resolutions through higher pricing tiers.\n    \n\n\\[1, 3\\]\n\nMy take: Which plan makes sense?\n--------------------------------\n\nIt depends on what you want to accomplish:\n\n*   Free: Good for testing visitor identification and seeing which companies visit your website.\n    \n*   Starter: Good for identifying individual visitors and getting their LinkedIn profiles.\n    \n*   Pro: Best starting point for a sales or marketing team that wants actual business email addresses and CRM integrations.\n    \n*   Pro+: Best for maximizing the percentage of anonymous visitors RB2B can identify.\n    \n\nThe biggest distinction is between Pro and Pro+. Pro uses basic resolution, while Pro+ adds an Identity Graph Waterfall to improve identification coverage. RB2B lists estimated coverage of 15–20% for Pro versus 35–45% for Pro+ in its pricing comparison.\n\n\\[1\\]\n\nOfficial website: [RB2B pricing and plans](https://www.rb2b.com/pricing?utm_source=chatgpt.com)   \\[1\\]\n\nOne thing worth considering: If you're evaluating RB2B for lead generation, I can also compare its pricing and capabilities against Warmly, Leadfeeder, Dealfront, and Albacross to see which offers the best value.",
+        "citations": [
+          {
+            "url": "https://www.rb2b.com/pricing",
+            "title": "official pricing page"
+          },
+          {
+            "url": "https://rb2b.com/faq",
+            "title": "RB2B FAQ: Pricing, Coverage, Compliance & Integrations"
+          },
+          {
+            "url": "https://support.rb2b.com/en/articles/13285979-updates-to-rb2b-billing-and-subscription-plans-january-2026",
+            "title": "Updates to RB2B Billing and Subscription Plans (January 2026)"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is RB2B (rb2b.com), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.5-flash-lite",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "ChatGPT's answer on pricing is fully accurate and aligns with the official website data."
+    }
+  },
+  {
+    "brand": "Talenox",
+    "site": "https://www.talenox.com",
+    "pricing": "https://www.talenox.com/pricing/",
+    "contact": "https://linkedin.com/company/talenox-pte-ltd",
+    "change": "Free plan retired 5 Jan 2026",
+    "checkedAt": "2026-12-06T00:45:19.097Z",
+    "truthChars": 37298,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Talenox (talenox.com) cost? What plans does it offer?",
+        "ok": true,
+        "text": "Talenox offers three main subscription plans: PAYROLL, LEAVE, and SUITE. For businesses outside its locally supported markets, including the US, its published global pricing starts at US$5/month.\n\nThe plans are priced per active employee, with a minimum charge equivalent to five employees. Annual billing is substantially cheaper than monthly billing.\n\n1\\. Talenox pricing (US/global plans)\n-------------------------------------\n\n30-day free trial\n\nAccording to Talenox's official pricing page:\n\n| Plan | Annual billing | Monthly billing |\n| --- | --- | --- |\n| PAYROLL | $1/employee/month | $2/employee/month |\n| LEAVE | $1/employee/month | $2/employee/month |\n| SUITE | $3/employee/month | $6/employee/month |\n\nMinimum monthly charges:\n\n| Plan | Annual billing | Monthly billing |\n| --- | --- | --- |\n| PAYROLL | $5 | $10 |\n| LEAVE | $5 | $10 |\n| SUITE | $15 | $30 |\n\nAnnual billing is advertised as saving 50% compared with monthly billing.\n\n\\[1\\]\n\n2\\. What each plan includes\n---------------------------\n\nPAYROLL\n\n$1\n==\n\nPer employee/month, annual billing\n\n*   Employee profiles\n    \n*   Payroll processing\n    \n*   Payslips and payroll reports\n    \n*   Accounting integrations\n    \n\nLEAVE\n\n$1\n==\n\nPer employee/month, annual billing\n\n*   Employee profiles\n    \n*   Leave applications and approvals\n    \n*   Leave balance tracking\n    \n*   Custom leave policies\n    \n*   Google Calendar integration\n    \n\nSUITE Most complete\n\n$3\n==\n\nPer employee/month, annual billing\n\n*   Everything in PAYROLL and LEAVE\n    \n*   Expense claims and reimbursements\n    \n*   Claims approval workflows\n    \n*   Claims-to-payroll synchronization\n    \n*   Advanced integrations and reporting\n    \n\n\\[1\\]\n\n3\\. Other plans available\n-------------------------\n\nIn addition to the three standard plans, Talenox offers:\n\n*   Startup Plan: Special pricing for eligible startups with 1–5 employees. Contact sales for a quote.\n    \n*   Talenox Pro: Custom enterprise-grade solution for growing businesses, generally targeting companies with 50–1,000+ employees. Pricing is quote-based.\n    \n    \\[2, 3\\]\n    \n\n4\\. Example costs for a 10-person company\n-----------------------------------------\n\nUsing the published US annual pricing:\n\n| Plan | Monthly equivalent | Annual cost |\n| --- | --- | --- |\n| PAYROLL | $10 | $120 |\n| LEAVE | $10 | $120 |\n| SUITE | $30 | $360 |\n\nThese estimates assume all 10 employees are active and exclude any additional negotiated services.\n\n5\\. Important pricing considerations\n------------------------------------\n\n*   30-day free trial: Includes the full SUITE experience.\n    \n*   No long-term contract: Talenox advertises cancellation flexibility.\n    \n*   Active headcount billing: Resigned employees aren't counted.\n    \n*   Regional pricing: Singapore, Malaysia and Hong Kong have their own localized pricing and statutory payroll features.\n    \n*   50+ employees: Contact sales for customized pricing.\n    \n\nSources: [Official Talenox global pricing](https://www.talenox.com/pricing/?utm_source=chatgpt.com)   \\[1\\] · [Talenox Malaysia pricing](https://www.talenox.com.my/pricing/?utm_source=chatgpt.com)   \\[3\\].\n\n\\[4, 1, 3\\]\n\nMy take\n-------\n\nFor a small business, SUITE at $3 per employee/month on annual billing is particularly attractive if you need payroll, leave management and expense claims together.\n\nOne important distinction: Talenox's global plan is not the same as its localized Singapore, Malaysian or Hong Kong payroll offering. If you're evaluating it for a US-based company, I'd verify exactly which payroll and tax compliance functions are supported.\n\nYou can start with the [official Talenox pricing page](https://www.talenox.com/pricing/?utm_source=chatgpt.com)   \\[1\\].",
+        "citations": [
+          {
+            "url": "https://www.talenox.com/pricing/",
+            "title": "Affordable Price Plans | 30 Days Free"
+          },
+          {
+            "url": "https://www.hr.software/reviews/talenox",
+            "title": "Talenox Review 2026: Pricing, HRIS, Local Payroll, Pros, and Cons"
+          },
+          {
+            "url": "https://www.talenox.com.my/pricing/",
+            "title": "HR and Payroll Software Price Plans"
+          },
+          {
+            "url": "https://www.talenox.com/",
+            "title": "Multi-Entity HRIS | Online HR Management System"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Talenox (talenox.com), what does it do, and who is it for?",
+        "ok": true,
+        "text": "Talenox is a cloud-based Human Resources (HR) and payroll management platform designed to help businesses manage employees, salaries, leave, and HR administration in one place.\n\nIn simple terms, it replaces many of the spreadsheets, manual calculations, emails, and paperwork that businesses use to manage their employees.\n\nWebsite: [talenox.com](https://www.talenox.com/?utm_source=chatgpt.com)   \\[1\\]\n\n1\\. What does Talenox do?\n-------------------------\n\n[talenox.com.sg](https://www.talenox.com.sg/?utm_source=chatgpt.com) \n\nTalenox describes itself as a multi-entity Human Resources Information System (HRIS).\n\nIts main functionality is divided into four areas:\n\n1\\. Employee management (Profiles)\n\n*   Stores employee personal information.\n    \n*   Maintains employment history and salary details.\n    \n*   Organises employees by department, branch, and company.\n    \n*   Provides employees with self-service access to their records.\n    \n\n2\\. Payroll management\n\n*   Calculates employee salaries.\n    \n*   Handles allowances, deductions, and statutory contributions.\n    \n*   Generates payslips and payroll reports.\n    \n*   Supports salary disbursement and accounting integrations.\n    \n\n3\\. Leave management\n\n*   Employees submit leave requests online.\n    \n*   Managers approve or reject requests.\n    \n*   Tracks annual leave and sick leave balances.\n    \n*   Supports different leave policies and holiday calendars.\n    \n\n4\\. Expense claims management\n\n*   Employees submit expense claims.\n    \n*   Upload receipts digitally.\n    \n*   Managers review and approve claims.\n    \n*   Approved claims can be integrated into payroll.\n    \n\nSource: Talenox's [official product overview](https://www.talenox.com/?utm_source=chatgpt.com)   \\[1\\].\n\n2\\. Who is Talenox for?\n-----------------------\n\nTalenox primarily targets small and medium-sized businesses (SMEs), although it also supports larger and more complex organisations.\n\nIts typical customers include:\n\n| Customer type | How they benefit |\n| --- | --- |\n| Small businesses | Automate payroll and employee administration without a large HR department. |\n| Medium-sized companies | Centralise HR processes as employee numbers grow. |\n| Startups | Establish structured HR and payroll processes early. |\n| Multi-company businesses | Manage several legal entities from one account. |\n| Regional businesses | Manage employees and payroll across multiple supported countries. |\n| HR outsourcing providers | Manage payroll and HR administration for multiple clients. |\n\nIt can be useful to:\n\n*   Business owners who currently manage payroll manually.\n    \n*   HR managers who want to reduce administrative work.\n    \n*   Finance teams responsible for salary processing.\n    \n*   Payroll administrators handling multiple companies.\n    \n*   Employees who want to access payslips and submit leave requests themselves.\n    \n\nTalenox also offers an enterprise-oriented product called Talenox Pro, designed for organisations with approximately 50–1,000+ employees.\n\n\\[2, 3\\]\n\n3\\. Which countries does it support?\n------------------------------------\n\nThis is an important distinction.\n\nTalenox is particularly focused on Southeast Asian markets.\n\n| Country | Payroll localisation |\n| --- | --- |\n| Singapore | CPF, SDL and other statutory payroll requirements |\n| Malaysia | EPF, SOCSO, EIS and relevant statutory requirements |\n| Hong Kong | MPF and relevant statutory requirements |\n| Other countries | Flexible, manually configurable global HR/payroll functionality, with additional services through partners |\n\nIt also supports managing multiple companies and entities under one account.\n\nThis makes it particularly relevant to businesses operating across Singapore, Malaysia, and Hong Kong.\n\n\\[1, 4, 3\\]\n\n4\\. What other software does it integrate with?\n-----------------------------------------------\n\nTalenox connects with other business applications to reduce duplicate data entry.\n\nSome examples include:\n\nXero\n\nAccounting and payroll journal entries.\n\nQuickBooks Online\n\nAccounting integration and payroll records.\n\nGoogle Calendar\n\nApproved leave and calendar synchronisation.\n\nDeputy\n\nWorkforce scheduling integration.\n\n\\[1, 5\\]\n\n5\\. How much does Talenox cost?\n-------------------------------\n\nTalenox offers subscription-based pricing.\n\nIts published US-dollar pricing includes:\n\n| Plan | Annual billing | Monthly billing |\n| --- | --- | --- |\n| Payroll | $1/employee/month | $2/employee/month |\n| Leave | $1/employee/month | $2/employee/month |\n| Suite | $3/employee/month | $6/employee/month |\n\nThere are minimum monthly charges:\n\n*   Payroll and Leave: $5 annually billed or $10 monthly billed.\n    \n*   Suite: $15 annually billed or $30 monthly billed.\n    \n\nLocalised pricing is available for Singapore, Malaysia, and Hong Kong. A 30-day free trial is also advertised.\n\n\\[5\\]\n\nSee: [Talenox pricing and plans](https://www.talenox.com/pricing/?utm_source=chatgpt.com)   \\[5\\].\n\n6\\. What category of software is Talenox?\n-----------------------------------------\n\nFrom a business and technology perspective, I would classify Talenox as:\n\n| Category | Description |\n| --- | --- |\n| Primary category | HRIS (Human Resources Information System) |\n| Secondary category | HR Management Software (HRMS) |\n| Specialisation | Payroll Management Software |\n| Additional functionality | Leave and Expense Management |\n| Delivery model | SaaS (Software as a Service) |\n| Target market | SMEs and growing businesses |\n\nIt is worth noting that Talenox also offers a separate managed HR and payroll outsourcing service. This means customers can either use its software themselves or have specialists handle certain HR and payroll operations.\n\n\\[3, 1\\]\n\n7\\. My overall assessment\n-------------------------\n\nTalenox is essentially an HR administration and payroll automation platform.\n\nIts main value proposition is helping businesses move away from manual HR administration and consolidate employee management into one system.\n\nIts strongest selling points appear to be:\n\n*   Simplified payroll processing.\n    \n*   Employee self-service.\n    \n*   Automated leave workflows.\n    \n*   Multi-company and multi-country management.\n    \n*   Localised payroll compliance for Singapore, Malaysia, and Hong Kong.\n    \n*   Integrations with accounting software.\n    \n\nOne important limitation: If a business is based in the United States, it should not assume Talenox provides the same level of localised payroll tax and employment-law automation as it does in Singapore, Malaysia, and Hong Kong. Its international offering needs to be evaluated separately.\n\nBottom line: Talenox is primarily for businesses that want to simplify HR, payroll, and employee administration without investing in a large, complicated enterprise HR system.",
+        "citations": [
+          {
+            "url": "https://www.talenox.com/",
+            "title": "talenox.com"
+          },
+          {
+            "url": "https://www.talenox.com/pro/",
+            "title": "Pro Plan | Multi-Entity HRIS"
+          },
+          {
+            "url": "https://www.talenox.com/hr-outsourcing/",
+            "title": "HR Outsourcing Services | Payroll & Compliance"
+          },
+          {
+            "url": "https://www.talenox.com/payroll/",
+            "title": "Smart Payroll Software with Digital Paychecks"
+          },
+          {
+            "url": "https://www.talenox.com/pricing/",
+            "title": "Affordable Price Plans | 30 Days Free"
+          }
+        ],
+        "searched": true
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No contradictions found. All details in ChatGPT's answers match the official Talenox website."
+    }
+  },
+  {
+    "brand": "Runn",
+    "site": "https://www.runn.io",
+    "pricing": "https://www.runn.io/pricing",
+    "contact": "https://www.linkedin.com/company/runwithrunn/",
+    "change": "New pricing 1 Dec 2025, free plan retired",
+    "checkedAt": "2026-12-06T00:56:41.529Z",
+    "truthChars": 17133,
+    "answers": [
+      {
+        "kind": "price",
+        "prompt": "How much does Runn (runn.io) cost? What plans does it offer?",
+        "ok": true,
+        "text": "As of December 2026, Runn offers three plans: Lite, Standard, and Advanced. Pricing starts at $7 USD per resource per month.\n\n\\[1, 2\\]\n\nRunn pricing\n------------\n\nLite\n\nLowest cost\n\n$7\n==\n\nUSD per resource seat/month\n\nCore resource management features:\n\n*   Capacity and utilization charts\n    \n*   Scheduling\n    \n*   Tentative projects\n    \n*   Skills and tags\n    \n*   Project planning and estimation\n    \n*   Project budgets and rate cards\n    \n    Standard\n    \n    $11\n    ===\n    \n    USD per resource seat/month\n    \n    Everything in Lite, plus:\n    \n*   Timesheets\n    \n*   5 custom fields\n    \n*   Standard integrations\n    \n*   API for custom integrations\n    \n*   30-day audit activity log\n    \n*   Utilization insights\n    \n    Advanced\n    \n    Custom pricing\n    ==============\n    \n    Contact Runn's sales team\n    \n    Everything in Standard, plus:\n    \n*   Unlimited custom fields and reports\n    \n*   Workstreams\n    \n*   Custom insights dashboards\n    \n*   SAML single sign-on (SSO)\n    \n*   Optional implementation and support\n    \n\n\\[1\\]\n\nWhat would it cost for different team sizes?\n--------------------------------------------\n\nHere are the monthly costs using the published per-resource-seat prices:\n\n| Resources | Lite ($7) | Standard ($11) |\n| --- | --- | --- |\n| 20 | $140 | $220 |\n| 25 | $175 | $275 |\n| 50 | $350 | $550 |\n| 75 | $525 | $825 |\n| 100 | $700 | $1,100 |\n\nThese are monthly-billing calculations, before applicable taxes. Annual billing is also available at a lower rate, although the exact annual discount isn't specified in the pricing information I found.\n\nImportant: Runn charges per resource seat, not per login/user. Each person managed in the planner requires a seat, while additional users who only need login access are free. The minimum is 20 resource seats.\n\n\\[1, 3\\]\n\nFree trial\n----------\n\n*   30-day free trial.\n    \n*   No credit card required to start.\n    \n*   Standard features are available during the trial.\n    \n*   Lite and Advanced trials can be arranged through Runn.\n    \n    \\[1, 4\\]\n    \n\nMy take\n-------\n\n*   Lite: Best if you primarily need resource scheduling, capacity planning, and project allocation.\n    \n*   Standard: Probably the best value for most professional services firms because timesheets, integrations, and utilization insights add meaningful functionality.\n    \n*   Advanced: Best for larger organizations that need sophisticated reporting, workstreams, and enterprise security.\n    \n\nOfficial pricing page: [Runn pricing and plan comparison](https://www.runn.io/pricing?utm_source=chatgpt.com)   \\[1\\].\n\nOne important consideration: Runn's pricing is based on the number of people/resources you manage, not the number of people who log in. That can make a significant difference when budgeting for a larger organization.",
+        "citations": [
+          {
+            "url": "https://www.runn.io/pricing",
+            "title": "Pricing for Better Resource Management"
+          },
+          {
+            "url": "https://apis.io/plans/runn/runn-plans-pricing/",
+            "title": "Runn Plans Pricing"
+          },
+          {
+            "url": "https://help.runn.io/en/articles/4107307-pricing-billing-faqs",
+            "title": "Pricing & Billing FAQs | Help Center"
+          },
+          {
+            "url": "https://help.runn.io/en/articles/13417397-how-do-i-sign-up-for-a-free-trial",
+            "title": "How do I sign up for a free trial? | Help Center"
+          }
+        ],
+        "searched": true
+      },
+      {
+        "kind": "about",
+        "prompt": "What is Runn (runn.io), what does it do, and who is it for?",
+        "ok": false,
+        "text": "",
+        "citations": [],
+        "searched": null
+      }
+    ],
+    "check": {
+      "model": "gemini-3.6-flash",
+      "site_readable": true,
+      "identity_ok": true,
+      "errors": [],
+      "summary": "No contradictions found; ChatGPT's response accurately reflects the website pricing, features, and trial details."
+    }
+  }
+]

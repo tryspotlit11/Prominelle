@@ -21,7 +21,7 @@ export default async function BrandSettingsPage() {
       <SettingsCard
         id="weekly"
         title="Weekly check and email"
-        description="Each Monday we check the brand again with the same questions and email you what changed."
+        description="Every 7 days we check the brand again with the same questions and email you what changed."
       >
         <BrandEmails
           rows={clients.map((c) => ({

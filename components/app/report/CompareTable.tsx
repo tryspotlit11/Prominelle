@@ -31,11 +31,15 @@ export function compareRows(
   const own = domains.find((d) => d.kind === "owned");
   const ordered = [...brands].sort((a, b) => Number(b.isYou) - Number(a.isYou) || b.coverage - a.coverage || b.mentions - a.mentions);
   return ordered.map((b) => {
+    /* Questions about your own brand ("What is Notion…") aren't a rival's
+       ground: Confluence named as an alternative there isn't its strength. */
     const strongest = byKind
+      .filter((k) => b.isYou || k.kind !== "Your brand")
       .map((k) => ({ kind: k.kind as string, value: k.values[b.name] ?? 0 }))
       .sort((x, y) => y.value - x.value)[0];
     let best: CompareRow["best"] = null;
     for (const p of prompts) {
+      if (!b.isYou && p.kind === "Your brand") continue;
       const count = b.isYou ? p.named : (p.competitors.find((c) => c.name === b.name)?.count ?? 0);
       if (count > 0 && (!best || count > best.count)) best = { key: p.key, question: p.question, count };
     }

@@ -30,9 +30,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const TITLE = "Spotlit — See Why AI Recommends Your Competitors";
+const TITLE = "Spotlit — AI Visibility for SaaS | Get Recommended by ChatGPT";
 const DESCRIPTION =
-  "Free AI visibility scan. See the questions buyers ask AI, every page the answers were built from, and where to get listed first. Free account, no card.";
+  "AI visibility for B2B SaaS and app teams. See which tools ChatGPT recommends instead of yours, the pages it trusts, and ship 3 ready fixes a week. Free scan, no card.";
 
 /* metadataBase makes every relative canonical / social image absolute.
    The share image comes from app/opengraph-image.tsx. */

@@ -77,7 +77,7 @@ export default async function FanOutsPage({
             <>See the searches AI runs before it answers your buyers.</>
           ) : (
             <>
-              Your site has a page for {covered} of {all.length} predicted searches.
+              Your pages we checked answer {covered} of {all.length} predicted searches.
             </>
           )
         }
@@ -86,7 +86,8 @@ export default async function FanOutsPage({
             <>Each question turns into several hidden web searches. We predict them for your prompts and check which ones your site answers.</>
           ) : firstGap ? (
             <>
-              {gaps} {gaps === 1 ? "search has" : "searches have"} no page yet. Start with &ldquo;{firstGap.query}&rdquo;.
+              {/* we read your homepage + up to 10 pages from the site check, not the whole site */}
+              We check your homepage and up to 10 key pages, so a big site may already cover more. Start with &ldquo;{firstGap.query}&rdquo;.
             </>
           ) : (
             <>Every predicted search has a page on your site.</>

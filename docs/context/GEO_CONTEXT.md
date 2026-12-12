@@ -14,17 +14,17 @@
 
 Per-competitor profiles, prices and product lessons for the five we track closely live in [COMPETITORS_CONTEXT.md](COMPETITORS_CONTEXT.md).
 
-There are 50+ AI-visibility tools. Tracking (prompts → mentions → share of voice) is now the same in all of them. Sources are mostly vendor blogs, so numbers are approximate.
+There are about 100–150 dedicated AI-visibility trackers and 300+ GEO-tagged tools (updated 30 Nov 2026; counts and how each one markets itself are in [COMPETITOR_MARKETING_CONTEXT](COMPETITOR_MARKETING_CONTEXT.md)). Tracking (prompts → mentions → share of voice) is now the same in all of them. Sources are mostly vendor blogs, so numbers are approximate.
 
 | Player | Who they serve | Price (public, approx.) | Their lane |
 |---|---|---|---|
 | **Profound** | Enterprise brands | Trial + custom; agencies $399 per client | Raised $180M Series D at $1.8B (Sep 2026). Data depth, 9+ engines, "AI Marketer" agent |
-| **Peec AI** | In-house marketing teams, agencies | ~€85–495/mo | $10M ARR, 2,500+ customers (May 2026). Clean UI, agency channel |
+| **Peec AI** | In-house marketing teams, agencies | ~€85–495/mo | $20M ARR, 4,000+ customers (self-reported, 3 Nov 2026; was $10M in May). Clean UI, agency channel |
 | **Otterly** | Small brands, agencies, SEO pros | $29 / $189 / $489 | Cheapest known name, 40k users claimed, no native white label |
 | **Semrush, Ahrefs, SE Ranking, Surfer** | Their existing SEO users | $99+ add-ons | Bundles, distribution |
 | **BrightLocal, Local Falcon** | Local businesses | ~$25–41/mo | AI tracking inside local SEO |
 | **Shopify apps (TinyAI, SixthShop…)** | Shopify stores | Free–cheap | Product-level ChatGPT shopping |
-| **AthenaHQ, Writesonic, Scrunch** | Mid-market | $99–295+ | Tracking + content writing |
+| **AthenaHQ, Writesonic, Scrunch** | Mid-market | $99–295+ | Tracking + content writing. Scrunch acquired by Sitecore (3 Jun 2026), AthenaHQ by Bloomreach (16 Nov 2026) |
 | **OpenAI Business Hub** | Every business, free | Free (beta, 10 Nov 2026) | Shows ChatGPT mentions (only with a website link) and clicks. **No prompts, no competitors, no "why".** |
 
 **Gaps nobody owns well (Observed in research, 29 Nov):**
@@ -33,6 +33,9 @@ There are 50+ AI-visibility tools. Tracking (prompts → mentions → share of v
 3. **Non-expert owners.** Tools speak to SEO pros (share of voice, citations). Founders without an SEO team need plain words: "ChatGPT recommends X instead of you, here is why, do this."
 4. **Non-English markets.** Brand results change a lot by language; almost no tool covers Urdu/Arabic well. Possible later wedge, not now.
 5. **Honest numbers.** Every competitor publishes conflicting numbers (website teardown, 1 Oct). Dated, checkable results are an open lane.
+6. **AI gets small businesses' facts wrong (added 6 Dec).** 50% of small London firms had at least one false fact in AI answers (Searchable, Jun 2026, vendor study); ChatGPT business facts ~68% accurate (SOCi). Only enterprise tools fix this (Profound FactCheck, Bluefish). Business Hub lets some businesses correct ChatGPT details, but with no source tracing and no proof.
+
+**Update 6 Dec 2026:** the "how often am I mentioned" number is now free from the platforms: Google Search Console AI report (clicks, CTR, AI impression share, 1 Dec), Merchant Center AI shopping share of voice, Bing AI insights, OpenAI Business Hub. ChatGPT's share of AI traffic fell from ~76% to ~53% in a year (Similarweb), and memory makes single-prompt ranks meaningless. Details: [mission research notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md).
 
 ## 2. Our position (Working decision, proposed 29 Nov; founder decides)
 
@@ -42,6 +45,9 @@ There are 50+ AI-visibility tools. Tracking (prompts → mentions → share of v
 - **Not now:** enterprise (Profound), local shops (BrightLocal; ChatGPT named only ~1.2% of locations in one 2026 study), big agencies with white-label needs.
 - **Our edge, in order:** (1) plain "who beat you + what to fix" instead of dashboards, (2) Business Hub companion story, (3) real ChatGPT app answers, (4) $19 founding price, (5) our own public proof (this mission).
 - **Open:** founder to approve or change this position.
+- **Founder direction, 12 Dec 2026 (supersedes the two proposals below as the main mission; research to confirm is pending):** keep the current product (visibility tracking + an agent that improves it); do not rebuild. Wrong-facts checking becomes a feature inside it, not the mission. **Spotlit is for B2B SaaS and web/mobile app companies only, and agencies are dropped as a target.** The segment is growing to mid-size SaaS and up (not the tiniest starters, not "everyone"). We are a SaaS ourselves, so we use Spotlit on Spotlit. **The main problem is marketing and distribution**, and our own SEO/GEO must look clearly different from competitors'. Source: chat, 12 Dec.
+- **Claude final proposal, 6 Dec 2026, round 2 (Open, founder decides; superseded on 12 Dec):** **Spotlit is AI's independent referee: "Receipts, not rankings."** We sell dated, checkable receipts of what AI says about a business: truth (wrong facts, pricing first), choice (who it picked instead, X of N runs) and before/after. We never sell the optimization we grade. Payers first: South Asian freelancers and small agencies selling GEO (white-label receipts, "Verified by Spotlit" seen by clients), then SaaS whose pricing changed. Moat: independence + a dated archive + receipts that spread to clients + language, payments and community. Own test (22 businesses): about 1 in 10 had a clear AI pricing error (EventKoi verified), so truth is one receipt type, not the whole mission. [Notes §6–7](../../marketing/research/2026-12-06-mission-direction/research-notes.md), [test plan](../../marketing/research/2026-12-06-mission-direction/fact-check/test-plan.md).
+- **Claude proposal, 6 Dec 2026 (new mission, Open, founder decides; replaces the line above if approved):** after deep research ([notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md)), stop competing on "are you mentioned?" (now free from Google, Bing and OpenAI). **Mission: make AI tell the truth about a business, and prove every fix with a receipt from the real app.** Lead with "what AI gets wrong about you + who it picks instead"; sell fixes with receipts, not dashboards; reach owners directly and through the freelancers and agencies who serve them (white-label, starting with South Asian GEO sellers); local languages (Urdu, Hindi, Arabic) and agent-readiness for non-Shopify stores come later. Test first: 50 businesses with real wrong facts + fix offer in 14 days; kill if fewer than 3 pay. Not built, results unknown.
 
 ## 3. Our own GEO plan (Working decision, proposed 29 Nov)
 
@@ -70,14 +76,19 @@ There are 50+ AI-visibility tools. Tracking (prompts → mentions → share of v
 
 | Week of | Questions | Named in | Who ChatGPT named most | Fix shipped this week | Business Hub mentions / clicks | GA4 AI visits | Sign-ups from AI |
 |---|---|---|---|---|---|---|---|
-| 30 Nov | ? (baseline not run) | ? | ? | — | not claimed | ? | ? |
+| 30 Nov | 6 (test set, [note](../notes/2026-11-30-search-mode-test.md)) | 0 of 12 answers (6 forced + 6 natural) | Otterly, Peec, Profound, Semrush | — | not claimed | ? | ? |
 
 ## 5. Lessons and tests
 
-- (Empty. Add dated lines: what we tried, what moved, what did not.)
+- **30 Nov 2026 (evidence, not our own test yet):** the levers with the best evidence for ChatGPT are (1) crawler access (a gate), (2) getting named on third-party pages ChatGPT already cites for our questions, (3) our own "official facts" pages (pricing, features, who it's for, honest X vs Y), (4) one question per page with the title and first paragraph matching it, (5) review profiles that exist (G2, Trustpilot, Capterra). No lift: llms.txt, schema. Risky: self-ranking "best X" lists, mass pages, Reddit seeding. Proof needs several runs and a 3–6 week window. Mostly vendor studies (correlation). Details: [05 What moves AI visibility](../../marketing/competitors/2026-11-30-optimization-agents/05-what-moves-ai-visibility.md). Use these in the weekly loop (§3).
 
 ## Decision history
+- **12 Dec 2026 (real-ChatGPT SaaS test, Observed):** We asked the real ChatGPT app 8 SaaS buyer questions (Bright Data, US). Spotlit was named in 0 of 8. Profound, Peec and Otterly were named in almost every answer. Two questions named no tool at all: "How can my SaaS get recommended by ChatGPT?" and "Why does ChatGPT recommend my competitor's SaaS instead of mine?" These are our first GEO targets. Small vendors' listicles and comparison pages get cited, so a small site can win citations. Details: [marketing/research/2026-12-12-saas-distribution/research-notes.md](../../marketing/research/2026-12-12-saas-distribution/research-notes.md).
+- **12 Dec 2026:** first LinkedIn article aimed at a target question, "How to check if ChatGPT recommends your business" (on 30 Nov ChatGPT named no tool for it). Draft: `marketing/content/2026-12-12-linkedin-article/article.md`; founder publishes. Re-check that question in the weekly scan 2–4 weeks after it goes live. Result unknown.
 
+- **6 Dec 2026 (mission research tab):** Added gap 6 (AI gets small businesses' facts wrong) and the free-dashboard update to §1, and Claude's proposed new mission to §2 (Open). Source: founder request in chat, 6 Dec; [notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md).
+- **30 Nov 2026 (Improve-agent research tab):** Added the evidence summary on what moves ChatGPT to §5. The proposed Improve system ([plan](../../marketing/competitors/2026-11-30-optimization-agents/00-plan.md)) makes Spotlit its own first customer, so its weekly moves and receipts would feed §4. Source: founder request in chat, 30 Nov.
+- **30 Nov 2026 (competitor-marketing tab):** §1 market map facts refreshed from the new competitor-marketing research: tool count, Peec ARR, Scrunch and AthenaHQ acquisitions. Source: [COMPETITOR_MARKETING_CONTEXT](COMPETITOR_MARKETING_CONTEXT.md).
 - **29 Nov 2026:** File created. Founder made "use Spotlit to win GEO for Spotlit" a standing mission. Web research on competitors done (sources below). Proposed position: founders without an SEO team, "who ChatGPT recommends instead of you + what to fix", Business Hub companion. Founder to decide. Source: GEO tab, 29 Nov.
 
 ## Sources (29 Nov research)

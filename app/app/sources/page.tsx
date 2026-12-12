@@ -152,7 +152,7 @@ export default async function SourcesPage({
         id="citation-changes"
         title="What moved"
         hint="Sites AI leaned on more, less, or not at all compared with the previous scan."
-        description={model.changedSince ? `Since the scan on ${new Date(model.changedSince).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : undefined}
+        description={model.changedSince ? `Since the scan on ${new Date(model.changedSince).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}` : undefined}
       >
         {model.changes ? (
           <CitationChanges changes={model.changes} limit={10} full />

@@ -250,6 +250,17 @@ async function readSnapshot(id: string, clock: Clock): Promise<Rec[]> {
   throw new Error(`Bright Data job ${id} did not finish in time.`);
 }
 
+/* Forced vs natural search (30 Nov 2026). Forcing ChatGPT to search shifts
+   visibility by ~20 points on prompts that don't search on their own
+   (Graphite, Aug 2026), so real users may see something else. "natural"
+   leaves the choice to ChatGPT, as for a real visitor. Set with
+   CHATGPT_WEB_SEARCH=natural|forced; scripts/search-mode-test.mjs compares
+   the two on live answers. */
+export type SearchMode = "forced" | "natural";
+export function searchMode(): SearchMode {
+  return process.env.CHATGPT_WEB_SEARCH === "forced" ? "forced" : "natural";
+}
+
 function toInput(x: EngineInput, index: number) {
   return {
     url: "https://chatgpt.com/",
@@ -257,7 +268,7 @@ function toInput(x: EngineInput, index: number) {
     /* the scraper only accepts upper-case ISO-2 ("US"); "us" is rejected
        as an unavailable country and fails the whole batch */
     ...(x.country && x.country !== "global" ? { country: x.country.toUpperCase() } : {}),
-    web_search: true,
+    ...(searchMode() === "forced" ? { web_search: true } : {}),
     index,
   };
 }

@@ -28,10 +28,13 @@ export default function TrendChart({
   dates: rawDates,
   series: rawSeries,
   unit = "Visibility rate",
+  markers = [],
 }: {
   dates: string[];
   series: TrendSeries[];
   unit?: string;
+  /** Moves started on these dates (Peec's timeline markers): a dashed line each. */
+  markers?: { date: string; label: string }[];
 }) {
   /* One scan is still a graph, never bars: the line is drawn flat across
      the chart at that value, with the point at the end. The founder asked
@@ -199,6 +202,23 @@ export default function TrendChart({
                 </text>
               </g>
             ))}
+
+            {/* Move markers: when a move started, between the scans around it. */}
+            {!flat &&
+              markers.map((m, i) => {
+                const t0 = Date.parse(dates[0]);
+                const t1 = Date.parse(dates[dates.length - 1]);
+                const t = Date.parse(m.date);
+                if (!(t1 > t0) || t < t0 || t > t1) return null;
+                const mx = PAD.left + ((t - t0) / (t1 - t0)) * innerW;
+                return (
+                  <g key={`mk-${i}`} className="rr-fade">
+                    <title>{`${shortDate(m.date)}: ${m.label}`}</title>
+                    <line x1={mx} x2={mx} y1={PAD.top} y2={PAD.top + innerH} stroke="rgb(255 255 255 / 0.35)" strokeDasharray="3 4" />
+                    <circle cx={mx} cy={PAD.top} r={3} fill="rgb(255 255 255 / 0.7)" />
+                  </g>
+                );
+              })}
 
             {dates.map((d, i) =>
               labelAt.has(i) ? (

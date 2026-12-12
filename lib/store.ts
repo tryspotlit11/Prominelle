@@ -4,6 +4,7 @@ import { getCurrentUser } from "./auth";
 import { getActiveClientId } from "./active-client";
 import type { Citation } from "./gemini";
 import type { SourceEntry } from "./citations";
+import { classifySource } from "./verdict";
 import type { VariantResult, RepeatStats } from "./variants";
 import type { DiagnosticsResult } from "./diagnostics";
 import type { ColdKnowledgeResult } from "./cold-poll";
@@ -57,6 +58,9 @@ export interface QuestionData {
   engine?: "chatgpt" | "simulated" | "sample";
   /** web searches the engine ran for this answer (live answers only) */
   fanOuts?: string[];
+  /** ChatGPT's own flag: did it search the web? Absent on older scans;
+      lib/moves/mode.ts then falls back to sources and searches. */
+  searched?: boolean;
   /** the answer as ChatGPT laid it out (cards, pictures, chips, tables) */
   blocks?: AnswerBlock[];
   /** links in the answer — mostly brands' official sites, used for logos */
@@ -112,6 +116,11 @@ export interface LedgerStats {
   categoryCount: number;
   /** Most-cited domains across recent scans — the real gatekeepers. */
   topDomains: { domain: string; citationCount: number }[];
+  /** Third-party platforms only (review sites, forums, social, reference;
+   *  lib/verdict classifySource), ranked by citations, subdomains merged.
+   *  Vendor sites are left out on purpose: our early scans are mostly in
+   *  our own category, so raw counts put rival tools on top. */
+  platforms: { domain: string; citationCount: number; brands: number }[];
 }
 
 /* Powers the hero counter and the ledger marquee with data we actually have,
@@ -134,7 +143,7 @@ export async function getLedgerStats(): Promise<LedgerStats | null> {
         .not("category", "is", null),
       supabase
         .from("scans")
-        .select("category, source_list")
+        .select("domain, category, source_list")
         .not("category", "is", null)
         .order("created_at", { ascending: false })
         .limit(80),
@@ -144,13 +153,24 @@ export async function getLedgerStats(): Promise<LedgerStats | null> {
 
     const byDomain = new Map<string, number>();
     const categories = new Set<string>();
+    const platform = new Map<string, { citationCount: number; brands: Set<string> }>();
 
     for (const row of data) {
       if (row.category) categories.add(String(row.category).toLowerCase());
       const list = (row.source_list ?? []) as SourceEntry[];
       for (const s of list) {
         if (!s?.domain) continue;
-        byDomain.set(s.domain, (byDomain.get(s.domain) ?? 0) + (s.citationCount || 1));
+        const n = s.citationCount || 1;
+        byDomain.set(s.domain, (byDomain.get(s.domain) ?? 0) + n);
+        const kind = classifySource({ ...s, titles: s.titles ?? [], brandPresent: false });
+        if (kind === "review" || kind === "community" || kind === "reference") {
+          /* pk.linkedin.com and linkedin.com are one platform */
+          const d = s.domain.split(".").slice(-2).join(".");
+          const p = platform.get(d) ?? { citationCount: 0, brands: new Set<string>() };
+          p.citationCount += n;
+          p.brands.add(String(row.domain ?? ""));
+          platform.set(d, p);
+        }
       }
     }
 
@@ -161,6 +181,10 @@ export async function getLedgerStats(): Promise<LedgerStats | null> {
         .map(([domain, citationCount]) => ({ domain, citationCount }))
         .sort((a, b) => b.citationCount - a.citationCount)
         .slice(0, 16),
+      platforms: [...platform.entries()]
+        .map(([domain, p]) => ({ domain, citationCount: p.citationCount, brands: p.brands.size }))
+        .sort((a, b) => b.citationCount - a.citationCount || b.brands - a.brands)
+        .slice(0, 12),
     };
   } catch {
     return null;
@@ -422,4 +446,53 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
     overallConfidence: row.overall_confidence ?? 0,
     promptSetFrozen: row.prompt_set_frozen ?? false,
   }));
+}
+
+/** The newest scans of each of a user's brands, newest first, for the Brands
+ *  table (which needs the same visibility rate as Overview, not the stored score). */
+export async function listRecentScansByClient(
+  userId: string,
+  clientIds: string[],
+  perClient = 2,
+): Promise<Map<string, DashboardScanSummary[]>> {
+  const out = new Map<string, DashboardScanSummary[]>();
+  if (clientIds.length === 0) return out;
+  const supabase = createAdminClient();
+  const results = await Promise.all(
+    clientIds.map((id) =>
+      supabase
+        .from("scans")
+        .select("id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen")
+        .eq("user_id", userId)
+        .eq("client_id", id)
+        .order("created_at", { ascending: false })
+        .limit(perClient),
+    ),
+  );
+  results.forEach(({ data }, i) => {
+    out.set(
+      clientIds[i],
+      (data ?? []).map((row) => ({
+        id: row.id,
+        businessName: row.business_name,
+        domain: row.domain || "",
+        category: row.category || "",
+        score: row.score || 0,
+        rank: row.rank || 0,
+        totalInCategory: row.total_in_category || 0,
+        createdAt: row.created_at,
+        broadScore: row.broad_score || 0,
+        categoryScore: row.category_score || 0,
+        competitors: row.competitors || [],
+        competitorScores: row.competitor_scores || {},
+        sourceList: row.source_list || [],
+        gaps: row.gaps || [],
+        questions: row.questions || [],
+        delta: row.delta || undefined,
+        overallConfidence: row.overall_confidence ?? 0,
+        promptSetFrozen: row.prompt_set_frozen ?? false,
+      })),
+    );
+  });
+  return out;
 }

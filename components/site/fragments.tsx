@@ -149,13 +149,26 @@ export function AnswerFragment({ q = 0, className = "" }: { q?: number; classNam
 
 const DELTAS: Record<string, number> = { Mailchimp: 2, ActiveCampaign: -1, Klaviyo: 3, [BRAND]: 6, ConvertKit: -2 };
 
-export function RankFragment({ className = "" }: { className?: string }) {
+export function RankFragment({ className = "", verdict = false }: { className?: string; verdict?: boolean }) {
   const rows = [{ name: BRAND, score: DEMO_SCAN.score }, ...Object.entries(DEMO_SCAN.competitorScores).map(([name, score]) => ({ name, score }))].sort(
     (a, b) => b.score - a.score,
   );
+  const at = rows.findIndex((r) => r.name === BRAND);
   return (
     <InView className={className}>
       <Window title="Competitors · visibility score">
+        {/* the one-line verdict above the data (Trakkr: "You're #3, 4.2
+            behind PUMA"), computed from the same rows */}
+        {verdict && (
+          <div className="fx-rise mb-4 px-1">
+            <p className="text-body-15 font-[500] text-ink">
+              You&apos;re #{at + 1} of {rows.length} for {DEMO_SCAN.category}.
+            </p>
+            <p className="mt-0.5 text-[12px] text-ink-muted">
+              {rows[0].name} leads by {rows[0].score - rows[at].score} points. You gained {DELTAS[BRAND]} since the last scan.
+            </p>
+          </div>
+        )}
         <ol className="space-y-1">
           {rows.map((r, k) => {
             const you = r.name === BRAND;
@@ -196,12 +209,30 @@ export function RankFragment({ className = "" }: { className?: string }) {
 
 /* ── 3 · the pages AI read, and whether you're on them ───────────── */
 
-export function SourcesFragment({ limit = 6, className = "" }: { limit?: number; className?: string }) {
+export function SourcesFragment({
+  limit = 6,
+  className = "",
+  verdict = false,
+}: {
+  limit?: number;
+  className?: string;
+  verdict?: boolean;
+}) {
   const rows = DEMO_SCAN.sourceList.slice(0, limit);
   const max = Math.max(...rows.map((r) => r.citationCount));
+  const top = DEMO_SCAN.sourceList.slice(0, 8);
+  const missing = top.filter((r) => !r.brandPresent).length;
   return (
     <InView className={className}>
       <Window title="Sources AI cited">
+        {verdict && (
+          <div className="fx-rise mb-4 px-1">
+            <p className="text-body-15 font-[500] text-ink">
+              {missing} of the top {top.length} sources don&apos;t mention you.
+            </p>
+            <p className="mt-0.5 text-[12px] text-ink-muted">These are the pages ChatGPT reads before it answers.</p>
+          </div>
+        )}
         <ul className="space-y-1.5">
           {rows.map((r, k) => (
             <li key={r.domain} className="fx-rise flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2" style={i(k)}>

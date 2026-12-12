@@ -41,7 +41,7 @@ export default async function SchedulePage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Tracking"
-        description="Turn on weekly re-scans for a brand. Every Monday we re-scan it with the same buying questions, so you can compare what changed."
+        description="Turn on weekly re-scans for a brand. Every 7 days we re-scan it with the same buying questions, so you can compare what changed."
       />
 
       {!canTrack && (

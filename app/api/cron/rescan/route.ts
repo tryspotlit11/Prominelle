@@ -12,6 +12,7 @@ import {
   startScanJob,
 } from "@/lib/scan-jobs";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { advanceMoves } from "@/lib/moves/advance";
 
 export const maxDuration = 300;
 
@@ -68,11 +69,21 @@ async function handle(req: NextRequest) {
     }),
   );
 
+  /* ── 3 · moves: new moves, step checks, receipts, Monday email ── */
+  let moves: Awaited<ReturnType<typeof advanceMoves>> | { error: string };
+  try {
+    moves = await advanceMoves();
+  } catch (err) {
+    console.error("[cron/rescan] moves pass failed:", err);
+    moves = { error: err instanceof Error ? err.message : "unknown" };
+  }
+
   return NextResponse.json({
     openJobs: openIds.length,
     finished,
     started,
     batchSize: RESCAN_BATCH_SIZE,
+    moves,
   });
 }
 

@@ -141,7 +141,9 @@ export async function safeFetch(
 
   try {
     const res = await fetch(parsed.toString(), {
-      headers,
+      /* Cloudflare answers a request with no User-Agent with 403, so a
+         site's robots.txt and sitemap looked "missing" (notion.so, 30 Nov). */
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0; +https://tryspotlit.com)", ...headers },
       redirect: "manual",
       signal: controller.signal,
     });

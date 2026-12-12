@@ -33,6 +33,9 @@ export default function NewContent({
   options,
   initialKey,
   initialMode,
+  initialFormat = null,
+  initialNotes = "",
+  initialUrl = "",
   domain,
   brand,
   left,
@@ -41,6 +44,9 @@ export default function NewContent({
   options: PromptOption[];
   initialKey: string | null;
   initialMode: "write" | "optimize";
+  initialFormat?: ContentFormat | null;
+  initialNotes?: string;
+  initialUrl?: string;
   domain: string;
   brand: string;
   left: number | null;
@@ -50,16 +56,16 @@ export default function NewContent({
   const first = options.find((o) => o.key === initialKey) ?? options[0] ?? null;
   const [mode, setMode] = useState(initialMode);
   const [key, setKey] = useState<string | null>(first?.key ?? null);
-  const [format, setFormat] = useState<ContentFormat>(first?.format ?? "listicle");
+  const [format, setFormat] = useState<ContentFormat>(initialFormat ?? first?.format ?? "listicle");
   const [tone, setTone] = useState<ContentTone>("auto");
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(initialNotes);
   const [els, setEls] = useState(() => {
-    const d = defaultSettings(first?.format ?? "listicle");
+    const d = defaultSettings(initialFormat ?? first?.format ?? "listicle");
     return { table: d.table, prosCons: d.prosCons, faq: d.faq };
   });
-  const [advanced, setAdvanced] = useState(false);
+  const [advanced, setAdvanced] = useState(Boolean(initialNotes));
   const [keyword, setKeyword] = useState("");
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 

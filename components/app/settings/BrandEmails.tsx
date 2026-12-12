@@ -6,7 +6,7 @@ import Favicon from "@/components/home/Favicon";
 import { FOCUS } from "@/components/app/features/ui";
 
 /* Settings → Brands & emails: one switch per brand. The weekly check and
-   the weekly email are one thing: each Monday the brand is checked again
+   the weekly email are one thing: every 7 days the brand is checked again
    and the result is emailed. Same endpoint as Tracking, so both stay in
    step. */
 
@@ -67,7 +67,7 @@ export default function BrandEmails({ rows }: { rows: BrandEmailRow[] }) {
             <p className="truncate text-body-13 font-[550] text-ink">{r.name}</p>
             <p className="truncate text-[12px] text-ink-muted">
               {r.domain}
-              {r.lastCheck && <> · last checked {new Date(r.lastCheck).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</>}
+              {r.lastCheck && <> · last checked {new Date(r.lastCheck).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</>}
             </p>
           </div>
           <span className="hidden text-[12px] text-ink-muted sm:inline">{r.tracking ? "Weekly · on" : "Off"}</span>

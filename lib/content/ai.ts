@@ -57,6 +57,7 @@ const FORMAT_BRIEF: Record<ContentFormat, string> = {
   guide: "a practical how-to guide: the direct answer, then clear numbered steps, common mistakes, and when to get help or which tool helps",
   faq: "a questions-and-answers page: each question as a heading with a short, direct, complete answer",
   review: "an honest first-person review of one product: what it is, who it's for, what's good, what isn't, pricing, the verdict and alternatives",
+  facts: "the brand's own facts page for a software product: plans and prices, free plan or trial, main features, integrations, limits, security, who it's for, stated plainly so AI assistants quote them correctly. Only facts given in the notes or found on the brand's site; never invent a price, plan or integration",
   page: "the brand's own page (a product, service or landing page), improved but still the same kind of page",
 };
 
@@ -74,6 +75,8 @@ const FORMAT_SHAPE: Record<ContentFormat, string> = {
   faq: "direct answer → 6–10 H2 questions, each answered directly → [FAQ]",
   review:
     "the verdict → what it is and who it's for → what's good → what isn't → pricing and value → alternatives (H3 per alternative) → [FAQ]",
+  facts:
+    "one-paragraph summary (what it is, who it's for, starting price) → an H2 \"Plans and pricing\" with a table (plan, price, billing, main limits) → an H2 \"Free plan and trial\" → an H2 \"Key features\" (H3 per feature, one line each) → an H2 \"Integrations\" → an H2 \"Security and compliance\" (only what is stated) → a visible \"Last updated\" line → [FAQ: how much does it cost, is there a free plan, can I cancel]",
   page: "keep the page's own structure and purpose (a product page stays a product page): a clear answer to the question near the top, the sections it already has (improved), what's missing for buyers, then [FAQ]",
 };
 

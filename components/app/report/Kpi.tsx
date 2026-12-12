@@ -36,8 +36,10 @@ export default function Kpi({
   spark?: number[];
   foot?: ReactNode;
 }) {
+  /* Judge the change as shown: −0.3 pts at 0 decimals is "no change", not "−0 (worse)". */
+  if (typeof change === "number" && Number(Math.abs(change).toFixed(decimals)) === 0) change = 0;
   const moved = typeof change === "number" && change !== 0;
-  const good = moved && (lowerIsBetter ? change < 0 : change > 0);
+  const good = moved && (lowerIsBetter ? change! < 0 : change! > 0);
   const bad = moved && !good;
 
   return (

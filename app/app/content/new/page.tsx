@@ -6,6 +6,7 @@ import { BTN_PRIMARY, EmptyState } from "@/components/app/features/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { loadBrandReport } from "@/lib/brand-report";
 import { promptOptions } from "@/lib/content/options";
+import { isFormat } from "@/lib/content/types";
 import { getEntitlements } from "@/lib/entitlements";
 
 export const metadata: Metadata = { title: "New page" };
@@ -40,11 +41,18 @@ export default async function NewContentPage({
   const options = promptOptions(report);
   const prompt = typeof q.prompt === "string" ? q.prompt : null;
   const mode = q.mode === "optimize" ? "optimize" : "write";
+  /* From a This week move: the page type, notes and page to improve come pre-filled */
+  const format = isFormat(q.format) ? q.format : null;
+  const notes = typeof q.notes === "string" ? q.notes.slice(0, 600) : "";
+  const url = typeof q.url === "string" ? q.url.slice(0, 300) : "";
   return (
     <NewContent
       options={options}
       initialKey={prompt && options.some((o) => o.key === prompt) ? prompt : (options[0]?.key ?? null)}
       initialMode={mode}
+      initialFormat={format}
+      initialNotes={notes}
+      initialUrl={url}
       domain={report.model.you.domain ?? ""}
       brand={report.model.you.name}
       left={ent.content.remaining}

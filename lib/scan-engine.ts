@@ -38,6 +38,8 @@ interface Answer {
   scanQ: ScanQuestion;
   searchQuery: string;
   fanOuts: string[];
+  /** did ChatGPT search the web for this answer (null = the record didn't say) */
+  searched: boolean | null;
   blocks?: AnswerBlock[];
   links?: AnswerLink[];
 }
@@ -185,6 +187,7 @@ export async function finishScan(
       scanQ: q,
       searchQuery: c.answer.searchQueries[0] ?? q.question,
       fanOuts: c.answer.searchQueries,
+      searched: c.answer.webSearch,
       blocks: c.answer.blocks,
       links: c.answer.links,
     });
@@ -248,6 +251,7 @@ export async function finishScan(
       searchQuery: r.searchQuery,
       engine: "chatgpt",
       ...(r.fanOuts.length ? { fanOuts: r.fanOuts } : {}),
+      ...(typeof r.searched === "boolean" ? { searched: r.searched } : {}),
       ...(r.blocks?.length ? { blocks: r.blocks } : {}),
       ...(r.links?.length ? { links: r.links } : {}),
     };

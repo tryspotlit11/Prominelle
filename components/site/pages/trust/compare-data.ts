@@ -59,7 +59,7 @@ export const ROWS: Row[] = [
     id: "best-for",
     label: "Best for",
     cells: {
-      reachradar: { text: "Small agencies and marketing teams that want to start free and fix what they find" },
+      reachradar: { text: "B2B SaaS, web app and mobile app teams that want weekly fixes with proof" },
       profound: { text: "Enterprise brands and large agencies, with a sales-led setup", src: T("profound", "§1") },
       peec: { text: "In-house marketing teams and SEO/GEO agencies", src: T("peec", "§1") },
       otterly: { text: "SME and mid-market marketing teams; agencies on higher plans", src: T("otterly", "§1") },

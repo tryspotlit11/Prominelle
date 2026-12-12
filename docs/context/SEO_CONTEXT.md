@@ -88,6 +88,15 @@
 Buy links, link swaps or PBNs; mass AI-written or template pages (Google's 2025–2026 core updates hit thin AI and programmatic pages hardest); fake reviews; keyword stuffing; claiming schema or llms.txt as proven ranking levers.
 
 ## Decision history
+- **12 Dec 2026 (SaaS-only site, not deployed):**
+  - New home title: "Spotlit — AI Visibility for SaaS | Get Recommended by ChatGPT".
+  - The meta description now leads with B2B SaaS and app teams.
+  - Product page titles and descriptions now use SaaS wording.
+  - /agencies now 301-redirects to / and was removed from the sitemap.
+
+  After deploy, check Search Console for the redirect and watch impressions on "AI visibility for SaaS".
+
+- **5 Dec (research: SEO founders we follow on X; all numbers self-reported, unverified):** Studied Nevo David/Postiz, Kourosh Ghaffari (romeoseo, Voicy), Hridoy Reh (SEO Wins), Marc Lou, Kaya Ismail, Mehrab (SEO Mode), Christopher Woggon (TinyLaunch), Florian Darroman (Distribb), getborvis. **80/20 they agree on:** (1) vs / alternatives pages are the top B2B lead source and get cited by AI (Kaya, Hridoy); (2) ~10 starter backlinks from launch sites/directories are enough to begin ranking (Marc Lou); Product Hunt gives a followed link whatever the votes; TinyLaunch dofollow needs its badge embedded; (3) free tools and integrations as distribution: Postiz has ~250 tool pages, 450+ compare pages, n8n node, MCP, agent skill; Kourosh got a high-DR link + ~50 installs/day from a Chrome Web Store listing and gives away free Claude SEO skills; (4) pitch authors of "best X tools" lists (`intitle:best ... tools`); (5) Search Console mining: queries with impressions but no matching content → new page or refresh; (6) Reddit 90% value / 10% promo (Kourosh got banned posting daily); (7) Bing Webmaster + IndexNow, let AI crawlers in; (8) traffic takes ~3–6 months. **Failed:** Nevo paid ~$12k for SEO freelancers on a low-authority domain: "useless". Programmatic page sets came after authority. Action list for Spotlit given in chat (5 Dec); founder decides.
 
 - **30 Nov (Search Console check; Observed):** 34 indexed, 16 not. Sitemap OK (39 URLs, read 23 Nov). Not indexed on purpose: /app, /auth (robots), /scan, /demo (noindex), redirects, the OG image. Real gap: 8 pages "Discovered, not indexed" (/product/sources, /tools/llms-txt, docs quick-start, core-concepts, method, prompts, site-checks, fix-results). Indexing requested for 7; daily quota hit before /docs/fix-results (request it next session). /demo removed from the sitemap (noindex + sitemap = mixed signal). Search Console already linked to GA4 (12 Nov). 2 web clicks so far.
 

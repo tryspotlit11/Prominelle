@@ -1,0 +1,521 @@
+/* ── Rules: tracking data → move candidates ───────────────────────────
+   Pure, no I/O, no AI: every move has a plain trigger on data we already
+   collect, so the same scan always gives the same moves and the "Why"
+   can be explained in one line. The model only writes drafts (drafts.ts).
+
+   The score is open (shown as "Why this move" in the app):
+     score = questions at stake × can move soon × lever × reach × effort
+       at stake     lost questions this move is for (weighted by how far
+                    behind you are)
+       can move     1.0 when ChatGPT searched the web for those answers,
+                    0.3 when it answered from memory (changes only with a
+                    new model, months away)
+       lever        how strong the evidence is for this kind of move (see
+                    00-plan §2), later replaced by the Fix Library's real
+                    earned rate (library.ts)
+       reach        how often ChatGPT read that page
+       effort       shorter moves first
+   ───────────────────────────────────────────────────────────────────── */
+
+import type { PromptStat, ReportModel, CitationStat } from "@/lib/report-metrics";
+import type { AnswerSentiment } from "@/lib/sentiment";
+import { productNames } from "@/lib/audit/summary";
+import { searchedShare } from "./mode";
+import type { FactIssue, MoveCandidate, MoveEvidence, MoveType } from "./types";
+
+/** Evidence-based starting weights (00-plan §2). */
+export const BASE_LEVER: Record<MoveType, number> = {
+  unblock: 1,
+  cited_page: 0.8,
+  answer_page: 0.7,
+  reviews: 0.6,
+  fix_fact: 0.55,
+  hub: 0.35,
+};
+
+export const EFFORT_MIN: Record<MoveType, number> = {
+  unblock: 10,
+  cited_page: 15,
+  answer_page: 45,
+  fix_fact: 20,
+  reviews: 20,
+  hub: 15,
+};
+
+export interface RuleInput {
+  model: ReportModel;
+  /** AI answer crawler names ("OAI-SearchBot") the latest Site check found blocked. */
+  blockedBots: string[];
+  /** Question keys that already have a Content page. */
+  coveredKeys: Set<string>;
+  /** Suggested page format per question key (lib/content/options.ts). */
+  formats?: Map<string, { format: string; reason: string }>;
+  hubClaimed: boolean;
+  /** Lever weights from the Fix Library, when it has enough verdicts. */
+  levers?: Partial<Record<MoveType, number>>;
+  /* ── SaaS moves (12 Dec) ── */
+  /** Wrong claims from the latest Facts check. */
+  factIssues?: FactIssue[];
+  /** Latest Facts check: pricing page readable without JavaScript (null = not checked). */
+  pricingReadable?: boolean | null;
+  /** Latest Facts check found no pricing page at all. */
+  pricingMissing?: boolean;
+  /** Lowercase rival names that already have a comparison / alternatives page in Content. */
+  coveredRivals?: Set<string>;
+}
+
+/* Questions where a move can help: rivals named, you named in under half. */
+export function lostPrompts(model: ReportModel): PromptStat[] {
+  const you = model.you.name;
+  return model.prompts.filter(
+    (p) => p.kind !== "Your brand" && p.runs > 0 && p.named / p.runs < 0.5 && p.competitors.some((c) => c.name !== you),
+  );
+}
+
+const KIND_WEIGHT: Record<string, number> = { Comparison: 1, Alternatives: 1, Discovery: 1, "Use case": 0.9, Audience: 0.85, Problem: 0.85 };
+
+function stakeOf(prompts: PromptStat[]): number {
+  return prompts.reduce((s, p) => s + (1 - p.named / Math.max(1, p.runs)) * (KIND_WEIGHT[p.kind] ?? 0.8), 0);
+}
+
+function moveOf(prompts: PromptStat[]): number {
+  if (prompts.length === 0) return 0.6;
+  const share = prompts.reduce((s, p) => s + searchedShare(p.history.slice(0, 3)), 0) / prompts.length;
+  return 0.3 + 0.7 * share;
+}
+
+function score(type: MoveType, prompts: PromptStat[], reach: number, levers: RuleInput["levers"]): number {
+  const lever = levers?.[type] ?? BASE_LEVER[type];
+  const effort = 1 / (1 + EFFORT_MIN[type] / 60);
+  return Math.round(Math.min(10, stakeOf(prompts)) * moveOf(prompts) * lever * reach * effort * 100) / 10;
+}
+
+function targetsOf(prompts: PromptStat[]): MoveEvidence["targets"] {
+  return prompts.slice(0, 3).map((p) => ({
+    key: p.key,
+    question: p.question,
+    named: p.named,
+    runs: p.runs,
+    searched: searchedShare(p.history.slice(0, 3)) > 0,
+  }));
+}
+
+function rivalsOf(model: ReportModel, prompts: PromptStat[]): MoveEvidence["rivals"] {
+  const you = model.you.name;
+  const count = new Map<string, number>();
+  for (const p of prompts) for (const c of p.competitors) if (c.name !== you) count.set(c.name, (count.get(c.name) ?? 0) + c.count);
+  return [...count.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([name]) => ({ name, domain: model.brands.find((b) => b.name === name)?.domain ?? null }));
+}
+
+function names(list: { name: string }[]): string {
+  const n = list.map((r) => r.name);
+  if (n.length === 0) return "other brands";
+  if (n.length === 1) return n[0];
+  if (n.length === 2) return `${n[0]} and ${n[1]}`;
+  return `${n[0]}, ${n[1]} and others`;
+}
+
+const q = (s: string) => `“${s}”`;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/* Pages you can pitch: lists, articles, guides. Not your site, a rival's
+   site, review sites (their own move), forums (no Reddit work, 00-plan §7)
+   or encyclopedias. */
+const PITCHABLE = new Set(["listicle", "web"]);
+const NEVER = /(^|\.)(reddit|quora|wikipedia|youtube|x|twitter|facebook|instagram|tiktok)\.(com|org)$/;
+
+const REVIEW_HOME: Record<string, { name: string; url: string }> = {
+  "g2.com": { name: "G2", url: "https://sell.g2.com/" },
+  "capterra.com": { name: "Capterra", url: "https://vendors.capterra.com/" },
+  "trustpilot.com": { name: "Trustpilot", url: "https://business.trustpilot.com/" },
+  "trustradius.com": { name: "TrustRadius", url: "https://www.trustradius.com/vendors" },
+  "getapp.com": { name: "GetApp", url: "https://vendors.capterra.com/" },
+  "softwareadvice.com": { name: "Software Advice", url: "https://vendors.capterra.com/" },
+  "producthunt.com": { name: "Product Hunt", url: "https://www.producthunt.com/posts/new" },
+  "sourceforge.net": { name: "SourceForge", url: "https://sourceforge.net/software/vendors/" },
+};
+
+export function reviewHome(domain: string): { name: string; url: string } {
+  const d = domain.replace(/^www\./, "");
+  const hit = Object.keys(REVIEW_HOME).find((k) => d === k || d.endsWith(`.${k}`));
+  return hit ? REVIEW_HOME[hit] : { name: d, url: `https://${d}/` };
+}
+
+export function buildCandidates(input: RuleInput): MoveCandidate[] {
+  const { model, levers } = input;
+  const you = model.you.name;
+  const lost = lostPrompts(model);
+  const byKey = new Map(model.prompts.map((p) => [p.key, p]));
+  const lostKeys = new Set(lost.map((p) => p.key));
+  const out: MoveCandidate[] = [];
+
+  /* 1 · Unblock: an AI answer crawler can't read the site. A gate: it
+     blocks every other move, so it always ranks first. */
+  if (input.blockedBots.length > 0) {
+    const products = productNames(input.blockedBots).join(", ");
+    const prompts = lost.filter((p) => searchedShare(p.history.slice(0, 3)) > 0);
+    out.push({
+      key: "unblock:bots",
+      type: "unblock",
+      title: `Let ${products} read your site`,
+      why: `Your site blocks ${products}, so ChatGPT can't use your pages in any answer. A two-line fix.`,
+      score: 50 + score("unblock", prompts.length ? prompts : lost, 1, levers),
+      effortMin: EFFORT_MIN.unblock,
+      evidence: {
+        targets: targetsOf(prompts.length ? prompts : lost),
+        rivals: rivalsOf(model, lost),
+        bots: input.blockedBots,
+        facts: [
+          `${products} can't read your site (latest Site check).`,
+          "Every answer that searches the web skips your pages until this is fixed.",
+        ],
+      },
+    });
+  }
+
+  /* 2 · Get on a cited page: a third-party page ChatGPT read for questions
+     you lose. The strongest lever for new mentions (00-plan §2). */
+  /* A rival's own site is never a page to pitch, tracked or not: monday.com
+     won't list Notion. Known brand sites, plus any site whose name is a
+     brand the answers named ("slack.com" ↔ Slack). */
+  const brandSites = new Set(model.brands.map((b) => b.domain?.replace(/^www\./, "")).filter(Boolean) as string[]);
+  const named = [
+    ...model.brands.map((b) => b.name),
+    ...model.prompts.flatMap((p) => p.competitors.map((c) => c.name)),
+    ...model.runs.flatMap((r) => Object.keys(r.places)),
+  ];
+  const brandSlugs = new Set(named.map((n) => slug(n.replace(/\.(com|io|ai|co|app)$/i, ""))).filter((s) => s.length >= 3));
+  const isBrandSite = (d: string) => {
+    const host = d.replace(/^www\./, "");
+    if ([...brandSites].some((s) => host === s || host.endsWith(`.${s}`))) return true;
+    const label = host.split(".").slice(-2, -1)[0] ?? "";
+    if (brandSlugs.has(slug(label)) || brandSlugs.has(slug(label.replace(/^(try|get|use)/, "")))) return true;
+    /* A vendor writes about itself: its pages carry its own name ("Guide to
+       Slack Workflow Builder" on slack.com), or ChatGPT linked it as a
+       brand's "Official website". A publisher's list rarely does. */
+    const bare = label.replace(/[^a-z0-9]/gi, "").replace(/^(try|get|use|go|join)(?=[a-z]{3,}$)/i, "");
+    const re = bare.length >= 3 ? new RegExp(`\\b${bare}\\b`, "i") : null;
+    return model.citations.some(
+      (x) =>
+        x.domain.replace(/^www\./, "").endsWith(host.split(".").slice(-2).join(".")) &&
+        (/(^|\s)(official\s+)?web\s?site$/i.test(x.title.trim()) || (re ? re.test(x.title) : false)),
+    );
+  };
+  const pages = model.citations
+    .filter((c: CitationStat) => PITCHABLE.has(c.kind) && !c.mentionsYou && !NEVER.test(c.domain) && !isBrandSite(c.domain))
+    .map((c) => ({ c, prompts: c.promptKeys.filter((k) => lostKeys.has(k)).map((k) => byKey.get(k)!).filter(Boolean) }))
+    .filter((x) => x.prompts.length > 0);
+  const seenSite = new Set<string>();
+  for (const { c, prompts } of pages.sort((a, b) => b.c.cited - a.c.cited)) {
+    /* one move per site: the most-read page stands for the site */
+    if (seenSite.has(c.domain)) continue;
+    seenSite.add(c.domain);
+    const rivals = rivalsOf(model, prompts);
+    out.push({
+      key: `cited:${c.url}`,
+      type: "cited_page",
+      title: `Get listed on ${c.domain}`,
+      why: `ChatGPT read this page ${c.cited} ${c.cited === 1 ? "time" : "times"} for ${prompts.length} ${prompts.length === 1 ? "question" : "questions"} where it names ${names(rivals)}, not you.`,
+      score: score("cited_page", prompts, Math.min(1, 0.4 + c.cited * 0.15), levers),
+      effortMin: EFFORT_MIN.cited_page,
+      evidence: {
+        targets: targetsOf(prompts),
+        rivals,
+        page: { url: c.url, title: c.title, domain: c.domain, cited: c.cited, kind: c.kind },
+        facts: [
+          `ChatGPT cited this page ${c.cited} ${c.cited === 1 ? "time" : "times"} in your tracked answers.`,
+          `It doesn't mention ${you} yet.`,
+          "Most new AI mentions come from other sites' pages, not your own (Ahrefs test, 2026).",
+        ],
+      },
+    });
+    if (seenSite.size >= 6) break;
+  }
+
+  /* 3 · Answer page: a lost question where ChatGPT searches the web and
+     your site has no page it cites. One question per page; the title and
+     first paragraph match the question. */
+  const ownCited = new Set(model.citations.filter((c) => c.kind === "owned").flatMap((c) => c.promptKeys));
+  for (const p of lost) {
+    if (input.coveredKeys.has(p.key) || ownCited.has(p.key)) continue;
+    const searched = searchedShare(p.history.slice(0, 3)) > 0;
+    if (!searched) continue;
+    const rivals = rivalsOf(model, [p]);
+    const fmt = input.formats?.get(p.key);
+    out.push({
+      key: `page:${p.key}`,
+      type: "answer_page",
+      title: `Write a page for ${q(p.question)}`,
+      why: `ChatGPT names ${names(rivals)} here, not you, and it searches the web for this question, so a page that answers it can show up in weeks.`,
+      score: score("answer_page", [p], 0.85, levers),
+      effortMin: EFFORT_MIN.answer_page,
+      evidence: {
+        targets: targetsOf([p]),
+        rivals,
+        format: fmt?.format,
+        facts: [
+          `Named in ${p.named} of ${p.runs} answers to this question.`,
+          "ChatGPT searched the web for it, and none of your pages were cited.",
+          ...(fmt?.reason ? [fmt.reason] : []),
+        ],
+      },
+    });
+  }
+
+  /* 4 · Fix what AI gets wrong: the same negative point in 2+ answers. */
+  const themes = new Map<string, { runs: Set<string>; phrases: { text: string; theme: string; source?: string }[]; keys: Set<string> }>();
+  for (const r of model.runs) {
+    const s: AnswerSentiment | undefined = r.sentiment;
+    if (!s || !r.youNamed) continue;
+    for (const ph of s.phrases) {
+      if (ph.polarity !== "negative") continue;
+      const t = ph.theme.trim();
+      if (!t) continue;
+      const e = themes.get(t.toLowerCase()) ?? { runs: new Set(), phrases: [], keys: new Set() };
+      e.runs.add(`${r.scanId}:${r.key}`);
+      e.keys.add(r.key);
+      if (e.phrases.length < 4 && !e.phrases.some((x) => x.text === ph.text)) e.phrases.push({ text: ph.text, theme: t, source: r.sources[0]?.domain });
+      themes.set(t.toLowerCase(), e);
+    }
+  }
+  for (const [k, e] of themes) {
+    if (e.runs.size < 2) continue;
+    const prompts = [...e.keys].map((key) => byKey.get(key)!).filter(Boolean);
+    const theme = e.phrases[0]?.theme ?? k;
+    out.push({
+      key: `fact:${k}`,
+      type: "fix_fact",
+      title: `Fix what ChatGPT says about ${theme.toLowerCase()}`,
+      why: `${e.runs.size} answers repeat the same point against you: “${e.phrases[0]?.text ?? theme}”. Correct it at the source.`,
+      score: score("fix_fact", prompts, Math.min(1, 0.5 + e.runs.size * 0.15), levers) + 1,
+      effortMin: EFFORT_MIN.fix_fact,
+      evidence: {
+        targets: prompts.slice(0, 3).map((p) => ({ key: p.key, question: p.question, named: p.named, runs: p.runs, searched: searchedShare(p.history.slice(0, 3)) > 0 })),
+        rivals: rivalsOf(model, prompts),
+        phrases: e.phrases,
+        facts: [`${e.runs.size} answers say this about you.`, "Wrong or old facts copied across sites keep coming back in AI answers until the source changes."],
+      },
+    });
+  }
+
+  /* 5 · Review profiles: a review site ChatGPT reads that doesn't list you.
+     Having a profile at all matters more than the stars (Seer, 2026). */
+  const reviewSites = new Map<string, { cited: number; keys: Set<string>; url: string; title: string }>();
+  for (const c of model.citations) {
+    if (c.kind !== "review" || c.mentionsYou) continue;
+    const home = reviewHome(c.domain).name;
+    const e = reviewSites.get(home) ?? { cited: 0, keys: new Set<string>(), url: c.url, title: c.title };
+    e.cited += c.cited;
+    for (const k of c.promptKeys) e.keys.add(k);
+    reviewSites.set(home, e);
+  }
+  for (const [name, e] of reviewSites) {
+    const prompts = [...e.keys].map((k) => byKey.get(k)!).filter((p) => p && lostKeys.has(p.key));
+    if (prompts.length === 0) continue;
+    const domain = new URL(e.url).hostname.replace(/^www\./, "");
+    out.push({
+      key: `reviews:${name.toLowerCase()}`,
+      type: "reviews",
+      title: `Get a ${name} profile`,
+      why: `ChatGPT read ${name} ${e.cited} ${e.cited === 1 ? "time" : "times"} for questions you lose. Brands with a profile get cited far more often than brands without one.`,
+      score: score("reviews", prompts, Math.min(1, 0.5 + e.cited * 0.1), levers),
+      effortMin: EFFORT_MIN.reviews,
+      evidence: {
+        targets: targetsOf(prompts),
+        rivals: rivalsOf(model, prompts),
+        page: { url: e.url, title: e.title, domain, cited: e.cited, kind: "review" },
+        facts: [
+          `ChatGPT cited ${name} ${e.cited} ${e.cited === 1 ? "time" : "times"} in your tracked answers.`,
+          "In one 2026 study, brands with no review profile had a ~1% citation rate; brands with a few reviews, ~50%.",
+          "Ask real customers only. Fake reviews are illegal (US FTC rule).",
+        ],
+      },
+    });
+  }
+
+  /* 6 · ChatGPT Business Hub: free, from OpenAI (beta since Nov 2026). Shows
+     mentions and clicks; doesn't change rankings by itself. */
+  if (!input.hubClaimed) {
+    out.push({
+      key: "hub:claim",
+      type: "hub",
+      title: `Claim ${you} in ChatGPT Business Hub`,
+      why: "OpenAI's free Business Hub shows how often ChatGPT mentions you and sends you clicks. It doesn't change rankings by itself, but it's the only first-party number.",
+      score: score("hub", lost.slice(0, 3), 1, levers),
+      effortMin: EFFORT_MIN.hub,
+      evidence: {
+        targets: targetsOf(lost),
+        rivals: rivalsOf(model, lost),
+        facts: [
+          "Free, from OpenAI (beta since 10 Nov 2026).",
+          "It keeps only 28 days of numbers, so log them here each week.",
+          "A mention only counts when ChatGPT links your website.",
+        ],
+      },
+    });
+  }
+
+  /* ── SaaS moves (12 Dec 2026, marketing/competitors/2026-12-12-saas-product-shape.md) ── */
+
+  /* 7 · Wrong facts from the Facts check: ChatGPT states a price, plan,
+     free tier or feature that contradicts your own facts. Pricing is the
+     most common AI error and the one that loses deals, so it ranks high.
+     Search answers pick up a corrected price in ~6–7 days (MaxAEO 2026). */
+  for (const issue of input.factIssues ?? []) {
+    const p = byKey.get(issue.questionKey);
+    const prompts = p ? [p] : [];
+    const topic = issue.topic === "free_plan" ? "free plan" : issue.topic;
+    const src = issue.source?.domain && !issue.source.domain.endsWith(model.you.domain?.replace(/^www\./, "") || "~") ? issue.source.domain : null;
+    out.push({
+      key: `wrongfact:${issue.topic}:${slug(issue.aiSays).slice(0, 60)}`,
+      type: "fix_fact",
+      title: `ChatGPT gets your ${topic} wrong`,
+      why: `ChatGPT says “${issue.aiSays}”, but ${issue.truth.charAt(0).toLowerCase()}${issue.truth.slice(1)}${src ? ` It seems to take it from ${src}.` : ""}`,
+      score: (issue.severity === "high" ? 14 : 8) + (issue.topic === "pricing" || issue.topic === "plans" || issue.topic === "free_plan" ? 3 : 0),
+      effortMin: 15,
+      evidence: {
+        kind: "wrong_fact",
+        claim: issue,
+        targets: prompts.length ? targetsOf(prompts) : [{ key: issue.questionKey, question: issue.question, named: 0, runs: 0, searched: true }],
+        rivals: rivalsOf(model, prompts),
+        facts: [
+          `ChatGPT: “${issue.aiSays}”`,
+          `True (${issue.truthFrom}): ${issue.truth}`,
+          src ? `The page ChatGPT cited next to it: ${src}.` : "ChatGPT cited no page for it, so it may come from memory or an old page.",
+          "A wrong price or plan loses deals before a buyer ever reaches your site.",
+        ],
+      },
+    });
+  }
+
+  /* 8 · Pricing page AI can't read: no pricing page, or prices only appear
+     after JavaScript runs. ChatGPT then guesses from old third-party pages. */
+  if (input.pricingMissing || input.pricingReadable === false) {
+    const prompts = lost.slice(0, 3);
+    out.push({
+      key: "factspage:pricing",
+      type: "answer_page",
+      title: input.pricingMissing ? "Publish a pricing page ChatGPT can read" : "Make your pricing readable by ChatGPT",
+      why: input.pricingMissing
+        ? "We found no pricing page. 57% of B2B SaaS sites hide pricing, and AI fills the gap with guesses from other sites."
+        : "Your pricing page shows no prices in the HTML (they load with JavaScript), so ChatGPT can't read them and guesses from other sites.",
+      score: 12,
+      effortMin: 20,
+      evidence: {
+        kind: "facts_page",
+        targets: targetsOf(prompts),
+        rivals: rivalsOf(model, prompts),
+        facts: [
+          input.pricingMissing ? "No page at /pricing or /plans." : "Prices aren't in the page's HTML.",
+          "Official facts pages (pricing, plans, integrations, docs) are what ChatGPT cites most for software (Discovered Labs, Oct 2026).",
+          "A plain HTML table with a visible “Last updated” date is enough.",
+        ],
+      },
+    });
+  }
+
+  /* 9 · Honest comparison + alternatives pages for the rivals ChatGPT names
+     instead of you. Comparison prompts lean on vendor pages most (39%,
+     Discovered Labs 2026). Honest = say where the rival wins; never a
+     self-ranked "best X" list. Top 2 rivals, one page each. */
+  const rivalCount = new Map<string, { n: number; prompts: PromptStat[] }>();
+  for (const p of lost) for (const c of p.competitors) if (c.name !== you) {
+    const e = rivalCount.get(c.name) ?? { n: 0, prompts: [] };
+    e.n += c.count;
+    e.prompts.push(p);
+    rivalCount.set(c.name, e);
+  }
+  const topRivals = [...rivalCount.entries()].filter(([, e]) => e.prompts.length >= 2).sort((a, b) => b[1].n - a[1].n).slice(0, 2);
+  for (const [rival, e] of topRivals) {
+    if (input.coveredRivals?.has(rival.toLowerCase())) continue;
+    const domain = model.brands.find((b) => b.name === rival)?.domain ?? null;
+    out.push({
+      key: `compare:${slug(rival)}`,
+      type: "answer_page",
+      title: `Write an honest “${you} vs ${rival}” page`,
+      why: `ChatGPT names ${rival} in ${e.prompts.length} questions you lose. A fair comparison page, with where ${rival} wins, is what it reads for “vs” questions.`,
+      score: score("answer_page", e.prompts, 0.9, levers),
+      effortMin: 45,
+      evidence: {
+        kind: "compare",
+        rival,
+        format: "comparison",
+        targets: targetsOf(e.prompts),
+        rivals: [{ name: rival, domain }],
+        facts: [
+          `${rival} is named in ${e.prompts.length} of the questions you lose.`,
+          "For comparison questions ChatGPT cites vendor pages most (39%, Discovered Labs 2026).",
+          "Be honest: say who each tool suits and where the rival wins. Self-ranked lists get demoted by Google (2026).",
+        ],
+      },
+    });
+  }
+  const lead = topRivals[0];
+  if (lead && !input.coveredRivals?.has(lead[0].toLowerCase())) {
+    const [rival, e] = lead;
+    out.push({
+      key: `alternatives:${slug(rival)}`,
+      type: "answer_page",
+      title: `Write “${rival} alternatives” with ${you} in it`,
+      why: `Buyers ask ChatGPT for alternatives to ${rival}, the brand it names most where you're missing. An honest alternatives page puts you in that answer.`,
+      score: score("answer_page", e.prompts, 0.8, levers),
+      effortMin: 45,
+      evidence: {
+        kind: "alternatives",
+        rival,
+        format: "alternatives",
+        targets: targetsOf(e.prompts),
+        rivals: [{ name: rival, domain: model.brands.find((b) => b.name === rival)?.domain ?? null }],
+        facts: [`${rival} is the brand ChatGPT names most in questions you lose.`, "List real alternatives (not only you), say who each suits, show current prices.", "Refresh it every quarter: stale prices hurt trust."],
+      },
+    });
+  }
+
+  /* 10 · Cited, not named: ChatGPT read one of YOUR pages for an answer but
+     named a rival. The quickest win: put your product name in the
+     sentences it quotes, and answer the exact question in the first lines. */
+  const ownHost = (model.you.domain ?? "").replace(/^www\./, "");
+  if (ownHost) {
+    const byUrl = new Map<string, { title: string; keys: Set<string>; n: number }>();
+    for (const r of model.runs) {
+      if (r.youNamed) continue;
+      for (const src of r.sources) {
+        if (!src.domain.replace(/^www\./, "").endsWith(ownHost)) continue;
+        const e = byUrl.get(src.url) ?? { title: src.title, keys: new Set<string>(), n: 0 };
+        e.keys.add(r.key);
+        e.n += 1;
+        byUrl.set(src.url, e);
+      }
+    }
+    for (const [url, e] of [...byUrl.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 2)) {
+      const prompts = [...e.keys].map((k) => byKey.get(k)!).filter(Boolean);
+      const rivals = rivalsOf(model, prompts);
+      let path = url;
+      try {
+        path = new URL(url).pathname || "/";
+      } catch {
+        /* keep the url */
+      }
+      out.push({
+        key: `citednotnamed:${url}`,
+        type: "answer_page",
+        title: `ChatGPT reads ${path} but names ${rivals[0]?.name ?? "a rival"}`,
+        why: `ChatGPT used your page in ${e.n} ${e.n === 1 ? "answer" : "answers"} without naming ${you}. Put your product name in the sentences it quotes and answer the question in the first lines.`,
+        score: score("answer_page", prompts.length ? prompts : lost.slice(0, 1), 1, levers) + 2,
+        effortMin: 20,
+        evidence: {
+          kind: "cited_not_named",
+          targets: targetsOf(prompts),
+          rivals,
+          page: { url, title: e.title || path, domain: ownHost, cited: e.n, kind: "owned" },
+          facts: [`ChatGPT cited this page ${e.n} ${e.n === 1 ? "time" : "times"} in answers that don't name you.`, "The fix is a small edit, not a new page: name your product where the page states the answer.", "Answer-first rewrites gave +58% AI visits against control pages (Webflow / Graphite, Jan 2026)."],
+        },
+      });
+    }
+  }
+
+  return out.sort((a, b) => b.score - a.score);
+}

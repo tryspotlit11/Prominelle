@@ -1,19 +1,20 @@
 # Spotlit (formerly ReachRadar) project context
 
-The durable project memory lives in five context files in `docs/context/`. They live in git so any computer or any new task can pick up where the last one stopped. Memory stored only on one laptop (chat history, local assistant memory) does not travel; these files do.
+The durable project memory lives in six context files in `docs/context/`. They live in git so any computer or any new task can pick up where the last one stopped. Memory stored only on one laptop (chat history, local assistant memory) does not travel; these files do.
 
 | File | What it holds | Read it first for |
 |---|---|---|
 | `docs/context/PRODUCT_CONTEXT.md` | What Spotlit is, founder rules, what is built and not built, the engine, design rules, current priority and next steps | Any product, build, design, engine, app or pricing task |
 | `docs/context/MARKETING_CONTEXT.md` | Marketing, growth, positioning, social media, outreach, experiments and mistakes | Any marketing, growth, positioning, social or outreach task |
 | `docs/context/COMPETITORS_CONTEXT.md` | Competitor profiles and prices, product lessons, where we can win, index of competitor research | Any competitor task, and before copying any competitor idea |
+| `docs/context/COMPETITOR_MARKETING_CONTEXT.md` | The mission to study how every competitor (top to indie) does marketing: market count, who wins and fails, channel scoreboard, what we copy, avoid and do better | Any competitor-marketing, growth-channel or "how do they get customers" task |
 | `docs/context/GEO_CONTEXT.md` | The mission to use Spotlit on Spotlit to win in AI search, the market map and our position; weekly scoreboard | Any GEO, AI-visibility or positioning task |
 | `docs/context/SEO_CONTEXT.md` | The mission to get found on Google and Bing, keyword map, weekly Search Console scoreboard | Any SEO, keyword, ranking or Search Console task |
 
 ## Folder map
 
 - **Website / product code (stays at the top; Vercel builds from here):** `app/`, `components/`, `lib/`, `public/`, `supabase/`, `types/`, `scripts/` and the config files.
-- `docs/context/`: the five context files above.
+- `docs/context/`: the six context files above.
 - `docs/tracking/`: numbers. `marketing-tracker.md`, `outreach-log.csv`, `engagement-log.csv` for marketing; `product-tracker.md` for product.
 - `docs/notes/`: dated product test notes.
 - `marketing/brand/`: Spotlit logo, icons, `covers/` and `social/` profile images.
@@ -32,7 +33,7 @@ The durable project memory lives in five context files in `docs/context/`. They 
 
 ## Keep them updated (every task, without being asked)
 
-- Before finishing a task, update the matching context file when any of these happened: the founder gave direction or a lasting preference, a decision changed, a feature was built, removed or changed, something failed or was found broken, a research round finished, or the priority or next step moved. Product work goes in PRODUCT, marketing in MARKETING, competitor facts in COMPETITORS, AI-search work in GEO, Google/Bing work in SEO.
+- Before finishing a task, update the matching context file when any of these happened: the founder gave direction or a lasting preference, a decision changed, a feature was built, removed or changed, something failed or was found broken, a research round finished, or the priority or next step moved. Product work goes in PRODUCT, marketing in MARKETING, competitor facts in COMPETITORS, competitors' marketing in COMPETITOR_MARKETING, AI-search work in GEO, Google/Bing work in SEO.
 - Edit the relevant section in place: move items between "Built", "Not built" and "Open" rather than only appending. Add one dated line to the decision history for anything important. Include the date, what changed, why, and the source (file path, task or link).
 - Several tabs work at the same time. Re-read a file right before editing it, edit only your own lines, put numbers in the tracker and lessons in the context file, and commit once at the end of the day from one tab.
 - Do not turn an idea, plan or draft into a claimed result. Label unknown results as unknown. Built means it is in the code; live means it is deployed and checked.

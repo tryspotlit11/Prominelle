@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 /* The card shown when a Spotlit link is shared. Static, drawn at build. */
-export const alt = "Spotlit — See why AI recommends your competitors";
+export const alt = "Spotlit — Get your SaaS on ChatGPT's shortlist";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,7 +22,7 @@ export default function OpengraphImage() {
       >
         <div style={{ display: "flex", fontSize: 40, color: "#e9c46a", marginBottom: 32 }}>Spotlit</div>
         <div style={{ display: "flex", fontSize: 84, fontWeight: 600, lineHeight: 1.05, letterSpacing: -2 }}>
-          See why AI recommends your competitors.
+          Get your SaaS on ChatGPT&apos;s shortlist.
         </div>
         <div style={{ display: "flex", fontSize: 32, color: "#9a9a9a", marginTop: 36 }}>
           Free AI visibility scan. No card.

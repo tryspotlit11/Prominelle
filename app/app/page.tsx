@@ -11,6 +11,10 @@ import { getSiteBlockers } from "@/lib/audit";
 import { productNames } from "@/lib/audit/summary";
 import { getShareForScan, sharePath } from "@/lib/share";
 import { siteOrigin } from "@/lib/site-url";
+import { findClient } from "@/lib/clients";
+import { listMoves } from "@/lib/moves/store";
+import { isoWeek, syncMoves } from "@/lib/moves/sync";
+import { TYPE_LABEL, type Move } from "@/lib/moves/types";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -48,6 +52,22 @@ export default async function OverviewPage({
   const idea = pickIdeas(promptOptions(report).filter((o) => !covered.has(o.key)), 1)[0];
   const next = idea ? { key: idea.key, question: idea.question, why: idea.why } : null;
 
+  /* This week's moves (Improve · This week): picked once a week; the first
+     visit of a week picks them if This week hasn't been opened yet. */
+  let moves: Move[] = [];
+  if (user && domain) {
+    moves = await listMoves(user.id, domain).catch(() => []);
+    if (!moves.some((m) => m.pickedWeek === isoWeek())) {
+      const client = await findClient(user.id, domain).catch(() => null);
+      if (client) moves = await syncMoves(user.id, client).catch(() => moves);
+    }
+  }
+  const week = isoWeek();
+  const weekMoves = moves
+    .filter((m) => m.pickedWeek === week && (m.status === "new" || m.status === "in_progress"))
+    .map((m) => ({ id: m.id, title: m.title, typeLabel: TYPE_LABEL[m.type], effortMin: m.effortMin }));
+  const moveMarkers = moves.filter((m) => m.startedAt).map((m) => ({ date: m.startedAt!, label: m.title }));
+
   /* dev: the link points at this server, so it can be opened signed out */
   const origin = process.env.NODE_ENV === "production" ? siteOrigin() : "";
   const shareUrl = shareToken ? `${origin}${sharePath(shareToken)}` : null;
@@ -57,6 +77,8 @@ export default async function OverviewPage({
       report={report}
       nextPage={next}
       blockedBy={productNames(site?.bots ?? [])}
+      moves={weekMoves}
+      moveMarkers={moveMarkers}
       headerActions={user ? <ShareReport key={report.latestId} scanId={report.latestId} initialUrl={shareUrl} /> : null}
     />
   );

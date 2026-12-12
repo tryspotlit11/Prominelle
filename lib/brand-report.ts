@@ -14,6 +14,8 @@
 import { getCurrentUser } from "@/lib/auth";
 import { listClientsShared } from "@/lib/clients";
 import { nextRescanDate } from "@/lib/rescan";
+import { getPlanId } from "@/lib/entitlements";
+import { canAccess } from "@/lib/plans";
 import { getScanRepeatStats, listDashboardScans, type DashboardScanSummary } from "@/lib/store";
 import { buildReport, parseFilters, type ReportModel } from "@/lib/report-metrics";
 import type { RepeatStats } from "@/lib/variants";
@@ -55,12 +57,14 @@ export async function loadBrandReport(params?: Params): Promise<BrandReport | nu
   const latest = history[0];
 
   /* the brand list is already in flight from the layout; fetch it beside the scan */
-  const [repeatStats, clients] = await Promise.all([
+  const [repeatStats, clients, canTrack] = await Promise.all([
     getScanRepeatStats(latest.id),
     getCurrentUser().then((u) => (u ? listClientsShared(u.id).catch(() => []) : [])),
+    /* free plans get no weekly re-scans (lib/rescan.ts), whatever the brand row says */
+    getCurrentUser().then((u) => (u ? getPlanId(u.id).then((p) => canAccess(p, "tracking")).catch(() => false) : false)),
   ]);
   const client = clients.find((c) => c.domain === domain);
-  const tracking = Boolean(client?.trackingEnabled);
+  const tracking = canTrack && Boolean(client?.trackingEnabled);
   const next = tracking ? nextRescanDate(client?.lastRescanAt ?? latest.createdAt) : null;
   const freshness: Freshness = {
     lastChecked: latest.createdAt,

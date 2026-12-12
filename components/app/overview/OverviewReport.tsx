@@ -32,6 +32,8 @@ export default function OverviewReport({
   blockedBy = [],
   headerActions,
   shared = false,
+  moves,
+  moveMarkers = [],
 }: {
   report: BrandReport;
   /** The tracked question a new page would help most (Content), if any. */
@@ -40,6 +42,10 @@ export default function OverviewReport({
   blockedBy?: string[];
   /** Extra buttons beside the brand name (the owner's "Share report"). */
   headerActions?: ReactNode;
+  /** This week's moves (Improve · This week), owner only. Replaces "Your next page" when present. */
+  moves?: { id: string; title: string; typeLabel: string; effortMin: number }[];
+  /** When moves started, for the markers on the visibility chart. */
+  moveMarkers?: { date: string; label: string }[];
   /** The public, read-only share page: no owner-only controls or app links. */
   shared?: boolean;
 }) {
@@ -193,6 +199,7 @@ export default function OverviewReport({
           bodyClassName="pt-3"
         >
           <TrendChart
+            markers={shared ? [] : moveMarkers}
             dates={t.map((p) => p.date)}
             series={top.map((b) => ({
               name: b.name,
@@ -205,7 +212,26 @@ export default function OverviewReport({
         </Card>
 
         <div className="flex flex-col gap-4">
-          {!(shared && !gap) && (
+          {!shared && moves && moves.length > 0 ? (
+            <Card id="this-week" title="This week" hint="Moves picked from your own answers, each with a ready draft and a receipt." bodyClassName="px-5 pb-5 sm:px-6">
+              <ul className="flex flex-col">
+                {moves.map((m) => (
+                  <li key={m.id} className="border-t border-white/[0.06] first:border-t-0">
+                    <Link href={`/app/moves/${m.id}`} className="flex flex-col gap-0.5 py-2.5 hover:text-ink">
+                      <span className="text-[11px] text-ink-muted">
+                        {m.typeLabel} · ~{m.effortMin} min
+                      </span>
+                      <span className="line-clamp-2 text-body-13 font-[500] text-ink">{m.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/app/moves" className={`mt-2 inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
+                Open this week
+                <ArrowRightIcon size={13} />
+              </Link>
+            </Card>
+          ) : !(shared && !gap) && (
           <Card
             id="next-page"
             title={shared ? "Where to start" : "Your next page"}

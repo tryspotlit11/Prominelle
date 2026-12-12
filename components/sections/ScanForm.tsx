@@ -17,10 +17,13 @@ const TRUST = ["Free, no card", "A few minutes", "Every source linked"];
 export default function ScanForm({
   autoFocus = false,
   inputId = "domain",
+  align = "center",
 }: {
   autoFocus?: boolean;
   /** Unique per page — the homepage renders this form twice. */
   inputId?: string;
+  /** "start" left-aligns the trust line from lg up (split layouts) */
+  align?: "center" | "start";
 }) {
   const router = useRouter();
   const [domain, setDomain] = useState("");
@@ -75,7 +78,7 @@ export default function ScanForm({
         /* the only place a warm colour appears in the product */
         <p className="mt-3 px-1 text-left text-body-13 text-danger">{error}</p>
       ) : (
-        <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-1">
+        <ul className={`mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-1 ${align === "start" ? "lg:justify-start" : ""}`}>
           {TRUST.map((t) => (
             <li key={t} className="flex items-center gap-1.5 text-[12px] text-ink-muted">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
