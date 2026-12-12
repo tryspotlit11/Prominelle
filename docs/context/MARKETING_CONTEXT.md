@@ -410,7 +410,7 @@ Add new ones at the top: date — what went wrong — the lesson.
 
 ## Decision history
 
-- **12 Dec (website rewritten for SaaS-only; built in code, typecheck clean for these files, checked in the dev browser, NOT committed or deployed):** The founder asked to change the whole site to the new position (B2B SaaS, web and mobile apps; agencies dropped) and to make the homepage show benefits and results.
+- **12 Dec (website rewritten for SaaS-only; LIVE on tryspotlit.com 12 Dec, commit 1e188d3, shipped together with This week moves; checked: /, /about, /pricing, /product/fix return 200, /agencies 308 to /):** The founder asked to change the whole site to the new position (B2B SaaS, web and mobile apps; agencies dropped) and to make the homepage show benefits and results.
 
   **Homepage**
   - New hero: "Get your SaaS on ChatGPT's shortlist. Win the buyers who ask AI first." The eyebrow reads "For B2B SaaS & app teams".
@@ -430,7 +430,7 @@ Add new ones at the top: date — what went wrong — the lesson.
   - /agencies now redirects to / and was removed from the nav, footer and sitemap.
 
   **Open**
-  - The homepage now promises "3 fixes a week" and receipts. That is only true once This week (moves) is deployed, so ship both together.
+  - The homepage promises "3 fixes a week" and receipts; This week went live in the same deploy (signed-in flow not yet checked on live).
   - Price unchanged ($19/$29).
 
   Files: `components/home/{HomeHero,WhyNow,Outcomes,Bento,AnswerStoryParts,ClosingCTA}.tsx`, `app/about`, `app/pricing`, `app/product/*`, `lib/site-data.ts`, `lib/faq-data.ts`, `next.config.ts`.

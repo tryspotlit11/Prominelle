@@ -88,7 +88,7 @@
 Buy links, link swaps or PBNs; mass AI-written or template pages (Google's 2025–2026 core updates hit thin AI and programmatic pages hardest); fake reviews; keyword stuffing; claiming schema or llms.txt as proven ranking levers.
 
 ## Decision history
-- **12 Dec 2026 (SaaS-only site, not deployed):**
+- **12 Dec 2026 (SaaS-only site, live 12 Dec, commit 1e188d3):**
   - New home title: "Spotlit — AI Visibility for SaaS | Get Recommended by ChatGPT".
   - The meta description now leads with B2B SaaS and app teams.
   - Product page titles and descriptions now use SaaS wording.
