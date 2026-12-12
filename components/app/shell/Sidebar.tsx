@@ -102,8 +102,15 @@ export default function Sidebar({
     </button>
   );
 
+  /* Track | Improve (RadarKit's mode switch, 12 Dec): the full sidebar
+     shows one top group at a time, picked by the page you're on. The
+     icon rail keeps both. */
+  const improveGroup = NAV.find((g) => g.label === "Improve");
+  const mode: "track" | "improve" = improveGroup?.items.some((i) => i.href === current) ? "improve" : "track";
+  const inMode = (g: (typeof NAV)[number]) => compact || g.bottom || (mode === "improve" ? g.label === "Improve" : g.label !== "Improve");
+
   const groups = (bottom: boolean) =>
-    NAV.filter((g) => Boolean(g.bottom) === bottom).map((group, gi) => {
+    NAV.filter((g) => Boolean(g.bottom) === bottom && inMode(g)).map((group, gi) => {
       const labelId = `${uid}-${bottom ? "b" : "t"}-${gi}`;
       const listId = `${labelId}-list`;
       /* Top groups (Visibility, Improve) fold on a click of their heading;
@@ -186,6 +193,27 @@ export default function Sidebar({
       <div className={`shrink-0 pb-3 ${compact ? "px-2.5" : "px-3"}`}>
         <ClientSwitcher clients={clients} activeId={activeClientId} onSelect={onNavigate} compact={compact} />
       </div>
+
+      {!compact && (
+        <div className="shrink-0 px-3 pb-3">
+          <div role="group" aria-label="Mode" className="grid grid-cols-2 gap-0.5 rounded-[10px] border border-white/[0.07] bg-white/[0.02] p-0.5">
+            {([
+              ["track", "Track", "/app"],
+              ["improve", "Improve", "/app/moves"],
+            ] as const).map(([id, label, href]) => (
+              <Link
+                key={id}
+                href={href}
+                onClick={onNavigate}
+                aria-current={mode === id ? "page" : undefined}
+                className={`flex min-h-8 items-center justify-center rounded-[8px] text-[12.5px] font-[500] transition-colors ${mode === id ? "bg-white/[0.09] text-ink shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06)]" : "text-ink-muted hover:text-ink"} ${focusRing}`}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       <nav aria-label="Main" className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-4 pt-1 ${compact ? "px-2.5" : "px-3"}`}>
         {groups(false)}

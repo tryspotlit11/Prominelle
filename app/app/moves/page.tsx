@@ -31,7 +31,7 @@ export default async function MovesPage({ searchParams }: { searchParams: Promis
   const header = (
     <PageHeader
       title="This week"
-      description="Three moves to get named by ChatGPT, drafted and ready. You ship them; the weekly scans give each one a receipt."
+      description="Your plan to get named by ChatGPT: big moves, quick wins and wrong facts, each drafted. You ship them; the scans give each one a receipt."
       actions={
         multi ? (
           <Link href={params.view === "all" ? "/app/moves" : "/app/moves?view=all"} className={BTN_QUIET}>
@@ -63,6 +63,10 @@ export default async function MovesPage({ searchParams }: { searchParams: Promis
     client ? listHubLogs(user.id, client.domain).catch(() => []) : Promise.resolve([]),
     picksFor(user.id),
   ]);
+  /* Monday 00:00 UTC of this ISO week */
+  const now = new Date();
+  const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7)));
+  const weekStart = monday.toISOString();
   const brand = client?.brand?.brandName || client?.brandName || client?.displayName || focus?.domain || "your brand";
 
   return (
@@ -72,6 +76,7 @@ export default async function MovesPage({ searchParams }: { searchParams: Promis
         brand={brand}
         domain={client?.domain ?? ""}
         week={isoWeek()}
+        weekStart={weekStart}
         moves={moves}
         facts={ctx?.facts ?? defaultFacts(client)}
         factsSaved={ctx?.factsSaved ?? false}
@@ -81,6 +86,8 @@ export default async function MovesPage({ searchParams }: { searchParams: Promis
         picks={picks}
         free={picks < 3}
         lost={ctx ? lostPrompts(ctx.model).length : 0}
+        tracked={ctx?.model.prompts.length ?? 0}
+        scansThisWeek={ctx ? ctx.model.timeline.filter((t) => t.date >= weekStart).length : 0}
         hasScan={Boolean(ctx)}
       />
     </div>

@@ -2,26 +2,31 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Card from "@/components/app/report/Card";
-import Verdict from "@/components/app/report/Verdict";
-import { ArrowRightIcon, CheckIcon } from "@/components/app/features/icons";
+import { ArrowRightIcon, CheckIcon, RefreshIcon, SparkIcon } from "@/components/app/features/icons";
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, EmptyState, FOCUS, LINK, formatDate } from "@/components/app/features/ui";
 import type { LibraryRow } from "@/lib/moves/library";
 import type { HubLog } from "@/lib/moves/store";
-import { TYPE_NAME, type BrandFacts, type Move } from "@/lib/moves/types";
-import { BeforeAfter, MoveStatus, Rivals, TypeTag, daysLeft } from "./parts";
+import { GOAL_LABEL, QUICK_MIN, TYPE_NAME, goalOf, type BrandFacts, type FactCheck, type Move } from "@/lib/moves/types";
+import { BeforeAfter, KindTag, LiveBadge, MoveStatus, Rivals, daysLeft } from "./parts";
 
-/* Improve · This week: three moves, a receipt for each.
-   One verdict line, the week's moves as cards (each opens its own screen
-   with the ready draft), then what's being measured and what worked.
-   Brand facts, the Fix Library, the Business Hub log and the open score
-   sit below, folded into quiet cards. */
+/* Improve · This week: the Monday plan.
+   1. The plan: a verdict line and what autopilot did this week (scans
+      read, facts checked, moves found, drafts written, live checks).
+   2. Big moves: this week's 3 picks (1 on Free), each with a ready draft.
+   3. Quick wins: moves of 20 minutes or less, drafted, any time.
+   4. Is ChatGPT right about you? The Facts check (price, plans, free
+      plan, features) with every wrong claim turned into a move.
+   5. Receipts: what's live and being measured, and what was earned.
+   Brand facts, the Fix Library and the Business Hub log fold below.
+   Drafts only: Spotlit never sends, publishes or posts. */
 
 export interface MovesViewProps {
   brand: string;
   domain: string;
   week: string;
+  weekStart: string;
   moves: Move[];
   facts: BrandFacts;
   factsSaved: boolean;
@@ -31,6 +36,8 @@ export interface MovesViewProps {
   picks: number;
   free: boolean;
   lost: number;
+  tracked: number;
+  scansThisWeek: number;
   hasScan: boolean;
 }
 
@@ -39,57 +46,70 @@ export default function MovesView(p: MovesViewProps) {
   const thisWeek = moves.filter((m) => m.pickedWeek === week && m.status !== "expired" && m.status !== "dismissed");
   const measuring = moves.filter((m) => m.status === "measuring").sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""));
   const done = moves.filter((m) => m.status === "done").sort((a, b) => (b.measuredAt ?? "").localeCompare(a.measuredAt ?? ""));
-  const more = moves.filter((m) => (m.status === "new" || m.status === "in_progress") && m.pickedWeek !== week).slice(0, 10);
+  const open = moves.filter((m) => (m.status === "new" || m.status === "in_progress") && m.pickedWeek !== week);
+  const quick = open.filter((m) => m.effortMin <= QUICK_MIN).sort((a, b) => b.score - a.score).slice(0, 10);
+  const more = open.filter((m) => !quick.includes(m)).slice(0, 10);
   const dismissed = moves.filter((m) => m.status === "dismissed");
-  const worked = done.filter((m) => m.verdict === "worked").length;
+  const earned = done.filter((m) => m.verdict === "worked").length;
   const targeted = new Set(thisWeek.flatMap((m) => m.evidence.targets.map((t) => t.key))).size;
 
   if (!p.hasScan) {
     return (
       <EmptyState title="Run your first scan" action={<Link href="/scan" className={BTN_PRIMARY}>Scan your site</Link>}>
-        Moves come from your real ChatGPT answers. Scan your site first, and your first three moves appear here.
+        Moves come from your real ChatGPT answers. Scan your site first, and your first moves appear here.
       </EmptyState>
     );
   }
 
+  /* what autopilot did since Monday, from the data itself */
+  const since = p.weekStart;
+  const inWeek = (d: string | null | undefined) => Boolean(d && d >= since);
+  const auto = {
+    scans: p.scansThisWeek,
+    factsAt: p.facts.check?.checkedAt ?? null,
+    found: moves.filter((m) => inWeek(m.createdAt)).length,
+    drafts: moves.filter((m) => inWeek(m.draft?.writtenAt) && m.status !== "dismissed").length,
+    checks: moves.filter((m) => inWeek(m.check?.checkedAt)).length,
+    receipts: moves.filter((m) => inWeek(m.measuredAt)).length,
+  };
+
   return (
-    <div className="flex flex-col gap-6">
-      <Verdict
-        tone={worked > 0 ? "good" : thisWeek.length ? "mid" : "good"}
-        badge={thisWeek.length}
-        badgeSub={thisWeek.length === 1 ? "move" : "moves"}
-        headline={
-          thisWeek.length === 0 ? (
-            <>No moves this week. ChatGPT names {p.brand} where you track it.</>
-          ) : (
-            <>
-              You lose {p.lost} {p.lost === 1 ? "question" : "questions"}. {thisWeek.length === 1 ? "This move targets" : `These ${thisWeek.length} moves target`} {targeted} of them.
-            </>
-          )
-        }
-        sub={<>Each move comes with a ready draft. You send or publish it; the weekly scans show whether ChatGPT starts naming you.</>}
-      />
+    <div className="flex flex-col gap-7">
+      <Plan p={p} thisWeek={thisWeek} targeted={targeted} earned={earned} measuring={measuring.length} auto={auto} />
 
       {!p.factsSaved && <FactsNudge />}
 
       {thisWeek.length > 0 && (
-        <section aria-labelledby="week-title" className="flex flex-col gap-3">
-          <h2 id="week-title" className="text-[14px] font-[550] text-ink">This week</h2>
+        <section aria-labelledby="big-title" className="flex flex-col gap-3">
+          <SectionHead id="big-title" title="Big moves" sub={`Picked Monday: the moves most likely to get ${p.brand} named.`} />
           <ul className="rr-stagger grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {thisWeek.map((m) => (
-              <MoveCard key={m.id} m={m} />
+            {thisWeek.map((m, i) => (
+              <MoveCard key={m.id} m={m} n={i + 1} />
             ))}
           </ul>
           {p.free && (
             <p className="text-body-13 text-ink-muted">
-              Free shows your top move each week. <Link href="/app/settings/plan" className={LINK}>Pro</Link> picks three, with a receipt for each.
+              Free picks your top move each week. <Link href="/app/settings/plan" className={LINK}>Pro</Link> picks three, with a receipt for each.
             </p>
           )}
         </section>
       )}
 
+      {quick.length > 0 && (
+        <section aria-labelledby="quick-title" className="flex flex-col gap-3">
+          <SectionHead id="quick-title" title="Quick wins" sub={`${quick.length} small ${quick.length === 1 ? "fix" : "fixes"}, ${QUICK_MIN} minutes or less each. Do them any time.`} />
+          <ul className="overflow-hidden rounded-[16px] border border-white/[0.07]">
+            {quick.map((m) => (
+              <QuickRow key={m.id} m={m} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <FactsCheckCard domain={p.domain} brand={p.brand} check={p.facts.check ?? null} moves={moves} />
+
       {measuring.length > 0 && (
-        <Card id="measuring" title="Measuring" hint="Moves you did. Each weekly scan asks their questions again; the verdict comes at the end of the window (from day 14 if it already worked)." bodyClassName="pb-2">
+        <Card id="measuring" title="Live and measuring" hint="Moves you shipped. Each scan asks their questions again; the verdict comes at the end of the window (from day 14 if it's already earned)." bodyClassName="pb-2">
           <ul>
             {measuring.map((m) => (
               <ReceiptRow key={m.id} m={m} />
@@ -99,7 +119,7 @@ export default function MovesView(p: MovesViewProps) {
       )}
 
       {done.length > 0 && (
-        <Card id="receipts" title="Receipts" description={`${worked} of ${done.length} worked. "Worked" = ChatGPT named you more often for that move's questions. We record what changed; we don't claim the move caused it.`} bodyClassName="pb-2">
+        <Card id="receipts" title="Receipts" description={`${earned} of ${done.length} earned. "Earned" = ChatGPT named you clearly more often for that move's questions. We record what changed; we don't claim the move caused it.`} bodyClassName="pb-2">
           <ul>
             {done.slice(0, 12).map((m) => (
               <ReceiptRow key={m.id} m={m} />
@@ -109,17 +129,10 @@ export default function MovesView(p: MovesViewProps) {
       )}
 
       {more.length > 0 && (
-        <Card id="more" title="More moves" hint="Waiting for a later week, best first. Open one any time." bodyClassName="pb-2">
+        <Card id="more" title="Later" hint="Bigger moves waiting for a later Monday, best first. Open one any time." bodyClassName="pb-2">
           <ul>
             {more.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-center gap-3 border-t border-white/[0.06] px-5 py-3 sm:px-6">
-                <TypeTag type={m.type} />
-                <span className="min-w-0 flex-1 truncate text-body-13 text-ink">{m.title}</span>
-                <span className="text-[12px] text-ink-muted">~{m.effortMin} min</span>
-                <Link href={`/app/moves/${m.id}`} className={`${BTN_QUIET} min-h-9`}>
-                  Open
-                </Link>
-              </li>
+              <QuickRow key={m.id} m={m} flat />
             ))}
           </ul>
           {dismissed.length > 0 && <p className="border-t border-white/[0.06] px-5 py-3 text-[12px] text-ink-muted sm:px-6">{dismissed.length} dismissed. They don&apos;t come back.</p>}
@@ -139,26 +152,138 @@ export default function MovesView(p: MovesViewProps) {
   );
 }
 
-function MoveCard({ m }: { m: Move }) {
-  const t = m.evidence.targets;
+function SectionHead({ id, title, sub, right }: { id: string; title: string; sub?: string; right?: ReactNode }) {
   return (
-    <li className="rr-card-in flex min-w-0 flex-col gap-3 rounded-[18px] border border-white/[0.07] bg-[linear-gradient(180deg,rgb(255_255_255/0.035),rgb(255_255_255/0.012))] p-5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.05)] transition-colors duration-200 hover:border-white/[0.13]">
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 id={id} className="text-[15px] font-[550] text-ink">
+          {title}
+        </h2>
+        {sub && <p className="mt-0.5 text-body-13 text-ink-muted">{sub}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+/* ── The plan ─────────────────────────────────────────── */
+
+function Plan({
+  p,
+  thisWeek,
+  targeted,
+  earned,
+  measuring,
+  auto,
+}: {
+  p: MovesViewProps;
+  thisWeek: Move[];
+  targeted: number;
+  earned: number;
+  measuring: number;
+  auto: { scans: number; factsAt: string | null; found: number; drafts: number; checks: number; receipts: number };
+}) {
+  const shipped = thisWeek.filter((m) => m.status === "measuring" || m.status === "done").length;
+  const headline =
+    thisWeek.length === 0
+      ? `No big moves this week. ChatGPT names ${p.brand} in the questions you track.`
+      : shipped === thisWeek.length
+        ? `All ${thisWeek.length} moves are live. The scans do the rest.`
+        : `ChatGPT misses ${p.brand} in ${p.lost} of ${p.tracked} questions. ${thisWeek.length === 1 ? "This week's move targets" : `This week's ${thisWeek.length} moves target`} ${targeted} of them.`;
+  const items: { label: string; done: boolean }[] = [
+    { label: auto.scans ? `Read ${auto.scans} ${auto.scans === 1 ? "scan" : "scans"} of real ChatGPT answers` : "Waiting for this week's scan", done: auto.scans > 0 },
+    { label: auto.factsAt ? `Checked your facts ${formatDate(auto.factsAt)}` : "Facts check not run yet", done: Boolean(auto.factsAt && auto.factsAt >= p.weekStart) },
+    { label: `Found ${auto.found} new ${auto.found === 1 ? "move" : "moves"}`, done: auto.found > 0 },
+    { label: `Wrote ${auto.drafts} ${auto.drafts === 1 ? "draft" : "drafts"}`, done: auto.drafts > 0 },
+    { label: `Ran ${auto.checks} live ${auto.checks === 1 ? "check" : "checks"}`, done: auto.checks > 0 },
+  ];
+  return (
+    <section aria-label="This week's plan" className="relative overflow-hidden rounded-[20px] border border-white/[0.08] bg-[radial-gradient(120%_140%_at_0%_0%,rgb(255_214_140/0.07),transparent_55%),linear-gradient(180deg,rgb(255_255_255/0.035),rgb(255_255_255/0.01))] p-5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06)] sm:p-7">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex max-w-[62ch] flex-col gap-3">
+          <p className="text-[11px] font-[550] tracking-[0.1em] text-ink-muted uppercase">Week of {formatDate(p.weekStart)}</p>
+          <h2 className="text-[22px] leading-[1.3] font-[550] tracking-[-0.01em] text-ink sm:text-[24px]">{headline}</h2>
+          <p className="text-body-13 text-ink-secondary">Each move comes drafted. You ship it (send, publish or paste the fix), mark it live, and the weekly scans show if ChatGPT starts naming you.</p>
+          <div className="mt-1 flex flex-wrap gap-x-6 gap-y-2">
+            <Figure n={`${shipped}/${thisWeek.length}`} label="shipped this week" />
+            <Figure n={String(measuring)} label="live and measuring" />
+            <Figure n={String(earned)} label="earned so far" good={earned > 0} />
+          </div>
+        </div>
+        <div className="w-full shrink-0 rounded-[14px] border border-white/[0.07] bg-black/20 p-4 lg:w-[300px]">
+          <p className="mb-3 flex items-center gap-2 text-[12px] font-[550] text-ink">
+            <SparkIcon size={13} />
+            Autopilot this week
+          </p>
+          <ul className="flex flex-col gap-2">
+            {items.map((i) => (
+              <li key={i.label} className="flex items-center gap-2.5 text-[12.5px]">
+                <span aria-hidden className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${i.done ? "bg-[#4fd1a5]/15 text-[#4fd1a5]" : "border border-white/15"}`}>
+                  {i.done && <CheckIcon size={9} />}
+                </span>
+                <span className={i.done ? "text-ink-secondary" : "text-ink-muted"}>{i.label}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11.5px] leading-5 text-ink-muted">Runs daily. It never sends, publishes or posts for you.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Figure({ n, label, good = false }: { n: string; label: string; good?: boolean }) {
+  return (
+    <span className="flex items-baseline gap-2">
+      <span className={`numeric text-[20px] font-[550] ${good ? "text-[#4fd1a5]" : "text-ink"}`}>{n}</span>
+      <span className="text-[12px] text-ink-muted">{label}</span>
+    </span>
+  );
+}
+
+/* ── Moves ────────────────────────────────────────────── */
+
+function MoveCard({ m, n }: { m: Move; n: number }) {
+  const t = m.evidence.targets;
+  const live = m.status === "measuring" || m.status === "done";
+  return (
+    <li className="rr-card-in group relative flex min-w-0 flex-col gap-3 rounded-[18px] border border-white/[0.07] bg-[linear-gradient(180deg,rgb(255_255_255/0.035),rgb(255_255_255/0.012))] p-5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.05)] transition-colors duration-200 hover:border-white/[0.14]">
       <div className="flex items-center justify-between gap-2">
-        <TypeTag type={m.type} />
-        <MoveStatus m={m} />
+        <span className="flex items-center gap-2">
+          <span className="numeric flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.12] text-[11px] text-ink-secondary">{n}</span>
+          <KindTag m={m} />
+        </span>
+        {live ? <LiveBadge check={m.check} /> : <MoveStatus m={m} />}
       </div>
       <h3 className="text-body-15 leading-6 font-[550] text-ink">{m.title}</h3>
       <p className="line-clamp-3 text-body-13 text-ink-secondary">{m.why}</p>
-      <div className="mt-auto flex items-center justify-between gap-3 pt-1">
-        <span className="flex items-center gap-2 text-[12px] text-ink-muted">
+      <p className="text-[12px] text-ink-muted">{GOAL_LABEL[goalOf(m)]}</p>
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+        <span className="flex min-w-0 items-center gap-2 text-[12px] text-ink-muted">
           <Rivals rivals={m.evidence.rivals} />
-          {t.length > 0 && `${t.length} ${t.length === 1 ? "question" : "questions"}`} · ~{m.effortMin} min
+          <span className="truncate">
+            {t.length > 0 && `${t.length} ${t.length === 1 ? "question" : "questions"} · `}~{m.effortMin} min
+          </span>
         </span>
-        <Link href={`/app/moves/${m.id}`} className={`${m.status === "measuring" || m.status === "done" ? BTN_SECONDARY : BTN_PRIMARY} min-h-9`}>
-          {m.status === "measuring" || m.status === "done" ? "Receipt" : m.status === "in_progress" ? "Continue" : "Start"}
+        <Link href={`/app/moves/${m.id}`} className={`${live ? BTN_SECONDARY : BTN_PRIMARY} min-h-9 shrink-0`}>
+          {live ? "Receipt" : m.status === "in_progress" ? "Continue" : "Start"}
           <ArrowRightIcon size={13} />
         </Link>
       </div>
+    </li>
+  );
+}
+
+function QuickRow({ m, flat = false }: { m: Move; flat?: boolean }) {
+  return (
+    <li className={`border-t border-white/[0.06] ${flat ? "" : "first:border-t-0"}`}>
+      <Link href={`/app/moves/${m.id}`} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 transition-colors hover:bg-white/[0.025] sm:px-6 ${FOCUS}`}>
+        <KindTag m={m} />
+        <span className="min-w-0 flex-1 truncate text-body-13 text-ink">{m.title}</span>
+        {m.draft && <span className="hidden text-[12px] text-[#4fd1a5] sm:inline">Draft ready</span>}
+        <span className="numeric text-[12px] text-ink-muted">~{m.effortMin} min</span>
+        <ArrowRightIcon size={13} />
+      </Link>
     </li>
   );
 }
@@ -170,9 +295,9 @@ function ReceiptRow({ m }: { m: Move }) {
       <Link href={`/app/moves/${m.id}`} className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3 transition-colors hover:bg-white/[0.02] sm:px-6 ${FOCUS}`}>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body-13 font-[500] text-ink">{m.title}</span>
-          <span className="block truncate text-[12px] text-ink-muted">
-            {m.check ? (m.check.ok ? "✓ " : "· ") + m.check.label : TYPE_NAME[m.type]}
-            {m.status === "measuring" && left !== null ? ` · ${left} ${left === 1 ? "day" : "days"} left` : m.measuredAt ? ` · ${formatDate(m.measuredAt)}` : ""}
+          <span className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-muted">
+            {m.status === "measuring" ? <LiveBadge check={m.check} /> : <span>{TYPE_NAME[m.type]}</span>}
+            {m.status === "measuring" && left !== null ? <span>· {left} {left === 1 ? "day" : "days"} left</span> : m.measuredAt ? <span>· {formatDate(m.measuredAt)}</span> : null}
           </span>
         </span>
         <BeforeAfter m={m} />
@@ -182,13 +307,120 @@ function ReceiptRow({ m }: { m: Move }) {
   );
 }
 
+/* ── Facts check ──────────────────────────────────────── */
+
+const TOPIC_LABEL: Record<string, string> = { pricing: "Price", plans: "Plans", free_plan: "Free plan", features: "Feature", integrations: "Integration", security: "Security", audience: "Audience", other: "Fact" };
+
+function FactsCheckCard({ domain, brand, check, moves }: { domain: string; brand: string; check: FactCheck | null; moves: Move[] }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function run() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch("/api/moves/facts/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain }) });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || "The check didn't finish. Try again.");
+      router.refresh();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "The check didn't finish. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const moveFor = (id: string) => moves.find((m) => m.evidence.claim?.id === id || (m.evidence.kind === "wrong_fact" && m.evidence.claim?.aiSays && check?.issues.find((i) => i.id === id)?.aiSays === m.evidence.claim.aiSays));
+  const issues = check?.issues ?? [];
+  const tone = !check ? "idle" : check.error && !issues.length ? "error" : issues.length ? "bad" : "good";
+
+  return (
+    <section aria-labelledby="facts-check-title" className="rounded-[18px] border border-white/[0.07] bg-white/[0.015]">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
+        <div className="max-w-[60ch]">
+          <h2 id="facts-check-title" className="text-[15px] font-[550] text-ink">
+            Is ChatGPT right about {brand}?
+          </h2>
+          <p className="mt-0.5 text-body-13 text-ink-muted">
+            Your price, plans, free plan and features, checked against your own site. A wrong price loses the deal before the buyer ever visits.
+          </p>
+        </div>
+        <button type="button" onClick={run} disabled={busy} className={`${BTN_SECONDARY} min-h-9`}>
+          <RefreshIcon size={13} />
+          {busy ? "Asking ChatGPT… (about 2 min)" : check ? "Check again" : "Run the Facts check"}
+        </button>
+      </div>
+
+      <div className="px-5 pt-4 pb-5 sm:px-6">
+        {err && <p className="mb-3 text-[13px] text-danger">{err}</p>}
+        {tone === "idle" && <p className="text-body-13 text-ink-secondary">Not checked yet. The check asks ChatGPT what {brand} costs and what it does, reads your pricing page and homepage, and lists only clear contradictions. Autopilot repeats it weekly.</p>}
+        {check && (
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">
+            <span>
+              {formatDate(check.checkedAt)} · {check.answers} {check.answers === 1 ? "answer" : "answers"} read · {check.pagesRead.length} of your pages
+            </span>
+            {check.pricingReadable === true && <span className="text-[#4fd1a5]">Pricing page readable by AI</span>}
+            {check.pricingReadable === false && <span className="text-[#e5b567]">Prices not in your page&apos;s HTML</span>}
+            {check.pricingUrl === null && !check.error && <span className="text-[#e5b567]">No pricing page found</span>}
+          </div>
+        )}
+        {check?.error && <p className="mb-3 text-body-13 text-ink-secondary">{check.error}</p>}
+        {tone === "good" && (
+          <p className="flex items-center gap-2 text-body-13 text-ink">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4fd1a5]/15 text-[#4fd1a5]">
+              <CheckIcon size={11} />
+            </span>
+            No wrong facts found. ChatGPT describes {brand} in line with your site.
+          </p>
+        )}
+        {issues.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {issues.map((i) => {
+              const m = moveFor(i.id);
+              return (
+                <li key={i.id} className="grid gap-2 rounded-[12px] border border-white/[0.07] p-3 sm:grid-cols-[110px_1fr_1fr_auto] sm:items-center sm:gap-4">
+                  <span className="flex items-center gap-2 text-[12px] font-[550] text-ink">
+                    <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${i.severity === "high" ? "bg-danger" : "bg-[#e5b567]"}`} />
+                    {TOPIC_LABEL[i.topic] ?? "Fact"}
+                  </span>
+                  <span className="text-body-13 text-ink-secondary">
+                    <span className="text-[11px] tracking-[0.05em] text-danger uppercase">ChatGPT · </span>“{i.aiSays}”
+                  </span>
+                  <span className="text-body-13 text-ink">
+                    <span className="text-[11px] tracking-[0.05em] text-[#4fd1a5] uppercase">True · </span>
+                    {i.truth}
+                  </span>
+                  {m ? (
+                    <Link href={`/app/moves/${m.id}`} className={`${m.status === "measuring" || m.status === "done" ? BTN_QUIET : BTN_SECONDARY} min-h-8 px-3`}>
+                      {m.status === "measuring" || m.status === "done" ? "Receipt" : "Fix it"}
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                  ) : (
+                    <span />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {check && check.right.length > 0 && (
+          <p className="mt-3 text-[12px] text-ink-muted">
+            Right: {check.right.join(" · ")}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ── Facts, library, hub ──────────────────────────────── */
+
 function FactsNudge() {
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-white/[0.09] bg-white/[0.03] px-4 py-3 text-body-13 text-ink">
-      <span className="font-[550]">Check your brand facts once.</span>
-      <span className="text-ink-secondary">Every email and page the agent writes uses them.</span>
+      <span className="font-[550]">Add your facts once.</span>
+      <span className="text-ink-secondary">Every draft and the Facts check use them, so nothing gets invented.</span>
       <a href="#facts" className={`ml-auto inline-flex min-h-8 items-center gap-1.5 ${LINK}`}>
-        Check facts
+        Add facts
         <ArrowRightIcon size={13} />
       </a>
     </p>
@@ -197,11 +429,13 @@ function FactsNudge() {
 
 const INPUT = `w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-3 py-2 text-body-13 text-ink placeholder:text-ink-muted ${FOCUS}`;
 
+type TextKey = "what" | "who" | "price" | "proof" | "sender" | "plans" | "freePlan" | "integrations" | "security" | "pricingUrl";
+
 function FactsCard({ domain, initial, saved }: { domain: string; initial: BrandFacts; saved: boolean }) {
   const router = useRouter();
   const [f, setF] = useState(initial);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">(saved ? "saved" : "idle");
-  const set = (k: keyof BrandFacts, v: string) => {
+  const set = (k: TextKey, v: string) => {
     setF((x) => ({ ...x, [k]: v }));
     setState("idle");
   };
@@ -215,30 +449,44 @@ function FactsCard({ domain, initial, saved }: { domain: string; initial: BrandF
   };
   async function save() {
     setState("saving");
-    const res = await fetch("/api/moves/facts", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain, facts: f }) });
+    const { check: _check, ...facts } = f;
+    void _check;
+    const res = await fetch("/api/moves/facts", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain, facts }) });
     setState(res.ok ? "saved" : "error");
     if (res.ok) router.refresh();
   }
-  const field = (k: "what" | "who" | "price" | "proof" | "sender", label: string, ph: string) => (
+  const field = (k: TextKey, label: string, ph: string, max = 160) => (
     <label className="flex flex-col gap-1.5">
       <span className="text-[12px] font-[500] text-ink-secondary">{label}</span>
-      <input className={INPUT} value={f[k]} placeholder={ph} onChange={(e) => set(k, e.target.value)} maxLength={k === "what" || k === "proof" ? 240 : 160} />
+      <input className={INPUT} value={f[k] ?? ""} placeholder={ph} onChange={(e) => set(k, e.target.value)} maxLength={max} />
     </label>
   );
   return (
-    <Card id="facts" title="Brand facts" hint="Every draft uses these, so the agent never invents facts about you. Only write what's true and checkable." bodyClassName="px-5 pb-5 sm:px-6">
+    <Card id="facts" title="Your facts" hint="The truth Spotlit works from: every draft uses these, and the Facts check compares ChatGPT against them. Only write what's true and checkable." bodyClassName="px-5 pb-5 sm:px-6">
       <div className="mt-3 flex flex-col gap-3">
-        {field("what", "What you sell, in one sentence", "Spotlit shows who ChatGPT recommends instead of you.")}
-        {field("who", "Who it's for", "Small companies without an SEO team")}
-        {field("price", "Price", "$19/month")}
+        {field("what", "What you sell, in one sentence", "Spotlit shows who ChatGPT recommends instead of you.", 240)}
+        {field("who", "Who it's for", "B2B SaaS teams without an SEO agency")}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {field("price", "Starting price", "$49/month", 80)}
+          {field("freePlan", "Free plan or trial", "14-day free trial, no card")}
+        </div>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-[500] text-ink-secondary">Plans (one per line)</span>
+          <textarea className={`${INPUT} min-h-20 leading-6`} value={f.plans ?? ""} placeholder={"Starter: $49/mo, 1 brand\nPro: $99/mo, 3 brands"} onChange={(e) => set("plans", e.target.value)} maxLength={600} />
+        </label>
+        {field("pricingUrl", "Pricing page", `https://${domain || "yoursite.com"}/pricing`, 300)}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {field("integrations", "Main integrations", "Slack, HubSpot, Zapier", 300)}
+          {field("security", "Security", "SOC 2 Type II, SSO, GDPR")}
+        </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] font-[500] text-ink-secondary">Why people pick you (up to 3)</span>
           {[0, 1, 2].map((i) => (
             <input key={i} className={INPUT} value={f.differentiators[i] ?? ""} placeholder={i === 0 ? "Real ChatGPT answers, not API guesses" : ""} onChange={(e) => setDiff(i, e.target.value)} maxLength={120} />
           ))}
         </div>
-        {field("proof", "Proof (customers, numbers, awards)", "Optional")}
-        {field("sender", "Name to sign emails with", "Your name")}
+        {field("proof", "Proof (customers, numbers, awards)", "Optional", 240)}
+        {field("sender", "Name to sign emails with", "Your name", 60)}
         <div className="flex items-center gap-3">
           <button type="button" onClick={save} disabled={state === "saving"} className={`${BTN_PRIMARY} min-h-9`}>
             {state === "saving" ? "Saving…" : "Save facts"}
@@ -258,9 +506,9 @@ function FactsCard({ domain, initial, saved }: { domain: string; initial: BrandF
 function LibraryCard({ rows, min }: { rows: LibraryRow[]; min: number }) {
   const shown = rows.filter((r) => r.measured > 0);
   return (
-    <Card id="library" title="What worked across Spotlit" hint="The Fix Library: every move's verdict, across all brands, anonymous. It re-ranks future moves as verdicts come in." bodyClassName="px-5 pb-5 sm:px-6">
+    <Card id="library" title="What earned across Spotlit" hint="The Fix Library: every move's verdict, across all brands, anonymous. It re-ranks future moves as verdicts come in." bodyClassName="px-5 pb-5 sm:px-6">
       {shown.length === 0 ? (
-        <p className="mt-2 text-body-13 text-ink-secondary">No verdicts yet. The first receipts land a few weeks after the first moves start; this card then shows which kinds of moves actually got brands named.</p>
+        <p className="mt-2 text-body-13 text-ink-secondary">No verdicts yet. The first receipts land a few weeks after the first moves go live; this card then shows which kinds of moves actually got brands named.</p>
       ) : (
         <ul className="mt-2 flex flex-col">
           {rows.map((r) => (
@@ -271,7 +519,7 @@ function LibraryCard({ rows, min }: { rows: LibraryRow[]; min: number }) {
                   <span className="text-ink-muted">{r.measured ? `${r.measured} measured, too few to say` : "not measured yet"}</span>
                 ) : (
                   <>
-                    {r.worked} of {r.measured} worked{r.medianDays !== null ? ` · ~${r.medianDays} days` : ""}
+                    {r.worked} of {r.measured} earned{r.medianDays !== null ? ` · ~${r.medianDays} days` : ""}
                   </>
                 )}
               </span>
@@ -344,14 +592,17 @@ function HubCard({ domain, logs }: { domain: string; logs: HubLog[] }) {
 function HowPicked() {
   return (
     <details className="rounded-[14px] border border-white/[0.07] px-5 py-4 text-body-13 text-ink-secondary sm:px-6">
-      <summary className={`cursor-pointer font-[500] text-ink ${FOCUS}`}>How moves are picked (open scoring)</summary>
+      <summary className={`cursor-pointer font-[500] text-ink ${FOCUS}`}>How moves are picked and measured</summary>
       <div className="mt-3 flex max-w-[72ch] flex-col gap-2">
         <p>
-          <span className="text-ink">Score = questions at stake × can it move soon × lever × reach × effort.</span> Questions at stake: the questions you lose that the move is for. Can it move soon: full weight when ChatGPT searched the web for those answers, 0.3 when it answered from memory (memory only changes with a new model). Lever: how strong the evidence is for that kind of move, later replaced by the real earned rate from the Fix Library. Reach: how often ChatGPT read that page. Effort: shorter moves first.
+          <span className="text-ink">Score = questions at stake × can it move soon × lever × reach × effort.</span> Questions at stake: the questions you lose that the move is for. Can it move soon: full weight when ChatGPT searched the web for those answers, 0.3 when it answered from memory. Lever: how strong the evidence is for that kind of move, later replaced by the real earned rate from the Fix Library. Wrong facts about your price or plans rank high: they lose deals.
         </p>
-        <p>Three moves are picked every Monday (one on Free), at most two of one kind. A move retires itself when its reason is gone, and a dismissed move never comes back.</p>
+        <p>Three big moves are picked every Monday (one on Free), at most two of one kind. Quick wins (20 minutes or less) are open any time. A move retires itself when its reason is gone, and a dismissed move never comes back.</p>
         <p>
-          What we never do: publish or send for you, post on Reddit, swap links, write fake reviews, or sell llms.txt and schema as fixes (no evidence they help). Details in the <Link href="/docs" className={LINK}>docs</Link>.
+          <span className="text-ink">Measuring.</span> When you mark a move live, we check it&apos;s really live (verified, live but unreadable, or not live yet) and freeze the bet: its questions, the named rate before, and a window (14 days for robots.txt and fact fixes, 28 for your own pages, 42 for other sites and reviews). &ldquo;Earned&rdquo; needs the named rate up at least 25% and 15 points, on 2+ answers. Each question also shows its stage: Missing → Named → Top 3 → Cited.
+        </p>
+        <p>
+          What we never do: send, publish or post for you, post on Reddit, swap or buy links, write fake reviews, or sell llms.txt and schema as fixes (no evidence they help). Details in the <Link href="/docs" className={LINK}>docs</Link>.
         </p>
       </div>
     </details>

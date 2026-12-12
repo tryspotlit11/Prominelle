@@ -132,7 +132,7 @@ export default function MoveFocus({ initial, brand, ladder = [] }: { initial: Mo
           </div>
         )}
         <ul className="flex flex-col gap-1.5 text-body-13 text-ink-secondary">
-          {m.evidence.facts.map((f) => (
+          {m.evidence.facts.filter((f) => !m.evidence.claim || !/^(ChatGPT:|True \()/.test(f)).map((f) => (
             <li key={f} className="flex gap-2">
               <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-white/40" />
               {f}

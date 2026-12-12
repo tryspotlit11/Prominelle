@@ -373,7 +373,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
       key: `wrongfact:${issue.topic}:${slug(issue.aiSays).slice(0, 60)}`,
       type: "fix_fact",
       title: `ChatGPT gets your ${topic} wrong`,
-      why: `ChatGPT says “${issue.aiSays}”, but ${issue.truth.charAt(0).toLowerCase()}${issue.truth.slice(1)}${src ? ` It seems to take it from ${src}.` : ""}`,
+      why: `ChatGPT tells buyers “${issue.aiSays.replace(/[.!]$/, "")}”. The truth: ${issue.truth}${src ? ` It likely comes from ${src}.` : ""}`,
       score: (issue.severity === "high" ? 14 : 8) + (issue.topic === "pricing" || issue.topic === "plans" || issue.topic === "free_plan" ? 3 : 0),
       effortMin: 15,
       evidence: {

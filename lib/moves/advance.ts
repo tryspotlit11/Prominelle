@@ -54,7 +54,7 @@ export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], 
 <ul style="padding:0;list-style:none;margin:0">${picks.map(row).join("")}</ul>
 ${receipts.length ? `<h2 style="font-size:14px;color:#fff;margin:24px 0 10px">Receipts</h2><ul style="padding-left:18px;margin:0">${receipts.map(rec).join("")}</ul>` : ""}
 <a href="${url}" style="display:inline-block;margin-top:24px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">Open this week</a>
-<p style="color:#555;font-size:12px;margin:22px 0 0">Every move comes with a ready draft. You send or publish it; we never post for you. "Worked" means ChatGPT named you more often for that move's questions; we record what changed, we don't claim the move caused it.</p>
+<p style="color:#555;font-size:12px;margin:22px 0 0">Every move comes with a ready draft. You send or publish it; we never post for you. "Earned" means ChatGPT named you clearly more often for that move's questions; we record what changed, we don't claim the move caused it.</p>
 </div></body></html>`;
 }
 

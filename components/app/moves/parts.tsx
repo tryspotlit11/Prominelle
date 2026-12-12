@@ -31,7 +31,7 @@ export function statusOf(m: Move): { tone: Tone; label: string } {
   if (m.status === "measuring") return { tone: "neutral", label: "Measuring" };
   if (m.status === "in_progress") return { tone: "neutral", label: "In progress" };
   if (m.status === "dismissed") return { tone: "neutral", label: "Dismissed" };
-  return { tone: "neutral", label: "Ready" };
+  return { tone: "neutral", label: m.draft ? "Draft ready" : "Ready" };
 }
 
 export function MoveStatus({ m }: { m: Move }) {
