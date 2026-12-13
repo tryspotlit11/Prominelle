@@ -35,6 +35,8 @@ export const TONES: { id: ContentTone; label: string }[] = [
 ];
 
 export interface ContentSettings {
+  moveId?: string;
+  verifiedLiveAt?: string;
   tone: ContentTone;
   /** what the person wants included ("our free plan", "keep us first") */
   notes: string;

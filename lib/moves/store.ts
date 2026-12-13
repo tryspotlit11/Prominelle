@@ -98,14 +98,14 @@ export type MovePatch = Partial<{
   measured_at: string | null;
 }>;
 
-export async function updateMove(id: string, ownerId: string, patch: MovePatch): Promise<Move | null> {
-  const { data, error } = await createAdminClient()
+export async function updateMove(id: string, ownerId: string, patch: MovePatch, expectedStatus?: MoveStatus): Promise<Move | null> {
+  const query = createAdminClient()
     .from("moves")
     .update({ ...patch, updated_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("owner_id", ownerId)
-    .select("*")
-    .maybeSingle();
+    .eq("owner_id", ownerId);
+  if (expectedStatus) query.eq("status", expectedStatus);
+  const { data, error } = await query.select("*").maybeSingle();
   if (error) throw new Error(`Could not update move: ${error.message}`);
   return data ? toMove(data) : null;
 }

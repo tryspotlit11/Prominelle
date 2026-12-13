@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import Favicon from "@/components/home/Favicon";
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS, formatDate } from "@/components/app/features/ui";
@@ -769,6 +770,7 @@ export function PublishPanel({
   onPublish,
   onUnpublish,
   onCopyPage,
+  onCopyPrBrief,
 }: {
   piece: ContentPiece;
   proof: PageProof | null;
@@ -776,37 +778,30 @@ export function PublishPanel({
   onPublish: (url: string) => void;
   onUnpublish: () => void;
   onCopyPage: () => void;
+  onCopyPrBrief?: () => void;
 }) {
-  const [url, setUrl] = useState(piece.publishedUrl ?? (piece.domain && piece.meta?.slug ? `https://${piece.domain}/${piece.meta.slug}` : ""));
-  if (piece.status !== "published") {
+  const [url, setUrl] = useState(piece.publishedUrl ?? "");
+  if (piece.status !== "published" || !piece.settings.verifiedLiveAt) {
     return (
       <div className={`${BOX} flex flex-col gap-3`}>
         <p className="text-body-15 font-[600] text-ink">Publish, then track it</p>
-        <ol className="flex flex-col gap-2 text-body-13 text-ink-secondary">
-          <li className="flex gap-2">
-            <span className="numeric flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-spot/40 text-[10px] text-spot">1</span>
-            <span>
-              <button type="button" onClick={onCopyPage} className="text-accent underline underline-offset-2">
-                Copy the page
-              </button>{" "}
-              and paste it into your site (WordPress, Webflow, Shopify, Docs…). Headings, lists, tables, links and images come with it.
-            </span>
-          </li>
-          <li className="flex gap-2">
-            <span className="numeric flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-spot/40 text-[10px] text-spot">2</span>
-            Add the FAQ schema (GEO tab) to the page’s HTML.
-          </li>
-          <li className="flex gap-2">
-            <span className="numeric flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-spot/40 text-[10px] text-spot">3</span>
-            Paste the live address:
-          </li>
-        </ol>
+        <p className="text-body-13 text-ink-secondary">
+          {piece.publishedUrl && !piece.settings.verifiedLiveAt
+            ? "Verify the public article to start tracking."
+            : "Publish this draft on your site, then paste the public article URL."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={onCopyPage} className={BTN_SECONDARY}>Copy draft</button>
+          {onCopyPrBrief && (
+            <button type="button" onClick={onCopyPrBrief} className={BTN_SECONDARY}>Copy GitHub PR brief</button>
+          )}
+        </div>
         <div className="flex items-center gap-2 rounded-[10px] border border-white/[0.09] bg-white/[0.02] px-2.5 focus-within:border-accent/50">
           {piece.domain && <Favicon domain={piece.domain} size={14} />}
           <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={`https://${piece.domain}/…`} aria-label="Live page address" className="h-10 min-w-0 flex-1 bg-transparent text-[12px] text-ink focus:outline-none" />
         </div>
         <button type="button" onClick={() => onPublish(url.trim())} disabled={Boolean(busy) || !/^https?:\/\/\S+\.\S+/.test(url.trim())} className={`${BTN_PRIMARY} disabled:opacity-50`}>
-          It’s live: track it
+          {busy === "meta" ? "Verifying…" : "Verify & start tracking"}
         </button>
         <p className="text-[11px] leading-relaxed text-ink-muted">Every scan then asks ChatGPT “{piece.prompt}” and shows, before vs after, whether it names you or cites this page.</p>
       </div>
@@ -815,7 +810,7 @@ export function PublishPanel({
   return (
     <div className={`${BOX} flex flex-col gap-3`}>
       <div>
-        <p className={H}>Live since {formatDate(piece.publishedAt)}</p>
+        <p className={H}>Verified live · {formatDate(piece.settings.verifiedLiveAt)}</p>
         <a href={piece.publishedUrl ?? "#"} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1.5 truncate text-body-13 text-accent hover:underline">
           {piece.domain && <Favicon domain={piece.domain} size={14} />}
           {piece.publishedUrl}
@@ -832,6 +827,9 @@ export function PublishPanel({
           <Stat label="Cited this page" value={`${proof.after.citedPage}×`} sub={proof.lastCitedAt ? `last ${formatDate(proof.lastCitedAt)}` : "not yet"} good={proof.after.citedPage > 0} />
           <Stat label="Cited your site" value={`${proof.after.citedSite}×`} sub="any page" />
         </div>
+      )}
+      {piece.settings.moveId && (
+        <Link href={"/app/moves/" + piece.settings.moveId} className={`${BTN_SECONDARY} self-start`}>View tracked move</Link>
       )}
       <button type="button" onClick={onUnpublish} disabled={Boolean(busy)} className={`${BTN_QUIET} self-start`}>
         Mark as draft again

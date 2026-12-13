@@ -115,7 +115,7 @@ const DEFAULT_REDIRECTS = 3;
 export async function safeFetch(
   url: string,
   opts: SafeFetchOptions = {},
-): Promise<{ ok: boolean; status: number; body: string; finalUrl: string }> {
+): Promise<{ ok: boolean; status: number; body: string; finalUrl: string; robotsTag?: string }> {
   const {
     timeoutMs = DEFAULT_TIMEOUT,
     maxBytes = DEFAULT_MAX_BYTES,
@@ -192,6 +192,7 @@ export async function safeFetch(
       ok: res.ok,
       status: res.status,
       body: new TextDecoder().decode(merged),
+      robotsTag: res.headers.get("x-robots-tag") ?? undefined,
       finalUrl: parsed.toString(),
     };
   } finally {

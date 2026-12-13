@@ -5,6 +5,8 @@ import { findClient } from "@/lib/clients";
 import { assertCan } from "@/lib/entitlements";
 import { createPiece, listPieces } from "@/lib/content/store";
 import { runResearch } from "@/lib/content/run";
+import { matchesContentMove } from "@/lib/content/publication";
+import { getMove } from "@/lib/moves/store";
 import { defaultSettings, isFormat, TONES, type ContentSettings } from "@/lib/content/types";
 
 /* Content: create a piece for one tracked question (research + outline run
@@ -50,6 +52,11 @@ export async function POST(req: NextRequest) {
     prosCons: typeof raw.prosCons === "boolean" ? raw.prosCons : base.prosCons,
     faq: typeof raw.faq === "boolean" ? raw.faq : base.faq,
   };
+
+  if (typeof body.moveId === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.moveId)) {
+    const move = await getMove(body.moveId, user.id);
+    if (matchesContentMove(move, domain, prompt.key)) settings.moveId = move.id;
+  }
 
   if (mode === "optimize") {
     const url = typeof body.sourceUrl === "string" ? body.sourceUrl.trim() : "";

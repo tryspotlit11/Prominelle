@@ -195,7 +195,7 @@
     - **Optimize:** gauge (score = 55% AI-readiness checks + 45% coverage of terms/topics/entities) with Avg/Top and a plain verdict line; Details = checks with Fix; **Auto-Optimize** (gold scan animation, steps, then each block edit to Keep/Deny/View with the live score boost; edits must keep the block's words and links); **Insert internal links** (review the same way); Fix N issues; word count vs range; readability with **Make it simpler**; Terms/Topics/Entities lists.
     - **GEO:** ChatGPT today (names you n/N, who it names instead, its latest answer); facts with their source logo (+ Add to page), Fan-out searches and PAA questions with covered status (+ Cover / + Add as FAQ); FAQ schema editor with JSON-LD preview.
     - **Outline:** stats, SEO title/slug/meta with counts, structure, competitor analysis of the picked pages.
-    - **Publish/Results:** copy, add schema, paste live URL → before/after proof (`lib/content/proof.ts`).
+    - **Publish/Results:** publish via the site or repository, then use Verify & start tracking. Content checks the domain, article heading and noindex before recording Live. A Content draft started from This week keeps its move, so verifying the URL starts the same receipt with no second entry. Spotlit’s own blog drafts can copy a GitHub PR brief for editorial review. The PR is opened and merged in GitHub.
   - **Images** (`lib/content/images.ts`, `ImageDialog.tsx`, bucket `content-images`, migration 023): free photos (Pexels when `PEXELS_API_KEY` is set, else Openverse photographs; short search fallbacks), a branded **cover** (next/og, title + logo, 1200×630), AI image (Gemini; **needs Google billing**, free quota is 0), upload, link. Inserted after the current block, credit as caption.
   - **Improve a page:** paste a page on your own domain; it keeps its own type (internal format "page"), with a "What will change" list.
   - Background steps via `after()`, stages researching → sources → outlining → outline → writing → ready; the page polls; a step stuck 6 min steps back with a plain error. Table `content_pieces` (022 + 023). Credits: `contentPerMonth` (TEST: free 3, pro 30, team 100).
@@ -361,6 +361,8 @@ Moved on 30 Nov 2026 to [COMPETITORS_CONTEXT.md](COMPETITORS_CONTEXT.md) (§2 th
 5. Local assistant memory and chat history stay on the old computer. This file and `MARKETING_CONTEXT.md` carry the context.
 
 ## Decision history
+
+- **14 Dec 2026 (publish handoff):** Built verified URL submission and linked Content drafts to their originating Improve move. Existing unverified URL records show Verify link. The Peec alternatives page was deployed from GitHub PR #1 and its public canonical URL returned 200. Source: founder self-use, Content and Improve, and the public blog.
 
 - **12 Dec (SaaS improve upgrade built, founder direction "zero to 100%"):** Built the Facts check, 4 new SaaS move kinds, quick wins, autopilot (drafts, weekly facts check, drop alert), Trakkr-style receipts (3-state live check, Earned wording, stage ladder), Copy-fix-for-tool prompts, check-before-shipping, Content "Facts page" type and pre-fill from moves, the Monday-plan This week and a Track | Improve sidebar switch. No migration. Why: research rounds 1–2 (competitors converged on moves + receipts; pricing is the fact AI gets wrong most). Signed-in UI and real Facts check still untested. Source: chat; §5 "This week".
 - **12 Dec (round 2: are we on track? Claude view, Open):**
