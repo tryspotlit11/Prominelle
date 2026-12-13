@@ -21,7 +21,7 @@ export default async function ContentPiecePage({ params }: { params: Promise<{ i
   const needs = piece.status === "published" || piece.stage === "researching";
   const report = needs ? await loadBrandReport() : null;
   const same = report && report.model.you.domain === piece.domain ? report : null;
-  const proof = same && piece.status === "published" ? pageProof(piece, same.history) : null;
+  const proof = same && piece.status === "published" && piece.settings.verifiedLiveAt ? pageProof(piece, same.history) : null;
   const sites = same && piece.stage === "researching" ? (promptOptions(same).find((o) => o.key === piece.promptKey)?.sites ?? []) : [];
   return <Studio initial={piece} proof={proof} sites={sites} />;
 }

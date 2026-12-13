@@ -57,7 +57,7 @@ export async function runResearch(input: {
     const format = piece.mode === "optimize" ? found : piece.format;
     const settings =
       piece.mode === "optimize"
-        ? { ...defaultSettings(format), notes: piece.settings.notes, tone: piece.settings.tone, sourceUrl: piece.settings.sourceUrl }
+        ? { ...defaultSettings(format), notes: piece.settings.notes, tone: piece.settings.tone, sourceUrl: piece.settings.sourceUrl, moveId: piece.settings.moveId }
         : piece.settings;
     await updatePiece(piece.id, piece.ownerId, { research, keyword: kw, format, settings, stage: "sources", error: null });
   } catch (err) {

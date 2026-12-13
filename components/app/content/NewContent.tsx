@@ -36,6 +36,7 @@ export default function NewContent({
   initialFormat = null,
   initialNotes = "",
   initialUrl = "",
+  initialMoveId = null,
   domain,
   brand,
   left,
@@ -47,6 +48,7 @@ export default function NewContent({
   initialFormat?: ContentFormat | null;
   initialNotes?: string;
   initialUrl?: string;
+  initialMoveId?: string | null;
   domain: string;
   brand: string;
   left: number | null;
@@ -104,6 +106,7 @@ export default function NewContent({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           promptKey: key,
+          moveId: key === initialKey ? initialMoveId : undefined,
           mode,
           format,
           keyword,

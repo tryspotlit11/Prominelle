@@ -96,6 +96,15 @@ export async function listPieces(ownerId: string, domain?: string): Promise<Cont
   return (data ?? []).map((r) => toPiece({ ...r, versions: [] }));
 }
 
+export async function findMovePiece(ownerId: string, domain: string, moveId: string, legacyPromptKey?: string) {
+  const query = () => createAdminClient().from("content_pieces").select("id")
+    .eq("owner_id", ownerId).eq("domain", domain).order("updated_at", { ascending: false }).limit(1);
+  const { data } = await query().contains("settings", { moveId }).maybeSingle();
+  if (data || !legacyPromptKey) return data?.id as string | undefined;
+  const { data: legacy } = await query().eq("prompt_key", legacyPromptKey).eq("mode", "write").is("settings->>moveId", null).maybeSingle();
+  return legacy?.id as string | undefined;
+}
+
 export async function countPiecesSince(ownerId: string, sinceIso: string): Promise<number> {
   const { count } = await createAdminClient()
     .from("content_pieces")

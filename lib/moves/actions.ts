@@ -7,6 +7,7 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { findClient } from "@/lib/clients";
+import { PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
 import { writeDraft } from "./drafts";
 import { makeBet } from "./receipt";
 import { defaultFacts, getFacts, getMove, listBrandScans, saveFacts, updateMove } from "./store";
@@ -60,15 +61,39 @@ function cleanUrl(raw: unknown): string | null {
 
 export class MoveInputError extends Error {}
 
-export async function startMove(id: string, ownerId: string, liveUrlRaw?: unknown): Promise<Move | null> {
+export async function startMove(
+  id: string,
+  ownerId: string,
+  liveUrlRaw?: unknown,
+  verifiedArticle?: Awaited<ReturnType<typeof verifyPublishedArticle>>,
+): Promise<Move | null> {
   const m = await getMove(id, ownerId);
   if (!m) return null;
-  const liveUrl = cleanUrl(liveUrlRaw);
+  let liveUrl = verifiedArticle?.url ?? cleanUrl(liveUrlRaw);
+  if (m.status === "measuring" || m.status === "done") {
+    if (liveUrl && m.liveUrl !== liveUrl) throw new MoveInputError("This move is already tracking a different page.");
+    return m;
+  }
+  if (m.status === "dismissed") throw new MoveInputError("Bring this move back before starting tracking.");
   const optional = m.evidence.kind === "facts_page" || m.evidence.kind === "cited_not_named";
   if ((m.type === "answer_page" || m.type === "reviews") && !optional && !liveUrl) throw new MoveInputError("Paste the live link first, so we can check it.");
+  const { client, facts, brand } = await brandOf(m);
+  let article = verifiedArticle;
+  if (m.type === "answer_page" && liveUrl && !article) {
+    try {
+      article = await verifyPublishedArticle(liveUrl, m.domain);
+      liveUrl = article.url;
+    } catch (err) {
+      if (err instanceof PublicationError) throw new MoveInputError(err.message);
+      throw err;
+    }
+  }
+  const check = article && !optional
+    ? { ok: true, state: "verified" as const, label: "Verified live: your page is up and readable.", checkedAt: article.checkedAt }
+    : await verifyMove({ ...m, liveUrl }, brand);
+  if (m.type === "answer_page" && !check.ok) throw new MoveInputError(check.label);
   const history = await listBrandScans(ownerId, m.domain);
   const bet = makeBet(m.type, m.evidence.targets.map((t) => ({ key: t.key, question: t.question })), history);
-  const { client, facts, brand } = await brandOf(m);
   const started = await updateMove(id, ownerId, {
     status: "measuring",
     bet,
@@ -76,11 +101,15 @@ export async function startMove(id: string, ownerId: string, liveUrlRaw?: unknow
     started_at: bet.startedAt,
     verdict: null,
     result: null,
-  });
-  if (!started) return null;
+    check_result: check,
+  }, m.status);
+  if (!started) {
+    const current = await getMove(id, ownerId);
+    if (current && (current.status === "measuring" || current.status === "done") && current.liveUrl === liveUrl) return current;
+    throw new MoveInputError("This move changed. Refresh and try again.");
+  }
   if (m.type === "hub" && client) await saveFacts(ownerId, client.id, { ...facts, hubClaimed: true }).catch(() => {});
-  const check = await verifyMove(started, brand);
-  return updateMove(id, ownerId, { check_result: check });
+  return started;
 }
 
 export async function recheckMove(id: string, ownerId: string): Promise<Move | null> {

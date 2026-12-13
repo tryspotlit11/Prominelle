@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import MoveFocus from "@/components/app/moves/MoveFocus";
 import { getCurrentUser } from "@/lib/auth";
 import { findClient } from "@/lib/clients";
+import { findMovePiece } from "@/lib/content/store";
 import { ladderFor } from "@/lib/moves/ladder";
 import { getMove } from "@/lib/moves/store";
 import { loadBrandContext } from "@/lib/moves/sync";
@@ -20,9 +21,14 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   if (!UUID_RE.test(id)) notFound();
   const move = await getMove(id, user.id);
   if (!move) notFound();
-  const client = await findClient(user.id, move.domain).catch(() => null);
+  const target = move.evidence.targets[0]?.key;
+  const legacyKey = target && move.key === "page:" + target ? target : undefined;
+  const [client, contentId] = await Promise.all([
+    findClient(user.id, move.domain).catch(() => null),
+    move.type === "answer_page" ? findMovePiece(user.id, move.domain, id, legacyKey) : undefined,
+  ]);
   const brand = client?.brand?.brandName || client?.brandName || client?.displayName || move.domain;
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
   const ladder = ctx ? ladderFor(move, ctx.model) : [];
-  return <MoveFocus initial={move} brand={brand} ladder={ladder} />;
+  return <MoveFocus initial={move} brand={brand} ladder={ladder} contentId={contentId} />;
 }

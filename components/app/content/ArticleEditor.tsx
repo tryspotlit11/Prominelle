@@ -368,9 +368,9 @@ export default function ArticleEditor({ piece, setPiece, proof }: { piece: Conte
           <button
             type="button"
             onClick={() => setPanel("publish")}
-            className={`${piece.status === "published" ? "inline-flex items-center border border-white/[0.12] text-ink" : BTN_PRIMARY} ml-1 !min-h-8 rounded-[9px] px-3 text-[12px] font-[600] ${FOCUS}`}
+            className={`${piece.settings.verifiedLiveAt ? "inline-flex items-center border border-white/[0.12] text-ink" : BTN_PRIMARY} ml-1 !min-h-8 rounded-[9px] px-3 text-[12px] font-[600] ${FOCUS}`}
           >
-            {piece.status === "published" ? "● Live" : "Publish"}
+            {piece.settings.verifiedLiveAt ? "● Live" : piece.status === "published" ? "Verify link" : "Publish"}
           </button>
         </div>
       }
@@ -474,9 +474,13 @@ export default function ArticleEditor({ piece, setPiece, proof }: { piece: Conte
               proof={proof}
               busy={busy}
               onCopyPage={copyRich}
+              onCopyPrBrief={piece.domain === "tryspotlit.com" && piece.mode === "write" ? () => void copyText(
+                "Create a reviewed GitHub pull request in tryspotlit11/Spotlit for the draft below. Use the existing lib/guides and /blog pattern, verify vendor facts and prices, and return the expected public URL.\n\n" + mdFile(),
+                "GitHub PR brief",
+              ) : undefined}
               onPublish={async (url) => {
                 await flush();
-                await patchMeta({ status: "published", publishedUrl: url }, "Marked as live. Every scan now checks it.");
+                await patchMeta({ status: "published", publishedUrl: url }, "Page verified. Tracking started.");
               }}
               onUnpublish={() => patchMeta({ status: "draft" }, "Back to draft.")}
             />

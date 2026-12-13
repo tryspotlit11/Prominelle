@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { cleanOutline } from "@/lib/content/ai";
 import { extractFaq } from "@/lib/content/markdown";
+import { findPublicationMove, PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
+import { MoveInputError, startMove } from "@/lib/moves/actions";
 import { deletePiece, getPiece, updatePiece } from "@/lib/content/store";
 import type { ContentMeta, FaqItem } from "@/lib/content/types";
 
 /* One content piece: read (the editor polls this while a step runs),
    save edits, publish, undo to an earlier version, delete. */
+
+export const maxDuration = 60;
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -93,19 +97,27 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   }
   if (b.status === "published" || b.status === "draft") {
     if (b.status === "published") {
-      const url = str(b.publishedUrl, 500)?.trim() ?? "";
-      let ok = false;
+      if (piece.stage !== "ready" || !piece.body) return NextResponse.json({ error: "Finish the draft first." }, { status: 400 });
       try {
-        ok = /^https?:$/.test(new URL(url).protocol);
-      } catch {
-        ok = false;
+        const article = await verifyPublishedArticle(str(b.publishedUrl, 500), piece.domain, patch.title ?? piece.title);
+        const move = await findPublicationMove(piece);
+        const started = move ? await startMove(move.id, uid, article.url, article) : null;
+        if (move && !started) return NextResponse.json({ error: "The linked move is no longer available." }, { status: 409 });
+        const samePage = piece.status === "published" && piece.publishedUrl === article.url && piece.settings.verifiedLiveAt;
+        patch.status = "published";
+        patch.publishedUrl = article.url;
+        patch.publishedAt = samePage ? piece.publishedAt ?? article.checkedAt : started?.startedAt ?? article.checkedAt;
+        patch.settings = { ...piece.settings, moveId: started?.id, verifiedLiveAt: article.checkedAt };
+      } catch (err) {
+        if (err instanceof PublicationError || err instanceof MoveInputError) {
+          return NextResponse.json({ error: err.message }, { status: 400 });
+        }
+        throw err;
       }
-      if (!ok) return NextResponse.json({ error: "Paste the full address of the live page (https://…)." }, { status: 400 });
-      patch.status = "published";
-      patch.publishedUrl = url;
-      patch.publishedAt = piece.publishedAt ?? new Date().toISOString();
     } else {
       patch.status = "draft";
+      patch.publishedAt = null;
+      patch.settings = { ...piece.settings, verifiedLiveAt: undefined };
     }
   }
 

@@ -53,6 +53,7 @@ export default async function NewContentPage({
       initialFormat={format}
       initialNotes={notes}
       initialUrl={url}
+      initialMoveId={typeof q.move === "string" ? q.move : null}
       domain={report.model.you.domain ?? ""}
       brand={report.model.you.name}
       left={ent.content.remaining}

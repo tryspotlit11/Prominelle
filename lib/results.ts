@@ -68,7 +68,7 @@ export async function loadResults(ownerId: string, domain: string): Promise<Resu
   const live: ResultEntry[] = [];
   const ready: ContentPiece[] = [];
   for (const piece of pieces) {
-    const proof = piece.status === "published" ? pageProof(piece, history) : null;
+    const proof = piece.status === "published" && piece.settings.verifiedLiveAt ? pageProof(piece, history) : null;
     if (proof) {
       live.push({
         piece,

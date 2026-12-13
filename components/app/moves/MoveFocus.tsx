@@ -41,7 +41,7 @@ function urlLabel(m: Move): string {
   return "The live page link";
 }
 
-export default function MoveFocus({ initial, brand, ladder = [] }: { initial: Move; brand: string; ladder?: LadderRow[] }) {
+export default function MoveFocus({ initial, brand, ladder = [], contentId }: { initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string }) {
   const router = useRouter();
   const [m, setM] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
@@ -206,7 +206,7 @@ export default function MoveFocus({ initial, brand, ladder = [] }: { initial: Mo
             {busy === "open" ? "Writing your draft from your data and brand facts…" : m.status === "dismissed" ? "Dismissed." : "Preparing…"}
           </p>
         ) : (
-          <Draft m={m} brand={brand} />
+          <Draft m={m} brand={brand} contentId={contentId} />
         )}
         {m.draft && !started && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
@@ -366,7 +366,7 @@ function WorkOrder({ text, c }: { text: string; c: ReturnType<typeof useCopy> })
 function contentHref(m: Move): string | null {
   const key = m.evidence.targets[0]?.key;
   if (!key || m.type !== "answer_page") return null;
-  const q = new URLSearchParams({ prompt: key });
+  const q = new URLSearchParams({ prompt: key, move: m.id });
   const k = m.evidence.kind;
   if (k === "compare") q.set("format", "comparison");
   else if (k === "alternatives") q.set("format", "alternatives");
@@ -379,7 +379,7 @@ function contentHref(m: Move): string | null {
   return `/app/content/new?${q.toString()}`;
 }
 
-function Draft({ m, brand }: { m: Move; brand: string }) {
+function Draft({ m, brand, contentId }: { m: Move; brand: string; contentId?: string }) {
   const d = m.draft!;
   const c = useCopy();
   const [subject, setSubject] = useState(d.email?.subject ?? "");
@@ -393,7 +393,7 @@ function Draft({ m, brand }: { m: Move; brand: string }) {
   const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const field = `w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-3 py-2 text-body-13 text-ink ${FOCUS}`;
-  const href = contentHref(m);
+  const href = contentId ? "/app/content/" + contentId : contentHref(m);
 
   return (
     <div className="flex flex-col gap-5">
@@ -411,10 +411,10 @@ function Draft({ m, brand }: { m: Move; brand: string }) {
       {href && (
         <div className="flex flex-wrap items-center gap-3 rounded-[12px] border border-white/[0.07] bg-white/[0.02] px-4 py-3">
           <span className="min-w-0 flex-1 text-body-13 text-ink-secondary">
-            <span className="font-[550] text-ink">Write it in Content.</span> The writer reads the pages ChatGPT cites for this question and drafts the page with your facts.
+            {contentId ? "Publish the draft, then verify its public link in Results to track this move." : "Draft the page from the sources ChatGPT cites, then verify its public link in Results."}
           </span>
           <Link href={href} className={`${BTN_PRIMARY} min-h-9`}>
-            {m.evidence.kind === "cited_not_named" ? "Improve the page" : "Write the page"}
+            {contentId ? "Open in Content" : m.evidence.kind === "cited_not_named" ? "Improve the page" : "Write the page"}
             <ArrowRightIcon size={13} />
           </Link>
         </div>

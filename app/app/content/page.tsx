@@ -130,7 +130,7 @@ export default async function ContentPage() {
                 p.stage === "ready" && p.body
                   ? scoreContent({ title: p.title ?? "", body: p.body, prompt: p.prompt, format: p.format, settings: p.settings, research: p.research }).score
                   : null;
-              const proof = p.status === "published" ? pageProof(p, report.history) : null;
+              const proof = p.status === "published" && p.settings.verifiedLiveAt ? pageProof(p, report.history) : null;
               /* the page's first image is its card; else its type on our ground */
               const cover = p.body?.match(/!\[[^\]]*\]\((https:\/\/[^)\s]+)/)?.[1] ?? null;
               const learned = [...new Set((p.research?.baselines ?? []).filter((b) => b.selected).map((b) => b.domain))].slice(0, 4);

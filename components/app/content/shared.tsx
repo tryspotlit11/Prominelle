@@ -19,17 +19,18 @@ export const PROSE = [
 ].join(" ");
 
 /** Where a piece is, in words and tone. */
-export function stageLabel(p: Pick<ContentPiece, "stage" | "status">): { tone: Tone; label: string } {
+export function stageLabel(p: Pick<ContentPiece, "stage" | "status" | "settings">): { tone: Tone; label: string } {
   if (p.stage === "researching") return { tone: "neutral", label: "Researching" };
   if (p.stage === "sources") return { tone: "warn", label: "Pick sources" };
   if (p.stage === "outlining") return { tone: "neutral", label: "Planning" };
   if (p.stage === "outline") return { tone: "warn", label: "Outline ready" };
   if (p.stage === "writing") return { tone: "neutral", label: "Writing" };
   if (p.stage === "failed") return { tone: "bad", label: "Needs a retry" };
-  return p.status === "published" ? { tone: "good", label: "Published" } : { tone: "warn", label: "Draft" };
+  if (p.status !== "published") return { tone: "warn", label: "Draft" };
+  return p.settings.verifiedLiveAt ? { tone: "good", label: "Published" } : { tone: "warn", label: "Verify link" };
 }
 
-export function StagePill({ piece }: { piece: Pick<ContentPiece, "stage" | "status"> }) {
+export function StagePill({ piece }: { piece: Pick<ContentPiece, "stage" | "status" | "settings"> }) {
   const s = stageLabel(piece);
   return <StatusPill tone={s.tone}>{s.label}</StatusPill>;
 }
