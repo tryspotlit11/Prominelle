@@ -20,6 +20,7 @@ const PAGES = [
   "/contact",
   "/ai-facts",
   "/tools",
+  "/tools/chatgpt-visibility-checker",
   "/tools/ai-crawler-check",
   "/tools/llms-txt",
   "/tools/robots-txt",

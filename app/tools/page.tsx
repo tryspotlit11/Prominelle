@@ -50,7 +50,7 @@ export default function ToolsIndex() {
       actions={
         <>
           <PrimaryButton href="/tools/ai-crawler-check">Start with the crawler check</PrimaryButton>
-          <GhostButton href={CTA.primaryHref}>Or run the full scan</GhostButton>
+          <GhostButton href="/tools/chatgpt-visibility-checker">Check ChatGPT visibility</GhostButton>
         </>
       }
       visual={
