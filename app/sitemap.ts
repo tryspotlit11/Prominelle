@@ -42,6 +42,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(`${g.published}T00:00:00Z`),
       priority: 0.6,
     })),
-    ...DOCS.map((d) => ({ url: `${base}/docs/${d.slug}`, priority: 0.5 })),
+    ...DOCS.map((d) => ({
+      url: `${base}/docs/${d.slug}`,
+      lastModified: new Date(`${d.updated}T00:00:00Z`),
+      priority: 0.5,
+    })),
   ];
 }

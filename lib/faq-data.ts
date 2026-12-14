@@ -1,7 +1,7 @@
 /* Shared by the homepage FAQ and its JSON-LD schema. Kept out of the
    component files so both can import it without a client-module hop.
 
-   Rewritten 30 Nov 2026 (homepage redesign); SaaS-only wording 12 Dec 2026: six questions, each answer two
+   Rewritten 30 Nov 2026 (homepage redesign): six questions, each answer two
    short sentences, plain words. Competitor FAQs (Peec, Trakkr, Otterly) are
    5-8 items of one or two lines.
 
@@ -21,18 +21,18 @@ export const FAQ_DATA = [
   },
   {
     q: "Which AI do you track?",
-    a: "ChatGPT today, the one most buyers use. Perplexity, Gemini and Google AI come next.",
+    a: "Spotlit tracks ChatGPT. Each report includes the saved answers and source links for your buyer questions.",
   },
   {
     q: "Who is Spotlit for?",
-    a: "B2B SaaS, web app and mobile app teams: the founder or marketer who owns growth. Everything, from the questions we ask to the fixes we draft, is built for software buyers.",
+    a: "Founders and in-house marketers at SaaS companies, B2B product businesses, web apps, and online businesses. We track the questions their buyers ask and draft fixes based on the answers.",
   },
   {
     q: "My product is new. Will I show up?",
-    a: "Maybe not yet, and that is still useful. You get the exact roundups, review pages and threads ChatGPT reads in your category: a clear list of places to get onto.",
+    a: "If ChatGPT leaves you out, the report shows who it names and which sources it cites. That gives you specific gaps to work on.",
   },
   {
     q: "What do I do after the scan?",
-    a: "Open This week. You get 3 fixes ranked by impact, each one drafted: a pitch email, a page, or a prompt for Cursor or Claude Code. Ship them, and the weekly re-check shows if ChatGPT changed.",
+    a: "Open This week for prioritized fixes and drafts. When you ship a fix, Spotlit compares answers to the same questions and records what changed. Pro gets up to three picks each week.",
   },
 ];

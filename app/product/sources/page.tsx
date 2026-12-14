@@ -8,7 +8,7 @@ import { FACTS } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "AI citation and source tracking — Spotlit",
   description:
-    "See every page ChatGPT cites when buyers ask about your software category: roundups, G2, Reddit, docs. Which ones mention you or your rivals, and the gaps to close first.",
+    "See every page ChatGPT cites when buyers ask about your category. Find the sources that mention you or your competitors and the gaps to close first.",
 };
 
 /* Sources — "what AI read, who's on it, where you're missing". Product
@@ -17,8 +17,8 @@ export default function SourcesPage() {
   return (
     <PageShell
       eyebrow="sources"
-      title="Find the pages ChatGPT trusts"
-      subtitle="The roundups, review pages, threads and docs behind every answer, ranked by how often they're cited, and whether they mention you."
+      title="See which pages ChatGPT cites"
+      subtitle="Find review pages, roundups, and docs cited in your answers. See which pages mention you and which mention your competitors."
       actions={<HeroActions />}
       visual={<HeroStage main={<AnswerFragment q={0} />} side={<SourcesFragment limit={5} />} />}
       wide
@@ -58,7 +58,7 @@ export default function SourcesPage() {
         rows={[
           {
             tag: "pages",
-            title: "Not just domains. The exact article.",
+            title: "Open the exact article",
             text: "Every cited page with its link, the questions it answered, and whether it mentions you.",
             visual: <PagesTable />,
             spec: [

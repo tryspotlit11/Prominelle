@@ -96,7 +96,12 @@ export async function runOutline(piece: ContentPiece, opts: { reanalyse: boolean
     });
   } catch (err) {
     console.error("[content] outline failed:", err);
-    await updatePiece(piece.id, piece.ownerId, { stage: piece.outline ? "outline" : "sources", error: plainError(err) }).catch(() => {});
+    await updatePiece(piece.id, piece.ownerId, {
+      stage: piece.outline ? "outline" : "sources",
+      error: piece.outline
+        ? "We couldn’t create a new outline. Your current outline is still here. Try again when you’re ready."
+        : "We couldn’t create the outline. Your selected pages are saved. Try Create outline again.",
+    }).catch(() => {});
   }
 }
 

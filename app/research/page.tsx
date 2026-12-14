@@ -10,9 +10,9 @@ import MethodFlow from "@/components/research/MethodFlow";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "One AI answer is a sample, not a score — Spotlit research",
+  title: "ChatGPT visibility research and Spotlit baseline — Spotlit",
   description:
-    "Before Spotlit moved to real ChatGPT answers, we re-ran the same buyer questions through our earlier search-and-answer pipeline to see how much brand mentions and positions move between runs. Method, data and every limitation included.",
+    "See Spotlit's baseline on eight real ChatGPT buyer questions and our earlier study of how brand mentions vary across repeated answers.",
 };
 
 /* ── presentation helpers ──────────────────────────────────────────────
@@ -180,8 +180,9 @@ export default async function ResearchPage() {
       : "Being named varied between runs too.";
 
   /* section numbers follow what is actually on the page */
-  const n = (k: number) => String(data ? k : k - 2).padStart(2, "0");
+  const n = (k: number) => String(data ? k + 1 : k - 1).padStart(2, "0");
   const contents = [
+    { href: "#spotlit-baseline", label: "Spotlit baseline" },
     ...(data && s
       ? [
           { href: "#findings", label: "What we found" },
@@ -196,8 +197,8 @@ export default async function ResearchPage() {
   return (
     <PageShell
       eyebrow="Original research"
-      title="One AI answer is a sample, not a score."
-      subtitle="Before Spotlit moved to real ChatGPT answers, we asked the same buyer questions several times through our earlier search-and-answer pipeline and recorded whether each brand was named, and where. Here is what moved, with the method and every limit stated."
+      title="What changes across AI answers?"
+      subtitle="See Spotlit’s own ChatGPT baseline and our earlier research on how often brand mentions change across repeated answers."
       actions={
         <>
           {refreshed && (
@@ -270,6 +271,15 @@ export default async function ResearchPage() {
       closingId="domain-research"
       wide
     >
+      <Section id="spotlit-baseline" index="01" label="Spotlit on Spotlit" note="12 December 2026">
+        <SectionHeader
+          title="ChatGPT named Spotlit in 0 of 8 answers."
+          sub="We asked eight AI visibility buyer questions in the real ChatGPT app from the US, in natural search mode. The set included ‘Best AI visibility tool for B2B SaaS’ and ‘Best Profound alternative for a SaaS’."
+        />
+        <p className="mt-5 max-w-prose text-body-15 text-ink-secondary">
+          This is one baseline for one market and question set. To measure progress, we can repeat those questions after each change and record how often ChatGPT names Spotlit.
+        </p>
+      </Section>
       {data && s && (
         <Section id="findings" index={n(1)} label="Findings" note="tied to the data" className="scroll-mt-16">
           <SectionHeader title="What we found" sub="Three findings, each tied to the data behind it." />

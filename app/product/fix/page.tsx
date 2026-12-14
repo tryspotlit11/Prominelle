@@ -3,12 +3,11 @@ import PageShell from "@/components/page/PageShell";
 import { FixFragment, ProveFragment } from "@/components/site/fragments";
 import { HeroActions, HeroStage, ProductBody } from "@/components/site/pages/product/ProductTemplate";
 import { BeforeAfterMini, DraftMini, PlaybookCard, RankedFixMini, RecordCard, StatusMini } from "@/components/site/pages/product/minis";
-import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Weekly AI visibility fixes for SaaS, with proof — Spotlit",
+  title: "Weekly AI visibility fixes with proof — Spotlit",
   description:
-    "Every week, 3 fixes ranked by impact and drafted for you: a pitch email, a page, or a prompt for Cursor or Claude Code. Then a before-and-after receipt from the real ChatGPT app.",
+    "Get up to three prioritized AI visibility fixes per week on Pro. Ship a draft, then compare real ChatGPT answers before and after.",
 };
 
 /* Fix & Prove — "what to fix, why first, did it work". Product template:
@@ -17,8 +16,8 @@ export default function FixPage() {
   return (
     <PageShell
       eyebrow="fix & prove"
-      title="3 fixes a week. Proof each one worked."
-      subtitle="Ranked by impact and drafted for you. You ship them; we re-ask ChatGPT and show what changed."
+      title="Ship AI visibility fixes. See what changes."
+      subtitle="Spotlit drafts up to three priority fixes a week on Pro. After you ship, we compare real ChatGPT answers on the same buyer questions."
       actions={<HeroActions />}
       visual={<HeroStage main={<FixFragment />} side={<ProveFragment />} />}
       wide
@@ -31,7 +30,7 @@ export default function FixPage() {
         bento={[
           {
             title: "Know what to do first",
-            line: "Fixes ranked by how much AI relies on the page you're missing from.",
+            line: "Priorities come from gaps in your answers, cited pages, and site checks.",
             caption: "Worklist · top 3",
             ui: <RankedFixMini />,
           },
@@ -48,8 +47,8 @@ export default function FixPage() {
             ui: <StatusMini />,
           },
           {
-            title: "Prove it, or don't",
-            line: "Before and after on the same questions. We show what changed, not why.",
+            title: "Read the before and after",
+            line: "See how often ChatGPT named you on the same questions before and after a fix.",
             caption: "Answers naming you",
             ui: <BeforeAfterMini />,
           },
@@ -62,14 +61,14 @@ export default function FixPage() {
             text: "Each fix names the page, says why it comes first, and hands you a draft to send.",
             visual: <PlaybookCard />,
             spec: [
-              ["How we rank", "Gap sites by gap score first, then AI crawler access, then outreach and posts."],
+              ["How we rank", "Questions affected, evidence, reach, and effort."],
               ["You get", "The reason and a ready draft for every fix."],
             ],
           },
           {
             tag: "proof",
             title: "Before and after, dated",
-            text: "Mark a fix done. The next re-scan records what changed on the same questions.",
+            text: "Mark the fix live, then review the receipt as repeat scans come in.",
             visual: <RecordCard />,
             spec: [
               ["How we check", "The same frozen questions, before and after the fix."],
@@ -80,15 +79,11 @@ export default function FixPage() {
         faq={[
           {
             q: "What kind of fixes does it suggest?",
-            a: "Mostly getting listed on the pages AI cites that skip you, with a pitch or post to send. Also crawler access, structured data and an llms.txt file, with the code written for you.",
-          },
-          {
-            q: "Do llms.txt and structured data make AI name you?",
-            a: "There's no good evidence they do on their own, so we rank them below getting onto cited pages. They're cheap, tidy fixes, not proven levers.",
+            a: "You might get a draft to correct an outdated fact, improve a page, fix crawler access, or reach out to a site ChatGPT cites.",
           },
           {
             q: "How do you know a fix worked?",
-            a: `We compare scans before and after the fix on the same questions. Answers vary anyway, so read the change over several weeks, and we don't claim what caused it. ${FACTS.notMeasured}`,
+            a: "We compare repeat scans on the same questions. The receipt shows a gain, a drop, no change, or too little data to tell. Other changes can influence the outcome.",
           },
           {
             q: "Does Spotlit do the fixes for me?",

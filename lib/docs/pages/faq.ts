@@ -7,7 +7,7 @@ export const page: DocPage = {
   title: "FAQ",
   lead: "Short answers to the questions people ask most about Spotlit.",
   icon: "guide",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   achieve: [
     "Get quick answers about data, results and cost.",
     "Find the right page for more detail.",
@@ -51,7 +51,7 @@ export const page: DocPage = {
           t: "qa",
           items: [
             { q: "Can I change my questions after the first scan?", a: "Not yet. Questions and market lock after a site's first scan so later scans compare fairly." },
-            { q: "Can I track a client's brand?", a: "Yes. Pick **A client** during setup. See [Brands, agencies and clients](/docs/brands)." },
+            { q: "Can I track more than one website?", a: "Pro covers up to five brands. Each has separate questions and reports. See [Manage your tracked brands](/docs/brands)." },
             { q: "How often is my brand re-checked?", a: "About once a week when tracking is on. See [Tracking](/docs/tracking)." },
             { q: "Can I use any tools without an account?", a: "Yes. The [free tools](/tools) run without sign-up." },
           ],

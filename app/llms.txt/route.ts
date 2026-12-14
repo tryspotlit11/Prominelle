@@ -1,5 +1,6 @@
 import { FACTS } from "@/lib/site-data";
 import { FACT_BLOCKS, KEY_PAGES } from "@/components/site/pages/trust/ai-facts-data";
+import { siteOrigin } from "@/lib/site-url";
 
 /* /llms.txt — the same neutral facts as /ai-facts, as plain text
    (llmstxt.org shape: H1, one-line summary, sections, link lists).
@@ -8,7 +9,7 @@ import { FACT_BLOCKS, KEY_PAGES } from "@/components/site/pages/trust/ai-facts-d
 
 export const dynamic = "force-static";
 
-const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+const base = siteOrigin();
 const url = (href: string) => (href.startsWith("http") ? href : `${base}${href}`);
 
 function build(): string {

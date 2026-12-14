@@ -9,7 +9,7 @@ import { MetricCard, PointsTable, ScanLog, StepList } from "@/components/site/pa
 import { Arrow, DateStamp, HeroActions, TickList } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "Method — how Spotlit makes every AI answer and score",
+  title: "How Spotlit measures ChatGPT visibility",
   description:
     "The scan pipeline step by step, how the visibility score and every metric are counted, what we measure and what we don't, and the known limits. Dated.",
 };
@@ -77,8 +77,8 @@ export default function MethodPage() {
   return (
     <PageShell
       eyebrow="method"
-      title="How every answer is made."
-      subtitle="Every number in Spotlit comes from the same seven steps. Here they are, with how each metric is counted, what we don't measure, and the limits."
+      title="How we measure ChatGPT visibility."
+      subtitle="Spotlit asks buyer questions in the real ChatGPT app, saves each answer and its citations, and counts brand mentions. Here's how to read the results."
       actions={<HeroActions />}
       visual={<ScanLog />}
       wide

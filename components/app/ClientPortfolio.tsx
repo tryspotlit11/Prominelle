@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useId, useRef, useState } from "react";
 import { ArrowRightIcon, ChevronDownIcon } from "@/components/app/features/icons";
 import {
   BTN_PRIMARY,
+  BTN_SECONDARY,
   Change,
   DomainLabel,
   EmptyState,
@@ -18,6 +20,7 @@ import {
   Th,
   type Tone,
 } from "@/components/app/features/ui";
+import Modal from "@/components/app/report/Modal";
 import type { ClientPortfolioRow } from "@/lib/clients";
 import { ago } from "@/components/app/report/format";
 
@@ -41,6 +44,8 @@ function formatDate(iso: string | null): string {
 }
 
 function attentionStatus(row: ClientPortfolioRow): { tone: Tone; label: string } {
+  if (row.status === "archived") return { tone: "neutral", label: "Archived" };
+  if (row.status === "paused") return { tone: "neutral", label: "Paused" };
   const critical = row.lostSources > 0 || !row.lastScanAt;
   const warn = row.attention >= 15;
 
@@ -61,10 +66,39 @@ export default function ClientPortfolio({
 }: {
   rows: ClientPortfolioRow[];
 }) {
+  const router = useRouter();
   const [sort, setSort] = useState<SortKey>("attention");
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string; domain: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleted, setDeleted] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
   const sortId = useId();
+  const deleteDescriptionId = useId();
+  const cancelDeleteButton = useRef<HTMLButtonElement>(null);
 
-  const sorted = [...rows].sort((a, b) => {
+  async function remove() {
+    if (!pendingDelete || deleting) return;
+    const { id, name } = pendingDelete;
+    setError(null);
+    setNotice("");
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/clients?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      const result = await res.json().catch(() => ({})) as { deleted?: boolean; error?: string };
+      if (!res.ok || !result.deleted) throw new Error(result.error || "Could not delete this brand. Try again.");
+      setPendingDelete(null);
+      setDeleted((previous) => [...previous, id]);
+      setNotice(`${name} deleted.`);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete this brand. Try again.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const sorted = rows.filter((row) => !deleted.includes(row.id)).sort((a, b) => {
     switch (sort) {
       case "score":
         return (b.score ?? -1) - (a.score ?? -1);
@@ -80,8 +114,10 @@ export default function ClientPortfolio({
     }
   });
 
-  if (rows.length === 0) {
+  if (sorted.length === 0) {
     return (
+      <>
+      {notice && <p role="status" className="text-body-13 text-ink-secondary">{notice}</p>}
       <EmptyState
         title="No brands yet"
         action={
@@ -93,6 +129,7 @@ export default function ClientPortfolio({
         Every website you scan becomes a brand here. Add one and this page
         becomes your worklist: the brand that needs you most is always on top.
       </EmptyState>
+      </>
     );
   }
 
@@ -130,8 +167,40 @@ export default function ClientPortfolio({
       }
     >
       <p role="status" aria-live="polite" className="sr-only">
-        {`Sorted by ${SORT_LABELS[sort].toLowerCase()}.`}
+        {notice || `Sorted by ${SORT_LABELS[sort].toLowerCase()}.`}
       </p>
+      {pendingDelete && (
+        <Modal
+          title={`Delete ${pendingDelete.name}?`}
+          eyebrow={pendingDelete.domain !== pendingDelete.name ? pendingDelete.domain : undefined}
+          descriptionId={deleteDescriptionId}
+          initialFocus={cancelDeleteButton}
+          dismissible={!deleting}
+          onClose={() => setPendingDelete(null)}
+          footer={
+            <div className="flex flex-wrap justify-end gap-2">
+              <button ref={cancelDeleteButton} type="button" onClick={() => setPendingDelete(null)} disabled={deleting} className={BTN_SECONDARY}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void remove()}
+                disabled={deleting}
+                className={`inline-flex min-h-10 items-center rounded-[10px] bg-danger px-4 text-body-13 font-[600] text-[#211010] transition-colors hover:bg-[#ff928c] disabled:opacity-60 ${FOCUS}`}
+              >
+                {deleting ? "Deleting…" : "Delete permanently"}
+              </button>
+            </div>
+          }
+        >
+          <div className="px-5 py-4 sm:px-6">
+            <p id={deleteDescriptionId} className="text-body-13 leading-6 text-ink-secondary">
+              Weekly tracking will stop. This brand’s scans, shared reports, and Improve moves will be permanently deleted.
+            </p>
+            {error && <p role="alert" className="mt-2 text-body-13 text-danger">{error}</p>}
+          </div>
+        </Modal>
+      )}
       <TableScroll label="All brands" minWidth="54rem">
         <thead>
           <tr>
@@ -170,6 +239,18 @@ export default function ClientPortfolio({
                   ) : (
                     <DomainLabel domain={row.domain} name={name !== row.domain ? name : undefined} />
                   )}
+                  <button
+                    type="button"
+                    className={`mt-1 inline-flex min-h-7 items-center rounded-[6px] px-1.5 text-[12px] font-[500] text-danger hover:bg-danger/10 disabled:opacity-50 ${FOCUS}`}
+                    aria-label={`Delete ${name}`}
+                    onClick={(event) => {
+                      event.currentTarget.focus();
+                      setError(null);
+                      setPendingDelete({ id: row.id, name, domain: row.domain });
+                    }}
+                  >
+                    Delete brand
+                  </button>
                 </RowTh>
 
                 <Td>

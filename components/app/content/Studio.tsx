@@ -85,7 +85,9 @@ export default function Studio({ initial, proof, sites = [] }: { initial: Conten
   const stageProps = { format: piece.format, title: piece.outline?.title || piece.title || piece.prompt, domain: piece.domain, sites: orbit, rivals: r?.rivalsNamed ?? [] };
   const alert = error && (
     <p role="alert" className="mb-5 rounded-[12px] border border-danger/30 bg-danger/[0.06] px-4 py-3 text-body-13 text-danger">
-      {error}
+      {piece.stage === "sources" && /\bJSON\b|Unexpected end of input/i.test(error)
+        ? "We couldn’t create the outline. Your selected pages are saved. Try Create outline again."
+        : error}
     </p>
   );
 

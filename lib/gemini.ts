@@ -61,6 +61,8 @@ export interface LLMOptions {
   /** abort a call that hangs (default 120 s): an overloaded model can sit
       on a request for minutes */
   timeoutMs?: number;
+  /** Named schema for callers that require a JSON object. */
+  jsonSchema?: { name: string; schema: Record<string, unknown> };
 }
 
 async function callLLM(prompt: string, attempt = 1, opts: LLMOptions = {}): Promise<string> {
@@ -72,6 +74,9 @@ async function callLLM(prompt: string, attempt = 1, opts: LLMOptions = {}): Prom
   }
 
   const key = process.env[provider.keyEnv]!;
+  const responseFormat = opts.jsonSchema && (provider.name === "Gemini"
+    ? { type: "json_schema", json_schema: opts.jsonSchema }
+    : { type: "json_object" });
 
   const res = await fetch(provider.endpoint, {
     signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
@@ -85,6 +90,7 @@ async function callLLM(prompt: string, attempt = 1, opts: LLMOptions = {}): Prom
       messages: [{ role: "user", content: prompt }],
       temperature: opts.temperature ?? 0,
       max_tokens: opts.maxTokens ?? 2048,
+      ...(responseFormat ? { response_format: responseFormat } : {}),
     }),
   });
 

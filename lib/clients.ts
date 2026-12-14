@@ -142,6 +142,15 @@ export async function getClient(
   return toClient(data);
 }
 
+export async function deleteClient(id: string, ownerId: string): Promise<"deleted" | "missing" | "busy"> {
+  const { data, error } = await createAdminClient().rpc("delete_tracked_brand", {
+    p_owner_id: ownerId,
+    p_client_id: id,
+  });
+  if (error || !["deleted", "missing", "busy"].includes(data)) throw new Error("Could not delete brand.");
+  return data;
+}
+
 /** Idempotent: returns the existing client for (owner, domain) or creates it.
     Called on every authenticated scan so a subject always exists. */
 export async function ensureClient(
@@ -257,9 +266,10 @@ const STALE_DAYS = 14;
  */
 export async function getClientPortfolio(
   ownerId: string,
+  opts?: { includeArchived?: boolean },
 ): Promise<ClientPortfolioRow[]> {
   const supabase = createAdminClient();
-  const clients = await listClients(ownerId);
+  const clients = await listClients(ownerId, opts);
   if (clients.length === 0) return [];
 
   const clientIds = clients.map(c => c.id);

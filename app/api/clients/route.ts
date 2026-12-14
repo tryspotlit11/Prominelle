@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { listClients, updateClient, getClient } from "@/lib/clients";
+import { getActiveClientId, setActiveClientId } from "@/lib/active-client";
+import { deleteClient, listClients, updateClient, getClient } from "@/lib/clients";
 import { getEntitlements } from "@/lib/entitlements";
 import { canAccess } from "@/lib/plans";
 
@@ -12,6 +13,25 @@ export async function GET() {
 
   const clients = await listClients(user.id);
   return NextResponse.json({ clients });
+}
+
+export async function DELETE(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  const id = req.nextUrl.searchParams.get("id");
+  if (!id || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+    return NextResponse.json({ error: "Invalid brand." }, { status: 400 });
+  }
+  try {
+    const result = await deleteClient(id, user.id);
+    if (result === "busy") {
+      return NextResponse.json({ error: "A scan or email is finishing. Try again in a few minutes." }, { status: 409 });
+    }
+    if (await getActiveClientId() === id) await setActiveClientId(null);
+    return NextResponse.json({ deleted: true });
+  } catch {
+    return NextResponse.json({ error: "Could not delete this brand. Try again." }, { status: 500 });
+  }
 }
 
 export async function PATCH(req: NextRequest) {

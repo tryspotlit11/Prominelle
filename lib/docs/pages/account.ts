@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Account, plan and data",
   lead: "Manage your profile and password, check your plan usage, and delete your account.",
   icon: "docs",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   appPath: "/app/settings",
   achieve: [
     "Know what the free scan and Pro include, and what fair use means.",
@@ -72,7 +72,7 @@ export const page: DocPage = {
       id: "your-data",
       title: "Your data",
       blocks: [
-        { t: "p", text: "A scan stores your website, brand details, questions, the answers, and the pages they cited. Your scans are only shown inside your own signed-in dashboard; there are no public report links. For the full policy, read the [Privacy policy](/privacy)." },
+        { t: "p", text: "A scan stores your website, brand details, questions, answers, and citations. Your reports are private by default. You can create and revoke a public link from **Share report** on Overview. See the [Privacy policy](/privacy)." },
       ],
     },
     {

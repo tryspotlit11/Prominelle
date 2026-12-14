@@ -45,7 +45,7 @@ export default async function Home() {
             sticky frame must lay out with the page. */}
         <WhyNow />
 
-        {/* results right after the problem (12 Dec, SaaS-only). Not .cv-auto:
+        {/* Results right after the problem. Not .cv-auto:
             it sits above the pinned story, which measures everything above it. */}
         <Outcomes />
 

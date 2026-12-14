@@ -9,7 +9,7 @@ import { readingMinutes, SUPPORT_EMAIL } from "@/lib/docs/meta";
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Docs · Spotlit",
+  title: "Spotlit Docs — scan, track, and improve AI visibility",
   description:
     "How to use Spotlit: run your first scan, read your visibility, find the pages AI trusts, and fix the gaps. Plain English, step by step.",
 };
@@ -41,8 +41,7 @@ export default function DocsHome() {
             <p className="eyebrow">Documentation</p>
             <h1 className="mt-3 text-display-48 text-ink">Spotlit docs</h1>
             <p className="mt-4 max-w-[52ch] text-body-17 leading-[1.7] text-ink-secondary">
-              Everything you need to see why AI recommends your competitors, and to change it.
-              Start with the Quick start, then open a guide when you need it.
+              Run your first scan, understand the answers and sources, and measure what changes after a fix.
             </p>
             <div className="mt-7">
               <SearchTrigger />

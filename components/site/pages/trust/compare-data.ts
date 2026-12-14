@@ -59,7 +59,7 @@ export const ROWS: Row[] = [
     id: "best-for",
     label: "Best for",
     cells: {
-      reachradar: { text: "B2B SaaS, web app and mobile app teams that want weekly fixes with proof" },
+      reachradar: { text: "SaaS, web apps, and online businesses that want weekly fixes with proof" },
       profound: { text: "Enterprise brands and large agencies, with a sales-led setup", src: T("profound", "§1") },
       peec: { text: "In-house marketing teams and SEO/GEO agencies", src: T("peec", "§1") },
       otterly: { text: "SME and mid-market marketing teams; agencies on higher plans", src: T("otterly", "§1") },
@@ -210,11 +210,11 @@ export const WE_DIFFER: { title: string; body: string }[] = [
     body: "Your first scan is free, with no card and no trial clock. You see where ChatGPT puts you, then decide.",
   },
   {
-    title: "Value before sign-up",
-    body: "You see a real first finding for your own site before you make an account.",
+    title: "A short list of fixes",
+    body: "Get prioritized drafts based on your own answers and sources, from a page correction to a pitch for a cited article.",
   },
   {
-    title: "Fix, then prove it",
-    body: "A ranked list of pages to get onto, playbooks, and a dated before/after record for each fix.",
+    title: "Measure on the same questions",
+    body: "After you ship a fix, a dated receipt shows whether ChatGPT named you more often on the same questions.",
   },
 ];

@@ -87,11 +87,7 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
   const plan = getPlan(planId);
 
   const [scanRes, fixRes, clientRes, contentRes] = await Promise.all([
-    supabase
-      .from("scans")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .gte("created_at", periodStart),
+    supabase.rpc("count_scan_usage", { p_user_id: userId, p_period_start: periodStart }),
     supabase
       .from("recommendations")
       .select("id", { count: "exact", head: true })
@@ -109,6 +105,20 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
       .eq("owner_id", userId)
       .gte("created_at", periodStart),
   ]);
+  let scanUsage = Number(scanRes.data ?? 0);
+  if (scanRes.error?.code === "PGRST202") {
+    // During a rolling migration the RPC can be absent or not in the API cache yet.
+    const [scans, deleted] = await Promise.all([
+      supabase.from("scans").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", periodStart),
+      supabase.from("deleted_scan_usage").select("user_id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", periodStart),
+    ]);
+    if (scans.error || (deleted.error && !["42P01", "PGRST205"].includes(deleted.error.code))) {
+      throw new Error("Could not load scan usage.");
+    }
+    scanUsage = (scans.count ?? 0) + (deleted.count ?? 0);
+  } else if (scanRes.error) {
+    throw new Error("Could not load scan usage.");
+  }
 
   const features = {} as Record<FeatureKey, boolean>;
   for (const key of Object.keys(FEATURES) as FeatureKey[]) {
@@ -117,7 +127,7 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
 
   return {
     planId,
-    scans: quota(scanRes.count ?? 0, plan.scansPerMonth),
+    scans: quota(scanUsage, plan.scansPerMonth),
     fixes: quota(fixRes.count ?? 0, plan.fixesPerMonth),
     clients: quota(clientRes.count ?? 0, plan.brands),
     content: quota(contentRes.count ?? 0, plan.contentPerMonth),

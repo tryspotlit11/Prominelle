@@ -4,7 +4,9 @@ import MoveFocus from "@/components/app/moves/MoveFocus";
 import { getCurrentUser } from "@/lib/auth";
 import { findClient } from "@/lib/clients";
 import { findMovePiece } from "@/lib/content/store";
+import { outreachPage } from "@/lib/moves/contact";
 import { ladderFor } from "@/lib/moves/ladder";
+import { outreachSender } from "@/lib/moves/outreach";
 import { getMove } from "@/lib/moves/store";
 import { loadBrandContext } from "@/lib/moves/sync";
 
@@ -30,5 +32,6 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   const brand = client?.brand?.brandName || client?.brandName || client?.displayName || move.domain;
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
   const ladder = ctx ? ladderFor(move, ctx.model) : [];
-  return <MoveFocus initial={move} brand={brand} ladder={ladder} contentId={contentId} />;
+  const external = Boolean(outreachPage(move));
+  return <MoveFocus key={id} initial={move} brand={brand} ladder={ladder} contentId={contentId} external={external} sender={external ? outreachSender(user) : null} />;
 }

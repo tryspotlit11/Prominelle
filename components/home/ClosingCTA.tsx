@@ -86,7 +86,7 @@ export default function ClosingCTA() {
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
         <Reveal className="text-center lg:text-left">
-          <h2 className="head-fade text-display-64">Is your SaaS on ChatGPT&apos;s shortlist?</h2>
+          <h2 className="head-fade text-display-64">Are you on ChatGPT&apos;s shortlist?</h2>
           <p className="mx-auto mt-5 max-w-[40ch] text-body-17 text-ink-secondary lg:mx-0">
             Find out in a few minutes. Free, no card. You get the rivals it names, the pages it trusts and your
             first fixes, even if it never names you.
