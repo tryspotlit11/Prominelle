@@ -4,11 +4,11 @@ export const guide: Guide = {
   slug: "get-on-the-pages-ai-cites",
   title: "How to get listed on the pages AI cites: a practical checklist",
   excerpt:
-    "AI answers are built from a short list of pages. This checklist shows how to find those pages, sort them by type, earn a place on each one honestly, and check the result with a re-scan.",
+    "Find pages cited in AI answers, identify relevant opportunities and check the results of your outreach over time.",
   category: "How-to",
   cover: "fix",
   published: "2026-10-01",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   author: { name: "Spotlit team", role: "Research & product" },
   basis:
     "Based on how Spotlit's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
@@ -19,7 +19,7 @@ export const guide: Guide = {
       blocks: [
         {
           t: "p",
-          text: "For buyer questions like “best email tool for a small online shop”, AI search tools tend to answer from third-party pages: review sites, roundups, directories and forum threads. If your brand isn't on those pages, the answer usually can't name you. ([Why that happens](/blog/how-ai-picks-brands).)",
+          text: "AI answers can cite review sites, roundups, directories and brand pages. For your buyer questions, check which sources appear and whether they describe your product accurately. [How AI search uses sources](/blog/how-ai-picks-brands).",
         },
         {
           t: "p",
@@ -38,6 +38,7 @@ export const guide: Guide = {
       title: "Step 1: find the pages AI reads and sort them",
       time: "about 1–2 hours",
       blocks: [
+        { t: "image", src: "/images/blog/sources.png", alt: "An earlier Spotlit scan listing cited sites and source gaps", caption: "A historical Spotlit scan showing source sites and gaps. Check each page before deciding whether it is relevant to your business." },
         {
           t: "steps",
           items: [
@@ -91,7 +92,7 @@ export const guide: Guide = {
       blocks: [
         {
           t: "p",
-          text: "These are the fastest wins, because you can usually act on them yourself.",
+          text: "Start with profiles you can update and categories that fit your product.",
         },
         {
           t: "list",

@@ -25,14 +25,14 @@ export default function Cover({
   const cover = slug ? covers[slug] : undefined;
   if (cover) {
     return (
-      <div className={`relative flex overflow-hidden bg-[#111315] ${size === "card" ? "h-[230px]" : size === "feature" ? "h-[340px] sm:h-[400px]" : "h-[340px] sm:h-[430px]"} ${className}`}>
-        <div className="relative z-10 flex w-[55%] flex-col justify-between p-6 sm:p-9">
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#c5b281]">Spotlit / {cover.label}</span>
-          <div><span className="mb-3 block h-1 w-9 bg-[#d8c18a]" /><p className="max-w-[13ch] text-2xl font-semibold leading-[1.1] tracking-tight text-white sm:text-3xl">{cover.title}</p></div>
-          <span className="text-xs text-white/55">Spotlit · historical scan</span>
+      <div className={`flex items-center gap-4 overflow-hidden bg-[#111315] ${size === "card" ? "min-h-[230px] p-5" : size === "feature" ? "min-h-[340px] p-6 sm:p-9" : "min-h-[300px] p-6 sm:min-h-[400px] sm:p-12"} ${className}`}>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-5">
+          <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#c5b281]">{cover.label}</span>
+          <p className={`max-w-full break-words font-semibold leading-tight tracking-tight text-white ${size === "card" ? "text-xl" : "text-2xl sm:text-3xl"}`}>{cover.title}</p>
+          <span className="text-xs leading-relaxed text-white/55">Spotlit · historical scan</span>
         </div>
-        <div className="absolute inset-y-6 left-[55%] w-[65%] overflow-hidden rounded-l-xl border border-white/10 bg-black shadow-2xl">
-          <img src={`/images/blog/${cover.image}`} alt="" className="h-full w-full object-cover object-top" loading={size === "hero" ? "eager" : "lazy"} />
+        <div className={`flex min-w-0 flex-1 items-center justify-center rounded-xl border border-white/10 bg-black p-2 ${size === "card" ? "h-36" : "h-52 sm:h-64"}`}>
+          <img src={`/images/blog/${cover.image}`} alt="" className="max-h-full max-w-full object-contain" loading={size === "hero" ? "eager" : "lazy"} />
         </div>
       </div>
     );

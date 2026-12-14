@@ -8,7 +8,7 @@ export const guide: Guide = {
   category: "Explainer",
   cover: "rank",
   published: "2026-10-01",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   author: { name: "Spotlit team", role: "Research & product" },
   basis:
     "Based on how Spotlit's scan records answers (the real ChatGPT app, one live answer per question) and on the repeat-run data on our [research page](/research), which comes from self-selected scans in our earlier search-and-answer pipeline and has the limits listed there. We use no outside statistics in this article.",
@@ -19,7 +19,7 @@ export const guide: Guide = {
       blocks: [
         {
           t: "p",
-          text: "AI visibility reports often mix up four separate events. They sit in a chain, and each step loses people. A report that blurs them can make a client feel great, or panic, for the wrong reason.",
+          text: "A mention, a citation, a visit and a lead measure different things. Track each one so you can see what happened at every stage.",
         },
         {
           t: "table",
@@ -52,7 +52,7 @@ export const guide: Guide = {
         {
           t: "list",
           items: [
-            "**Position.** Named first with a reason (“best for small shops”) is stronger than named sixth in a list of ten.",
+            "**Context.** Note where and how the brand is described. The order can vary across runs.",
             "**Branded vs unbranded questions.** If the question already contains your name (“Is Acme Email any good?”), you'll almost always be mentioned. That says nothing about discovery. Spotlit leaves the branded question out of the visibility score for this reason.",
           ],
         },
@@ -67,6 +67,7 @@ export const guide: Guide = {
       id: "citations",
       title: "Citations: being the source",
       blocks: [
+        { t: "image", src: "/images/blog/sources.png", alt: "Spotlit's historical scan showing cited websites and their categories", caption: "An earlier Spotlit scan showing cited sites. Results depend on the questions and date of the scan." },
         {
           t: "p",
           text: "A citation means one of your pages is in the list of sources the answer was built from. It's a different thing from a mention, and the two don't always come together:",
@@ -83,7 +84,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "For unbranded “best X” questions, citations usually go to review sites, roundups, directories and forums rather than brand sites. Our explainer [How AI decides which brands to recommend](/blog/how-ai-picks-brands) covers why.",
+          text: "For unbranded questions, answers may cite review sites, roundups, directories, forums or a brand's own pages. Check the actual links for your questions.",
         },
         {
           t: "figure",
@@ -98,7 +99,7 @@ export const guide: Guide = {
       blocks: [
         {
           t: "p",
-          text: "Ask an AI tool the same question twice and you can get a different answer. The search step may return different pages, and the model may write the list in a different order. So a single answer is a sample, not a measurement.",
+          text: "Ask the same question twice and you may get different answers. One answer is a single observation. Repeat the same questions to understand variation.",
         },
         {
           t: "p",
@@ -135,7 +136,7 @@ export const guide: Guide = {
             },
             {
               title: "Check the sources",
-              body: "The pages behind an answer explain the result. If competitors are named because a roundup lists them, that roundup is your next target.",
+              body: "Inspect cited pages for useful context and check whether they include your brand. A citation alone does not prove why a brand was selected.",
             },
             {
               title: "Connect to visits and leads in your own analytics",
