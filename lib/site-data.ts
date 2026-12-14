@@ -113,6 +113,7 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Research", href: "/research" },
       { label: "Method", href: "/method" },
       { label: "Compare", href: "/compare" },
+      { label: "Spotlit vs Profound", href: "/compare/profound" },
       { label: "Changelog", href: "/changelog" },
     ],
   },
