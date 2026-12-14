@@ -3,13 +3,13 @@ import type { DocPage } from "../types";
 export const page: DocPage = {
   slug: "brands",
   group: "manage",
-  title: "Brands, agencies and clients",
+  title: "Manage your tracked brands",
   lead: "Track more than one brand, switch between them, and see which one needs attention first.",
   icon: "agency",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   appPath: "/app/clients",
   achieve: [
-    "Add a brand, including a client's brand.",
+    "Add a website to track.",
     "Switch the brand every page shows.",
     "Use the Brands page to decide where to look first.",
   ],
@@ -20,7 +20,6 @@ export const page: DocPage = {
       time: "about 5 minutes",
       blocks: [
         { t: "p", text: "Every brand starts with a scan. Press **Add a brand** on [Brands](/app/clients), or go to [/scan](/scan), and enter its website. Each new website you scan becomes a brand in your account." },
-        { t: "p", text: "For an agency or consultant, pick **A client** under **Who is this for?** on the brand step. The setup then talks about “your client's brand”. Everything else works the same." },
       ],
     },
     {
@@ -49,16 +48,15 @@ export const page: DocPage = {
     },
     {
       id: "for-agencies",
-      title: "For agencies",
+      title: "Keep brand reports separate",
       blocks: [
         {
           t: "cards",
           items: [
-            { title: "One account, many clients", text: "Scan each client's site once. Switch between them in the sidebar.", icon: "agency", outcome: "Each client's numbers stay separate." },
-            { title: "Export for a client", text: "Export prompts and sources to CSV from **Prompts** and **Sources** for your own client report.", icon: "report", outcome: "Data you can put in your own deck." },
+            { title: "One account, separate brands", text: "Scan each public website and switch between them in the sidebar.", icon: "agency", outcome: "Each brand has its own scans." },
+            { title: "Export the current brand", text: "Export prompts and sources to CSV from **Prompts** and **Sources**.", icon: "report", outcome: "Use the data in your own report." },
           ],
         },
-        { t: "callout", tone: "warn", title: "Not available yet", text: "Team seats, client logins, client report links and reports in your own branding aren't available yet. Removing a brand from the list isn't in the app yet either." },
       ],
     },
     {

@@ -32,11 +32,11 @@ export const FACTS = {
   priceDetail: "First scan free, no card",
   fairUse: `${FREE.scansPerMonth} free scan, then ${PRO.scansPerMonth} scans a month on Pro`,
   /* lib/scan-setup.ts MAX_PROMPTS = 25 */
-  questionsPerScan: "25 buying questions",
+  questionsPerScan: "up to 25 buying questions",
   engine: "the real ChatGPT app, collected live",
   engineShort: "Real ChatGPT answers",
-  notMeasured: "Today we track ChatGPT. Perplexity, Gemini and Google AI come next.",
-  lastReviewed: "11 October 2026",
+  notMeasured: "ChatGPT is the engine Spotlit tracks today.",
+  lastReviewed: "14 December 2026",
 } as const;
 
 export type IconName =
@@ -66,7 +66,7 @@ export type NavItem = {
 export const PRODUCT_NAV: NavItem[] = [
   { label: "Visibility", href: "/product/visibility", desc: "See who ChatGPT recommends", icon: "radar" },
   { label: "Sources", href: "/product/sources", desc: "Find the pages ChatGPT trusts", icon: "sources" },
-  { label: "Fix & Prove", href: "/product/fix", desc: "Ship weekly fixes, prove they worked", icon: "fix" },
+  { label: "Improve", href: "/product/fix", desc: "Ship fixes and measure changes", icon: "fix" },
   { label: "Site check", href: "/tools/ai-crawler-check", desc: "Check AI crawlers can reach you", icon: "check", badge: "Free" },
 ];
 
@@ -91,7 +91,7 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Free scan", href: CTA.primaryHref },
       { label: "Visibility", href: "/product/visibility" },
       { label: "Sources", href: "/product/sources" },
-      { label: "Fix & Prove", href: "/product/fix" },
+      { label: "Improve", href: "/product/fix" },
       { label: "Pricing", href: "/pricing" },
     ],
   },
@@ -132,4 +132,4 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
 
 /* The one plain sentence about Spotlit for people and AI crawlers. */
 export const ENTITY_LINE =
-  "Spotlit is AI visibility software for B2B SaaS, web app and mobile app companies: it asks the real ChatGPT app the questions software buyers ask, shows which tools get named and every page each answer cites, and gives a weekly plan of fixes with before-and-after proof.";
+  "Spotlit is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT recommends, drafts fixes, and checks the same buyer questions after you ship them.";

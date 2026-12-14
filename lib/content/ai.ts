@@ -167,6 +167,31 @@ const HONESTY = `Honesty rules (never break them):
 /* ── Outline ──────────────────────────────────────────────────────── */
 
 const REASONS: ReasonType[] = ["answer", "search", "question", "fact", "rival", "gap", "faq", "entity"];
+const TEXT_LIST = { type: "array", items: { type: "string" } };
+const OUTLINE_FIELDS = {
+  title: { type: "string" },
+  description: { type: "string" },
+  sections: {
+    type: "array",
+    items: {
+      type: "object",
+      properties: {
+        level: { type: "integer" },
+        heading: { type: "string" },
+        points: TEXT_LIST,
+        why: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { type: { type: "string", enum: REASONS }, text: { type: "string" } },
+            required: ["type", "text"],
+          },
+        },
+      },
+      required: ["level", "heading", "points", "why"],
+    },
+  },
+};
 
 export async function planOutline(input: {
   prompt: string;
@@ -203,32 +228,31 @@ ${HONESTY}
 Respond with ONLY this JSON:
 {"title":"...","description":"...","sections":[{"level":2,"heading":"...","points":["..."],"why":[{"type":"search","text":"..."}]}]${optimize ? `,"changes":["..."]` : ""}}`;
 
-  /* a list page without one H3 per option isn't a list: ask once more */
+  const properties = optimize ? { ...OUTLINE_FIELDS, changes: TEXT_LIST } : OUTLINE_FIELDS;
+  const jsonSchema = {
+    name: "content_outline",
+    schema: { type: "object", properties, required: Object.keys(properties) },
+  };
   const needsH3 = input.format !== "faq" && input.format !== "page";
   let lastErr: unknown;
-  let first: Outline | null = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let usable: Outline | null = null;
+  let correction = "";
+  for (const model of [...MODELS, undefined]) {
     try {
-      const raw = await ask(
-        attempt === 0
-          ? prompt
-          : `${prompt}\n\nIMPORTANT: your last plan had no H3 sections. Follow the shape: the options or steps MUST be separate sections with "level":3 under their H2.`,
-        6000,
-        0.5,
-      );
-      const json = raw.match(/\{[\s\S]*\}/);
-      if (!json) throw new Error("The outline came back empty. Try again.");
-      const outline = cleanOutline(JSON.parse(json[0]) as Record<string, unknown>, input.keyword);
-      if (needsH3 && outline.sections.filter((s) => s.level >= 3).length < 3 && attempt === 0) {
-        first = outline;
-        continue;
-      }
-      return outline;
+      const raw = await ungroundedQuery(prompt + correction, {
+        model, jsonSchema, maxTokens: 6000, temperature: 0.2, maxAttempts: 1, timeoutMs: 45_000,
+      });
+      const json = raw.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1");
+      const outline = cleanOutline(JSON.parse(json), input.keyword);
+      if (!needsH3 || outline.sections.filter((section) => section.level === 3).length >= 3) return outline;
+      usable ??= outline;
+      correction = '\n\nUse separate H3 sections ("level":3) for the options or steps under their H2.';
     } catch (err) {
       lastErr = err;
+      correction = "\n\nReturn one complete JSON object. Keep the points and section reasons brief so the response fits.";
     }
   }
-  if (first) return first;
+  if (usable) return usable;
   throw lastErr instanceof Error ? lastErr : new Error("The outline came back empty. Try again.");
 }
 

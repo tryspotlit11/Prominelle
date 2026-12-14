@@ -46,21 +46,19 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
         <Reveal load className="flex justify-center">
           <span className="mb-[var(--hero-s1)] inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pl-1.5 pr-3.5 text-body-13 text-ink-secondary backdrop-blur-sm">
             <Favicon domain="chatgpt.com" size={18} className="rounded-full" />
-            For B2B SaaS & app teams · Free scan
+            For SaaS, web apps &amp; online businesses
           </span>
         </Reveal>
 
         {/* Two-tone title (Peec, Profound): the promise in white, the
             contrast in grey. One read gives the whole idea. */}
         <SplitHeadline className="text-display-72 text-ink">
-          Get your SaaS on ChatGPT&apos;s shortlist.
-          <span className="block text-ink-muted">Win the buyers who ask AI first.</span>
+          Get on ChatGPT&apos;s shortlist.
         </SplitHeadline>
 
         <Reveal load delay={140} className="mt-[var(--hero-s2)]">
           <p className="mx-auto max-w-[48ch] text-body-17 leading-[var(--hero-lh)] text-ink-secondary">
-            See which tools ChatGPT recommends instead of yours, and why. Then ship 3 ready fixes a week and
-            watch the answers change.
+            See who ChatGPT recommends, get fixes ready to ship, and measure what changes on the same buyer questions.
           </p>
         </Reveal>
 

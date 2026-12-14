@@ -11,28 +11,28 @@ import { RankFragment, SourcesFragment, FixFragment, ProveFragment } from "@/com
 const CARDS: { title: string; line: string; href: string; cta: string; visual: ReactNode }[] = [
   {
     title: "See who ChatGPT names.",
-    line: "Your place on the shortlist against every rival tool, for every buying question.",
+    line: "See how often buyers’ questions bring up your brand or a competitor.",
     href: "/product/visibility",
     cta: "Visibility",
     visual: <RankFragment verdict />,
   },
   {
-    title: "Find the pages it trusts.",
+    title: "Find the pages it cites.",
     line: "The roundups, G2 pages, Reddit threads and docs behind every answer.",
     href: "/product/sources",
     cta: "Sources",
     visual: <SourcesFragment limit={4} verdict />,
   },
   {
-    title: "Ship 3 fixes a week.",
-    line: "Ranked by impact, drafted for you: emails, pages and prompts for Cursor.",
+    title: "Get a shortlist of fixes.",
+    line: "Get up to three priorities per week on Pro, with drafts you can use.",
     href: "/product/fix",
     cta: "Fix",
     visual: <FixFragment />,
   },
   {
-    title: "Prove it worked.",
-    line: "A receipt for every fix: named before, named after, in the real ChatGPT app.",
+    title: "Measure what changed.",
+    line: "Compare how often ChatGPT named you before and after a fix you shipped.",
     href: "/product/fix",
     cta: "Proof",
     visual: <ProveFragment />,
@@ -46,11 +46,8 @@ export default function Bento() {
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">The product</p>
           <h2 id="bento-title" className="head-fade mt-3 text-display-64">
-            See it. Fix it. Prove it.
+            Track. Improve. Measure.
           </h2>
-          <p className="mx-auto mt-4 max-w-[44ch] text-body-17 text-ink-secondary">
-            Where ChatGPT puts your product today, and exactly what moves it up.
-          </p>
         </Reveal>
 
         <div className="mt-14 grid gap-4 md:grid-cols-2">

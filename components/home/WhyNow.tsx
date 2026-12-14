@@ -12,9 +12,9 @@ import Marquee from "@/components/ui/Marquee";
    with reduced motion, simply see the full sentence (globals.css §9). */
 
 const LINES = [
-  "Software buyers now ask ChatGPT for a shortlist.",
-  "It names three or four tools.",
-  "If yours isn't one, you never get the demo.",
+  "Buyers ask ChatGPT what to choose.",
+  "It gives them a shortlist.",
+  "Is your business on it?",
 ];
 
 /* real sites that show up in AI answers, placed around the sentence */
@@ -33,7 +33,7 @@ const FIELD: { d: string; x: number; y: number; s: number; m?: boolean }[] = [
   { d: "hubspot.com", x: 58, y: 14, s: 20 },
 ];
 
-/* SaaS buying questions, the kind Spotlit asks for you (12 Dec: SaaS-only) */
+/* Example questions from buyers comparing products and services. */
 const QUESTIONS = [
   "Best CRM for a 10-person sales team?",
   "Mailchimp alternatives that are cheaper",
@@ -41,10 +41,10 @@ const QUESTIONS = [
   "Best product analytics tool for B2B SaaS",
   "Which help desk software integrates with Slack?",
   "Best invoicing app for freelancers",
-  "Top status page tools in 2026",
+  "Best online coding courses for career changers",
   "Cheapest SOC 2 compliance software",
-  "Best AI meeting notetaker for sales calls",
-  "Which feedback board tool do startups use?",
+  "Best standing desks for small home offices",
+  "Which marketplace is best for buying refurbished laptops?",
 ];
 
 export default function WhyNow() {

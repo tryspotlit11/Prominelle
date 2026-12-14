@@ -37,7 +37,7 @@ export default async function BrandSettingsPage() {
       <SettingsCard id="brands" title="Brands">
         <SettingsRow
           title="Manage brands"
-          description="Add a brand, rename it, pause or archive it."
+          description="View, add, or delete tracked brands."
           control={
             <Link href="/app/clients" className={`${BTN_SECONDARY} min-h-9 text-body-13`}>
               Open

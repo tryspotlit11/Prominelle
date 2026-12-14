@@ -1,34 +1,32 @@
 import Reveal from "@/components/motion/Reveal";
 import Favicon from "@/components/home/Favicon";
 
-/* Results first (founder, 12 Dec 2026: Spotlit is for B2B SaaS and app
-   teams; the homepage must show benefits and results, not features).
-   What a SaaS team has after 5 minutes, 1 week and 1 month, each with a
+/* What a customer sees after 5 minutes, 1 week and 1 month, each with a
    small real-looking proof line. Claim boundary: every line here maps to
    something in the app (scan, This week moves, receipts, fix-what-AI-gets-
    wrong). No customer results are claimed: we have none to show yet. */
 
 const STEPS: { when: string; title: string; body: string; proof: { label: string; value: string } }[] = [
   {
-    when: "In 5 minutes",
-    title: "Know where you stand",
-    body: "The tools ChatGPT names for 25 real buying questions in your category, in order, and the pages it read.",
-    proof: { label: "best email tool for startups", value: "You #4 of 6" },
+    when: "First scan",
+    title: "See who gets recommended",
+    body: "Read the real ChatGPT answers, the competitors named, and every cited page in your report.",
+    proof: { label: "Best email tool for startups", value: "Named in 2 of 8 answers" },
   },
   {
-    when: "Week 1",
-    title: "3 fixes, ready to ship",
-    body: "A pitch for a page ChatGPT cites, a fix prompt for Cursor or Claude Code, a page draft. You press send or merge.",
+    when: "Each week on Pro",
+    title: "Ship the fixes that matter",
+    body: "Get up to three priorities, such as correcting pricing, improving a page, or pitching a site ChatGPT cites.",
     proof: { label: "This week", value: "3 moves · ~45 min" },
   },
   {
-    when: "Weeks 2–4",
-    title: "Proof it worked",
-    body: "We ask the same questions again in the real ChatGPT app. Every fix gets a receipt, before and after.",
+    when: "After you ship",
+    title: "See what changed",
+    body: "A dated receipt compares answers to the same questions. See whether mentions rose, fell, or stayed flat.",
     proof: { label: "Named in answers", value: "0 of 5 → 2 of 5" },
   },
   {
-    when: "Every week",
+    when: "Facts check",
     title: "Wrong facts, caught",
     body: "When answers repeat something wrong about you, see the claim, the page behind it, and the correction to send.",
     proof: { label: "Old price quoted", value: "Fix ready" },
@@ -44,11 +42,8 @@ export default function Outcomes() {
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">What you get</p>
           <h2 id="outcomes-title" className="head-fade mt-3 text-display-64">
-            From missing to shortlisted.
+            From buyer questions to measurable fixes.
           </h2>
-          <p className="mx-auto mt-4 max-w-[46ch] text-body-17 text-ink-secondary">
-            Built only for SaaS, web and mobile app teams. Here is what changes in your first month.
-          </p>
         </Reveal>
 
         <ol className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -75,7 +70,7 @@ export default function Outcomes() {
         </ol>
 
         <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-2">
-          <span className="mr-1 text-[12px] text-ink-faint">The SaaS questions we track:</span>
+          <span className="mr-1 text-[12px] text-ink-faint">Example buyer questions</span>
           {QUESTIONS.map((q) => (
             <span
               key={q}
@@ -86,8 +81,7 @@ export default function Outcomes() {
           ))}
         </Reveal>
         <p className="mt-6 text-center text-[12px] text-ink-faint">
-          Sample numbers for illustration. 69% of software buyers say an AI chatbot steered them to a vendor they had
-          not planned on (G2 buyer survey, 2026).
+          Example results. Actual answers and changes vary by scan.
         </p>
       </div>
     </section>

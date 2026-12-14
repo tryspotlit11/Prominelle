@@ -105,7 +105,7 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
   for (const m of existing) {
     const c = byKey.get(m.key);
     /* not started yet (no bet) and its reason is gone: retire it */
-    if ((m.status === "new" || (m.status === "in_progress" && !m.bet)) && !c) writes.push(updateMove(m.id, ownerId, { status: "expired", picked_week: null }));
+    if (!m.outreach && (m.status === "new" || (m.status === "in_progress" && !m.bet)) && !c) writes.push(updateMove(m.id, ownerId, { status: "expired", picked_week: null }));
     else if (m.status === "new" && c) writes.push(updateMove(m.id, ownerId, { title: c.title, why: c.why, score: c.score, evidence: c.evidence }));
     else if (m.status === "expired" && c) writes.push(updateMove(m.id, ownerId, { status: "new", title: c.title, why: c.why, score: c.score, evidence: c.evidence }));
   }

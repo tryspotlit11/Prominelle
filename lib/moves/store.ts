@@ -22,6 +22,7 @@ function toMove(r: Record<string, unknown>): Move {
     effortMin: Number(r.effort_min) || 15,
     evidence: (r.evidence as Move["evidence"]) ?? { targets: [], rivals: [], facts: [] },
     draft: (r.draft as Move["draft"]) ?? null,
+    outreach: (r.outreach as Move["outreach"]) ?? null,
     bet: (r.bet as Move["bet"]) ?? null,
     check: (r.check_result as Move["check"]) ?? null,
     verdict: (r.verdict as Move["verdict"]) ?? null,
@@ -87,6 +88,7 @@ export type MovePatch = Partial<{
   score: number;
   evidence: Move["evidence"];
   draft: Move["draft"];
+  outreach: Move["outreach"];
   bet: Move["bet"];
   check_result: Move["check"];
   verdict: Move["verdict"];
@@ -97,6 +99,20 @@ export type MovePatch = Partial<{
   started_at: string | null;
   measured_at: string | null;
 }>;
+
+export async function claimOutreach(id: string, ownerId: string, outreach: NonNullable<Move["outreach"]>): Promise<boolean> {
+  const { data, error } = await createAdminClient()
+    .from("moves")
+    .update({ outreach })
+    .eq("id", id)
+    .eq("owner_id", ownerId)
+    .in("status", ["new", "in_progress"])
+    .is("outreach", null)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error("Could not reserve the email send.");
+  return Boolean(data);
+}
 
 export async function updateMove(id: string, ownerId: string, patch: MovePatch, expectedStatus?: MoveStatus): Promise<Move | null> {
   const query = createAdminClient()

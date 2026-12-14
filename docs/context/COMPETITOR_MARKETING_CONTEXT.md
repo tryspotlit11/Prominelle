@@ -1,6 +1,6 @@
 # Spotlit competitor marketing context
 
-**Updated:** 30 November 2026
+**Updated:** 14 December 2026
 **Purpose:** The standing mission: study how every competitor does its marketing, from Profound down to one-person indie tools. Learn from them, copy what works, avoid their mistakes, and do it better for Spotlit. Every competitor-marketing task reads this file first and updates it at the end. Product and price facts are in [COMPETITORS_CONTEXT](COMPETITORS_CONTEXT.md), our own marketing is in [MARKETING_CONTEXT](MARKETING_CONTEXT.md), and the AI-search and Google missions are in [GEO_CONTEXT](GEO_CONTEXT.md) and [SEO_CONTEXT](SEO_CONTEXT.md). Labels as there: **Founder direction**, **Working decision**, **Observed**, **Open**, **Unknown**.
 
 ## 0. Start here
@@ -13,6 +13,7 @@
   - 80/20, zero budget, free tools only. If a tactic needs money, mark it "avoid" and move on.
 - **Status (30 Nov):** First research round done. Full report: [AI visibility competitor marketing](../../marketing/research/2026-11-30-competitor-marketing/reports/AI%20visibility%20competitor%20marketing.md). Raw notes (6 files): [research notes folder](../../marketing/research/2026-11-30-competitor-marketing/research_notes/AI%20visibility%20competitor%20marketing/).
 - **The lesson in one line:** copy Peec's first year (personal DMs with proof, then founder posts with real numbers), not Profound's checkbook. Win on honest numbers and "what to fix", not on price.
+- **Search acquisition evidence, 14 Dec:** US Semrush samples surfaced Profound's segment comparisons, Peec's measurement and citation research, and Otterly's narrowly focused tools among their top pages. Zapier appeared for both broad and SaaS tool queries. Use the page formats as examples and verify audience fit and citations before outreach. See [examples and traffic evidence](../../marketing/research/2026-12-14-seo-geo-start/research-notes.md#competitor-patterns-worth-testing).
 
 ## 1. How many competitors
 
@@ -200,6 +201,7 @@
 
 ## Decision history
 
+- **14 Dec 2026 (SEO channel research):** Compared US organic page estimates and search-result samples for Profound, Peec, Otterly and Spotlit. Publish-specific lessons are a buyer-focused comparison, an indexable tool entry, and original research with a reusable URL. Competitor traffic is estimated and conversion is unknown. Source: Semrush US and [public source notes](../../marketing/research/2026-12-14-seo-geo-start/research-notes.md).
 - **6 Dec 2026:** Mission research round (top competitors, future of AI search and AI shopping, white space). Marketing facts: Profound and Peec now market agents, not dashboards; Evertune sells a $60 self-serve plan whose agent launches ChatGPT ads; on Reddit, 55% of users praising AEO tools looked like promoters (SEJ / Graphite, 23 Nov); done-for-you sellers show the strongest revenue (AEO Engine ~$192K MRR on TrustMRR, Gushwork ~$1.5M ARR, both self-reported). Source: founder request in chat, 6 Dec; [notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md).
 - **2 Dec 2026:** Short-video and UGC check (TikTok, Reels, Shorts) across ~25 competitors. Nobody wins there yet: organic Shorts ~50–3K views; Promptwatch testimonial Shorts 72K–192K (likely boosted); top topic Shorts ~10K by creators riding ChatGPT business-listing news; no AI-UGC ads found; TikTok and Instagram could not be fetched. Row added to §4. Source: founder request in chat, 2 Dec; YouTube /shorts pages and site footers.
 - **30 Nov 2026:** File created. The founder made "study every competitor's marketing; copy, avoid, do better" a standing mission. First research round done (6 note files and one report). Corrections to older facts: 100–150 dedicated trackers, not "50+"; Peec at $20M ARR, not $10M; Hall acquired, not shut; AthenaHQ and Scrunch acquired. Source: competitor-marketing research tab, 30 Nov 2026.

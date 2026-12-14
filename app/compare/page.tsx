@@ -12,7 +12,7 @@ import { DateStamp, Mark } from "@/components/site/pages/trust/ui";
 export const metadata: Metadata = {
   title: "Compare AI visibility tools — Spotlit vs Profound, Peec, Otterly, Trakkr, RadarKit",
   description:
-    "An honest, dated comparison of AI visibility tools: cheapest plan, free use, trial terms, how answers are collected, and who each one fits. Checked 1 Oct 2026.",
+    "Compare Spotlit with Profound, Peec, Otterly, Trakkr, and RadarKit on AI tracking and help with fixes. Competitor snapshot from October 2026.",
 };
 
 /* Fair by rule (website v2 plan, 00-synthesis.md §5): every competitor fact
@@ -55,7 +55,7 @@ export default function ComparePage() {
     <PageShell
       eyebrow="compare"
       title="Compare AI visibility tools, honestly."
-      subtitle="Spotlit next to Profound, Peec AI, Otterly.AI, Trakkr and RadarKit: price, trial, how each one gets its answers, and who it fits. Where they're stronger, we say so."
+      subtitle="Spotlit is built for in-house teams that want ChatGPT tracking, weekly drafts, and before-and-after measurement. Compare that workflow with five alternatives in our October 2026 snapshot."
       actions={<DateStamp label="Last checked" date={LAST_CHECKED} />}
       wide
       closingTitle="See where you stand before you pick a tool."

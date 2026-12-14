@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { FOCUS } from "@/components/app/features/ui";
 import { Icon } from "@/components/app/shell/icons";
@@ -15,6 +15,9 @@ export default function Modal({
   eyebrow,
   headerExtra,
   onClose,
+  dismissible = true,
+  initialFocus,
+  descriptionId,
   size = "md",
   children,
   footer,
@@ -24,6 +27,9 @@ export default function Modal({
   /** Controls shown left of the close button (Prev/Next…). */
   headerExtra?: ReactNode;
   onClose: () => void;
+  dismissible?: boolean;
+  initialFocus?: RefObject<HTMLElement | null>;
+  descriptionId?: string;
   size?: "md" | "lg";
   children: ReactNode;
   footer?: ReactNode;
@@ -34,22 +40,25 @@ export default function Modal({
   const titleId = useId();
 
   useEffect(() => {
-    setMounted(true);
     const opener = document.activeElement as HTMLElement | null;
     const root = document.documentElement;
     const prev = root.style.overflow;
     root.style.overflow = "hidden";
-    requestAnimationFrame(() => closeBtn.current?.focus());
+    setMounted(true);
     return () => {
       root.style.overflow = prev;
       opener?.focus?.();
     };
   }, []);
 
+  useEffect(() => {
+    if (mounted) (initialFocus?.current ?? closeBtn.current)?.focus();
+  }, [mounted, initialFocus]);
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      onClose();
+      if (dismissible) onClose();
       return;
     }
     if (e.key !== "Tab" || !panel.current) return;
@@ -70,12 +79,13 @@ export default function Modal({
 
   return createPortal(
     <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6">
-      <div aria-hidden className="rr-fade absolute inset-0 bg-black/65 backdrop-blur-[3px] [--d:0ms]" onClick={onClose} />
+      <div aria-hidden className="rr-fade absolute inset-0 bg-black/65 backdrop-blur-[3px] [--d:0ms]" onClick={dismissible ? onClose : undefined} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={descriptionId}
         onKeyDown={onKeyDown}
         className={`rr-modal relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[20px] border border-white/[0.09] bg-[#111111] shadow-float sm:rounded-[20px] ${
           size === "lg" ? "sm:max-w-[68rem]" : "sm:max-w-[40rem]"
@@ -94,7 +104,8 @@ export default function Modal({
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-secondary transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink ${FOCUS}`}
+            disabled={!dismissible}
+            className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-secondary transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink disabled:cursor-default disabled:opacity-50 ${FOCUS}`}
           >
             <Icon name="close" size={18} />
           </button>

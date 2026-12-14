@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Core concepts",
   lead: "The few ideas behind every number in Spotlit, in plain words.",
   icon: "method",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   achieve: [
     "Understand what a scan actually does.",
     "Tell a mention, a citation, a visit and a lead apart.",
@@ -75,7 +75,7 @@ export const page: DocPage = {
       id: "one-brand-at-a-time",
       title: "One brand at a time",
       blocks: [
-        { t: "p", text: "Every page in the app shows one brand, picked in the brand switcher in the sidebar. Mixing brands would turn numbers into noise. Agencies can track many brands and switch between them. See [Brands, agencies and clients](/docs/brands)." },
+        { t: "p", text: "Each report shows one brand. Use the brand switcher to pick which website's results you want to see. See [Manage your tracked brands](/docs/brands)." },
       ],
     },
   ],

@@ -6,7 +6,7 @@ export const page: DocPage = {
   title: "Quick start",
   lead: "Run your first AI visibility scan and read the results in about 10 minutes.",
   icon: "radar",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   appPath: "/scan",
   achieve: [
     "Run your first scan, from website to dashboard.",
@@ -51,7 +51,7 @@ export const page: DocPage = {
             {
               title: "Check your brand",
               time: "about 1 minute",
-              body: "Under **Who is this for?** pick **My brand** or **A client**. Check **Brand name** and **What you sell**. Under **Market**, set **Country** and **Language**. **Global** is fine if you sell everywhere.",
+              body: "Check **Brand name** and **What you sell**. Under **Market**, set the country and language that match your buyers. Choose **Global** if you sell across markets.",
             },
             {
               title: "Confirm your competitors",

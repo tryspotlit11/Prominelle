@@ -1,24 +1,7 @@
 /* ── Drafts: what the agent writes for each move ──────────────────────
-   Written when a move is first opened, from the move's evidence and the
-   brand facts. The founder ships every one of them: we never publish,
-   never send, never post (00-plan §7). Each type gets:
+   Written from the move's evidence and brand facts. */
 
-     unblock      robots.txt lines + a work order for the site builder
-     cited_page   a short pitch to the page's author (found on the page:
-                  mailto, author, contact page), sent from the founder's
-                  own mail; the email is AI-written, the template is the
-                  fallback
-     answer_page  a work order for Claude/ChatGPT/Cursor/Lovable/v0 + the
-                  Content writer for the full page
-     fix_fact     a correction request to the source + a correction line
-                  for your own page (the fact itself only you know)
-     reviews      the profile text + a review request to real customers
-     hub          the Business Hub steps + the description to paste
-   ───────────────────────────────────────────────────────────────────── */
-
-import * as cheerio from "cheerio";
-import { ungroundedQuery } from "@/lib/gemini";
-import { safeFetch } from "@/lib/net-guard";
+import { findContact, outreachPage } from "./contact";
 import { reviewHome } from "./rules";
 import type { BrandFacts, Move, MoveDraft } from "./types";
 
@@ -57,64 +40,25 @@ function rivalsText(m: Move): string {
   return n.length ? n.join(", ") : "the other tools";
 }
 
-/* ── Finding who to write to, on the page itself ───────────────────── */
-
-interface Contact {
-  email: string | null;
-  author: string | null;
-  contactPage: string | null;
+export async function resolveOutreachContact(url: string, draft: NonNullable<MoveDraft["email"]>) {
+  const contact = await findContact(url);
+  const to = contact.email ?? draft.to;
+  return {
+    email: {
+      ...draft,
+      to,
+      body: contact.name ? draft.body.replace(/^Hi there,/, `Hi ${contact.name},`) : draft.body,
+      contactHint: to ? null : contact.contactPage ? "No public email found. Try the contact page below." : "No public email found. You can enter an address if you have one.",
+      contactSource: contact.source ?? draft.contactSource ?? null,
+      contactCheckedAt: new Date().toISOString(),
+    },
+    link: { label: contact.contactPage ? "Open their contact page" : "Open the source page", url: contact.contactPage ?? url },
+  };
 }
 
-export async function findContact(url: string): Promise<Contact> {
-  const out: Contact = { email: null, author: null, contactPage: null };
-  try {
-    const res = await safeFetch(url, { timeoutMs: 9000, maxBytes: 1_500_000 });
-    if (!res.ok) return out;
-    const $ = cheerio.load(res.body);
-    const mail = $('a[href^="mailto:"]')
-      .map((_, a) => ($(a).attr("href") || "").replace(/^mailto:/i, "").split("?")[0].trim())
-      .get()
-      .find((e) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e) && !/example|sentry|wixpress|domain\.com/i.test(e));
-    out.email = mail ?? null;
-    const author =
-      $('meta[name="author"]').attr("content") ||
-      $('[rel="author"]').first().text() ||
-      $('[itemprop="author"] [itemprop="name"]').first().text() ||
-      $(".author-name, .author a, .byline a, .byline").first().text();
-    const a = (author || "").replace(/\s+/g, " ").replace(/^by\s+/i, "").trim();
-    out.author = a && a.length <= 60 && !/http|\/|@/.test(a) ? a : null;
-    const contact = $("a[href]")
-      .map((_, el) => ({ href: $(el).attr("href") || "", text: $(el).text().toLowerCase() }))
-      .get()
-      .find((l) => /contact|write-for-us|submit|advertis|get-listed|suggest/i.test(l.href) || /^contact|suggest a tool|submit a tool|get listed/.test(l.text.trim()));
-    if (contact) {
-      try {
-        out.contactPage = new URL(contact.href, res.finalUrl || url).toString();
-      } catch {
-        /* a broken href is no contact */
-      }
-    }
-  } catch {
-    /* a page we can't read just means no contact found */
-  }
-  return out;
+function outreachDraft(url: string, subject: string, message: string, sender: string) {
+  return resolveOutreachContact(url, { to: null, subject, body: `Hi there,\n\n${message}\n\nThanks,\n${sender}`, contactHint: null });
 }
-
-/* ── AI writing with a template fallback ──────────────────────────── */
-
-async function aiEmail(prompt: string): Promise<{ subject: string; body: string } | null> {
-  try {
-    const raw = await ungroundedQuery(prompt, { maxTokens: 700, temperature: 0.4, timeoutMs: 25_000, maxAttempts: 2 });
-    const json = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
-    const p = JSON.parse(json) as { subject?: string; body?: string };
-    if (!p.subject || !p.body || p.body.length < 80) return null;
-    return { subject: p.subject.slice(0, 120), body: p.body.trim() };
-  } catch {
-    return null;
-  }
-}
-
-const RULES = `Rules: plain, friendly English; under 140 words; no hype words (revolutionary, game-changing, cutting-edge); no invented facts, numbers, customers or awards: use only the facts given; never ask for a paid link or offer money; one clear ask; sign with the sender name given. Return JSON only: {"subject": "...", "body": "..."}.`;
 
 /* Ticks before shipping anything that states a price or a fact
    (Trakkr's "Check before shipping"): the draft can be out of date. */
@@ -129,11 +73,12 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
   switch (m.evidence.kind) {
     case "wrong_fact": {
       const c = m.evidence.claim!;
-      const src = c.source && !c.source.domain.endsWith(domain.replace(/^www\./, "")) ? c.source : null;
-      const ai = src
-        ? await aiEmail(
-            `Write a short, polite email to the editor of ${src.url} asking them to correct what their page says about ${brand}. ChatGPT repeats this from their page: “${c.aiSays}”. The truth: ${c.truth}. Facts about ${brand}:\n${factsBlock(brand, f)}\nSender name: ${sender}.\n${RULES}`,
-          )
+      const source = outreachPage(m);
+      const outreach = source
+        ? await outreachDraft(source, "Quick correction about " + brand,
+          "Could you check the details about " + brand + " on this page? " + source +
+          "\n\nThe current information is: " + c.truth + "\nOur site is https://" + domain + ".",
+          sender)
         : null;
       return {
         workOrder:
@@ -144,24 +89,10 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
           `3. Add a visible "Last updated ${month()}" line near it.\n` +
           `4. Add one FAQ entry that asks the question directly and answers with the correct fact.\n` +
           `Don't change anything else. Show me the diff before applying.`,
-        ...(src
-          ? {
-              email: {
-                to: null,
-                subject: ai?.subject ?? `A correction about ${brand}`,
-                body: ai?.body ?? `Hi there,\n\nChatGPT keeps telling buyers “${c.aiSays}” about ${brand}, and it cites your page for it. The current fact: ${c.truth}\n\nCould you update it? Happy to send anything you need to check it.\n\nThanks,\n${sender}\n${domain}`,
-                contactHint: `ChatGPT cited ${src.domain} next to the wrong fact. Find its contact page or the author.`,
-              },
-              link: { label: `Open the page on ${src.domain}`, url: src.url },
-            }
-          : {}),
-        steps: [
-          "Fix it on your own site first (give the work order to Cursor, Claude Code or your site builder).",
-          src ? `Ask ${src.domain} to update their page.` : "Update the same fact on G2, Capterra and your app listings.",
-          "Paste the page you corrected and press \"Mark live\". Search answers usually update in about a week.",
-        ],
+        ...outreach,
+        steps: ["Update the fact on your own site.", "Mark the correction live when the page has been updated."],
         checks: FACT_CHECKS.slice(0, 2),
-        writtenBy: ai ? "ai" : "template",
+        writtenBy: "template",
         writtenAt: now,
       };
     }
@@ -238,33 +169,13 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
 
     case "cited_page": {
       const page = m.evidence.page!;
-      const contact = await findContact(page.url);
-      const ai = await aiEmail(
-        `Write a short email to the author of the article "${page.title}" (${page.url}) asking them to consider adding ${brand} (${domain}) to it. ` +
-          `Mention that people ask ChatGPT "${target}" and ChatGPT reads their page for it, so being complete helps their readers. ` +
-          `It currently lists ${rivalsText(m)}. Facts about ${brand}:\n${factsBlock(brand, f)}\n` +
-          `${contact.author ? `Address the author as ${contact.author.split(" ")[0]}.` : "Start with \"Hi there,\"."} Offer a free account or screenshots so they can check it themselves. Sender name: ${sender}.\n${RULES}`,
-      );
-      const hello = contact.author ? `Hi ${contact.author.split(" ")[0]},` : "Hi there,";
-      const body =
-        ai?.body ??
-        `${hello}\n\nI read “${page.title}”. It's one of the pages ChatGPT reads when people ask “${target}”, so it's helping a lot of buyers.\n\n${[f.what, f.who && `It's built for ${f.who}.`, f.differentiators[0], f.price].filter(Boolean).join(" ") || `${brand} (${domain}) is a tool in this category.`}\n\nWould you consider adding ${brand} next to ${rivalsText(m)}? I'm happy to give you a free account or send screenshots, so you can check it yourself.${f.proof ? `\n\n${f.proof}` : ""}\n\nThanks for the guide,\n${sender}\n${domain}`;
+      const source = outreachPage(m);
+      const description = f.what ? "\n" + f.what.trim() : "";
       return {
-        email: {
-          to: contact.email,
-          subject: ai?.subject ?? `A suggestion for “${page.title.slice(0, 60)}”`,
-          body,
-          contactHint: contact.email
-            ? `Found on the page: ${contact.email}`
-            : contact.contactPage
-              ? `No email on the page. Try their contact page: ${contact.contactPage}`
-              : contact.author
-                ? `Written by ${contact.author}. Find them on LinkedIn or X and send this as a message.`
-                : "No email on the page. Look for the site's contact page, or the author on LinkedIn.",
-        },
-        ...(contact.contactPage ? { link: { label: "Their contact page", url: contact.contactPage } } : { link: { label: "Open the page", url: page.url } }),
-        steps: ["Check the page and the email (make it yours).", "Send it from your own inbox.", "Press \"I did it\". Each week we check whether the page names you, then whether ChatGPT does."],
-        writtenBy: ai ? "ai" : "template",
+        ...(source ? await outreachDraft(source, `A suggestion for your ${page.domain} page`,
+          `Would you consider adding ${brand} to this page? ${source}\n\nHere's our site: https://${domain}${description}`,
+          sender) : {}),
+        writtenBy: "template",
         writtenAt: now,
       };
     }
@@ -293,32 +204,21 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
 
     case "fix_fact": {
       const ph = m.evidence.phrases?.[0];
-      const source = ph?.source ?? null;
-      const ai = source
-        ? await aiEmail(
-            `Write a short, polite email to the editor of ${source} asking them to correct or update what their page says about ${brand}: AI answers repeat “${ph?.text}”. ` +
-              `Ask them to check the current facts. Facts about ${brand}:\n${factsBlock(brand, f)}\nLeave a clear placeholder [the correct fact] where the founder must write the true fact. Sender name: ${sender}.\n${RULES}`,
-          )
+      const source = outreachPage(m);
+      const outreach = source
+        ? await outreachDraft(source, "Quick correction about " + brand,
+          "Could you update what this page says about " + brand + "? " + source +
+          "\n\nThe current information is: [the correct fact].\nOur site is https://" + domain + ".",
+          sender)
         : null;
       return {
         snippet: {
           label: "Add to your own page (a short, dated line)",
           text: `Updated ${month()}: [the correct fact about ${ph?.theme?.toLowerCase() ?? "this"}]. ${brand} ${f.what ? f.what.replace(/^[^ ]+ is /, "is ") : ""}`.trim(),
         },
-        ...(source
-          ? {
-              email: {
-                to: null,
-                subject: ai?.subject ?? `A correction about ${brand}`,
-                body:
-                  ai?.body ??
-                  `Hi there,\n\nAI answers about ${brand} keep repeating “${ph?.text}”, and they seem to take it from your page. It's out of date: [the correct fact].\n\nCould you update it? Happy to send anything you need to check it.\n\nThanks,\n${sender}\n${domain}`,
-                contactHint: `The source most answers cited: ${source}. Find its contact page or the author.`,
-              },
-            }
-          : {}),
-        steps: ["Write the correct fact on your own site (pricing, features or FAQ page).", source ? `Ask ${source} to update their page.` : "Ask the sites that repeat it to update their page.", "Press \"I did it\"."],
-        writtenBy: ai ? "ai" : "template",
+        ...outreach,
+        steps: ["Update the fact on your own site.", "Mark the correction live when the page has been updated."],
+        writtenBy: "template",
         writtenAt: now,
       };
     }

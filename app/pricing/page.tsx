@@ -34,8 +34,8 @@ export const metadata: Metadata = {
 const LOOP: { icon: IconName; title: string; body: string }[] = [
   { icon: "radar", title: "Track", body: "Who ChatGPT names for your 25 questions." },
   { icon: "sources", title: "Understand", body: "Every page behind each answer." },
-  { icon: "fix", title: "Fix", body: "3 drafted fixes every week." },
-  { icon: "changelog", title: "Prove", body: "A before-and-after receipt per fix." },
+  { icon: "fix", title: "Improve", body: "Up to 3 drafted priorities each week on Pro." },
+  { icon: "changelog", title: "Measure", body: "Before-and-after results on the same questions." },
 ];
 
 const FAQ: FaqItem[] = [
@@ -78,8 +78,8 @@ export default async function PricingPage() {
   return (
     <PageShell
       eyebrow="pricing"
-      title="One plan. Everything in it."
-      subtitle="For SaaS and app teams: real ChatGPT answers, every source, and 3 fixes a week. One price."
+      title="Scan free. Track and improve with Pro."
+      subtitle="Start with your ChatGPT visibility report. Pro adds weekly tracking, prioritized fixes, and before-and-after measurement."
       actions={
         <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-body-13 text-ink-secondary">
           {["First scan free", "Cancel anytime", "14-day refund"].map((t) => (

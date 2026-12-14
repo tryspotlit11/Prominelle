@@ -3,10 +3,10 @@ import type { DocPage } from "../types";
 export const page: DocPage = {
   slug: "fix-results",
   group: "improve",
-  title: "Results",
-  lead: "Results shows, for every page you publish, whether ChatGPT now names you for the question the page was written to win, without claiming what caused the change.",
+  title: "Measure fixes and published pages",
+  lead: "Compare how often ChatGPT names you before and after a fix. Use receipts for moves and Results for pages you publish.",
   icon: "check",
-  updated: "2026-10-15",
+  updated: "2026-12-14",
   appPath: "/app/record",
   achieve: [
     "Start the before-and-after for a page you wrote in Content.",
@@ -14,6 +14,14 @@ export const page: DocPage = {
     "Know when a page is working.",
   ],
   sections: [
+    {
+      id: "move-receipts",
+      title: "Read a move receipt",
+      blocks: [
+        { t: "p", text: "Open [This week](/app/moves), choose a move, and follow its checklist. After you ship it, use the last step to mark it live. The receipt compares repeat scans on the same questions with the baseline taken before the fix." },
+        { t: "p", text: "A receipt can show an improvement, a drop, no change, or too little data to tell. The result describes what happened after you shipped." },
+      ],
+    },
     {
       id: "start",
       title: "Start a record",
@@ -48,7 +56,7 @@ export const page: DocPage = {
       id: "per-brand",
       title: "Results per brand",
       blocks: [
-        { t: "p", text: "This page shows the brand picked in the sidebar. On [Brands](/docs/brands), each brand also has its own results page, to share with a client." },
+        { t: "p", text: "This page shows the brand picked in the sidebar. Open [Brands](/docs/brands) to find results for a different website." },
       ],
     },
   ],

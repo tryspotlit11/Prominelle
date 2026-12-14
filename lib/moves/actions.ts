@@ -8,10 +8,11 @@
 
 import { findClient } from "@/lib/clients";
 import { PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
-import { writeDraft } from "./drafts";
+import { outreachPage } from "./contact";
+import { resolveOutreachContact, writeDraft } from "./drafts";
 import { makeBet } from "./receipt";
 import { defaultFacts, getFacts, getMove, listBrandScans, saveFacts, updateMove } from "./store";
-import type { Move } from "./types";
+import { needsContactLookup, type Move } from "./types";
 import { verifyMove } from "./verify";
 
 async function brandOf(m: Move) {
@@ -21,10 +22,18 @@ async function brandOf(m: Move) {
   return { client, facts, brand };
 }
 
-export async function openMove(id: string, ownerId: string, rewrite = false): Promise<Move | null> {
+export async function openMove(id: string, ownerId: string, action: "open" | "rewrite" | "find_email" = "open"): Promise<Move | null> {
   const m = await getMove(id, ownerId);
   if (!m) return null;
-  if (m.draft && !rewrite) return m;
+  if (m.outreach || !["new", "in_progress"].includes(m.status)) return m;
+  const source = outreachPage(m);
+  if (m.draft && action !== "rewrite") {
+    const email = m.draft.email;
+    if (source && email && (action === "find_email" || needsContactLookup(email))) {
+      return updateMove(id, ownerId, { draft: { ...m.draft, ...await resolveOutreachContact(source, email) } });
+    }
+    return m;
+  }
   const { facts, brand } = await brandOf(m);
   const draft = await writeDraft(m, brand, m.domain, facts);
   return updateMove(id, ownerId, { draft, ...(m.status === "new" ? { status: "in_progress" as const } : {}) });

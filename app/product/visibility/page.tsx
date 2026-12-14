@@ -8,7 +8,7 @@ import { FACTS } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "AI visibility tracking — Spotlit",
   description:
-    "See which SaaS tools ChatGPT names for your buyers' questions, your place on the shortlist against rival tools, and how it moves week to week. First scan free.",
+    "See who ChatGPT recommends for your buyers' questions, where your brand stands against competitors, and what changes week to week. First scan free.",
 };
 
 /* Visibility — "who AI names, where you rank, what changed". Product
@@ -17,12 +17,12 @@ export default function VisibilityPage() {
   return (
     <PageShell
       eyebrow="visibility"
-      title="See which tools ChatGPT recommends"
-      subtitle="Your place on the shortlist against every rival tool, for the questions software buyers ask. Checked every week."
+      title="See who ChatGPT recommends"
+      subtitle="Track how often ChatGPT names you and your competitors on the questions buyers ask. Pro checks them weekly."
       actions={<HeroActions />}
       visual={<HeroStage main={<VisibilityBoard />} side={<RankFragment />} />}
       wide
-      closingTitle="See where you rank in AI answers."
+      closingTitle="See how often ChatGPT names you."
     >
       <ProductBody
         current="/product/visibility"

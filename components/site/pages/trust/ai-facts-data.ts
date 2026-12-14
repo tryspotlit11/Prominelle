@@ -34,8 +34,7 @@ export const FACT_BLOCKS: FactBlock[] = [
     id: "who",
     title: "Who it is for",
     items: [
-      "B2B SaaS companies that want ChatGPT to put them on buyers’ shortlists.",
-      "Web app and mobile app companies, from seed stage to growth stage.",
+      "SaaS, B2B product companies, web apps, and online businesses that want ChatGPT to put them on buyers’ shortlists.",
       "The founder, head of marketing or growth lead who owns AI search. Not built for agencies.",
     ],
   },
@@ -43,21 +42,20 @@ export const FACT_BLOCKS: FactBlock[] = [
     id: "measures",
     title: "What it measures",
     items: [
-      `For ${FACTS.questionsPerScan}: whether the answer names your brand, and in what place.`,
+      "Whether each tracked answer names your brand, and where it appears in that answer.",
       "Every page each answer cites, grouped by site, and whether that page mentions you.",
       "Which competitors are named on the same questions, and how often.",
       "A 0–100 visibility score, and how it changes from scan to scan.",
-      "How results move over time, from weekly re-checks of the same questions.",
+      "How results move over time, from weekly Pro re-checks of the same questions.",
       "Whether AI crawlers can reach your website (a free check).",
-      "A weekly plan of fixes (This week), each drafted, with a before-and-after receipt from the same questions.",
+      "Up to three priority fixes per week on Pro, with drafts and before-and-after receipts for shipped fixes.",
     ],
-    links: [{ label: "How every answer is made", href: "/method" }],
+    links: [{ label: "How we measure AI visibility", href: "/method" }, { label: "How fixes and receipts work", href: "/product/fix" }],
   },
   {
     id: "not",
     title: "What it does not measure",
     items: [
-      FACTS.notMeasured,
       "It does not see real people's chats, prompt volumes, or app results per country.",
       "It does not measure traffic, leads or revenue from AI.",
     ],
@@ -68,7 +66,7 @@ export const FACT_BLOCKS: FactBlock[] = [
     items: [
       `${FACTS.price}: ${FACTS.priceDetail.toLowerCase()}.`,
       ...(FREE_SCANS ? [`Fair use is ${FREE_SCANS} scans a month per account. Weekly re-checks count toward it.`] : []),
-      "Pro is the one paid plan: more brands and scans, billed monthly through Polar, cancel any time.",
+      "Pro adds weekly tracking, more brands, and more scans. Choose monthly or yearly billing through Polar.",
     ],
     links: [{ label: "Pricing", href: "/pricing" }],
   },
@@ -95,10 +93,13 @@ export const FACT_BLOCKS: FactBlock[] = [
 
 /* Pages that explain the product in more depth. */
 export const KEY_PAGES: (FactLink & { desc: string })[] = [
+  { label: "AI visibility tracking", href: "/product/visibility", desc: "See how often ChatGPT names your brand and competitors" },
+  { label: "AI citation tracking", href: "/product/sources", desc: "Find the pages behind the answers" },
+  { label: "Weekly fixes and receipts", href: "/product/fix", desc: "Draft changes and measure answers before and after" },
   { label: "Method", href: "/method", desc: "How answers are made, what each number means, known limits" },
   { label: "Compare", href: "/compare", desc: "Dated side-by-side with five alternatives" },
   { label: "Changelog", href: "/changelog", desc: "What was shipped, by date" },
   { label: "Pricing", href: "/pricing", desc: "What it costs today" },
   { label: "Free tools", href: "/tools", desc: "Four checks, no sign-up" },
-  { label: "Research", href: "/research", desc: "What our scan data shows, with limits" },
+  { label: "Research", href: "/research", desc: "Spotlit’s own ChatGPT baseline and repeat-answer study" },
 ];

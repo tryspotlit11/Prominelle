@@ -7,7 +7,7 @@ import BrandLogo from "@/components/app/report/BrandLogo";
 import { ArrowRightIcon, CheckIcon, CopyIcon, ExternalIcon, RefreshIcon } from "@/components/app/features/icons";
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS, LINK, PANEL, formatDate } from "@/components/app/features/ui";
 import type { LadderRow } from "@/lib/moves/ladder";
-import { DISMISS_REASONS, GOAL_LABEL, KIND_NAME, TYPE_NAME, VERDICT_LABEL, WINDOW_DAYS, goalOf, howMeasured, type Move } from "@/lib/moves/types";
+import { DISMISS_REASONS, GOAL_LABEL, KIND_NAME, TYPE_NAME, VERDICT_LABEL, WINDOW_DAYS, goalOf, howMeasured, needsContactLookup, type Move } from "@/lib/moves/types";
 import { BeforeAfter, KindTag, LiveBadge, MoveStatus, StageTrack, daysLeft } from "./parts";
 
 /* One move, three steps: Why → Do it → Live.
@@ -24,7 +24,7 @@ const TAKES_URL = (m: Move) => m.type === "answer_page" || m.type === "reviews" 
 
 /** The done button says what was done. */
 function doneLabel(m: Move): string {
-  if (m.evidence.kind === "wrong_fact") return "I fixed it";
+  if (m.type === "fix_fact") return "I fixed it";
   if (m.type === "answer_page") return "It's live";
   if (m.type === "unblock") return "I changed robots.txt";
   if (m.type === "reviews") return "My profile is live";
@@ -41,7 +41,9 @@ function urlLabel(m: Move): string {
   return "The live page link";
 }
 
-export default function MoveFocus({ initial, brand, ladder = [], contentId }: { initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string }) {
+export default function MoveFocus({ initial, brand, ladder = [], contentId, external = false, sender = null }: {
+  initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string; external?: boolean; sender?: string | null;
+}) {
   const router = useRouter();
   const [m, setM] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
@@ -69,7 +71,8 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId }: { 
   /* The draft is written the first time the move is opened (autopilot
      usually wrote it already). */
   useEffect(() => {
-    if (opened.current || m.draft || m.status === "dismissed") return;
+    if (opened.current || m.outreach || !["new", "in_progress"].includes(m.status)) return;
+    if (m.draft && (!external || !m.draft.email || !needsContactLookup(m.draft.email))) return;
     opened.current = true;
     void act("open");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,6 +83,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId }: { 
   const checks = m.draft?.checks ?? [];
   const allTicked = checks.every((_, i) => ticks[i]);
   const kindName = m.evidence.kind ? KIND_NAME[m.evidence.kind] : TYPE_NAME[m.type];
+  const active = m.status === "new" || m.status === "in_progress";
 
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6">
@@ -206,17 +210,24 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId }: { 
             {busy === "open" ? "Writing your draft from your data and brand facts…" : m.status === "dismissed" ? "Dismissed." : "Preparing…"}
           </p>
         ) : (
-          <Draft m={m} brand={brand} contentId={contentId} />
+          <Draft
+            m={m}
+            brand={brand}
+            contentId={contentId}
+            sender={external ? sender : null}
+            external={external}
+            active={active}
+            busy={busy}
+            onFind={() => act("find_email")}
+            onSend={(fields) => act("send_email", fields)}
+          />
         )}
-        {m.draft && !started && (
+        {m.draft && active && !m.outreach && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
             <button type="button" onClick={() => act("rewrite")} disabled={!!busy} className={`${BTN_QUIET} min-h-9`}>
               <RefreshIcon size={13} />
               {busy === "rewrite" ? "Rewriting…" : "Rewrite draft"}
             </button>
-            <span className="text-[12px] text-ink-muted">
-              Written {m.draft.writtenBy === "ai" ? "by the agent" : "from a template"} with your brand facts, {formatDate(m.draft.writtenAt)}. Edit anything before you ship it. Spotlit never sends or publishes for you.
-            </span>
           </div>
         )}
       </Step>
@@ -260,7 +271,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId }: { 
               <button
                 type="button"
                 onClick={() => act("start", { liveUrl })}
-                disabled={!!busy || !m.draft || (NEEDS_URL(m) && !liveUrl.trim()) || !allTicked}
+                disabled={!!busy || !active || !m.draft || (NEEDS_URL(m) && !liveUrl.trim()) || !allTicked}
                 className={`${BTN_PRIMARY} min-h-10`}
               >
                 <CheckIcon size={13} />
@@ -379,7 +390,17 @@ function contentHref(m: Move): string | null {
   return `/app/content/new?${q.toString()}`;
 }
 
-function Draft({ m, brand, contentId }: { m: Move; brand: string; contentId?: string }) {
+function Draft({ m, brand, contentId, sender, external, active, busy, onFind, onSend }: {
+  m: Move;
+  brand: string;
+  contentId?: string;
+  sender: string | null;
+  external: boolean;
+  active: boolean;
+  busy: string | null;
+  onFind: () => void;
+  onSend: (fields: { to: string; subject: string; message: string }) => void;
+}) {
   const d = m.draft!;
   const c = useCopy();
   const [subject, setSubject] = useState(d.email?.subject ?? "");
@@ -388,8 +409,13 @@ function Draft({ m, brand, contentId }: { m: Move; brand: string; contentId?: st
   useEffect(() => {
     setSubject(d.email?.subject ?? "");
     setBody(d.email?.body ?? "");
+    // Keep edits to the message when only a recipient lookup completes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.writtenAt]);
+  useEffect(() => {
     setTo(d.email?.to ?? "");
-  }, [d.writtenAt, d.email?.subject, d.email?.body, d.email?.to]);
+  }, [d.writtenAt, d.email?.to]);
+  const looking = external && (busy === "open" || busy === "find_email");
   const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const field = `w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-3 py-2 text-body-13 text-ink ${FOCUS}`;
@@ -422,21 +448,47 @@ function Draft({ m, brand, contentId }: { m: Move; brand: string; contentId?: st
 
       {d.workOrder && <WorkOrder text={d.workOrder} c={c} />}
 
-      {d.email && (
+      {m.outreach && (
+        <p role="status" className="text-body-13 text-ink">
+          {m.outreach.sentAt ? `Email sent to ${m.outreach.to} on ${formatDate(m.outreach.sentAt)}.` : `Send to ${m.outreach.to} is unconfirmed. Check your mailbox before sending again.`}
+        </p>
+      )}
+      {d.email && !m.outreach && (active || !sender) && (
         <div className="flex flex-col gap-2">
-          <p className="text-[12px] font-[500] text-ink-muted">Email to send from your own inbox</p>
-          {d.email.contactHint && <p className="text-[12px] text-ink-secondary [overflow-wrap:anywhere]">{d.email.contactHint}</p>}
-          <input className={field} value={to} onChange={(e) => setTo(e.target.value)} placeholder="To (their email)" aria-label="To" />
-          <input className={field} value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Subject" />
-          <textarea className={`${field} min-h-56 leading-6`} value={body} onChange={(e) => setBody(e.target.value)} aria-label="Email" />
+          <p className="text-[12px] font-[500] text-ink-muted">{sender ? `Send from ${sender}` : "Email to send from your own inbox"}</p>
+          {looking ? <p role="status" className="text-[12px] text-ink-secondary">Looking for a public email…</p> :
+            d.email.contactHint && to === (d.email.to ?? "") && <p className="text-[12px] text-ink-secondary [overflow-wrap:anywhere]">{d.email.contactHint}</p>}
+          {d.email.contactSource && to === d.email.to && (
+            <a href={d.email.contactSource} target="_blank" rel="noopener noreferrer" className={`self-start text-[12px] ${LINK}`}>Where we found this email</a>
+          )}
+          <label className="text-[12px] text-ink-secondary">To
+            <input type="email" className={field} value={to} onChange={(e) => setTo(e.target.value)} placeholder="Their email address" />
+          </label>
+          <label className="text-[12px] text-ink-secondary">Subject
+            <input className={field} value={subject} maxLength={160} onChange={(e) => setSubject(e.target.value)} />
+          </label>
+          <label className="text-[12px] text-ink-secondary">Message
+            <textarea className={`${field} min-h-40 leading-6`} value={body} onChange={(e) => setBody(e.target.value)} />
+          </label>
           <div className="flex flex-wrap gap-2">
-            <a href={gmail} target="_blank" rel="noopener noreferrer" className={`${d.workOrder ? BTN_SECONDARY : BTN_PRIMARY} min-h-9`}>
-              Open in Gmail
-              <ExternalIcon size={13} />
-            </a>
-            <a href={mailto} className={`${BTN_SECONDARY} min-h-9`}>
-              Open in email app
-            </a>
+            {sender ? (
+              <button type="button" className={`${BTN_PRIMARY} min-h-9`} disabled={!!busy || !to.trim() || !subject.trim() || !body.trim() || /\[the correct fact\]/i.test(body)} onClick={() => onSend({ to, subject, message: body })}>
+                {busy === "send_email" ? "Sending…" : "Continue and send"}
+              </button>
+            ) : (!external || to.trim()) && (
+              <>
+                <a href={gmail} target="_blank" rel="noopener noreferrer" className={`${d.workOrder ? BTN_SECONDARY : BTN_PRIMARY} min-h-9`}>
+                  Open in Gmail
+                  <ExternalIcon size={13} />
+                </a>
+                <a href={mailto} className={`${BTN_SECONDARY} min-h-9`}>Open in email app</a>
+              </>
+            )}
+            {external && active && !to.trim() && (
+              <button type="button" disabled={!!busy} onClick={onFind} className={`${BTN_SECONDARY} min-h-9`}>
+                {looking ? "Looking…" : "Find email"}
+              </button>
+            )}
             <CopyButton id="email" text={`${subject}\n\n${body}`} label="Copy email" c={c} />
           </div>
         </div>

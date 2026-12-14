@@ -54,8 +54,7 @@ export interface MoveEvidence {
 
 /** What the agent wrote. Every field is optional: each type uses some. */
 export interface MoveDraft {
-  /** Email to send yourself (cited_page, fix_fact, reviews). */
-  email?: { to: string | null; subject: string; body: string; contactHint: string | null };
+  email?: { to: string | null; subject: string; body: string; contactHint: string | null; contactSource?: string | null; contactCheckedAt?: string };
   /** One copy-ready prompt for Claude, ChatGPT, Cursor, Lovable or v0. */
   workOrder?: string;
   /** Text to paste somewhere (robots.txt lines, a profile description …). */
@@ -68,6 +67,10 @@ export interface MoveDraft {
   checks?: string[];
   writtenBy: "ai" | "template";
   writtenAt: string;
+}
+
+export function needsContactLookup(email: NonNullable<MoveDraft["email"]>, now = Date.now()): boolean {
+  return !email.contactCheckedAt || (!email.to && now - Date.parse(email.contactCheckedAt) >= 24 * 60 * 60 * 1000);
 }
 
 /** Frozen when the founder presses Start. */
@@ -114,6 +117,7 @@ export interface Move {
   effortMin: number;
   evidence: MoveEvidence;
   draft: MoveDraft | null;
+  outreach?: { to: string; attemptedAt: string; sentAt?: string } | null;
   bet: MoveBet | null;
   check: MoveCheck | null;
   verdict: Verdict | null;
