@@ -13,7 +13,7 @@ export default function PostCard({ post }: { post: Guide }) {
       href={`/blog/${post.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0d0d0d] transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/[0.16]"
     >
-      {post.cover && <Cover name={post.cover} className="border-b border-white/[0.06]" />}
+      {post.cover && <Cover name={post.cover} slug={post.slug} className="border-b border-white/[0.06]" />}
       <div className="flex flex-1 flex-col p-6">
         <PostMeta post={post} />
         <h3 className="mt-3 text-title-20 leading-snug text-ink">{post.title}</h3>
