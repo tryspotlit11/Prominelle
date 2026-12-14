@@ -80,7 +80,7 @@ export default function BlogPage() {
                 href={`/blog/${featured.slug}`}
                 className="group grid grid-cols-1 overflow-hidden border-y border-white/[0.07] transition-colors hover:bg-white/[0.015] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"
               >
-                {featured.cover && <Cover name={featured.cover} size="feature" className="lg:border-r lg:border-white/[0.07]" />}
+                {featured.cover && <Cover name={featured.cover} slug={featured.slug} size="feature" className="lg:border-r lg:border-white/[0.07]" />}
                 <div className="flex flex-col p-6 sm:p-10">
                   <div className="flex items-center gap-2.5">
                     <PostMeta post={featured} />

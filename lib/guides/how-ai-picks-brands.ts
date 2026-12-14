@@ -4,7 +4,7 @@ export const guide: Guide = {
   slug: "how-ai-picks-brands",
   title: "How AI decides which brands to recommend",
   excerpt:
-    "AI search tools don't pick brands from thin air. They search, read a short list of pages, and repeat what those pages say. Here is how that works and what it means for you.",
+    "See how AI search can use web pages to answer buyer questions, and how to check which sources appear for your brand.",
   category: "Explainer",
   cover: "answer",
   featured: true,
@@ -20,7 +20,7 @@ export const guide: Guide = {
       blocks: [
         {
           t: "p",
-          text: "When someone asks an AI search tool “What's the best email marketing tool for a small shop?”, the answer is not a private opinion stored inside the model. For tools that search the web, the answer is usually built in three steps.",
+          text: "When someone asks an AI search tool for the best email marketing software, it may search the web and use relevant pages to support its answer. Here's a simplified way to think about the process.",
         },
         {
           t: "steps",
@@ -35,7 +35,7 @@ export const guide: Guide = {
             },
             {
               title: "Answer",
-              body: "It writes an answer that repeats the brands those pages name, and often links to some of them as sources.",
+              body: "It generates an answer and may link to pages that support it. The brands and links can change between runs.",
             },
           ],
         },

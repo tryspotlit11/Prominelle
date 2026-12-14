@@ -94,7 +94,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         {p.cover && (
           <div className="px-5 sm:px-6">
             <div className="rails">
-              <Cover name={p.cover} size="hero" className="rounded-[24px] border border-white/[0.07]" />
+              <Cover name={p.cover} slug={p.slug} size="hero" className="rounded-[24px] border border-white/[0.07]" />
             </div>
           </div>
         )}
