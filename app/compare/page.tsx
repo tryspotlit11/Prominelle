@@ -74,6 +74,9 @@ export default function ComparePage() {
         <div className="mt-12">
           <CompareTable />
         </div>
+        <Link href="/compare/profound" className="mt-6 inline-block text-body-13 text-accent underline underline-offset-4 hover:text-accent-hover">
+          Read the December 2026 Spotlit vs Profound comparison
+        </Link>
         <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
             <Mark kind="yes" /> Offered

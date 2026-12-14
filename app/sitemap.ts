@@ -12,6 +12,7 @@ const PAGES = [
   "/about",
   "/method",
   "/compare",
+  "/compare/profound",
   "/research",
   "/blog",
   "/docs",
