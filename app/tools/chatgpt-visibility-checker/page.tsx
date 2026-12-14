@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import PageShell from "@/components/page/PageShell";
+import Section, { SectionHeader } from "@/components/site/Section";
+import { GhostButton, PrimaryButton } from "@/components/site/pages/existing/kit";
+
+export const metadata: Metadata = {
+  title: "Free ChatGPT Visibility Checker — Spotlit",
+  description: "Check whether ChatGPT recommends your business, see competing brands and discover the sources behind its answers. Your first Spotlit scan is free.",
+};
+
+export default function ChatGPTVisibilityChecker() {
+  return (
+    <PageShell
+      eyebrow="Free ChatGPT visibility checker"
+      title="Does ChatGPT recommend your business?"
+      subtitle="See which brands appear when buyers ask about your category, and explore the sources behind the answers. Your first scan is free."
+      actions={<><PrimaryButton href="/scan">Run your free scan</PrimaryButton><GhostButton href="#sample">See a real example</GhostButton></>}
+      visual={
+        <div className="surface-premium rounded-[20px] p-7 sm:p-9" id="sample">
+          <p className="text-body-13 text-ink-muted">Real example · Spotlit · US · 12 December 2026</p>
+          <p className="mt-5 text-title-20 text-ink">ChatGPT named Spotlit in</p>
+          <p className="mt-2 text-5xl font-semibold text-ink">0 of 8 answers</p>
+          <p className="mt-5 text-body-15 text-ink-secondary">We asked eight SaaS buyer questions in the real ChatGPT app. Profound, Peec and Otterly appeared in almost every answer.</p>
+          <p className="mt-4 text-body-13 text-ink-muted">One run per question in one market. Answers can vary across runs and over time.</p>
+          <Link href="/research#spotlit-baseline" className="mt-5 inline-block text-body-15 font-medium text-accent">Read the method and baseline →</Link>
+        </div>
+      }
+      closingTitle="See what ChatGPT says about your business."
+      closingSub="Start with a free scan and explore the answers and sources."
+      wide
+    >
+      <Section index="01" label="How it works">
+        <SectionHeader title="From a buyer question to an answer you can check." />
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {[
+            ["1. Enter your website", "Tell Spotlit about your business and confirm the questions buyers might ask."],
+            ["2. Check the answers", "Spotlit checks real ChatGPT answers and shows the brands mentioned alongside their sources."],
+            ["3. Find your next move", "Review the questions and cited pages to find opportunities to improve your visibility."],
+          ].map(([title, description]) => (
+            <div key={title} className="surface-premium rounded-[20px] p-6">
+              <h3 className="text-title-20 text-ink">{title}</h3>
+              <p className="mt-3 text-body-15 text-ink-secondary">{description}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section index="02" label="About the scan">
+        <SectionHeader title="Built for businesses buyers compare online." sub="SaaS teams, web apps and online businesses can use Spotlit to understand how they appear for relevant buyer questions." />
+        <p className="mt-5 max-w-prose text-body-15 text-ink-secondary">The first scan requires a free account. Results reflect the questions and answers collected at the time of the scan. Repeat checks help you see changes over time.</p>
+      </Section>
+    </PageShell>
+  );
+}
