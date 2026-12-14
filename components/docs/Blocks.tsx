@@ -224,6 +224,14 @@ function BlockView({ block: b }: { block: Block }) {
         </div>
       );
 
+    case "image":
+      return (
+        <figure className="my-6">
+          <img src={b.src} alt={b.alt} loading="lazy" className="h-auto w-full rounded-[20px] border border-white/[0.07]" />
+          <figcaption className="mt-3 text-center text-body-13 text-ink-muted"><Inline text={b.caption} /></figcaption>
+        </figure>
+      );
+
     case "figure":
       return (
         <figure className="my-2">
