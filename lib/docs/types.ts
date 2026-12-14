@@ -33,6 +33,7 @@ export type Block =
   | { t: "cards"; items: { title: string; text: Inline; href?: string; outcome?: Inline; icon?: IconName }[] }
   | { t: "qa"; items: { q: string; a: Inline }[] }
   | { t: "figure"; fragment: FragmentName; caption: Inline }
+  | { t: "image"; src: string; alt: string; caption: Inline }
   /** label → value rows ("Where", "Updated", "Plan") */
   | { t: "kv"; rows: [string, Inline][] };
 

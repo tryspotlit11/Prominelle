@@ -19,6 +19,15 @@ export const guide: Guide = {
       ],
     },
     {
+      id: "real-example",
+      title: "A real SaaS visibility check",
+      blocks: [
+        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Spotlit's launch research. This is a separate example from the eight-question baseline below." },
+        { t: "p", text: "On December 12, we asked eight AI visibility buyer questions in the real ChatGPT app from the US. ChatGPT named Spotlit in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. One question asked for the best AI visibility tool for B2B SaaS. [See the full baseline and method](/research#spotlit-baseline)." },
+        { t: "p", text: "This was one answer per question in one market. It is a starting point, and answers can change across runs. A useful comparison is to check whether a tool lets your team revisit the same buyer questions, inspect sources, and act on the finding. [Check your own ChatGPT visibility](/tools/chatgpt-visibility-checker)." },
+      ],
+    },
+    {
       id: "pricing",
       title: "Peec AI alternatives compared",
       blocks: [
@@ -28,6 +37,19 @@ export const guide: Guide = {
           ["[Spotlit Pro](/pricing)", "$29/month list price", "Weekly tracking in ChatGPT"],
           ["[AIclicks Starter](https://aiclicks.io/pricing)", "$59/month", "30 prompts, three chosen models, one country, daily"],
           ["[SE Visible Basic](https://visible.seranking.com/pricing/)", "$89 monthly or $71/month billed annually", "75 prompts, daily, one location per project"],
+        ] },
+      ],
+    },
+    {
+      id: "team-fit",
+      title: "Which team is each tool for?",
+      blocks: [
+        { t: "table", head: ["Tool", "A practical fit", "Check before buying"], rows: [
+          ["Peec AI", "Marketing teams tracking multiple models daily", "Starter covers one project and three chosen models."],
+          ["OtterlyAI", "A small team watching a focused set of questions on several engines", "Prompt allowance changes with the selected engines and countries."],
+          ["Spotlit", "SaaS and online business teams focusing on ChatGPT and weekly fixes", "ChatGPT only. Other options cover more engines and offer daily checks."],
+          ["AIclicks", "Small teams needing 30 prompts across three chosen models", "Starter covers one country per project."],
+          ["SE Visible", "Teams tracking a larger prompt set daily", "Check engine coverage and the annual commitment before comparing prices."],
         ] },
       ],
     },

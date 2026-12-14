@@ -24,6 +24,7 @@ function blockText(b: Block): string {
     case "qa":
       return b.items.map((q) => `${q.q} ${q.a}`).join(" ");
     case "figure":
+    case "image":
       return b.caption;
     case "kv":
       return b.rows.map(([k, v]) => `${k} ${v}`).join(" ");
