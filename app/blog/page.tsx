@@ -109,7 +109,7 @@ export default function BlogPage() {
 
         {/* [02] archive */}
         <section aria-labelledby="archive" className="px-5 sm:px-6">
-          <div className="rails pb-8">
+          <div className="rails pb-20 sm:pb-24">
             <div className="flex items-center justify-between px-5 pb-6 pt-16 sm:px-10">
               <h2 id="archive" className="index-label">
                 <b>[02]</b> Archive

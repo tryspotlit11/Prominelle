@@ -9,7 +9,7 @@ export const guide: Guide = {
   cover: "answer",
   featured: true,
   published: "2026-10-01",
-  updated: "2026-11-05",
+  updated: "2026-12-14",
   author: { name: "Spotlit team", role: "Research & product" },
   basis:
     "Based on the real ChatGPT answers Spotlit's scans collect and on public documentation from [Google](https://developers.google.com/search/docs/appearance/ai-features) and [OpenAI](https://developers.openai.com/api/docs/bots). We don't see inside other companies' systems, so we describe the general pattern, not their exact rules.",
@@ -18,6 +18,7 @@ export const guide: Guide = {
       id: "the-short-version",
       title: "The short version",
       blocks: [
+        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "A ChatGPT response comparing AI visibility tools", caption: "A ChatGPT answer captured for Spotlit's launch research. One answer is a snapshot and results can change." },
         {
           t: "p",
           text: "When someone asks an AI search tool for the best email marketing software, it may search the web and use relevant pages to support its answer. Here's a simplified way to think about the process.",
@@ -75,7 +76,7 @@ export const guide: Guide = {
       blocks: [
         {
           t: "p",
-          text: "The model doesn't read the whole web. It reads what the search step handed it: a small set of pages. Whatever those pages say becomes the raw material for the answer.",
+          text: "When an AI tool searches, it can use relevant pages to inform an answer. The pages and brands it selects can change between runs.",
         },
         {
           t: "p",
@@ -99,17 +100,17 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "If a roundup lists five tools and Acme Email isn't one of them, an answer built from that roundup will usually name those five tools too. The AI isn't judging Acme Email. It simply never saw it.",
+          text: "A roundup may introduce competing tools to an AI search system. Being absent from one cited page is a reason to investigate, though it does not explain every recommendation.",
         },
       ],
     },
     {
       id: "why-your-site-is-rarely-the-source",
-      title: "Why your own site is rarely the source",
+      title: "How your own site can help",
       blocks: [
         {
           t: "p",
-          text: "Most brands assume their website is the main thing AI reads about them. For **unbranded** buyer questions, that's usually not true. Three reasons:",
+          text: "For buyer questions that do not name a brand, answers may cite third-party comparisons as well as companies' own pages. Review the sources for your actual questions.",
         },
         {
           t: "list",
@@ -123,7 +124,7 @@ export const guide: Guide = {
           t: "callout",
           tone: "tip",
           title: "Your site still matters",
-          text: "Your pages still need to be crawlable, clear and accurate, because they're the source for questions that name you, and roundup writers read them too. Free checks: [AI crawler check](/tools/ai-crawler-check) and [robots.txt check](/tools/robots-txt).",
+          text: "Keep your pages crawlable, clear and accurate so search tools and people can find your product facts. Free checks: [AI crawler check](/tools/ai-crawler-check) and [robots.txt check](/tools/robots-txt).",
         },
         {
           t: "p",
@@ -179,7 +180,7 @@ export const guide: Guide = {
             },
             {
               q: "Why does a competitor with a worse product get recommended?",
-              a: "Often because it's listed on more of the pages the AI reads: more reviews, more roundups, more forum mentions. The answer reflects what those pages say, not a fresh product test. That's good news: page presence is something you can work on.",
+              a: "A competitor may appear in sources used for the question, but one answer cannot establish why it was selected. Check the cited pages and repeat the question before drawing conclusions.",
             },
             {
               q: "If I'm on a page AI cites, will I be recommended?",

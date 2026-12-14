@@ -8,7 +8,7 @@ export const guide: Guide = {
   cover: "sources",
   published: "2026-12-14",
   author: { name: "Spotlit team", role: "Research & product" },
-  basis: "We checked each vendor’s public pricing and documentation on December 14, 2026. Spotlit makes one of the tools in this guide. The comparison is based on listed plans, with the billing term and coverage shown for each.",
+  basis: "We checked vendor pricing and documentation on December 14, 2026. Otterly's pricing page was unavailable during our latest check, so its price uses an earlier check and may have changed. Spotlit makes one of the tools in this guide. This comparison uses public plan details rather than hands-on tests of every product.",
   sections: [
     {
       id: "quick-answer",

@@ -152,7 +152,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </section>
         )}
 
-        <ClosingBand inputId={`domain-${p.slug}`} />
+        <div className="mt-20 sm:mt-24"><ClosingBand inputId={`domain-${p.slug}`} /></div>
       </main>
       <Footer />
     </>

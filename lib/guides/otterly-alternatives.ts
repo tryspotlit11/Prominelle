@@ -8,7 +8,7 @@ export const guide: Guide = {
   cover: "sources",
   published: "2026-12-14",
   author: { name: "Spotlit team", role: "Research & product" },
-  basis: "We checked vendor pricing and documentation on December 14, 2026. Spotlit makes one of the products in this comparison. These are public plan details, not a hands-on test of every product. Prices and allowances may change.",
+  basis: "We checked vendor pricing and documentation on December 14, 2026. Otterly's pricing page was unavailable during our latest check, so its price uses an earlier check and may have changed. Spotlit makes one of the products in this comparison. We did not test every product hands-on.",
   sections: [
     { id: "quick-answer", title: "Which OtterlyAI alternative should you choose?", blocks: [
       { t: "p", text: "**Spotlit** suits a team focused on ChatGPT and weekly improvements. **Peec AI** suits teams that want daily tracking on three selected models. **AIclicks** offers 30 prompts and three models on Starter, while **SE Visible** offers 75 prompts on Basic. OtterlyAI itself is worth keeping on the shortlist for affordable multi-engine monitoring." },
