@@ -4,18 +4,22 @@ import ToolRunner from "@/components/tools/ToolRunner";
 import { SCAN_CTA_BODY } from "@/components/resources/copy";
 
 export const metadata: Metadata = {
-  title: "llms.txt generator — Spotlit",
+  title: "llms.txt checker and generator (free) — Spotlit",
   description:
-    "Free tool: draft an llms.txt file from your homepage — a plain-text summary of your site and its key pages for AI models. Edit it, then publish at /llms.txt. No signup.",
+    "Free llms.txt checker: see if your site has an llms.txt, whether it has a title, summary and page links, and get a draft to publish. No signup.",
 };
 
 export default function Page() {
   return (
     <ToolPage
       tool="llms-txt"
-      title="llms.txt generator"
-      lede="llms.txt is a proposed plain-text file that tells AI models what your site is and which pages matter. We read your homepage and draft one you can edit and publish at /llms.txt."
+      title="llms.txt checker and generator"
+      lede="Check whether your site has an llms.txt and whether it follows the format: a title, a one-line summary and links to your key pages. Then get a draft from your homepage to edit and publish at /llms.txt."
       steps={[
+        {
+          title: "Your current file",
+          body: "We open yourdomain.com/llms.txt and check for a # title, a > summary and page links.",
+        },
         {
           title: "Your brand name",
           body: "Taken from your homepage title.",
@@ -50,8 +54,16 @@ export default function Page() {
           a: "From your homepage title and meta description. If we can't read a description, we say so, and you should write the summary yourself.",
         },
         {
+          q: "How does the llms.txt checker work?",
+          a: "It opens yourdomain.com/llms.txt and checks three things from the llmstxt.org proposal: a # line with your name, a > line with a one-sentence summary, and markdown links to your key pages. A file that returns your HTML page instead of plain text counts as missing.",
+        },
+        {
+          q: "Does llms.txt help me show up in ChatGPT?",
+          a: "There is no public evidence that it does yet. 2026 studies found no link between having llms.txt and being cited. It is cheap to publish, but the bigger levers are being named on the pages AI already cites and keeping your facts the same everywhere. The free scan shows which pages those are for your buyers’ questions.",
+        },
+        {
           q: "Do I need an account?",
-          a: "No. The generator is free and needs no signup.",
+          a: "No. The checker and generator are free and need no signup.",
         },
       ]}
       cta={{
@@ -59,7 +71,7 @@ export default function Page() {
         body: SCAN_CTA_BODY,
       }}
     >
-      <ToolRunner tool="llms-txt" cta="Generate llms.txt" />
+      <ToolRunner tool="llms-txt" cta="Check llms.txt" />
     </ToolPage>
   );
 }

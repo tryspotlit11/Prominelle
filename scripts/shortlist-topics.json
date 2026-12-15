@@ -1,0 +1,52 @@
+{
+  "best-crm-for-startups": {
+    "topic": "CRM for startups",
+    "intro": "Founders and first sales hires ask ChatGPT this before picking a CRM. Here is what it actually recommends, and how often.",
+    "brands": { "HubSpot": ["HubSpot"], "Attio": ["Attio"], "Pipedrive": ["Pipedrive"], "Zoho CRM": ["Zoho CRM", "Zoho"], "Salesforce": ["Salesforce"], "Folk": ["folk.app", "Folk CRM"], "Close": ["Close CRM", "Close.com"], "Copper": ["Copper CRM"], "Freshsales": ["Freshsales"], "monday CRM": ["monday CRM", "monday sales CRM"] }
+  },
+  "best-email-marketing-software-for-saas": {
+    "topic": "email marketing software for SaaS",
+    "intro": "SaaS teams ask this when they set up onboarding, trial and newsletter emails. Here is who ChatGPT names.",
+    "brands": { "Customer.io": ["Customer.io"], "HubSpot": ["HubSpot"], "ActiveCampaign": ["ActiveCampaign"], "Loops": ["Loops"], "Braze": ["Braze"], "Brevo": ["Brevo"], "Mailchimp": ["Mailchimp"], "Intercom": ["Intercom"], "Klaviyo": ["Klaviyo"], "Kit": ["ConvertKit", "Kit.com"], "Encharge": ["Encharge"], "Userlist": ["Userlist"], "Iterable": ["Iterable"] }
+  },
+  "best-project-management-tool-for-small-teams": {
+    "topic": "project management tool for small teams",
+    "intro": "Small teams ask ChatGPT this when spreadsheets stop working. Here is who it recommends, run after run.",
+    "brands": { "Asana": ["Asana"], "ClickUp": ["ClickUp"], "Trello": ["Trello"], "Notion": ["Notion"], "monday.com": ["monday.com", "Monday.com"], "Basecamp": ["Basecamp"], "Linear": ["Linear"], "Jira": ["Jira"], "Wrike": ["Wrike"], "Todoist": ["Todoist"] }
+  },
+  "best-help-desk-software-for-startups": {
+    "topic": "help desk software for startups",
+    "intro": "Startups ask this when the shared support inbox gets busy. Here is who ChatGPT names.",
+    "brands": { "Help Scout": ["Help Scout"], "Freshdesk": ["Freshdesk", "Freshworks"], "Intercom": ["Intercom"], "Zendesk": ["Zendesk"], "Zoho Desk": ["Zoho Desk"], "HubSpot Service Hub": ["HubSpot Service Hub", "HubSpot"], "Front": ["Front"], "Gorgias": ["Gorgias"], "Crisp": ["Crisp"], "Plain": ["Plain.com"] }
+  },
+  "best-product-analytics-tool-for-saas": {
+    "topic": "product analytics tool for SaaS",
+    "intro": "Product and growth teams ask this before they instrument their app. Here is who ChatGPT recommends.",
+    "brands": { "Mixpanel": ["Mixpanel"], "PostHog": ["PostHog"], "Amplitude": ["Amplitude"], "Pendo": ["Pendo"], "Heap": ["Heap"], "June": ["June.so"], "FullStory": ["FullStory"], "Hotjar": ["Hotjar"], "Google Analytics": ["Google Analytics", "GA4"] }
+  },
+  "best-ai-meeting-notes-app": {
+    "topic": "AI meeting notes app",
+    "intro": "People ask ChatGPT this before letting a bot into their calls. Here is who it recommends.",
+    "brands": { "Granola": ["Granola"], "Fathom": ["Fathom"], "Fireflies.ai": ["Fireflies.ai", "Fireflies"], "Otter.ai": ["Otter.ai", "Otter"], "tl;dv": ["tl;dv", "tldv"], "Avoma": ["Avoma"], "Read AI": ["Read AI", "Read.ai"], "Fellow": ["Fellow"], "Krisp": ["Krisp"], "Notion AI": ["Notion AI"] }
+  },
+  "best-social-media-scheduling-tool": {
+    "topic": "social media scheduling tool for small businesses",
+    "intro": "Small businesses ask this when posting by hand takes too long. Here is who ChatGPT names.",
+    "brands": { "Buffer": ["Buffer"], "Metricool": ["Metricool"], "Later": ["Later"], "SocialBee": ["SocialBee"], "Hootsuite": ["Hootsuite"], "Meta Business Suite": ["Meta Business Suite"], "Sprout Social": ["Sprout Social"], "Vista Social": ["Vista Social"], "Publer": ["Publer"], "Loomly": ["Loomly"] }
+  },
+  "best-website-builder-for-saas-startups": {
+    "topic": "website builder for SaaS startups",
+    "intro": "SaaS founders ask this before building their marketing site. Here is who ChatGPT recommends.",
+    "brands": { "Webflow": ["Webflow"], "Framer": ["Framer"], "WordPress": ["WordPress"], "Lovable": ["Lovable"], "Wix Studio": ["Wix Studio", "Wix"], "Squarespace": ["Squarespace"], "Next.js": ["Next.js"], "Unicorn Platform": ["Unicorn Platform"], "Carrd": ["Carrd"] }
+  },
+  "best-accounting-software-for-online-businesses": {
+    "topic": "accounting software for small online businesses",
+    "intro": "Online sellers and small web businesses ask this at tax time. Here is who ChatGPT names.",
+    "brands": { "QuickBooks Online": ["QuickBooks Online", "QuickBooks"], "Xero": ["Xero"], "Zoho Books": ["Zoho Books"], "Wave": ["Wave Accounting", "Wave", "waveapps"], "FreshBooks": ["FreshBooks"], "A2X": ["A2X"], "Bench": ["Bench"], "Sage": ["Sage"] }
+  },
+  "best-ai-visibility-tool": {
+    "topic": "AI visibility tool",
+    "intro": "Marketers ask this to track how ChatGPT and other AI tools mention their brand. Spotlit is one of these tools, so we publish the raw result, including that ChatGPT did not name us.",
+    "brands": { "Peec AI": ["Peec AI", "Peec"], "Profound": ["Profound", "tryprofound"], "Otterly.AI": ["Otterly.AI", "Otterly"], "Semrush AI Visibility Toolkit": ["Semrush"], "Ahrefs Brand Radar": ["Ahrefs Brand Radar", "Ahrefs"], "Scrunch AI": ["Scrunch AI", "Scrunch"], "AthenaHQ": ["AthenaHQ"], "Rankscale": ["Rankscale"], "SE Visible": ["SE Visible"], "Promptwatch": ["Promptwatch"], "Spotlit": ["Spotlit"] }
+  }
+}

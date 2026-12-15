@@ -1,0 +1,1066 @@
+[
+  {
+    "slug": "best-crm-for-startups",
+    "question": "What is the best CRM for startups?",
+    "topic": "CRM for startups",
+    "intro": "Founders and first sales hires ask ChatGPT this before picking a CRM. Here is what it actually recommends, and how often.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "HubSpot",
+        "named": 3,
+        "avgPosition": 1
+      },
+      {
+        "name": "Attio",
+        "named": 3,
+        "avgPosition": 2
+      },
+      {
+        "name": "Pipedrive",
+        "named": 3,
+        "avgPosition": 3
+      },
+      {
+        "name": "Zoho CRM",
+        "named": 3,
+        "avgPosition": 4
+      },
+      {
+        "name": "Salesforce",
+        "named": 3,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "techraisal.com",
+        "cited": 3,
+        "url": "https://www.techraisal.com/blog/best-crm-software-for-startups/",
+        "own": false
+      },
+      {
+        "domain": "signalscaler.com",
+        "cited": 2,
+        "url": "https://signalscaler.com/tools/crm",
+        "own": false
+      },
+      {
+        "domain": "zapier.com",
+        "cited": 2,
+        "url": "https://zapier.com/blog/best-crm-app/",
+        "own": false
+      },
+      {
+        "domain": "techradar.com",
+        "cited": 2,
+        "url": "https://www.techradar.com/best/the-best-crm-for-startups",
+        "own": false
+      },
+      {
+        "domain": "geekchamp.com",
+        "cited": 1,
+        "url": "https://geekchamp.com/best-crm-software-for-startups-a-use-case-guide/",
+        "own": false
+      },
+      {
+        "domain": "stackbytrade.com",
+        "cited": 1,
+        "url": "https://stackbytrade.com/startups/best-crm/",
+        "own": false
+      },
+      {
+        "domain": "hubspot.com",
+        "cited": 3,
+        "url": "https://www.hubspot.com/products/crm",
+        "own": true
+      },
+      {
+        "domain": "attio.com",
+        "cited": 3,
+        "url": "https://attio.com/",
+        "own": true
+      },
+      {
+        "domain": "pipedrive.com",
+        "cited": 3,
+        "url": "https://www.pipedrive.com/",
+        "own": true
+      },
+      {
+        "domain": "zoho.com",
+        "cited": 3,
+        "url": "https://www.zoho.com/crm/",
+        "own": true
+      },
+      {
+        "domain": "salesforce.com",
+        "cited": 3,
+        "url": "https://www.salesforce.com/",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-email-marketing-software-for-saas",
+    "question": "What is the best email marketing software for a SaaS company?",
+    "topic": "email marketing software for SaaS",
+    "intro": "SaaS teams ask this when they set up onboarding, trial and newsletter emails. Here is who ChatGPT names.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "Customer.io",
+        "named": 3,
+        "avgPosition": 1
+      },
+      {
+        "name": "HubSpot",
+        "named": 3,
+        "avgPosition": 2.7
+      },
+      {
+        "name": "Loops",
+        "named": 3,
+        "avgPosition": 2.7
+      },
+      {
+        "name": "ActiveCampaign",
+        "named": 3,
+        "avgPosition": 3.7
+      },
+      {
+        "name": "Braze",
+        "named": 2,
+        "avgPosition": 5
+      },
+      {
+        "name": "Brevo",
+        "named": 1,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "rapidnorth.com",
+        "cited": 3,
+        "url": "https://www.rapidnorth.com/insights/best-email-marketing-software-saas",
+        "own": false
+      },
+      {
+        "domain": "saas-expert.com",
+        "cited": 1,
+        "url": "https://saas-expert.com/articles/best-lifecycle-email-software-saas-companies/",
+        "own": false
+      },
+      {
+        "domain": "sequenzy.com",
+        "cited": 1,
+        "url": "https://www.sequenzy.com/blog/best-email-marketing-tools-b2b-saas",
+        "own": false
+      },
+      {
+        "domain": "audienceful.com",
+        "cited": 1,
+        "url": "https://www.audienceful.com/blog/best-email-marketing-for-saas",
+        "own": false
+      },
+      {
+        "domain": "b2bbrief.com",
+        "cited": 1,
+        "url": "https://www.b2bbrief.com/best/best-email-marketing-for-saas/",
+        "own": false
+      },
+      {
+        "domain": "codetoolpilot.com",
+        "cited": 1,
+        "url": "https://codetoolpilot.com/best-email-marketing-software-for-saas/",
+        "own": false
+      },
+      {
+        "domain": "customer.io",
+        "cited": 3,
+        "url": "https://customer.io/",
+        "own": true
+      },
+      {
+        "domain": "hubspot.com",
+        "cited": 3,
+        "url": "https://www.hubspot.com/products/marketing",
+        "own": true
+      },
+      {
+        "domain": "activecampaign.com",
+        "cited": 3,
+        "url": "https://www.activecampaign.com/",
+        "own": true
+      },
+      {
+        "domain": "loops.so",
+        "cited": 3,
+        "url": "https://loops.so/",
+        "own": true
+      },
+      {
+        "domain": "blog.hubspot.com",
+        "cited": 3,
+        "url": "https://blog.hubspot.com/marketing/email-marketing-automation-platforms?abtest=true",
+        "own": true
+      },
+      {
+        "domain": "braze.com",
+        "cited": 2,
+        "url": "https://www.braze.com/",
+        "own": true
+      },
+      {
+        "domain": "legal.hubspot.com",
+        "cited": 1,
+        "url": "https://legal.hubspot.com/hubspot-product-and-services-catalog/products",
+        "own": true
+      },
+      {
+        "domain": "brevo.com",
+        "cited": 1,
+        "url": "https://www.brevo.com/",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-project-management-tool-for-small-teams",
+    "question": "What is the best project management tool for small teams?",
+    "topic": "project management tool for small teams",
+    "intro": "Small teams ask ChatGPT this when spreadsheets stop working. Here is who it recommends, run after run.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "Asana",
+        "named": 3,
+        "avgPosition": 1
+      },
+      {
+        "name": "ClickUp",
+        "named": 3,
+        "avgPosition": 2
+      },
+      {
+        "name": "monday.com",
+        "named": 3,
+        "avgPosition": 3
+      },
+      {
+        "name": "Trello",
+        "named": 3,
+        "avgPosition": 4
+      },
+      {
+        "name": "Notion",
+        "named": 3,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "foldermanifest.com",
+        "cited": 3,
+        "url": "https://www.foldermanifest.com/blog/best-project-management-software-small-teams",
+        "own": false
+      },
+      {
+        "domain": "whatsthestack.com",
+        "cited": 3,
+        "url": "https://www.whatsthestack.com/guides/best-project-management-software",
+        "own": false
+      },
+      {
+        "domain": "planene.com",
+        "cited": 1,
+        "url": "https://planene.com/guides/software/best-project-management-software/",
+        "own": false
+      },
+      {
+        "domain": "zapier.com",
+        "cited": 1,
+        "url": "https://zapier.com/blog/best-project-management-software-small-business/",
+        "own": false
+      },
+      {
+        "domain": "itserva.com",
+        "cited": 1,
+        "url": "https://www.itserva.com/blog/best-project-management-software-for-small-businesses/",
+        "own": false
+      },
+      {
+        "domain": "asana.com",
+        "cited": 3,
+        "url": "https://asana.com/",
+        "own": true
+      },
+      {
+        "domain": "clickup.com",
+        "cited": 3,
+        "url": "https://clickup.com/",
+        "own": true
+      },
+      {
+        "domain": "monday.com",
+        "cited": 3,
+        "url": "https://monday.com/",
+        "own": true
+      },
+      {
+        "domain": "trello.com",
+        "cited": 3,
+        "url": "https://trello.com/",
+        "own": true
+      },
+      {
+        "domain": "notion.com",
+        "cited": 2,
+        "url": "https://notion.com/",
+        "own": true
+      },
+      {
+        "domain": "notion.so",
+        "cited": 1,
+        "url": "https://notion.so/",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-help-desk-software-for-startups",
+    "question": "What is the best help desk software for startups?",
+    "topic": "help desk software for startups",
+    "intro": "Startups ask this when the shared support inbox gets busy. Here is who ChatGPT names.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 2,
+    "asked": 3,
+    "searched": 2,
+    "brands": [
+      {
+        "name": "Help Scout",
+        "named": 2,
+        "avgPosition": 1.5
+      },
+      {
+        "name": "Intercom",
+        "named": 2,
+        "avgPosition": 2.5
+      },
+      {
+        "name": "Zendesk",
+        "named": 2,
+        "avgPosition": 3
+      },
+      {
+        "name": "Freshdesk",
+        "named": 2,
+        "avgPosition": 3
+      },
+      {
+        "name": "Zoho Desk",
+        "named": 1,
+        "avgPosition": 5
+      },
+      {
+        "name": "HubSpot Service Hub",
+        "named": 1,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "rankjury.com",
+        "cited": 1,
+        "url": "https://rankjury.com/compare/best-help-desk-software/",
+        "own": false
+      },
+      {
+        "domain": "toolradar.com",
+        "cited": 1,
+        "url": "https://toolradar.com/guides/best-help-desk-for-startups",
+        "own": false
+      },
+      {
+        "domain": "asana.com",
+        "cited": 1,
+        "url": "https://asana.com/resources/best-help-desk-software",
+        "own": false
+      },
+      {
+        "domain": "itechguides.com",
+        "cited": 1,
+        "url": "https://www.itechguides.com/best-customer-service-software-for-startups-in-2026-5-options-compared/",
+        "own": false
+      },
+      {
+        "domain": "edutrion.com",
+        "cited": 1,
+        "url": "https://www.edutrion.com/blog/best-digital-customer-service-platforms-for-startups",
+        "own": false
+      },
+      {
+        "domain": "helpscout.com",
+        "cited": 2,
+        "url": "https://www.helpscout.com/pricing/",
+        "own": true
+      },
+      {
+        "domain": "freshworks.com",
+        "cited": 2,
+        "url": "https://www.freshworks.com/freshdesk/",
+        "own": true
+      },
+      {
+        "domain": "intercom.com",
+        "cited": 2,
+        "url": "https://www.intercom.com/pricing",
+        "own": true
+      },
+      {
+        "domain": "zendesk.com",
+        "cited": 2,
+        "url": "https://www.zendesk.com/",
+        "own": true
+      },
+      {
+        "domain": "zoho.com",
+        "cited": 1,
+        "url": "https://www.zoho.com/desk/pricing.html",
+        "own": true
+      },
+      {
+        "domain": "hubspot.com",
+        "cited": 1,
+        "url": "https://www.hubspot.com/products/service",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-product-analytics-tool-for-saas",
+    "question": "What is the best product analytics tool for SaaS?",
+    "topic": "product analytics tool for SaaS",
+    "intro": "Product and growth teams ask this before they instrument their app. Here is who ChatGPT recommends.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "Amplitude",
+        "named": 3,
+        "avgPosition": 1.7
+      },
+      {
+        "name": "Mixpanel",
+        "named": 3,
+        "avgPosition": 2
+      },
+      {
+        "name": "PostHog",
+        "named": 3,
+        "avgPosition": 2.3
+      },
+      {
+        "name": "Heap",
+        "named": 3,
+        "avgPosition": 4.3
+      },
+      {
+        "name": "Pendo",
+        "named": 3,
+        "avgPosition": 4.7
+      }
+    ],
+    "sources": [
+      {
+        "domain": "softwarecompare.net",
+        "cited": 3,
+        "url": "https://www.softwarecompare.net/comparison/best-product-analytics-tools",
+        "own": false
+      },
+      {
+        "domain": "rapidnorth.com",
+        "cited": 3,
+        "url": "https://www.rapidnorth.com/insights/best-product-analytics-tools-saas",
+        "own": false
+      },
+      {
+        "domain": "plgos.com",
+        "cited": 1,
+        "url": "https://www.plgos.com/blogs/best-product-analytics-tools",
+        "own": false
+      },
+      {
+        "domain": "vettlo.com",
+        "cited": 1,
+        "url": "https://vettlo.com/tools/best-product-analytics-tools/",
+        "own": false
+      },
+      {
+        "domain": "mixpanel.com",
+        "cited": 3,
+        "url": "https://mixpanel.com/",
+        "own": true
+      },
+      {
+        "domain": "posthog.com",
+        "cited": 3,
+        "url": "https://posthog.com/",
+        "own": true
+      },
+      {
+        "domain": "amplitude.com",
+        "cited": 3,
+        "url": "https://amplitude.com/",
+        "own": true
+      },
+      {
+        "domain": "pendo.io",
+        "cited": 2,
+        "url": "https://www.pendo.io/",
+        "own": true
+      },
+      {
+        "domain": "heap.io",
+        "cited": 2,
+        "url": "https://www.heap.io/",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-ai-meeting-notes-app",
+    "question": "What is the best AI meeting notes app?",
+    "topic": "AI meeting notes app",
+    "intro": "People ask ChatGPT this before letting a bot into their calls. Here is who it recommends.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "Granola",
+        "named": 3,
+        "avgPosition": 1.3
+      },
+      {
+        "name": "Fathom",
+        "named": 3,
+        "avgPosition": 2.3
+      },
+      {
+        "name": "Fireflies.ai",
+        "named": 3,
+        "avgPosition": 2.3
+      },
+      {
+        "name": "Otter.ai",
+        "named": 3,
+        "avgPosition": 4
+      },
+      {
+        "name": "tl;dv",
+        "named": 1,
+        "avgPosition": 5
+      },
+      {
+        "name": "Avoma",
+        "named": 1,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "notta.ai",
+        "cited": 3,
+        "url": "https://www.notta.ai/en/blog/best-ai-note-taking-app",
+        "own": false
+      },
+      {
+        "domain": "dupple.com",
+        "cited": 3,
+        "url": "https://dupple.com/learn/best-ai-meeting-summary-tools",
+        "own": false
+      },
+      {
+        "domain": "planene.com",
+        "cited": 1,
+        "url": "https://planene.com/guides/ai/best-ai-notetaking-software/",
+        "own": false
+      },
+      {
+        "domain": "theairankings.com",
+        "cited": 1,
+        "url": "https://theairankings.com/best-ai-for-meetings/",
+        "own": false
+      },
+      {
+        "domain": "agentscamp.com",
+        "cited": 1,
+        "url": "https://agentscamp.com/guides/comparisons/best-ai-meeting-note-takers-2026",
+        "own": false
+      },
+      {
+        "domain": "granola.ai",
+        "cited": 3,
+        "url": "https://www.granola.ai/",
+        "own": true
+      },
+      {
+        "domain": "fathom.video",
+        "cited": 3,
+        "url": "https://fathom.video/",
+        "own": true
+      },
+      {
+        "domain": "fireflies.ai",
+        "cited": 3,
+        "url": "https://fireflies.ai/",
+        "own": true
+      },
+      {
+        "domain": "otter.ai",
+        "cited": 3,
+        "url": "https://otter.ai/",
+        "own": true
+      },
+      {
+        "domain": "tldv.io",
+        "cited": 1,
+        "url": "https://tldv.io/",
+        "own": true
+      },
+      {
+        "domain": "avoma.com",
+        "cited": 1,
+        "url": "https://www.avoma.com/",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-social-media-scheduling-tool",
+    "question": "What is the best social media scheduling tool for small businesses?",
+    "topic": "social media scheduling tool for small businesses",
+    "intro": "Small businesses ask this when posting by hand takes too long. Here is who ChatGPT names.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "Buffer",
+        "named": 3,
+        "avgPosition": 1
+      },
+      {
+        "name": "Metricool",
+        "named": 3,
+        "avgPosition": 2
+      },
+      {
+        "name": "Later",
+        "named": 3,
+        "avgPosition": 3
+      },
+      {
+        "name": "SocialBee",
+        "named": 3,
+        "avgPosition": 4
+      },
+      {
+        "name": "Hootsuite",
+        "named": 2,
+        "avgPosition": 5
+      },
+      {
+        "name": "Meta Business Suite",
+        "named": 1,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "technologyadvice.com",
+        "cited": 2,
+        "url": "https://technologyadvice.com/blog/marketing/best-social-media-schedulers/",
+        "own": false
+      },
+      {
+        "domain": "serplark.com",
+        "cited": 1,
+        "url": "https://www.serplark.com/blog/best-social-media-scheduling-tools-small-business/",
+        "own": false
+      },
+      {
+        "domain": "stackcredo.com",
+        "cited": 1,
+        "url": "https://stackcredo.com/best-social-media-management-tools-small-business/",
+        "own": false
+      },
+      {
+        "domain": "stacknpilot.com",
+        "cited": 1,
+        "url": "https://www.stacknpilot.com/articles/7-best-social-media-management-tools-for-small-business-2026-real-costs",
+        "own": false
+      },
+      {
+        "domain": "business.facebook.com",
+        "cited": 1,
+        "url": "https://business.facebook.com/",
+        "own": false
+      },
+      {
+        "domain": "buffer.com",
+        "cited": 3,
+        "url": "https://buffer.com/",
+        "own": true
+      },
+      {
+        "domain": "metricool.com",
+        "cited": 3,
+        "url": "https://metricool.com/",
+        "own": true
+      },
+      {
+        "domain": "later.com",
+        "cited": 3,
+        "url": "https://later.com/",
+        "own": true
+      },
+      {
+        "domain": "socialbee.com",
+        "cited": 3,
+        "url": "https://socialbee.com/",
+        "own": true
+      },
+      {
+        "domain": "hootsuite.com",
+        "cited": 2,
+        "url": "https://www.hootsuite.com/",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-website-builder-for-saas-startups",
+    "question": "What is the best website builder for a SaaS startup?",
+    "topic": "website builder for SaaS startups",
+    "intro": "SaaS founders ask this before building their marketing site. Here is who ChatGPT recommends.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 2,
+    "asked": 3,
+    "searched": 2,
+    "brands": [
+      {
+        "name": "Webflow",
+        "named": 2,
+        "avgPosition": 1
+      },
+      {
+        "name": "Framer",
+        "named": 2,
+        "avgPosition": 2
+      },
+      {
+        "name": "WordPress",
+        "named": 2,
+        "avgPosition": 3
+      },
+      {
+        "name": "Lovable",
+        "named": 2,
+        "avgPosition": 4
+      },
+      {
+        "name": "Next.js",
+        "named": 2,
+        "avgPosition": 5.5
+      },
+      {
+        "name": "Wix Studio",
+        "named": 1,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "webflow.com",
+        "cited": 2,
+        "url": "https://webflow.com/",
+        "own": true
+      },
+      {
+        "domain": "framer.com",
+        "cited": 2,
+        "url": "https://www.framer.com/",
+        "own": true
+      },
+      {
+        "domain": "wordpress.org",
+        "cited": 2,
+        "url": "https://wordpress.org/",
+        "own": true
+      },
+      {
+        "domain": "lovable.dev",
+        "cited": 2,
+        "url": "https://lovable.dev/",
+        "own": true
+      },
+      {
+        "domain": "wix.com",
+        "cited": 1,
+        "url": "https://www.wix.com/studio",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-accounting-software-for-online-businesses",
+    "question": "What is the best accounting software for a small online business?",
+    "topic": "accounting software for small online businesses",
+    "intro": "Online sellers and small web businesses ask this at tax time. Here is who ChatGPT names.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "QuickBooks Online",
+        "named": 3,
+        "avgPosition": 1
+      },
+      {
+        "name": "Xero",
+        "named": 3,
+        "avgPosition": 2
+      },
+      {
+        "name": "Zoho Books",
+        "named": 3,
+        "avgPosition": 3
+      },
+      {
+        "name": "Wave",
+        "named": 3,
+        "avgPosition": 4
+      },
+      {
+        "name": "A2X",
+        "named": 1,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "nerdwallet.com",
+        "cited": 3,
+        "url": "https://www.nerdwallet.com/business/software/best/ecommerce-accounting-software",
+        "own": false
+      },
+      {
+        "domain": "shopify.com",
+        "cited": 3,
+        "url": "https://www.shopify.com/blog/small-business-accounting-tools",
+        "own": false
+      },
+      {
+        "domain": "business.com",
+        "cited": 1,
+        "url": "https://www.business.com/categories/best-accounting-software-for-ecommerce/",
+        "own": false
+      },
+      {
+        "domain": "itserva.com",
+        "cited": 1,
+        "url": "https://www.itserva.com/blog/best-accounting-software-for-ecommerce-business/",
+        "own": false
+      },
+      {
+        "domain": "expertiseaccelerated.com",
+        "cited": 1,
+        "url": "https://expertiseaccelerated.com/blog/best-accounting-software-for-ecommerce/",
+        "own": false
+      },
+      {
+        "domain": "quickbooks.intuit.com",
+        "cited": 3,
+        "url": "https://quickbooks.intuit.com/",
+        "own": true
+      },
+      {
+        "domain": "xero.com",
+        "cited": 3,
+        "url": "https://www.xero.com/us/",
+        "own": true
+      },
+      {
+        "domain": "zoho.com",
+        "cited": 3,
+        "url": "https://www.zoho.com/us/books/",
+        "own": true
+      },
+      {
+        "domain": "waveapps.com",
+        "cited": 3,
+        "url": "https://www.waveapps.com/",
+        "own": true
+      }
+    ],
+    "searches": []
+  },
+  {
+    "slug": "best-ai-visibility-tool",
+    "question": "What is the best AI visibility tool?",
+    "topic": "AI visibility tool",
+    "intro": "Marketers ask this to track how ChatGPT and other AI tools mention their brand. Spotlit is one of these tools, so we publish the raw result, including that ChatGPT did not name us.",
+    "country": "US",
+    "collectedAt": "2026-12-15T23:41:10.474Z",
+    "answers": 3,
+    "asked": 3,
+    "searched": 3,
+    "brands": [
+      {
+        "name": "Peec AI",
+        "named": 3,
+        "avgPosition": 1
+      },
+      {
+        "name": "Profound",
+        "named": 3,
+        "avgPosition": 2
+      },
+      {
+        "name": "Otterly.AI",
+        "named": 3,
+        "avgPosition": 3
+      },
+      {
+        "name": "Semrush AI Visibility Toolkit",
+        "named": 3,
+        "avgPosition": 4.3
+      },
+      {
+        "name": "Ahrefs Brand Radar",
+        "named": 1,
+        "avgPosition": 4
+      },
+      {
+        "name": "Scrunch AI",
+        "named": 1,
+        "avgPosition": 5
+      }
+    ],
+    "sources": [
+      {
+        "domain": "thefootprint.ai",
+        "cited": 2,
+        "url": "https://thefootprint.ai/resources/measurement/best-ai-visibility-tools",
+        "own": false
+      },
+      {
+        "domain": "breakingb2b.com",
+        "cited": 1,
+        "url": "https://www.breakingb2b.com/blog/best-ai-visibility-tools",
+        "own": false
+      },
+      {
+        "domain": "nathanmzumara.com",
+        "cited": 1,
+        "url": "https://nathanmzumara.com/blog/best-ai-visibility-tools",
+        "own": false
+      },
+      {
+        "domain": "zapier.com",
+        "cited": 1,
+        "url": "https://zapier.com/blog/best-ai-visibility-tool/?msockid=01496febe028698e3afc7902e1b368a1",
+        "own": false
+      },
+      {
+        "domain": "octosift.com",
+        "cited": 1,
+        "url": "https://www.octosift.com/guides/best-ai-visibility-tools",
+        "own": false
+      },
+      {
+        "domain": "cited.io",
+        "cited": 1,
+        "url": "https://cited.io/compare/best-ai-visibility-tools",
+        "own": false
+      },
+      {
+        "domain": "brandengineering.ai",
+        "cited": 1,
+        "url": "https://brandengineering.ai/blog/ai-visibility-tools",
+        "own": false
+      },
+      {
+        "domain": "peec.ai",
+        "cited": 3,
+        "url": "https://peec.ai/",
+        "own": true
+      },
+      {
+        "domain": "tryprofound.com",
+        "cited": 3,
+        "url": "https://www.tryprofound.com/",
+        "own": true
+      },
+      {
+        "domain": "otterly.ai",
+        "cited": 3,
+        "url": "https://otterly.ai/",
+        "own": true
+      },
+      {
+        "domain": "semrush.com",
+        "cited": 3,
+        "url": "https://www.semrush.com/",
+        "own": true
+      },
+      {
+        "domain": "ahrefs.com",
+        "cited": 1,
+        "url": "https://ahrefs.com/brand-radar",
+        "own": true
+      },
+      {
+        "domain": "scrunch.com",
+        "cited": 1,
+        "url": "https://scrunch.com/",
+        "own": true
+      }
+    ],
+    "searches": []
+  }
+]

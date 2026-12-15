@@ -100,7 +100,7 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
     links: [
       { label: "AI crawler check", href: "/tools/ai-crawler-check" },
       { label: "robots.txt check", href: "/tools/robots-txt" },
-      { label: "llms.txt generator", href: "/tools/llms-txt" },
+      { label: "llms.txt checker", href: "/tools/llms-txt" },
       { label: "Schema generator", href: "/tools/schema-generator" },
       { label: "All tools", href: "/tools" },
     ],
@@ -111,6 +111,7 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Blog", href: "/blog" },
       { label: "Docs", href: "/docs" },
       { label: "Research", href: "/research" },
+      { label: "ChatGPT Shortlist", href: "/chatgpt-shortlist" },
       { label: "Method", href: "/method" },
       { label: "Compare", href: "/compare" },
       { label: "Spotlit vs Profound", href: "/compare/profound" },

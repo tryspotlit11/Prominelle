@@ -52,8 +52,12 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
 
         {/* Two-tone title (Peec, Profound): the promise in white, the
             contrast in grey. One read gives the whole idea. */}
+        {/* The grey line carries the words buyers search for ("AI
+            visibility for SaaS"), so the H1 says what Spotlit is, not only
+            the promise (SEO v3, 16 Dec 2026). */}
         <SplitHeadline className="text-display-72 text-ink">
           Get on ChatGPT&apos;s shortlist.
+          <span className="block text-ink-muted">AI visibility for SaaS.</span>
         </SplitHeadline>
 
         <Reveal load delay={140} className="mt-[var(--hero-s2)]">

@@ -3,7 +3,7 @@ import { ENTITY_LINE } from "@/lib/site-data";
 /* Spotlit's official public profiles. sameAs ties these to the website, so
    search engines and AI systems treat them as one entity. Add a profile here
    only once it is live and shows Spotlit. Profiles given by the founder on
-   16 Dec 2026; X (@tryspotlit11) confirmed the same day. */
+   16 Dec 2026. X handle @tryspotlit11 confirmed live the same day. */
 export const SAME_AS = [
   "https://www.linkedin.com/in/spotlit-ai-519729430/",
   "https://www.producthunt.com/products/hafiz",
@@ -29,6 +29,25 @@ export function siteSchema(base: string) {
         logo: `${base}/apple-icon.png`,
         description: ENTITY_LINE,
         sameAs: SAME_AS,
+      },
+      {
+        /* The product itself, with the same facts as /pricing. AI answers
+           drop brands whose facts disagree across pages (Peec, Dec 2026),
+           so keep this in step with lib/plans.ts. */
+        "@type": "SoftwareApplication",
+        "@id": `${base}/#software`,
+        name: "Spotlit",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        url: `${base}/`,
+        description: ENTITY_LINE,
+        publisher: { "@id": orgId(base) },
+        offers: {
+          "@type": "Offer",
+          price: "29",
+          priceCurrency: "USD",
+          url: `${base}/pricing`,
+        },
       },
       {
         "@type": "WebSite",
