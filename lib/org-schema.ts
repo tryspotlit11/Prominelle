@@ -3,11 +3,12 @@ import { ENTITY_LINE } from "@/lib/site-data";
 /* Spotlit's official public profiles. sameAs ties these to the website, so
    search engines and AI systems treat them as one entity. Add a profile here
    only once it is live and shows Spotlit. Profiles given by the founder on
-   16 Dec 2026. X is left out until a current handle is confirmed. */
+   16 Dec 2026; X (@tryspotlit11) confirmed the same day. */
 export const SAME_AS = [
   "https://www.linkedin.com/in/spotlit-ai-519729430/",
   "https://www.producthunt.com/products/hafiz",
   "https://www.g2.com/products/spotlit/reviews",
+  "https://x.com/tryspotlit11",
 ];
 
 export function orgId(base: string) {
