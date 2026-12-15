@@ -294,7 +294,7 @@ export function parseSetup(input: unknown): ScanSetup | null {
         .map((c) => [c, cleanHost((s.domains as Record<string, unknown> | undefined)?.[c])] as const)
         .filter(([, d]) => d),
     ),
-    scanFor: s.scanFor === "client" ? "client" : "own",
+    scanFor: "own", // SaaS-only since 16 Dec: no agency/client scans
     market: cleanMarket(s.market),
     prompts: cleanPrompts(s.prompts),
     brandQuestion: clean(s.brandQuestion, 400) || undefined,

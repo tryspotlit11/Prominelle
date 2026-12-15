@@ -431,8 +431,9 @@ function BrandStep({
   headingRef: HeadingRef;
   onNext: () => void;
 }) {
-  const scanFor: ScanFor = p.scanFor ?? "own";
-  const client = scanFor === "client";
+  /* SaaS-only (16 Dec): every scan is the person's own brand; the
+     "A client / agency" choice is gone. */
+  const scanFor: ScanFor = "own";
   const ready = p.brand.brandName.trim().length >= 2 && p.brand.nounPhrase.trim().length >= 3;
   /* "What you sell" is the person's own word for the category, so the
      category follows it. Before 9 Nov only nounPhrase changed and the
@@ -456,53 +457,19 @@ function BrandStep({
       }}
     >
       <Title headingRef={headingRef} sub="We read your site. Fix anything that's off.">
-        {client ? "About your client's brand" : "About your brand"}
+        About your brand
       </Title>
 
       <FindingNote p={p} />
 
       <div className="mt-8 flex flex-col gap-6">
-        <fieldset>
-          <legend className="mb-2 text-body-15 font-[500] text-ink">Who is this for?</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {(
-              [
-                { v: "own", title: "My brand", body: "I work here" },
-                { v: "client", title: "A client", body: "Agency or consultant" },
-              ] as const
-            ).map((o) => {
-              const checked = scanFor === o.v;
-              return (
-                <label
-                  key={o.v}
-                  className={`relative flex cursor-pointer flex-col rounded-[14px] border px-4 py-3.5 transition-colors has-[:focus-visible]:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)] ${
-                    checked ? "border-accent/70 bg-accent/[0.07]" : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16]"
-                  }`}
-                >
-                  <input type="radio" name="scan-for" value={o.v} checked={checked} onChange={() => update({ ...p, scanFor: o.v })} className="sr-only" />
-                  <span className="text-body-15 font-[550] text-ink">{o.title}</span>
-                  <span className="mt-0.5 text-body-13 text-ink-muted">{o.body}</span>
-                  <span
-                    aria-hidden
-                    className={`absolute right-3 top-3 flex h-4 w-4 items-center justify-center rounded-full border ${
-                      checked ? "border-accent bg-accent text-accent-ink" : "border-white/20"
-                    }`}
-                  >
-                    {checked && <Check size={9} />}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
-
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
           <div>
             <Label htmlFor="brand">Brand name</Label>
             <input id="brand" value={p.brand.brandName} maxLength={60} onChange={(e) => setBrand("brandName", e.target.value)} className={FIELD_INPUT} />
           </div>
           <div>
-            <Label htmlFor="sell">{client ? "What they sell" : "What you sell"}</Label>
+            <Label htmlFor="sell">What you sell</Label>
             <input id="sell" value={p.brand.nounPhrase} maxLength={60} onChange={(e) => setBrand("nounPhrase", e.target.value)} className={FIELD_INPUT} />
           </div>
         </div>
@@ -1049,7 +1016,7 @@ function RunStep({
         setup: {
           brand: s.brand,
           competitors: s.competitors,
-          scanFor: s.scanFor ?? "own",
+          scanFor: "own",
           market: s.market,
           /* the topic travels with each question: it is saved as the
              question's kind and groups the report */

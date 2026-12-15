@@ -8,7 +8,7 @@ import { getClient } from "@/lib/clients";
 import { loadResults } from "@/lib/results";
 import ResultsView from "@/components/app/results/ResultsView";
 
-/* One brand's results — the record an agency can forward to its client. */
+/* One brand's results: the before/after record for that brand. */
 export default async function ClientRecordPage({
   params,
 }: {
@@ -50,7 +50,7 @@ export default async function ClientRecordPage({
         </nav>
         <PageHeader
           title={`Results for ${brandLabel}`}
-          description="Before and after for every page published for this brand. The record an agency can show its client."
+          description="Before and after for every page published for this brand, so you can show your team what moved."
         />
       </div>
 

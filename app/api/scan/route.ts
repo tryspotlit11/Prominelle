@@ -92,7 +92,9 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/* "A client's brand" on the confirm step marks the account as an agency —
+/* SaaS-only since 16 Dec: the scan flow no longer offers "A client", so
+   new accounts are always "brand". Older agency accounts keep the flag.
+   Original note: "A client's brand" on the confirm step marked the account as an agency —
    the app's agency mode keys off this. Kept in auth user_metadata so it
    needs no schema migration. Once an agency, always an agency: a later
    scan of the agency's own site doesn't flip it back. Best effort — a

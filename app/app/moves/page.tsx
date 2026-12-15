@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageHeader from "@/components/app/PageHeader";
 import MovesView from "@/components/app/moves/MovesView";
-import AllBrandsQueue from "@/components/app/moves/AllBrandsQueue";
-import { BTN_QUIET } from "@/components/app/features/ui";
 import { getCurrentUser } from "@/lib/auth";
-import { listClientsShared } from "@/lib/clients";
 import { getFocusBrand } from "@/lib/focus-brand";
 import { LIBRARY_MIN, loadLibrary } from "@/lib/moves/library";
 import { lostPrompts } from "@/lib/moves/rules";
@@ -20,37 +16,19 @@ export const maxDuration = 60;
 /* Improve · This week — "What do I do this week to get named by ChatGPT?"
    Three moves from the brand's own tracking data, each with a ready draft
    and a receipt. For the brand every page shows (lib/focus-brand.ts).
-   ?view=all: every brand's moves in one queue, grouped by kind (agencies). */
-export default async function MovesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+   SaaS-only (16 Dec): the agency "All brands" queue (?view=all) is gone;
+   the page always shows the brand in the switcher. */
+export default async function MovesPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/auth/sign-in?next=/app/moves");
-  const params = await searchParams;
-  const [focus, clients] = await Promise.all([getFocusBrand(), listClientsShared(user.id)]);
-  const multi = clients.length > 1;
+  const focus = await getFocusBrand();
 
   const header = (
     <PageHeader
       title="This week"
       description="Your plan to get named by ChatGPT: big moves, quick wins and wrong facts, each drafted. You ship them; the scans give each one a receipt."
-      actions={
-        multi ? (
-          <Link href={params.view === "all" ? "/app/moves" : "/app/moves?view=all"} className={BTN_QUIET}>
-            {params.view === "all" ? "This brand" : "All brands"}
-          </Link>
-        ) : null
-      }
     />
   );
-
-  if (params.view === "all" && multi) {
-    const all = await listMoves(user.id);
-    return (
-      <div className="flex flex-col gap-6">
-        {header}
-        <AllBrandsQueue moves={all} week={isoWeek()} clients={clients.map((c) => ({ domain: c.domain, name: c.brandName || c.displayName || c.domain }))} />
-      </div>
-    );
-  }
 
   const client = focus?.client ?? null;
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
