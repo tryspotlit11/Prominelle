@@ -15,8 +15,8 @@ export default function Cover({
   size?: "card" | "feature" | "hero";
   className?: string;
 }) {
-  const covers: Record<string, { image: string; title: string; label: string }> = {
-    "check-if-chatgpt-recommends-your-saas": { image: "prompts.png", title: "Does ChatGPT recommend your SaaS?", label: "A repeatable check" },
+  const covers: Record<string, { image: string; title: string; label: string; note?: string }> = {
+    "check-if-chatgpt-recommends-your-saas": { image: "chatgpt-shortlist.png", title: "Does ChatGPT recommend your SaaS?", label: "A repeatable check", note: "Real ChatGPT answer · launch research" },
     "otterly-ai-alternatives": { image: "sources.png", title: "OtterlyAI alternatives", label: "Compare AI visibility tools" },
     "peec-alternatives": { image: "prompts.png", title: "Peec AI alternatives", label: "Compare plans and coverage" },
     "how-ai-picks-brands": { image: "answers.png", title: "How AI picks brands", label: "Inside a real AI answer" },
@@ -30,7 +30,7 @@ export default function Cover({
         <div className="flex min-w-0 flex-1 flex-col items-start gap-5">
           <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#c5b281]">{cover.label}</span>
           <p className={`max-w-full break-words font-semibold leading-tight tracking-tight text-white ${size === "card" ? "text-xl" : "text-2xl sm:text-3xl"}`}>{cover.title}</p>
-          <span className="text-xs leading-relaxed text-white/55">Spotlit · historical scan</span>
+          <span className="text-xs leading-relaxed text-white/55">{cover.note ?? "Spotlit · historical scan"}</span>
         </div>
         <div className={`flex min-w-0 flex-1 items-center justify-center rounded-xl border border-white/10 bg-black p-2 ${size === "card" ? "h-36" : "h-52 sm:h-64"}`}>
           <img src={`/images/blog/${cover.image}`} alt="" className="max-h-full max-w-full object-contain" loading={size === "hero" ? "eager" : "lazy"} />
