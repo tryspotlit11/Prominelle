@@ -190,7 +190,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "Want to see which pages shape answers in your category? [Scan your site free](/scan), then read [how the Sources page works](/docs/sources).",
+          text: "Want to see which pages shape answers in your category? [Check your ChatGPT visibility free](/tools/chatgpt-visibility-checker), then read [how the Sources page works](/docs/sources).",
         },
       ],
     },

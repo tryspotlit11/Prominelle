@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageShell from "@/components/page/PageShell";
 import Reveal from "@/components/motion/Reveal";
 import CountUp from "@/components/motion/CountUp";
@@ -278,6 +279,17 @@ export default async function ResearchPage() {
         />
         <p className="mt-5 max-w-prose text-body-15 text-ink-secondary">
           This is one baseline for one market and question set. To measure progress, we can repeat those questions after each change and record how often ChatGPT names Spotlit.
+        </p>
+        <p className="mt-3 max-w-prose text-body-15 text-ink-secondary">
+          Want the same check for your brand?{" "}
+          <Link href="/tools/chatgpt-visibility-checker" className="text-accent underline underline-offset-4 hover:text-accent-hover">
+            Check your ChatGPT visibility free
+          </Link>{" "}
+          or read{" "}
+          <Link href="/blog/check-if-chatgpt-recommends-your-saas" className="text-accent underline underline-offset-4 hover:text-accent-hover">
+            how to check if ChatGPT recommends your SaaS
+          </Link>
+          .
         </p>
       </Section>
       {data && s && (

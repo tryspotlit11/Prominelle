@@ -175,7 +175,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "See your own mentions and citations side by side: [Scan your site free](/scan), then read [how the Sources page works](/docs/sources).",
+          text: "See your own mentions and citations side by side: [Check your ChatGPT visibility free](/tools/chatgpt-visibility-checker), then read [how the Sources page works](/docs/sources).",
         },
       ],
     },

@@ -4,6 +4,7 @@ import Providers from "./providers";
 import GoogleAnalytics from "@/components/site/GoogleAnalytics";
 import { VIEWER_HINT_SCRIPT } from "@/lib/viewer-hint";
 import { siteOrigin } from "@/lib/site-url";
+import { siteSchema } from "@/lib/org-schema";
 import "./globals.css";
 
 /* wght axis only. The opsz axis (optical sizing) made the preloaded file
@@ -58,6 +59,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: VIEWER_HINT_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema(siteOrigin())) }} />
       </head>
       <body className="bg-bg text-ink antialiased">
         <Providers>{children}</Providers>
