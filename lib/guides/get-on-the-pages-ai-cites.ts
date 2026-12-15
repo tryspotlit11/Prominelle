@@ -209,7 +209,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "Ready to build your list? [Scan your site free](/scan) to see the pages behind your buyers' answers, then read [how the Sources page works](/docs/sources).",
+          text: "Ready to build your list? [Check your ChatGPT visibility free](/tools/chatgpt-visibility-checker) to see the pages behind your buyers' answers, then read [how the Sources page works](/docs/sources).",
         },
       ],
     },

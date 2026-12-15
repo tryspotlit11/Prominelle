@@ -10,7 +10,7 @@ import SiteIcon from "@/components/site/SiteIcon";
 import { GUIDES } from "@/lib/guides";
 
 export const metadata: Metadata = {
-  title: "AI visibility guides for founders and marketers · Spotlit",
+  title: "AI visibility guides for SaaS teams and founders · Spotlit",
   description:
     "Research and how-tos on AI visibility: how AI picks which brands to recommend, what a visibility report really measures, and how to get listed on the pages AI cites.",
   alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } },
@@ -46,7 +46,7 @@ export default function BlogPage() {
                 <h1 className="head-fade mt-5 max-w-[16ch] text-display-64">Thinking clearly about AI visibility.</h1>
                 <p className="mt-6 max-w-[52ch] text-body-17 leading-[1.7] text-ink-secondary">
                   How AI decides which brands to recommend, and what to do about it. Short, honest and sourced,
-                  for agencies and marketers.
+                  for SaaS teams, web apps and online businesses.
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">

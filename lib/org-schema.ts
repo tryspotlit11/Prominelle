@@ -1,0 +1,41 @@
+import { ENTITY_LINE } from "@/lib/site-data";
+
+/* Spotlit's official public profiles. sameAs ties these to the website, so
+   search engines and AI systems treat them as one entity. Add a profile here
+   only once it is live and shows Spotlit. Profiles given by the founder on
+   16 Dec 2026. X is left out until a current handle is confirmed. */
+export const SAME_AS = [
+  "https://www.linkedin.com/in/spotlit-ai-519729430/",
+  "https://www.producthunt.com/products/hafiz",
+  "https://www.g2.com/products/spotlit/reviews",
+];
+
+export function orgId(base: string) {
+  return `${base}/#organization`;
+}
+
+/* Organization + WebSite JSON-LD, rendered once in the root layout. */
+export function siteSchema(base: string) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": orgId(base),
+        name: "Spotlit",
+        alternateName: "Spotlit AI visibility",
+        url: `${base}/`,
+        logo: `${base}/apple-icon.png`,
+        description: ENTITY_LINE,
+        sameAs: SAME_AS,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${base}/#website`,
+        name: "Spotlit",
+        url: `${base}/`,
+        publisher: { "@id": orgId(base) },
+      },
+    ],
+  };
+}

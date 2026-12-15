@@ -16,6 +16,7 @@ export default function Cover({
   className?: string;
 }) {
   const covers: Record<string, { image: string; title: string; label: string }> = {
+    "check-if-chatgpt-recommends-your-saas": { image: "prompts.png", title: "Does ChatGPT recommend your SaaS?", label: "A repeatable check" },
     "otterly-ai-alternatives": { image: "sources.png", title: "OtterlyAI alternatives", label: "Compare AI visibility tools" },
     "peec-alternatives": { image: "prompts.png", title: "Peec AI alternatives", label: "Compare plans and coverage" },
     "how-ai-picks-brands": { image: "answers.png", title: "How AI picks brands", label: "Inside a real AI answer" },

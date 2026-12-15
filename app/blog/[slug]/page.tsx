@@ -12,6 +12,8 @@ import PostCard, { Author } from "@/components/blog/PostCard";
 import ShareBar from "@/components/blog/ShareBar";
 import { GUIDES, getGuide } from "@/lib/guides";
 import { formatDate, readingMinutes } from "@/lib/docs/meta";
+import { orgId } from "@/lib/org-schema";
+import { siteOrigin } from "@/lib/site-url";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -53,8 +55,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     description: p.excerpt,
     datePublished: p.published,
     dateModified: p.updated ?? p.published,
-    author: { "@type": "Organization", name: "Spotlit" },
-    publisher: { "@type": "Organization", name: "Spotlit" },
+    author: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Spotlit" },
+    publisher: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Spotlit" },
+    mainEntityOfPage: `${siteOrigin()}/blog/${p.slug}`,
   };
 
   return (
