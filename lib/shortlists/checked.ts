@@ -10,7 +10,7 @@
 
 export const CHECKED: Record<string, { runs: Record<number, string[]>; note?: string }> = {
   "best-ai-visibility-tools-for-saas": {
-    note: "Spotlit is in this category and was not named in any answer below.",
+    note: "It was not named in any answer below.",
     runs: {
       1: ["Peec AI", "Profound", "Scrunch AI", "Otterly.AI", "Ahrefs Brand Radar", "Semrush AI Visibility Toolkit"],
       3: ["Peec AI", "Profound", "Scrunch AI", "Otterly.AI", "Semrush AI Visibility Toolkit", "Ahrefs Brand Radar"],
