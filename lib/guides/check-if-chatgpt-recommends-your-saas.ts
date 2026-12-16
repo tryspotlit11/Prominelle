@@ -64,6 +64,7 @@ export const guide: Guide = {
       blocks: [
         { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Spotlit's launch research. It is a separate example from the eight-question check below." },
         { t: "p", text: "On December 12, 2026, we ran this check on Spotlit itself. We asked eight AI visibility buyer questions in the real ChatGPT app from the US, such as \"Best AI visibility tool for B2B SaaS\" and \"Best Profound alternative for a SaaS\". ChatGPT named Spotlit in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. [See the baseline](/research#spotlit-baseline)." },
+        { t: "p", text: "Want to see this check for other SaaS categories? Our [ChatGPT Shortlists](/shortlists) publish the real answers to questions like \"best CRM for startups\" and \"best help desk software for a SaaS startup\", with every brand named and the pages ChatGPT cited." },
         { t: "p", text: "This was one answer per question in one market, so it is a starting point, not a score. It still told us what to do: publish pages that answer the exact comparison questions buyers ask, like [Peec AI alternatives](/blog/peec-alternatives) and [Spotlit vs Profound](/compare/profound), and then repeat the same eight questions." },
       ],
     },

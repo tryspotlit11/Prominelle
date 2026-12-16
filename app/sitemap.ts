@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { DOCS } from "@/lib/docs";
 import { GUIDES } from "@/lib/guides";
+import { SHORTLISTS } from "@/lib/shortlists";
 import { siteOrigin } from "@/lib/site-url";
 
 /* Public pages only. The signed-in app, the APIs and auth screens are not
@@ -17,6 +18,7 @@ const PAGES = [
   "/compare/llmrefs",
   "/compare/chatgpt-business-hub",
   "/research",
+  "/shortlists",
   "/blog",
   "/docs",
   "/changelog",
@@ -43,6 +45,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...GUIDES.map((g) => ({
       url: `${base}/blog/${g.slug}`,
       lastModified: new Date(`${g.published}T00:00:00Z`),
+      priority: 0.6,
+    })),
+    ...SHORTLISTS.map((s) => ({
+      url: `${base}/shortlists/${s.slug}`,
+      lastModified: new Date(`${s.updated}T00:00:00Z`),
       priority: 0.6,
     })),
     ...DOCS.map((d) => ({

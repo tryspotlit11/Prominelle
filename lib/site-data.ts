@@ -111,6 +111,7 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Blog", href: "/blog" },
       { label: "Docs", href: "/docs" },
       { label: "Research", href: "/research" },
+      { label: "ChatGPT Shortlists", href: "/shortlists" },
       { label: "Method", href: "/method" },
       { label: "Compare", href: "/compare" },
       { label: "Spotlit vs Profound", href: "/compare/profound" },
