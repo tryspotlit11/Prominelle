@@ -1,0 +1,458 @@
+{
+  "slug": "best-feature-request-tools",
+  "question": "What are the best tools for collecting feature requests and user feedback?",
+  "runs": [
+    {
+      "run": 1,
+      "snapshot": "sd_mxpchl5t1vaxgrmo9w",
+      "at": "2026-12-15T23:42:47.391Z",
+      "country": "US",
+      "webSearch": true,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://canny.io/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.pendo.io/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.greatquestion.com/blog/product-feedback-tools",
+          "title": "Product feedback tools: 10 platforms compared in 2026"
+        },
+        {
+          "url": "https://www.guideflow.com/blog/product-feedback-tools",
+          "title": "12 best product feedback tools for 2026"
+        },
+        {
+          "url": "https://startupik.com/best-customer-feedback-tools-for-product-teams/",
+          "title": "Best Customer Feedback Tools for Product Teams"
+        },
+        {
+          "url": "https://www.enterpret.com/guides/the-7-best-product-feedback-platforms-in-the-us",
+          "title": "The 7 Best Product Feedback Platforms in the US"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://canny.io/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.pendo.io/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.greatquestion.com/blog/product-feedback-tools",
+          "title": "Product feedback tools: 10 platforms compared in 2026"
+        },
+        {
+          "url": "https://www.guideflow.com/blog/product-feedback-tools",
+          "title": "12 best product feedback tools for 2026"
+        },
+        {
+          "url": "https://startupik.com/best-customer-feedback-tools-for-product-teams/",
+          "title": "Best Customer Feedback Tools for Product Teams"
+        },
+        {
+          "url": "https://www.enterpret.com/guides/the-7-best-product-feedback-platforms-in-the-us",
+          "title": "The 7 Best Product Feedback Platforms in the US"
+        },
+        {
+          "url": "https://ones.com/blog/best-customer-feedback-management-software-tools-for-product-teams-to-document-evidence-and-context/",
+          "title": "Best Customer Feedback Management Software Tools for"
+        },
+        {
+          "url": "https://kithspark.com/blog/best-feature-request-tools-2026",
+          "title": "Best Feature Request Tools in 2026: An Honest Comparison | Kithspark Blog"
+        },
+        {
+          "url": "https://www.unwrap.ai/guides/best-product-feedback-platforms-us",
+          "title": "The 5 Best Product Feedback Platforms in the US in 2026"
+        },
+        {
+          "url": "https://www.empact.partners/empact-zone/best-product-feedback-tools",
+          "title": "5 Best Product Feedback Tools for Self-Serve SaaS"
+        },
+        {
+          "url": "https://toolradar.com/guides/best-customer-feedback-tools",
+          "title": "Best Customer Feedback Tools in 2026 | Toolradar"
+        }
+      ],
+      "answer": "The best tools for collecting feature requests and user feedback depend on whether you want to collect ideas, let customers vote, understand user problems, prioritize your roadmap, or gather feedback directly inside your product.\n\nFor most SaaS companies and product teams, I'd start by looking at Canny, Productboard, Featurebase, Pendo, and UserVoice.\n\nHere's how I'd compare them.\n\n1\\. Best feature request and feedback platforms\n-----------------------------------------------\n\n1\\. Canny\n\nBest overall for feature requests\n\n*   Public or private feedback boards.\n    \n*   Users submit ideas and vote on existing requests.\n    \n*   Track request statuses and publish a roadmap.\n    \n*   Changelogs help communicate shipped features.\n    \n\nBest for: SaaS products wanting a straightforward feedback portal.\n\n[Website](https://canny.io/?utm_source=chatgpt.com)   \\[1\\]\n\n2\\. Productboard\n\nBest for roadmap prioritization\n\n*   Collect customer feedback from multiple sources.\n    \n*   Connect feedback to product features.\n    \n*   Prioritize opportunities based on customer needs.\n    \n*   Connect insights to product roadmaps.\n    \n\nBest for: Established product teams managing complex roadmaps.\n\n[Website](https://www.productboard.com/?utm_source=chatgpt.com)   \\[2\\]\n\n3\\. Featurebase\n\nBest all-in-one alternative\n\n*   Feature request boards and voting.\n    \n*   Public roadmaps and changelogs.\n    \n*   Customer feedback collection.\n    \n*   Customer communication and product updates.\n    \n\nBest for: Teams wanting feedback collection and customer-facing communication in one platform.\n\n[Website](https://www.featurebase.app/?utm_source=chatgpt.com)   \\[3\\]\n\n4\\. Pendo\n\n*   In-app surveys and feedback collection.\n    \n*   Product usage analytics.\n    \n*   User behavior tracking.\n    \n*   Understand what users do before and after submitting feedback.\n    \n\nBest for: Product-led SaaS companies that want behavioral insights alongside feedback.\n\n[Website](https://www.pendo.io/?utm_source=chatgpt.com)   \\[4\\]\n\n5\\. UserVoice\n\n*   Centralized customer feedback portal.\n    \n*   Feature request tracking.\n    \n*   Customer segmentation and prioritization.\n    \n*   Enterprise integrations and workflows.\n    \n\nBest for: Larger B2B companies with many customer accounts and stakeholders.\n\n[Website](https://www.uservoice.com/?utm_source=chatgpt.com)   \\[5\\]\n\n2\\. Other excellent tools worth considering\n-------------------------------------------\n\n| Tool | Best use case |\n| --- | --- |\n| Frill | Simple idea boards and public roadmaps |\n| Nolt | Lightweight feature voting |\n| Sprig | In-app surveys and user research |\n| Typeform | Custom feedback forms and questionnaires |\n| Dovetail | Organizing interviews and qualitative feedback |\n| Hotjar | Website feedback, heatmaps, and session recordings |\n| Enterpret | Analyzing feedback across multiple channels |\n\nThese tools cover different parts of the feedback process, rather than all being direct alternatives.\n\n\\[6, 7, 8\\]\n\n3\\. Quick comparison\n--------------------\n\n| Platform | Feedback collection | Voting | Roadmap | In-app feedback |\n| --- | --- | --- | --- | --- |\n| Canny | Excellent | Yes | Yes | Integrations |\n| Productboard | Excellent | Prioritization | Yes | Integrations |\n| Featurebase | Excellent | Yes | Yes | Yes |\n| Pendo | Yes | Limited | No | Excellent |\n| UserVoice | Excellent | Yes | Yes | Integrations |\n| Frill | Yes | Yes | Yes | Limited |\n| Sprig | Surveys | No | No | Excellent |\n\nFeature availability varies by subscription and integration.\n\n4\\. My recommendations by company type\n--------------------------------------\n\n*   Early-stage SaaS startup: Canny or Featurebase. You can get a feedback portal running without introducing a complicated product management process.\n    \n*   Growing B2B SaaS company: Productboard or Featurebase. You need to connect customer requests to product decisions.\n    \n*   Enterprise SaaS: UserVoice or Productboard. Customer segmentation and prioritization become increasingly important.\n    \n*   Product-led SaaS: Pendo or Sprig. Collect feedback while users are actively using your application.\n    \n*   Research-heavy product team: Dovetail. Centralize interviews, research findings, and customer insights.\n    \n\n\\[6, 9, 8\\]\n\n5\\. What I'd look for when choosing\n-----------------------------------\n\nThe most important capabilities are:\n\n1.  Centralized collection: Capture requests from email, support tickets, sales calls, and your application.\n    \n2.  Duplicate detection: Combine similar requests instead of having 50 variations of the same idea.\n    \n3.  Voting: Let customers express demand for specific features.\n    \n4.  Customer context: Know which customer requested something, their plan, and ideally their account value.\n    \n5.  Prioritization: Identify which requests solve the biggest customer problems.\n    \n6.  Roadmap transparency: Let customers see what's planned, in progress, and completed.\n    \n7.  Closing the feedback loop: Notify customers when something they requested ships.\n    \n\nMy final shortlist\n------------------\n\nIf I were evaluating just three platforms, I'd choose:\n\n*   Canny: Best straightforward feature request management.\n    \n*   Featurebase: Best combination of feedback portal, roadmap, and changelog.\n    \n*   Productboard: Best for turning customer feedback into structured product strategy.\n    \n\nOne important distinction: Don't confuse the number of votes a feature receives with its actual business value. A feature requested by three high-value enterprise customers might be more important than one receiving 100 votes from free users.\n\nOne question that would help narrow this down: Are you collecting feedback for an existing SaaS product (where customers can submit and vote on feature requests), or are you looking for an internal tool for your product team to collect feedback from multiple sources?"
+    },
+    {
+      "run": 2,
+      "snapshot": "sd_mxpchl3a135g1m0l1i",
+      "at": "2026-12-15T23:44:53.966Z",
+      "country": "US",
+      "webSearch": true,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://canny.io/",
+          "title": "Canny"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Featurebase"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Productboard"
+        },
+        {
+          "url": "https://frill.co/",
+          "title": "Frill"
+        },
+        {
+          "url": "https://www.atlassian.com/software/jira/product-discovery",
+          "title": "Jira Product Discovery"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "UserVoice"
+        },
+        {
+          "url": "https://featureos.com/blog/top-4-software-to-collect-and-organize-feature-requests",
+          "title": "Best Feature Request Software (2026): 15 Tools Compared"
+        },
+        {
+          "url": "https://www.bluenoseanalytics.com/blog/best-user-feedback-tool/",
+          "title": "Best User Feedback Tools in 2026: 6 Tools Compared"
+        },
+        {
+          "url": "https://saasproven.com/best-customer-feedback-roadmap-tools/",
+          "title": "5 Best Customer Feedback and Product Roadmap Tools (2026)"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://canny.io/",
+          "title": "Canny"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Featurebase"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Productboard"
+        },
+        {
+          "url": "https://frill.co/",
+          "title": "Frill"
+        },
+        {
+          "url": "https://www.atlassian.com/software/jira/product-discovery",
+          "title": "Jira Product Discovery"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "UserVoice"
+        },
+        {
+          "url": "https://featureos.com/blog/top-4-software-to-collect-and-organize-feature-requests",
+          "title": "Best Feature Request Software (2026): 15 Tools Compared"
+        },
+        {
+          "url": "https://www.bluenoseanalytics.com/blog/best-user-feedback-tool/",
+          "title": "Best User Feedback Tools in 2026: 6 Tools Compared"
+        },
+        {
+          "url": "https://saasproven.com/best-customer-feedback-roadmap-tools/",
+          "title": "5 Best Customer Feedback and Product Roadmap Tools (2026)"
+        },
+        {
+          "url": "https://toolnimba.com/blog/best-feature-request-software/",
+          "title": "Best Feature Request Software: 7 Tools Compared for 2026 - ToolNimba"
+        },
+        {
+          "url": "https://thegtmlead.com/blog/product-feedback-software/",
+          "title": "Best Product Feedback Software in 2026 | The GTM Lead"
+        },
+        {
+          "url": "https://www.itechguides.com/best/feature-request-software/",
+          "title": "Best Feature Request Software in 2026: Researched & Ranked"
+        },
+        {
+          "url": "https://www.gleap.ai/blog/best-product-roadmap-tools-feature-voting-2026",
+          "title": "Feature Voting Tools: 9 Request Boards Compared | Gleap"
+        },
+        {
+          "url": "https://released.so/articles/best-customer-feedback-software-for-jira-the-top-5-tools-compared-%282026%29/",
+          "title": "8 best customer feedback tools for Jira in 2026"
+        },
+        {
+          "url": "https://kithspark.com/blog/best-feature-request-tools-2026",
+          "title": "Best Feature Request Tools in 2026: An Honest Comparison | Kithspark Blog"
+        },
+        {
+          "url": "https://www.guideflow.com/blog/feature-request-software",
+          "title": "7 best feature request software for 2026 - Guideflow Blog"
+        },
+        {
+          "url": "https://www.usefeedbackflow.com/blog/best-customer-feedback-tools-2026",
+          "title": "8 Best Customer Feedback Tools in 2026, Compared & Ranked"
+        }
+      ],
+      "answer": "The best tools for collecting feature requests and user feedback depend on whether you want customers to submit ideas, vote on existing requests, provide feedback inside your product, or help your product team prioritize what to build.\n\nFor most SaaS companies, I'd start by evaluating Canny, Featurebase, Productboard, Frill, and Jira Product Discovery.\n\nHere are my recommendations for 2026.\n\n1\\. Best feature request and feedback tools\n-------------------------------------------\n\n1\\. Canny\n\nBest overall\n\n*   Public feature request boards.\n    \n*   Users can submit ideas and vote on existing requests.\n    \n*   Roadmaps and changelogs.\n    \n*   Integrations with Jira, Linear and support tools.\n    \n\nBest for: SaaS companies wanting a centralized place for customer requests.\n\nWebsite: [Canny](https://canny.io/?utm_source=chatgpt.com)   \\[1\\]\n\n2\\. Featurebase\n\nBest all-in-one\n\n*   Feature request collection and voting.\n    \n*   Customer surveys.\n    \n*   Public roadmap and changelog.\n    \n*   Help center and customer support functionality.\n    \n\nBest for: Teams wanting feedback, support and customer communication in one platform.\n\nWebsite: [Featurebase](https://www.featurebase.app/?utm_source=chatgpt.com)   \\[2\\]\n\n3\\. Productboard\n\nBest for product teams\n\n*   Centralizes feedback from multiple sources.\n    \n*   Connects customer insights to product ideas.\n    \n*   Prioritization frameworks.\n    \n*   Strategic roadmaps.\n    \n\nBest for: Product managers handling lots of feedback who need to make prioritization decisions.\n\nWebsite: [Productboard](https://www.productboard.com/?utm_source=chatgpt.com)   \\[3\\]\n\n4\\. Frill\n\nBest for simplicity\n\n*   Simple idea submission boards.\n    \n*   User voting.\n    \n*   Public roadmaps.\n    \n*   Product announcements.\n    \n\nBest for: Small teams that want something easy to launch and maintain.\n\nWebsite: [Frill](https://frill.co/?utm_source=chatgpt.com)   \\[4\\]\n\n5\\. Jira Product Discovery\n\n*   Collects ideas and feedback.\n    \n*   Prioritizes product opportunities.\n    \n*   Connects ideas to engineering work.\n    \n*   Integrates with Jira workflows.\n    \n\nBest for: Teams already using Jira for development.\n\nWebsite: [Jira Product Discovery](https://www.atlassian.com/software/jira/product-discovery?utm_source=chatgpt.com)   \\[5\\]\n\n6\\. UserVoice\n\n*   Collects feedback across customer touchpoints.\n    \n*   Tracks requests and customer demand.\n    \n*   Enterprise reporting and prioritization.\n    \n*   CRM integrations.\n    \n\nBest for: Large organizations with complex customer feedback processes.\n\nWebsite: [UserVoice](https://www.uservoice.com/?utm_source=chatgpt.com)   \\[6\\]\n\nThese comparisons are based on current product capabilities and published market comparisons.\n\n\\[7, 8, 9\\]\n\n2\\. Other useful tools for gathering feedback\n---------------------------------------------\n\nNot all feedback comes in the form of feature requests. These tools cover different feedback collection methods.\n\n| Tool | Primary purpose |\n| --- | --- |\n| Hotjar | Website feedback, surveys and behavior insights |\n| Typeform | Customer feedback forms and questionnaires |\n| Sprig | In-product surveys and user experience research |\n| Dovetail | Organizing interviews and qualitative research |\n| Usersnap | Visual feedback, screenshots and bug reports |\n| Intercom | Feedback through customer support conversations |\n\nThese are particularly useful if you want to understand why customers want something rather than simply counting feature requests.\n\n3\\. Feature comparison\n----------------------\n\n| Capability | Canny | Featurebase | Productboard | Frill |\n| --- | --- | --- | --- | --- |\n| Feature submissions |\n| User voting | Limited |\n| Public roadmap |\n| Customer surveys | Limited | Integrations | Limited |\n| Prioritization | Basic |\n| Product planning | Good | Good | Excellent | Basic |\n\nFeature availability varies by subscription tier.\n\n4\\. My recommendation\n---------------------\n\nIf I were setting up a feedback collection system for a SaaS product, I'd narrow it down to three options:\n\n*   Canny: If the main goal is collecting feature requests, allowing customers to vote, and showing them what's being built.\n    \n*   Featurebase: If you want feature requests, surveys, support and announcements in one place.\n    \n*   Productboard: If you have a product management team that needs to organize feedback and make strategic prioritization decisions.\n    \n\nOne important consideration: Don't prioritize features based exclusively on votes. A request from one high-value enterprise customer might be more important than 100 requests from free users.\n\n5\\. What I'd like to narrow down\n--------------------------------\n\nThere is a meaningful difference between collecting feedback and managing the entire product feedback lifecycle.\n\nWhich scenario best describes what you're trying to accomplish?\n\nI can then narrow this down to the 3–5 strongest options rather than recommending an unnecessarily complicated product stack."
+    },
+    {
+      "run": 3,
+      "snapshot": "sd_mxpcwgy5e7ntms07w",
+      "at": "2026-12-15T23:53:22.247Z",
+      "country": "US",
+      "webSearch": true,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://www.bluenoseanalytics.com/blog/best-user-feedback-tool/",
+          "title": "Best User Feedback Tools in 2026: 6 Tools Compared"
+        },
+        {
+          "url": "https://www.gleap.ai/blog/best-product-roadmap-tools-feature-voting-2026",
+          "title": "Feature Voting Tools: 9 Request Boards Compared"
+        },
+        {
+          "url": "https://featureos.com/blog/top-4-software-to-collect-and-organize-feature-requests",
+          "title": "Best Feature Request Software (2026): 15 Tools Compared"
+        },
+        {
+          "url": "https://canny.io/",
+          "title": "Canny"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Featurebase"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Productboard"
+        },
+        {
+          "url": "https://frill.co/",
+          "title": "Frill"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "UserVoice"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://www.bluenoseanalytics.com/blog/best-user-feedback-tool/",
+          "title": "Best User Feedback Tools in 2026: 6 Tools Compared"
+        },
+        {
+          "url": "https://www.gleap.ai/blog/best-product-roadmap-tools-feature-voting-2026",
+          "title": "Feature Voting Tools: 9 Request Boards Compared"
+        },
+        {
+          "url": "https://featureos.com/blog/top-4-software-to-collect-and-organize-feature-requests",
+          "title": "Best Feature Request Software (2026): 15 Tools Compared"
+        },
+        {
+          "url": "https://canny.io/",
+          "title": "Canny"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Featurebase"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Productboard"
+        },
+        {
+          "url": "https://frill.co/",
+          "title": "Frill"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "UserVoice"
+        },
+        {
+          "url": "https://www.itechguides.com/best/feature-request-software/",
+          "title": "Best Feature Request Software in 2026: Researched & Ranked"
+        },
+        {
+          "url": "https://telltide.com/blog/best-customer-feedback-tools-for-saas",
+          "title": "9 Best Customer Feedback Tools for SaaS (2026), With Pricing"
+        },
+        {
+          "url": "https://kithspark.com/blog/best-feature-request-tools-2026",
+          "title": "Best Feature Request Tools in 2026: An Honest Comparison | Kithspark Blog"
+        },
+        {
+          "url": "https://pickmysoft.com/blog/best-product-feedback-management-software",
+          "title": "Best Product Feedback Management Software in 2026 | Top Rated | PickMySoft"
+        },
+        {
+          "url": "https://saasproven.com/best-customer-feedback-roadmap-tools/",
+          "title": "5 Best Customer Feedback and Product Roadmap Tools (2026) | SaaSProven"
+        },
+        {
+          "url": "https://linkvetted.com/blog/best-product-feedback-software/",
+          "title": "Best Product Feedback Software in 2026: Prices and Picks"
+        },
+        {
+          "url": "https://www.telltide.com/compare",
+          "title": "Feedback Tool Comparisons: Pricing & Features (2026) | TellTide"
+        },
+        {
+          "url": "https://www.requestproduct.com/best-feature-request-tools",
+          "title": "Best Feature Request Software (2026): Pricing, Free Plans, Alternatives"
+        },
+        {
+          "url": "https://www.usefeedbackflow.com/blog/best-customer-feedback-tools-2026",
+          "title": "8 Best Customer Feedback Tools in 2026, Compared & Ranked"
+        }
+      ],
+      "answer": "The best tools for collecting feature requests and user feedback depend on whether you want to collect ideas, manage a public feature roadmap, prioritize requests, or understand what users are saying across multiple channels.\n\nFor most SaaS companies and product teams, I'd look at tools that combine feedback collection, feature voting, roadmap management, and customer communication.\n\nBest tools at a glance\n----------------------\n\n| Tool | Best for | Key strengths |\n| --- | --- | --- |\n| Canny | Best overall | Feature requests, voting, roadmaps, changelogs |\n| Featurebase | All-in-one feedback | Feedback boards, surveys, support inbox, roadmap |\n| Productboard | Product management | Centralized insights, prioritization, product strategy |\n| UserVoice | Enterprise feedback | Customer intelligence, account-level feedback, prioritization |\n| Frill | Small teams | Simple idea boards, roadmaps, announcements |\n| Sleekplan | Budget-conscious teams | Feedback widgets, voting, roadmaps, changelogs |\n| Jira Product Discovery | Jira-centric teams | Idea collection, prioritization, delivery integration |\n\nThese are strong candidates in current 2026 comparisons.\n\n\\[1, 2, 3\\]\n\nMy top recommendations\n----------------------\n\n1\\. Canny — Best overall\n\n*   Customers submit feature requests.\n    \n*   Users upvote and comment on ideas.\n    \n*   Product teams manage statuses and public roadmaps.\n    \n*   Changelog communicates shipped features.\n    \n\nWebsite: [Canny](https://canny.io/?utm_source=chatgpt.com)   \\[4\\]\n\n2\\. Featurebase — Best all-in-one\n\n*   Feature request collection and voting.\n    \n*   Surveys and feedback collection.\n    \n*   Roadmaps and product announcements.\n    \n*   Customer support functionality.\n    \n\nWebsite: [Featurebase](https://www.featurebase.app/?utm_source=chatgpt.com)   \\[5\\]\n\n3\\. Productboard — Best for product teams\n\n*   Consolidates feedback from different sources.\n    \n*   Connects requests to customer needs.\n    \n*   Helps prioritize features against strategic goals.\n    \n*   Supports product roadmapping.\n    \n\nWebsite: [Productboard](https://www.productboard.com/?utm_source=chatgpt.com)   \\[6\\]\n\n4\\. Frill — Best for simplicity\n\n*   Easy-to-use feature request boards.\n    \n*   Customer voting.\n    \n*   Public roadmaps.\n    \n*   Product announcements.\n    \n\nWebsite: [Frill](https://frill.co/?utm_source=chatgpt.com)   \\[7\\]\n\n5\\. UserVoice — Best for enterprise\n\n*   Feedback from multiple customer channels.\n    \n*   Customer and account-level insights.\n    \n*   Prioritization based on customer value.\n    \n*   Enterprise integrations.\n    \n\nWebsite: [UserVoice](https://www.uservoice.com/?utm_source=chatgpt.com)   \\[8\\]\n\nOther useful feedback collection tools\n--------------------------------------\n\nThese aren't necessarily feature-request platforms, but they complement the tools above:\n\n| Tool | What it's good for |\n| --- | --- |\n| Typeform | Structured customer feedback surveys |\n| Hotjar | Website behavior, surveys, and user insights |\n| Intercom | Feedback collected through customer conversations |\n| Dovetail | User interviews, research, and qualitative insights |\n| Survicate | In-app surveys and customer satisfaction |\n\nWhat I'd look for when choosing\n-------------------------------\n\nA good feedback platform should ideally support:\n\n1.  Centralized feedback: Collect requests from email, support, sales, and in-app submissions.\n    \n2.  Voting: Allow customers to upvote existing requests.\n    \n3.  Duplicate detection: Group similar requests together.\n    \n4.  Customer segmentation: See which customer types or accounts want a feature.\n    \n5.  Prioritization: Understand demand, business impact, and implementation effort.\n    \n6.  Public roadmap: Let customers see what's planned, in progress, and completed.\n    \n7.  Release notifications: Notify customers when requested features ship.\n    \n8.  Integrations: Connect with Jira, Linear, Slack, or your existing product workflow.\n    \n\nMy recommendation\n-----------------\n\nI'd narrow the shortlist to:\n\n*   Canny: If your primary goal is collecting feature requests and letting customers vote.\n    \n*   Featurebase: If you want feedback collection, surveys, customer support, and roadmaps together.\n    \n*   Productboard: If you want a more sophisticated product discovery and prioritization process.\n    \n\nOne important consideration: don't prioritize features based solely on vote counts. A request from three high-value customers might be more important than one with 100 votes from users who aren't your target market.\n\nA question that would help me narrow this down\n----------------------------------------------\n\nAre you primarily looking for a tool for:\n\n*   A. A SaaS product where customers submit and vote on feature requests.\n    \n*   B. An internal product team collecting feedback from customers across email, calls, support tickets, and Slack.\n    \n*   C. An in-app feedback widget where users can submit ideas without leaving your application.\n    \n*   D. A complete feedback management system with voting, prioritization, roadmaps, and customer notifications.\n    \n\nI can narrow this down to the best 3–5 tools based on your use case, including pricing and trade-offs."
+    },
+    {
+      "run": 4,
+      "snapshot": "sd_mxpchl5m13gxodjmln",
+      "at": "2026-12-16T00:08:43.115Z",
+      "country": "US",
+      "webSearch": true,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://canny.io/",
+          "title": "Canny website"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Featurebase website"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Productboard website"
+        },
+        {
+          "url": "https://frill.co/",
+          "title": "Frill website"
+        },
+        {
+          "url": "https://sleekplan.com/",
+          "title": "Sleekplan website"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "UserVoice website"
+        },
+        {
+          "url": "https://www.bluenoseanalytics.com/blog/best-user-feedback-tool/",
+          "title": "Best User Feedback Tools in 2026: 6 Tools Compared"
+        },
+        {
+          "url": "https://telltide.com/blog/best-customer-feedback-tools-for-saas",
+          "title": "9 Best Customer Feedback Tools for SaaS (2026), With Pricing"
+        },
+        {
+          "url": "https://featureos.com/blog/best-product-feedback-software",
+          "title": "Best Product Feedback Software (2026): 11 Tools Compared"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://canny.io/",
+          "title": "Canny website"
+        },
+        {
+          "url": "https://www.featurebase.app/",
+          "title": "Featurebase website"
+        },
+        {
+          "url": "https://www.productboard.com/",
+          "title": "Productboard website"
+        },
+        {
+          "url": "https://frill.co/",
+          "title": "Frill website"
+        },
+        {
+          "url": "https://sleekplan.com/",
+          "title": "Sleekplan website"
+        },
+        {
+          "url": "https://www.uservoice.com/",
+          "title": "UserVoice website"
+        },
+        {
+          "url": "https://www.bluenoseanalytics.com/blog/best-user-feedback-tool/",
+          "title": "Best User Feedback Tools in 2026: 6 Tools Compared"
+        },
+        {
+          "url": "https://telltide.com/blog/best-customer-feedback-tools-for-saas",
+          "title": "9 Best Customer Feedback Tools for SaaS (2026), With Pricing"
+        },
+        {
+          "url": "https://featureos.com/blog/best-product-feedback-software",
+          "title": "Best Product Feedback Software (2026): 11 Tools Compared"
+        },
+        {
+          "url": "https://quackback.io/blog/best-customer-feedback-tools-2026",
+          "title": "Best Customer Feedback Tools in 2026: 8 Compared | Quackback"
+        },
+        {
+          "url": "https://saasproven.com/best-customer-feedback-roadmap-tools/",
+          "title": "5 Best Customer Feedback and Product Roadmap Tools (2026) | SaaSProven"
+        },
+        {
+          "url": "https://kithspark.com/blog/best-feature-request-tools-2026",
+          "title": "Best Feature Request Tools in 2026: An Honest Comparison | Kithspark Blog"
+        },
+        {
+          "url": "https://pickmysoft.com/blog/best-product-feedback-management-software",
+          "title": "Best Product Feedback Management Software in 2026 | Top Rated | PickMySoft"
+        },
+        {
+          "url": "https://saas-expert.com/articles/best-customer-feedback-management-software-saas-companies/",
+          "title": "Best Customer Feedback Management Software for SaaS Companies | SaaS Expert"
+        },
+        {
+          "url": "https://www.telltide.com/compare",
+          "title": "Feedback Tool Comparisons: Pricing & Features (2026) | TellTide"
+        },
+        {
+          "url": "https://www.requestproduct.com/best-feature-request-tools",
+          "title": "Best Feature Request Software (2026): Pricing, Free Plans, Alternatives"
+        },
+        {
+          "url": "https://ones.com/blog/how-to-choose-customer-feedback-management-software-for-product-teams-in-2026/",
+          "title": "How to Choose Customer Feedback Management Software for"
+        }
+      ],
+      "answer": "The best tools for collecting feature requests and user feedback depend on whether you want a simple feedback portal, a full product-management workflow, or a way to collect feedback directly inside your application.\n\nFor most SaaS companies and product teams, I'd look for five core capabilities:\n\n*   Feedback collection: Let users submit ideas, bug reports, and feature requests.\n    \n*   Voting and prioritization: Let customers upvote requests to identify demand.\n    \n*   Roadmaps: Show users what you're considering, building, and shipping.\n    \n*   Customer communication: Notify users when a requested feature is implemented.\n    \n*   Integrations: Connect feedback to tools like Jira, Linear, Slack, and your CRM.\n    \n\nBest tools to consider\n----------------------\n\n1\\. Canny\n\nBest overall\n\n*   Feature request boards and upvoting\n    \n*   Public roadmaps and changelogs\n    \n*   Feedback collection and deduplication\n    \n*   Integrations with product and support tools\n    \n\nBest for SaaS companies that want a dedicated feedback portal.\n\nFree plan; Pro from $79/month, billed annually.\n\n[Canny website](https://canny.io/?utm_source=chatgpt.com)   \\[1\\]\n\n2\\. Featurebase\n\nBest all-in-one\n\n*   Feature requests and voting\n    \n*   Customer support inbox\n    \n*   Surveys and feedback widgets\n    \n*   Roadmaps, changelogs and help center\n    \n\nBest if you want feedback and customer support in one platform.\n\nFree plan; Growth from $29/seat/month, billed annually.\n\n[Featurebase website](https://www.featurebase.app/?utm_source=chatgpt.com)   \\[2\\]\n\n3\\. Productboard\n\nBest for product teams\n\n*   Consolidates feedback from multiple sources\n    \n*   Connects feedback to customer needs\n    \n*   Feature prioritization and scoring\n    \n*   Product roadmaps and planning\n    \n\nBest for teams that need to turn feedback into product strategy.\n\nPaid plans; pricing varies by plan.\n\n[Productboard website](https://www.productboard.com/?utm_source=chatgpt.com)   \\[3\\]\n\n4\\. Frill\n\n*   Simple feature request boards\n    \n*   Upvoting and comments\n    \n*   Public roadmaps\n    \n*   Announcements and release updates\n    \n\nBest for smaller teams that want something easy to implement.\n\nPlans from $25/month.\n\n[Frill website](https://frill.co/?utm_source=chatgpt.com)   \\[4\\]\n\n5\\. Sleekplan\n\n*   In-app feedback widgets\n    \n*   Feature voting\n    \n*   Roadmaps and changelogs\n    \n*   Feedback organization\n    \n\nBest for startups looking for a relatively inexpensive solution.\n\nFree plan; paid plans from $13/month, billed annually.\n\n[Sleekplan website](https://sleekplan.com/?utm_source=chatgpt.com)   \\[5\\]\n\n6\\. UserVoice\n\n*   Enterprise feedback management\n    \n*   Customer segmentation\n    \n*   Account-based prioritization\n    \n*   Product team integrations\n    \n\nBest for larger B2B organizations with many customers and stakeholders.\n\nEnterprise pricing.\n\n[UserVoice website](https://www.uservoice.com/?utm_source=chatgpt.com)   \\[6\\]\n\nQuick comparison\n----------------\n\n| Tool | Best use case | Complexity |\n| --- | --- | --- |\n| Canny | Feature requests and voting | Low |\n| Featurebase | Feedback + support | Medium |\n| Productboard | Product strategy | High |\n| Frill | Simple feedback portal | Low |\n| Sleekplan | Affordable in-app feedback | Low |\n| UserVoice | Enterprise feedback | High |\n\nThese are different categories of tools, rather than a strict performance ranking.\n\n\\[7, 8, 9\\]\n\nMy recommendation\n-----------------\n\nIf I were setting up a feedback collection process for a SaaS product:\n\n*   Canny: My first choice for a dedicated feature request portal.\n    \n*   Featurebase: My choice if I also wanted customer support and feedback in one place.\n    \n*   Productboard: My choice if I had a larger product team and needed sophisticated prioritization.\n    \n\nOne important consideration: Don't just collect upvotes. A feature requested by five high-value enterprise customers might be more important than one requested by 100 free users. Look for tools that let you associate feedback with customer accounts, segments, and business value.\n\nA question that would help narrow this down\n-------------------------------------------\n\nAre you collecting feedback for:"
+    }
+  ]
+}

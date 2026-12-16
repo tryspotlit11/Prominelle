@@ -289,6 +289,10 @@ export default async function ResearchPage() {
           <Link href="/blog/check-if-chatgpt-recommends-your-saas" className="text-accent underline underline-offset-4 hover:text-accent-hover">
             how to check if ChatGPT recommends your SaaS
           </Link>
+          . For other SaaS categories, see our{" "}
+          <Link href="/shortlists" className="text-accent underline underline-offset-4 hover:text-accent-hover">
+            ChatGPT Shortlists
+          </Link>
           .
         </p>
       </Section>
