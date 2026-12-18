@@ -43,8 +43,10 @@ export async function PUT(req: NextRequest) {
     integrations: str(f.integrations, 300),
     security: str(f.security, 160),
     pricingUrl: cleanUrl(f.pricingUrl),
+    notes: typeof f.notes === "string" ? str(f.notes, 1500) : (prev?.notes ?? ""),
     /* the Facts check is written by the server only */
     check: prev?.check ?? null,
+    checkJob: prev?.checkJob ?? null,
     alertScan: prev?.alertScan ?? null,
   };
   try {

@@ -24,6 +24,37 @@ interface Contact {
   name: string | null;
   source: string | null;
   contactPage: string | null;
+  /** The site's LinkedIn / X, when no email is public (18 Dec). */
+  socials?: { label: string; url: string }[];
+  /** The page's own site appears as an entry in its own list: a vendor's list. */
+  selfListed?: string | null;
+}
+
+/* A "best tools" list whose own site is one of its entries (a heading or
+   list item names the site) is written by a vendor in that category. */
+function listsItself(html: string, site: string): string | null {
+  const $ = cheerio.load(html);
+  const label = site.split(".").slice(-2, -1)[0] ?? "";
+  const bare = label.replace(/^(the|get|try|use|go|join|hey|my)(?=[a-z]{4,})/, "");
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (bare.length < 4) return null;
+  const items = $("h2, h3, h4, li > strong, li > b, table td:first-child")
+    .filter((_, e) => !$(e).parents("header, footer, nav, aside").length)
+    .map((_, e) => $(e).text().trim())
+    .get()
+    .filter((t) => !/^(more|related|latest|popular|recent|about|follow|subscribe|contact|read more)\b|\bmore from\b|\brelated\b/i.test(t));
+  const hit = items.find((t) => t.length < 90 && (key(t).includes(bare) || key(t).includes(label)));
+  if (!hit) return null;
+  const name = $('meta[property="og:site_name"]').attr("content")?.trim();
+  return name || bare.charAt(0).toUpperCase() + bare.slice(1);
+}
+
+function socialOf(href: string): { label: string; url: string } | null {
+  const li = href.match(/^https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/(?:company|in)\/[^/?#\s]+/i);
+  if (li) return { label: "LinkedIn", url: li[0] };
+  const x = href.match(/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/?$/i);
+  if (x && !/^(share|intent|home|search|hashtag|i)$/i.test(x[1])) return { label: "X", url: `https://x.com/${x[1]}` };
+  return null;
 }
 
 const address = /[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
@@ -57,6 +88,7 @@ export async function findContact(url: string): Promise<Contact> {
   const links = new Map<string, number>();
   let contactPage: string | null = null;
   let author: string | null = null;
+  const socials: { label: string; url: string }[] = [];
 
   function inspect(res: Awaited<ReturnType<typeof read>>, requested: string, discover = false) {
     if (!res?.ok) return;
@@ -93,6 +125,8 @@ export async function findContact(url: string): Promise<Contact> {
     $("a[href]").each((_, el) => {
       const a = $(el);
       const href = a.attr("href") || "";
+      const social = socialOf(href);
+      if (social && socials.length < 3 && !socials.some((s) => s.label === social.label)) socials.push(social);
       if (/^mailto:/i.test(href)) {
         try {
           const raw = decodeURIComponent(href.slice(7).split("?")[0]);
@@ -116,6 +150,7 @@ export async function findContact(url: string): Promise<Contact> {
   }
 
   inspect(main, url, true);
+  const selfListed = main?.ok && main.body ? listsItself(main.body, site) : null;
   if (!candidates.some((candidate) => candidate.name)) {
     const homepage = new URL("/", origin).href;
     if (homepage !== (main?.finalUrl || url)) inspect(await read(homepage), homepage, true);
@@ -130,6 +165,6 @@ export async function findContact(url: string): Promise<Contact> {
     });
   }
   const best = candidates.sort((a, b) => b.score - a.score)[0];
-  if (surfer && (!best || best.score < 32)) return surferContact;
-  return best ? { email: best.email, name: best.name, source: best.source, contactPage } : { ...empty, contactPage };
+  if (surfer && (!best || best.score < 32)) return { ...surferContact, selfListed };
+  return best ? { email: best.email, name: best.name, source: best.source, contactPage, socials, selfListed } : { ...empty, contactPage, socials, selfListed };
 }

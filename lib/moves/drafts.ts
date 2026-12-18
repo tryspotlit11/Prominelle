@@ -2,6 +2,7 @@
    Written from the move's evidence and brand facts. */
 
 import { findContact, outreachPage } from "./contact";
+import { editsWorkOrder, suggestEdits } from "./improve";
 import { reviewHome } from "./rules";
 import type { BrandFacts, Move, MoveDraft } from "./types";
 
@@ -30,6 +31,7 @@ function factsBlock(brand: string, f: BrandFacts): string {
     f.security && `Security: ${f.security}`,
     f.differentiators.length ? `Why pick it: ${f.differentiators.join("; ")}` : "",
     f.proof && `Proof: ${f.proof}`,
+    f.notes && `Other facts:\n${f.notes}`,
   ]
     .filter(Boolean)
     .join("\n") || `${brand} (add your brand facts on This week for a sharper draft)`;
@@ -53,7 +55,24 @@ export async function resolveOutreachContact(url: string, draft: NonNullable<Mov
       contactCheckedAt: new Date().toISOString(),
     },
     link: { label: contact.contactPage ? "Open their contact page" : "Open the source page", url: contact.contactPage ?? url },
+    /* no public email: the other ways in, so the move never dead-ends */
+    channels: to ? [] : [...(contact.contactPage ? [{ label: "Contact form", url: contact.contactPage }] : []), ...(contact.socials ?? [])],
+    selfListed: contact.selfListed ?? null,
   };
+}
+
+/* A list on a rival's own site won't add you: say so before the founder
+   spends time on the pitch (18 Dec, step 6). */
+function rivalOwner(m: Move): string | null {
+  const page = m.evidence.page;
+  if (!page) return null;
+  const label = page.domain.toLowerCase().replace(/^www\./, "").split(".").slice(-2, -1)[0] ?? "";
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const r of m.evidence.rivals) {
+    const rl = r.domain?.toLowerCase().replace(/^www\./, "").split(".").slice(-2, -1)[0];
+    if ((rl && rl === label) || (key(r.name).length >= 4 && label === key(r.name))) return r.name;
+  }
+  return null;
 }
 
 function outreachDraft(url: string, subject: string, message: string, sender: string) {
@@ -71,6 +90,49 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
 
   /* ── SaaS kinds (12 Dec) ── */
   switch (m.evidence.kind) {
+    case "improve_page": {
+      const page = m.evidence.page!;
+      const { edits, by } = await suggestEdits(m, brand, f);
+      const order = editsWorkOrder(page.url, edits);
+      return {
+        edits,
+        workOrder:
+          order ||
+          `Edit my page ${page.url} so it answers “${target}” directly:\n1. Make the H1 close to the question.\n2. Answer it in the first 2–3 sentences and name ${brand} there.\n3. Say "${brand}" instead of "we" where the page states its key fact.\n4. Add one FAQ entry with the question, and a visible "Last updated ${month()}" line.\nFacts (don't invent others):\n${factsBlock(brand, f)}\nShow me the diff before applying.`,
+        link: { label: "Open your page", url: page.url },
+        steps: [
+          "Accept the blue edits, answer the orange ones (once: we save the answer to your facts).",
+          "Copy the fix for Cursor / Claude Code, or paste the text in your CMS.",
+          "Publish, then press \"It's live\": we check your name is near the top.",
+        ],
+        writtenBy: by,
+        writtenAt: now,
+      };
+    }
+    case "identity": {
+      const other = m.evidence.page?.domain ?? "another site";
+      return {
+        workOrder:
+          `ChatGPT mixes up my company ${brand} (${domain}) with ${other}, a different company. Make it impossible to confuse us:\n` +
+          `1. Homepage: the first sentence, in the HTML the server sends, says "${brand} (${domain}) is …" using the facts below.\n` +
+          `2. Add Organization structured data (JSON-LD) to the homepage: name "${brand}", url "https://${domain}", logo, and sameAs links to our official profiles (only ones that exist: LinkedIn, X, GitHub, G2, Product Hunt, Crunchbase).\n` +
+          `3. About page: say plainly that ${brand} is the company at ${domain}, who founded it and what it sells.\n` +
+          `4. Footer: "© ${brand} · ${domain}".\n` +
+          `5. Optional, if buyers really mix us up: one FAQ line "Is ${brand} the same as ${other}? No. ${brand} is …".\n` +
+          `Facts (don't invent others):\n${factsBlock(brand, f)}\nShow me the diff before applying.`,
+        snippet: {
+          label: "Organization JSON-LD for your homepage <head> (fill in your real profiles)",
+          text: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: brand, url: `https://${domain}`, logo: `https://${domain}/logo.png`, sameAs: ["https://www.linkedin.com/company/…", "https://x.com/…"] }, null, 2),
+        },
+        steps: [
+          "Give the work order to Cursor, Claude Code or your developer.",
+          `Use the exact same name and website (${domain}) on LinkedIn, X, G2, Product Hunt and Crunchbase.`,
+          "Press \"I fixed it\": we check your homepage says who you are.",
+        ],
+        writtenBy: "template",
+        writtenAt: now,
+      };
+    }
     case "wrong_fact": {
       const c = m.evidence.claim!;
       const source = outreachPage(m);
@@ -170,11 +232,25 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
     case "cited_page": {
       const page = m.evidence.page!;
       const source = outreachPage(m);
-      const description = f.what ? "\n" + f.what.trim() : "";
+      const owner = rivalOwner(m);
+      /* offer first: why their page matters (our real tracking data), what
+         we can give them, then the ask. No flattery, no fake urgency. */
+      const why = target
+        ? `When people ask ChatGPT “${target}”, it reads your page "${page.title}" (${page.cited} ${page.cited === 1 ? "time" : "times"} in our tracking).`
+        : `ChatGPT reads your page "${page.title}" when people ask about tools like ${brand} (${page.cited} ${page.cited === 1 ? "time" : "times"} in our tracking).`;
+      const about = [f.what, f.who && `It's for ${f.who}.`, f.price && `Pricing: ${f.price}.`].filter(Boolean).join(" ");
+      const message =
+        `${why} ${brand} isn't on it yet.\n\n` +
+        `If it helps, I can send a short, accurate entry you can paste (what ${brand} does, who it's for, current price), and answer any questions${f.proof ? `. One checkable fact: ${f.proof}` : ""}.\n\n` +
+        (about ? `${about}\nSite: https://${domain}\n\n` : `Site: https://${domain}\n\n`) +
+        `Would you consider adding ${brand} next time you update the page?`;
+      const { selfListed, ...pitch } = source ? await outreachDraft(source, `${brand} for your "${page.title.slice(0, 60)}" page`, message, sender) : { selfListed: null };
+      const vendor = owner ?? selfListed;
       return {
-        ...(source ? await outreachDraft(source, `A suggestion for your ${page.domain} page`,
-          `Would you consider adding ${brand} to this page? ${source}\n\nHere's our site: https://${domain}${description}`,
-          sender) : {}),
+        ...pitch,
+        ...(vendor
+          ? { warning: `${vendor} wrote this list and features its own product or service in it, so they may not add a rival. Try once with a short, friendly note, but put neutral pages first, or publish your own dated comparison.` }
+          : {}),
         writtenBy: "template",
         writtenAt: now,
       };

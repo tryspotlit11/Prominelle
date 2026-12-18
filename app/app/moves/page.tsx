@@ -4,6 +4,7 @@ import PageHeader from "@/components/app/PageHeader";
 import MovesView from "@/components/app/moves/MovesView";
 import { getCurrentUser } from "@/lib/auth";
 import { getFocusBrand } from "@/lib/focus-brand";
+import { getGscConnection, gscEnabled } from "@/lib/gsc";
 import { LIBRARY_MIN, loadLibrary } from "@/lib/moves/library";
 import { lostPrompts } from "@/lib/moves/rules";
 import { listHubLogs, listMoves } from "@/lib/moves/store";
@@ -26,13 +27,13 @@ export default async function MovesPage() {
   const header = (
     <PageHeader
       title="This week"
-      description="Your plan to get named by ChatGPT: big moves, quick wins and wrong facts, each drafted. You ship them; the scans give each one a receipt."
+      description="Your plan to get named by ChatGPT: this week's 3 moves, each drafted. You ship them; the scans give each one a receipt."
     />
   );
 
   const client = focus?.client ?? null;
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
-  const [moves, library, hubLogs, picks] = await Promise.all([
+  const [moves, library, hubLogs, picks, gsc] = await Promise.all([
     client && ctx ? syncMoves(user.id, client, ctx).catch((err) => {
       console.error("[moves] sync failed:", err);
       return listMoves(user.id, client.domain).catch(() => []);
@@ -40,6 +41,7 @@ export default async function MovesPage() {
     loadLibrary(),
     client ? listHubLogs(user.id, client.domain).catch(() => []) : Promise.resolve([]),
     picksFor(user.id),
+    getGscConnection(user.id).catch(() => null),
   ]);
   /* Monday 00:00 UTC of this ISO week */
   const now = new Date();
@@ -67,6 +69,8 @@ export default async function MovesPage() {
         tracked={ctx?.model.prompts.length ?? 0}
         scansThisWeek={ctx ? ctx.model.timeline.filter((t) => t.date >= weekStart).length : 0}
         hasScan={Boolean(ctx)}
+        gscConnected={Boolean(gsc)}
+        gscAvailable={gscEnabled()}
       />
     </div>
   );

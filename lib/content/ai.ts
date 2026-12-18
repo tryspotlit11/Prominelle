@@ -58,6 +58,7 @@ const FORMAT_BRIEF: Record<ContentFormat, string> = {
   faq: "a questions-and-answers page: each question as a heading with a short, direct, complete answer",
   review: "an honest first-person review of one product: what it is, who it's for, what's good, what isn't, pricing, the verdict and alternatives",
   facts: "the brand's own facts page for a software product: plans and prices, free plan or trial, main features, integrations, limits, security, who it's for, stated plainly so AI assistants quote them correctly. Only facts given in the notes or found on the brand's site; never invent a price, plan or integration",
+  linkedin: "a LinkedIn article by the brand's founder, first person: practical, honest advice that answers the question, with the brand named once or twice only where it genuinely fits. No sales pitch, no tables, short paragraphs, 600–1,200 words. Advice, not an ad: that is what gets cited",
   page: "the brand's own page (a product, service or landing page), improved but still the same kind of page",
 };
 
@@ -77,6 +78,8 @@ const FORMAT_SHAPE: Record<ContentFormat, string> = {
     "the verdict → what it is and who it's for → what's good → what isn't → pricing and value → alternatives (H3 per alternative) → [FAQ]",
   facts:
     "one-paragraph summary (what it is, who it's for, starting price) → an H2 \"Plans and pricing\" with a table (plan, price, billing, main limits) → an H2 \"Free plan and trial\" → an H2 \"Key features\" (H3 per feature, one line each) → an H2 \"Integrations\" → an H2 \"Security and compliance\" (only what is stated) → a visible \"Last updated\" line → [FAQ: how much does it cost, is there a free plan, can I cancel]",
+  linkedin:
+    "a 1–2 line hook → the direct answer in 2–3 sentences → 3–5 H2 sections of practical advice, each with one concrete example, number or lesson (from FACTS or the notes; never invented) → an H2 on what to avoid → a short close that invites comments (no hard call to action, no FAQ)",
   page: "keep the page's own structure and purpose (a product page stays a product page): a clear answer to the question near the top, the sections it already has (improved), what's missing for buyers, then [FAQ]",
 };
 
@@ -99,7 +102,7 @@ function brief(input: { prompt: string; keyword: string; format: ContentFormat; 
   lines.push(`Page type: ${FORMAT_LABEL[input.format]} — ${FORMAT_BRIEF[input.format]}.`);
   lines.push(`Language: ${input.language}. Current year: ${year}.`);
   lines.push("");
-  lines.push(`BRAND (the page is published on its own site)`);
+  lines.push(input.format === "linkedin" ? `BRAND (the article is posted on LinkedIn by its founder)` : `BRAND (the page is published on its own site)`);
   lines.push(`- Name: ${r.brand.name} (${r.brand.domain})`);
   if (r.brand.sells) lines.push(`- Sells: ${r.brand.sells}`);
   if (r.brand.audience) lines.push(`- Serves: ${r.brand.audience}`);
@@ -233,7 +236,7 @@ Respond with ONLY this JSON:
     name: "content_outline",
     schema: { type: "object", properties, required: Object.keys(properties) },
   };
-  const needsH3 = input.format !== "faq" && input.format !== "page";
+  const needsH3 = input.format !== "faq" && input.format !== "page" && input.format !== "linkedin";
   let lastErr: unknown;
   let usable: Outline | null = null;
   let correction = "";

@@ -1,13 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { MoveInputError, dismissMove, openMove, recheckMove, reopenMove, startMove } from "@/lib/moves/actions";
+import {
+  MoveInputError,
+  acceptMove,
+  askNowMove,
+  pollAskNowMove,
+  chatMove,
+  clearChat,
+  dismissMove,
+  editMove,
+  openMove,
+  recheckMove,
+  reopenMove,
+  startMove,
+} from "@/lib/moves/actions";
 import { sendMoveEmail } from "@/lib/moves/outreach";
 
-/* Move actions are scoped to the signed-in owner. */
+/* Move actions are scoped to the signed-in owner.
+   ask_now starts up to 6 ChatGPT asks in the background; ask_now_poll
+   reads them (the page calls it every few seconds until they're back). */
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/* "Do it with AI": 40 messages an hour per person (one server instance) */
+const chats = new Map<string, number[]>();
+function chatAllowed(userId: string): boolean {
+  const now = Date.now();
+  const recent = (chats.get(userId) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= 40) return false;
+  recent.push(now);
+  chats.set(userId, recent);
+  return true;
+}
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -16,24 +42,30 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!UUID_RE.test(id)) return NextResponse.json({ error: "Move not found" }, { status: 404 });
   const body = (await req.json().catch(() => null)) as {
     action?: string; liveUrl?: unknown; reason?: unknown; to?: unknown; subject?: unknown; message?: unknown;
+    editId?: unknown; accepted?: unknown; answer?: unknown; all?: unknown; text?: unknown;
   } | null;
+  const action = body?.action;
+  if (action === "chat" && !chatAllowed(user.id)) return NextResponse.json({ error: "That's a lot of messages this hour. Try again later." }, { status: 429 });
 
   try {
-    const move =
-      body?.action === "send_email"
-        ? await sendMoveEmail(id, user, body)
-        : body?.action === "open" || body?.action === "rewrite" || body?.action === "find_email"
-          ? await openMove(id, user.id, body.action)
-          : body?.action === "start"
-            ? await startMove(id, user.id, body.liveUrl)
-            : body?.action === "recheck"
-              ? await recheckMove(id, user.id)
-              : body?.action === "dismiss"
-                ? await dismissMove(id, user.id, body.reason)
-                : body?.action === "reopen"
-                  ? await reopenMove(id, user.id)
-                  : undefined;
-    if (move === undefined) return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+    let move;
+    switch (action) {
+      case "send_email": move = await sendMoveEmail(id, user, body ?? {}); break;
+      case "open":
+      case "rewrite":
+      case "find_email": move = await openMove(id, user.id, action); break;
+      case "accept": move = await acceptMove(id, user.id); break;
+      case "edit": move = await editMove(id, user.id, body ?? {}); break;
+      case "chat": move = await chatMove(id, user.id, body?.text); break;
+      case "clear_chat": move = await clearChat(id, user.id); break;
+      case "ask_now": move = await askNowMove(id, user.id); break;
+      case "ask_now_poll": move = await pollAskNowMove(id, user.id); break;
+      case "start": move = await startMove(id, user.id, body?.liveUrl); break;
+      case "recheck": move = await recheckMove(id, user.id); break;
+      case "dismiss": move = await dismissMove(id, user.id, body?.reason); break;
+      case "reopen": move = await reopenMove(id, user.id); break;
+      default: return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+    }
     if (!move) return NextResponse.json({ error: "Move not found" }, { status: 404 });
     return NextResponse.json({ move });
   } catch (err) {

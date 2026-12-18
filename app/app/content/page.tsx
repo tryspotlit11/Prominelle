@@ -13,6 +13,10 @@ import { pageProof } from "@/lib/content/proof";
 import { listPieces } from "@/lib/content/store";
 import { FORMAT_LABEL } from "@/lib/content/types";
 import { getEntitlements } from "@/lib/entitlements";
+import GoalMoves from "@/components/app/moves/GoalMoves";
+import { loadImprove } from "@/lib/moves/load";
+import { isoWeek } from "@/lib/moves/sync";
+import { goalOf } from "@/lib/moves/types";
 
 export const metadata: Metadata = { title: "Content" };
 
@@ -42,7 +46,8 @@ export default async function ContentPage() {
   }
 
   const domain = report.model.you.domain ?? "";
-  const [pieces, ent] = await Promise.all([listPieces(user.id, domain || undefined), getEntitlements(user.id)]);
+  const [pieces, ent, improve] = await Promise.all([listPieces(user.id, domain || undefined), getEntitlements(user.id), loadImprove().catch(() => null)]);
+  const pageMoves = (improve?.moves ?? []).filter((m) => goalOf(m) === "own" && m.status !== "dismissed" && m.status !== "expired");
   const covered = new Set(pieces.map((p) => p.promptKey));
   const ideas = pickIdeas(promptOptions(report).filter((o) => !covered.has(o.key)), 4);
   const left = ent.content.remaining;
@@ -51,7 +56,7 @@ export default async function ContentPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Content"
-        description="Pages written from ChatGPT's real answers, to win one question each. Publish one and every scan shows whether ChatGPT starts naming you."
+        description="Answer pages, page refreshes and LinkedIn articles, written from ChatGPT's real answers to win one question each. Send one to your site as a draft, publish it, and every scan shows whether ChatGPT starts naming you."
         actions={
           <>
             <Link href="/app/content/new?mode=optimize" className={BTN_SECONDARY}>
@@ -63,6 +68,16 @@ export default async function ContentPage() {
           </>
         }
       />
+
+      {pageMoves.length > 0 && (
+        <section aria-label="Page moves" className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-[15px] font-[550] text-ink">Page moves from your answers</h2>
+            <p className="text-body-13 text-ink-muted">Improve a page ChatGPT already reads, or write the answer page it is missing. Each one opens with the evidence and a ready draft.</p>
+          </div>
+          <GoalMoves moves={pageMoves} week={isoWeek()} empty="" max={6} />
+        </section>
+      )}
 
       {ideas.length > 0 && (
         <Card

@@ -17,8 +17,29 @@ export type Verdict = "worked" | "not_yet" | "coincided_drop" | "couldnt_measure
       compare          answer_page: honest "You vs Rival" page
       alternatives     answer_page: "Rival alternatives" page
       cited_not_named  answer_page: ChatGPT read your page but named a rival
-      wrong_fact       fix_fact: a claim that contradicts your facts */
-export type MoveKind = "facts_page" | "compare" | "alternatives" | "cited_not_named" | "wrong_fact";
+      wrong_fact       fix_fact: a claim that contradicts your facts
+      identity         fix_fact: ChatGPT uses your name but means another company (18 Dec)
+      improve_page     answer_page: a page you already have matches the lost question; improve it before writing a new one (18 Dec) */
+export type MoveKind = "facts_page" | "compare" | "alternatives" | "cited_not_named" | "wrong_fact" | "identity" | "improve_page";
+
+/** One suggested change to an existing page (Peec's blue / orange cards).
+      rewrite     ready: replace `now` with `text` (one click to accept)
+      needs_fact  we need one fact from you first: `ask` is the question */
+export interface PageEdit {
+  id: string;
+  kind: "rewrite" | "needs_fact";
+  /** Where on the page: "Title (H1)", "First paragraph", "FAQ" … */
+  where: string;
+  /** The current text, quoted exactly, when there is one. */
+  now: string;
+  /** The new text. For needs_fact it may hold a [placeholder]. */
+  text: string;
+  /** Why this change helps, one line. */
+  why: string;
+  ask?: string;
+  answer?: string;
+  accepted?: boolean;
+}
 
 /** Where a move sits in the Monday plan. */
 export type MoveGoal = "reach" | "own" | "elsewhere" | "facts";
@@ -65,6 +86,14 @@ export interface MoveDraft {
   link?: { label: string; url: string };
   /** Ticks that must be checked before shipping (drafts that state prices or facts). */
   checks?: string[];
+  /** Suggested edits to an existing page (improve_page). */
+  edits?: PageEdit[];
+  /** Outreach: the page belongs to a rival, so a pitch won't work. */
+  warning?: string;
+  /** Outreach: other ways to reach the site when no email is public. */
+  channels?: { label: string; url: string }[];
+  /** "Do it with AI": the conversation about this move (last 20 turns). */
+  chat?: { role: "user" | "assistant"; text: string; at: string }[];
   writtenBy: "ai" | "template";
   writtenAt: string;
 }
@@ -93,6 +122,10 @@ export interface MoveCheck {
   state?: "verified" | "live" | "not_live";
   label: string;
   checkedAt: string;
+  /** "Ask ChatGPT now": each target question asked 3 times (18 Dec). */
+  samples?: { key: string; question: string; named: number; runs: number; citedPage: number; at: string }[];
+  /** "Ask now" in progress: one Bright Data snapshot per ask. */
+  sampleJob?: { startedAt: string; runs: { key: string; question: string; id: string }[] } | null;
 }
 
 export interface MoveResult {
@@ -170,8 +203,13 @@ export interface BrandFacts {
   security: string;
   /** Your pricing page. */
   pricingUrl: string;
+  /** Other facts you told us while improving a page ("Q: A" per line). */
+  notes?: string;
   /** The last Facts check (written by the server). */
   check?: FactCheck | null;
+  /** The Facts check job (18 Dec): it runs after the click returns and the
+      page polls. "running" older than 8 minutes counts as failed. */
+  checkJob?: { status: "running" | "failed"; startedAt: string; error?: string } | null;
   /** The scan a drop alert was last emailed for (server only). */
   alertScan?: string | null;
 }
@@ -179,7 +217,7 @@ export interface BrandFacts {
 /** One claim in ChatGPT's answers that contradicts the brand's own facts. */
 export interface FactIssue {
   id: string;
-  topic: "pricing" | "plans" | "free_plan" | "features" | "integrations" | "security" | "audience" | "other";
+  topic: "pricing" | "plans" | "free_plan" | "features" | "integrations" | "security" | "audience" | "identity" | "other";
   /** What ChatGPT said (short quote). */
   aiSays: string;
   /** What is true, from your site or your facts. */
@@ -206,6 +244,8 @@ export interface FactCheck {
   /** Facts ChatGPT got right (short), to show it's not all bad. */
   right: string[];
   error?: string;
+  /** Does ChatGPT know which company you are? */
+  identity?: { ok: boolean; says: string } | null;
 }
 
 /* ── Labels used by every screen ─────────────────────────────────────── */
@@ -219,6 +259,8 @@ export const KIND_NAME: Record<MoveKind, string> = {
   alternatives: "Write an alternatives page",
   cited_not_named: "Put your name where ChatGPT quotes you",
   wrong_fact: "Correct a wrong fact",
+  identity: "Make clear which company you are",
+  improve_page: "Improve a page you already have",
 };
 
 /** The goal a move serves (Peec's goal groups, in plain words). */

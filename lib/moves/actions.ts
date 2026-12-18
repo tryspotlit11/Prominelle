@@ -10,6 +10,9 @@ import { findClient } from "@/lib/clients";
 import { PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
 import { outreachPage } from "./contact";
 import { resolveOutreachContact, writeDraft } from "./drafts";
+import { agentReply, type ChatTurn } from "./agent";
+import { editsWorkOrder } from "./improve";
+import { readSample, startSample } from "./sample";
 import { makeBet } from "./receipt";
 import { defaultFacts, getFacts, getMove, listBrandScans, saveFacts, updateMove } from "./store";
 import { needsContactLookup, type Move } from "./types";
@@ -36,7 +39,58 @@ export async function openMove(id: string, ownerId: string, action: "open" | "re
   }
   const { facts, brand } = await brandOf(m);
   const draft = await writeDraft(m, brand, m.domain, facts);
-  return updateMove(id, ownerId, { draft, ...(m.status === "new" ? { status: "in_progress" as const } : {}) });
+  /* opening a move only writes its draft: "In progress" is the founder's
+     choice (Accept), not a side effect of looking (self-use fix, 18 Dec) */
+  return updateMove(id, ownerId, { draft });
+}
+
+/** Accept: put the move on your to-do list (Otterly's suggestion → to-do). */
+export async function acceptMove(id: string, ownerId: string): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m) return null;
+  if (m.status !== "new") return m;
+  return updateMove(id, ownerId, { status: "in_progress" }, "new");
+}
+
+/** Accept, reject or answer one suggested page edit (blue / orange cards).
+    An answer is saved to the brand's facts once, so later drafts know it. */
+export async function editMove(
+  id: string,
+  ownerId: string,
+  input: { editId?: unknown; accepted?: unknown; answer?: unknown; all?: unknown },
+): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m) return null;
+  if (!m.draft?.edits?.length || !["new", "in_progress"].includes(m.status)) throw new MoveInputError("This move has no page edits to change.");
+  const answer = typeof input.answer === "string" ? input.answer.trim().slice(0, 400) : null;
+  let asked: { ask: string; answer: string } | null = null;
+  const edits = m.draft.edits.map((e) => {
+    if (input.all === true) return e.kind === "rewrite" ? { ...e, accepted: true } : e;
+    if (e.id !== input.editId) return e;
+    const next = { ...e };
+    if (typeof input.accepted === "boolean") next.accepted = input.accepted;
+    if (answer !== null && e.kind === "needs_fact") {
+      next.answer = answer || undefined;
+      next.accepted = Boolean(answer);
+      if (answer && e.ask) asked = { ask: e.ask, answer };
+    }
+    return next;
+  });
+  if (input.all !== true && !edits.some((e) => e.id === input.editId)) throw new MoveInputError("That edit isn't on this move anymore. Refresh the page.");
+  const chosen = edits.filter((e) => e.accepted);
+  const url = m.evidence.page?.url ?? `https://${m.domain}/`;
+  const workOrder = editsWorkOrder(url, chosen.length ? chosen : edits) || m.draft.workOrder;
+  const saved = await updateMove(id, ownerId, { draft: { ...m.draft, edits, workOrder }, ...(m.status === "new" ? { status: "in_progress" as const } : {}) });
+  const fact = asked as { ask: string; answer: string } | null;
+  if (fact) {
+    const { client, facts } = await brandOf(m);
+    if (client) {
+      const line = `${fact.ask.replace(/\s+/g, " ")} ${fact.answer.replace(/\s+/g, " ")}`;
+      const notes = [facts.notes ?? "", line].filter(Boolean).join("\n").slice(-1500);
+      await saveFacts(ownerId, client.id, { ...facts, notes }).catch(() => {});
+    }
+  }
+  return saved;
 }
 
 /** Autopilot: write the drafts of this week's picks and quick wins ahead
@@ -84,7 +138,7 @@ export async function startMove(
     return m;
   }
   if (m.status === "dismissed") throw new MoveInputError("Bring this move back before starting tracking.");
-  const optional = m.evidence.kind === "facts_page" || m.evidence.kind === "cited_not_named";
+  const optional = m.evidence.kind === "facts_page" || m.evidence.kind === "cited_not_named" || m.evidence.kind === "improve_page";
   if ((m.type === "answer_page" || m.type === "reviews") && !optional && !liveUrl) throw new MoveInputError("Paste the live link first, so we can check it.");
   const { client, facts, brand } = await brandOf(m);
   let article = verifiedArticle;
@@ -125,7 +179,68 @@ export async function recheckMove(id: string, ownerId: string): Promise<Move | n
   const m = await getMove(id, ownerId);
   if (!m) return null;
   const { brand } = await brandOf(m);
-  return updateMove(id, ownerId, { check_result: await verifyMove(m, brand) });
+  return updateMove(id, ownerId, { check_result: { ...(await verifyMove(m, brand)), ...(m.check?.samples ? { samples: m.check.samples } : {}), ...(m.check?.sampleJob ? { sampleJob: m.check.sampleJob } : {}) } });
+}
+
+/** "Do it with AI": one turn of the move's scoped helper. */
+export async function chatMove(id: string, ownerId: string, text: unknown): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m) return null;
+  const msg = typeof text === "string" ? text.trim().slice(0, 3000) : "";
+  if (!msg) throw new MoveInputError("Write a message first.");
+  if (m.status === "dismissed" || m.status === "expired") throw new MoveInputError("Bring this move back first.");
+  const { facts, brand } = await brandOf(m);
+  const now = new Date().toISOString();
+  const history: ChatTurn[] = [...(m.draft?.chat ?? []), { role: "user", text: msg, at: now }];
+  let reply: string;
+  try {
+    reply = await agentReply(m, brand, facts, history);
+  } catch (err) {
+    console.error("[moves/chat]", err);
+    throw new MoveInputError("The AI didn't answer this time. Try again in a minute.");
+  }
+  if (!reply) throw new MoveInputError("The AI didn't answer this time. Try again in a minute.");
+  const chat = [...history, { role: "assistant" as const, text: reply, at: new Date().toISOString() }].slice(-20);
+  const fresh = (await getMove(id, ownerId)) ?? m;
+  return updateMove(id, ownerId, { draft: { ...(fresh.draft ?? { writtenBy: "ai" as const, writtenAt: now }), chat } });
+}
+
+/** Clear the helper's conversation. */
+export async function clearChat(id: string, ownerId: string): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m || !m.draft) return m;
+  return updateMove(id, ownerId, { draft: { ...m.draft, chat: [] } });
+}
+
+/** "Ask ChatGPT now": each target question 3 times (once a day per move). */
+export async function askNowMove(id: string, ownerId: string): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m) return null;
+  if (m.status !== "measuring" && m.status !== "done") throw new MoveInputError("Mark the move live first; then you can ask ChatGPT any day.");
+  if (m.check?.sampleJob) return m;
+  const last = m.check?.samples?.[0]?.at;
+  if (last && Date.now() - Date.parse(last) < 20 * 3_600_000) throw new MoveInputError("Asked already today. ChatGPT is asked again tomorrow, or by the next scan.");
+  let job: Awaited<ReturnType<typeof startSample>>;
+  try {
+    job = await startSample(m);
+  } catch (err) {
+    console.error("[moves/ask-now]", err);
+    throw new MoveInputError("Couldn't reach ChatGPT right now. Try again later.");
+  }
+  const base = m.check ?? { ok: false, label: "Not checked yet", checkedAt: new Date().toISOString() };
+  return updateMove(id, ownerId, { check_result: { ...base, sampleJob: job } });
+}
+
+/** One look at a running "Ask now": saves the result once every answer is back. */
+export async function pollAskNowMove(id: string, ownerId: string): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m || !m.check?.sampleJob) return m;
+  const { brand } = await brandOf(m);
+  const samples = await readSample(m, brand, m.check.sampleJob);
+  if (!samples) return m;
+  const { sampleJob: _done, ...base } = m.check;
+  void _done;
+  return updateMove(id, ownerId, { check_result: samples.some((x) => x.runs > 0) ? { ...base, samples } : base });
 }
 
 export async function dismissMove(id: string, ownerId: string, reason: unknown): Promise<Move | null> {

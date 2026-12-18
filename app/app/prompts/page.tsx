@@ -13,7 +13,9 @@ import { colorMap } from "@/components/app/report/palette";
 import { promptHref } from "@/components/app/report/format";
 import { toPromptRow } from "@/components/app/report/rows";
 import { BTN_PRIMARY, EmptyState } from "@/components/app/features/ui";
+import PromptResearch from "@/components/app/report/PromptResearch";
 import { loadBrandReport } from "@/lib/brand-report";
+import { getFocusBrand } from "@/lib/focus-brand";
 
 export const metadata: Metadata = { title: "Prompts" };
 
@@ -29,7 +31,7 @@ export default async function PromptsPage({
   /* Old links opened a drawer (?open=key); the prompt has its own page now. */
   if (typeof params.open === "string") redirect(promptHref(params.open));
 
-  const report = await loadBrandReport(params);
+  const [report, focus] = await Promise.all([loadBrandReport(params), getFocusBrand()]);
 
   if (!report) {
     return (
@@ -157,6 +159,10 @@ export default async function PromptsPage({
         <TopicsNav byKind={model.byKind} active={model.filters.kind} you={model.you.name} range={range} />
         <PromptsView prompts={rows} brands={model.brands.map(({ name, domain, isYou }) => ({ name, domain, isYou }))} you={model.you} />
       </div>
+
+      {model.you.domain && focus?.client && focus.client.domain === model.you.domain && (
+        <PromptResearch domain={model.you.domain} brand={model.you.name} pending={focus.client.extraPrompts} />
+      )}
     </div>
   );
 }

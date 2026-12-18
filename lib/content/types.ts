@@ -6,7 +6,7 @@
 
 /* "page" = improving a page that is none of the shapes below (a product
    or landing page): it keeps its own type. Not offered for new pages. */
-export type ContentFormat = "listicle" | "comparison" | "alternatives" | "guide" | "faq" | "review" | "facts" | "page";
+export type ContentFormat = "listicle" | "comparison" | "alternatives" | "guide" | "faq" | "review" | "facts" | "linkedin" | "page";
 
 export const FORMATS: { id: ContentFormat; label: string; blurb: string }[] = [
   { id: "listicle", label: "Best-of list", blurb: "“Top 7 …” with a short take on each option." },
@@ -16,6 +16,7 @@ export const FORMATS: { id: ContentFormat; label: string; blurb: string }[] = [
   { id: "faq", label: "FAQ hub / Q&A", blurb: "Short, direct answers to the questions buyers ask." },
   { id: "review", label: "Honest review", blurb: "A first-person look at one product: good, bad, who it’s for." },
   { id: "facts", label: "Facts page", blurb: "Your pricing, plans, integrations and limits, stated plainly so AI gets them right." },
+  { id: "linkedin", label: "LinkedIn article", blurb: "A founder article for LinkedIn. ChatGPT now cites LinkedIn articles for buyer questions." },
 ];
 
 export const FORMAT_LABEL: Record<ContentFormat, string> = {
@@ -45,6 +46,8 @@ export interface ContentSettings {
   faq: boolean;
   /** optimize mode: the live page being improved */
   sourceUrl?: string;
+  /** last time it was sent to the founder's CMS as a draft (18 Dec) */
+  sentTo?: { label: string; kind: string; editUrl: string | null; at: string };
 }
 
 /** Defaults per format: the elements AI answers lift most for that shape. */
@@ -54,7 +57,7 @@ export function defaultSettings(format: ContentFormat): ContentSettings {
     notes: "",
     table: format === "listicle" || format === "comparison" || format === "alternatives" || format === "facts",
     prosCons: format === "listicle" || format === "alternatives" || format === "review",
-    faq: true,
+    faq: format !== "linkedin",
   };
 }
 

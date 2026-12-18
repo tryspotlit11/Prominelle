@@ -217,9 +217,20 @@ export async function getFacts(ownerId: string, clientId: string): Promise<Brand
     integrations: String(f.integrations ?? ""),
     security: String(f.security ?? ""),
     pricingUrl: String(f.pricingUrl ?? ""),
+    notes: String(f.notes ?? ""),
     alertScan: typeof f.alertScan === "string" ? f.alertScan : null,
     check: f.check && typeof f.check === "object" && Array.isArray((f.check as FactCheck).issues) ? (f.check as FactCheck) : null,
+    checkJob: f.checkJob && typeof f.checkJob === "object" && typeof (f.checkJob as { startedAt?: unknown }).startedAt === "string" ? (f.checkJob as BrandFacts["checkJob"]) : null,
   };
+}
+
+/** A running Facts check older than this is treated as failed. */
+export const FACTS_JOB_STALE_MS = 8 * 60_000;
+
+/** Write only the job state, leaving the facts and the last check alone. */
+export async function setFactsJob(ownerId: string, clientId: string, base: BrandFacts, job: BrandFacts["checkJob"]): Promise<void> {
+  const fresh = (await getFacts(ownerId, clientId).catch(() => null)) ?? base;
+  await saveFacts(ownerId, clientId, { ...fresh, checkJob: job });
 }
 
 export async function saveFacts(ownerId: string, clientId: string, facts: BrandFacts): Promise<void> {
@@ -230,7 +241,7 @@ export async function saveFacts(ownerId: string, clientId: string, facts: BrandF
 /** Write only the Facts check result, leaving the founder's facts alone. */
 export async function saveFactCheck(ownerId: string, clientId: string, base: BrandFacts, check: FactCheck): Promise<void> {
   const fresh = (await getFacts(ownerId, clientId).catch(() => null)) ?? base;
-  await saveFacts(ownerId, clientId, { ...fresh, check });
+  await saveFacts(ownerId, clientId, { ...fresh, check, checkJob: null });
 }
 
 export async function setEmailWeek(clientId: string, week: string): Promise<void> {

@@ -515,6 +515,19 @@ export async function getAuditSiteByDomain(
   return data ? toAuditSite(data) : null;
 }
 
+/** The site's pages from the latest finished Site check (URLs only), so
+    moves can improve a page you already have before suggesting a new one. */
+export async function getSitePages(ownerId: string, domain: string): Promise<{ url: string; title: string }[]> {
+  const site = await getAuditSiteByDomain(ownerId, domain);
+  if (!site) return [];
+  const run = await getLatestFinishedRun(site.id);
+  if (!run) return [];
+  const { data } = await createAdminClient().from("audit_pages").select("url, http_status").eq("run_id", run.id).limit(200);
+  return (data ?? [])
+    .filter((r) => !r.http_status || (r.http_status as number) < 400)
+    .map((r) => ({ url: r.url as string, title: "" }));
+}
+
 // ── Get pages for a run ───────────────────────────────────────────────
 
 export async function getRunPages(runId: string): Promise<AuditPageRow[]> {

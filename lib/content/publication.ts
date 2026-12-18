@@ -16,7 +16,7 @@ function titleWords(text: string): Set<string> {
   return new Set(text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
 }
 
-export async function verifyPublishedArticle(raw: unknown, domain: string, title?: string | null) {
+export async function verifyPublishedArticle(raw: unknown, domain: string, title?: string | null, opts: { linkedin?: boolean; extraHosts?: string[] } = {}) {
   let url: URL;
   try {
     url = new URL(typeof raw === "string" ? raw.trim() : "");
@@ -24,7 +24,22 @@ export async function verifyPublishedArticle(raw: unknown, domain: string, title
   } catch {
     throw new PublicationError("Paste the full public page address (https://…).");
   }
-  if (!onBrand(url, domain)) throw new PublicationError("Use a page on " + domain + ".");
+  /* LinkedIn blocks automated reads, so a LinkedIn article is accepted by
+     its address shape (linkedin.com/pulse/… or /posts/…) without a fetch. */
+  if (opts.linkedin) {
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    if (host !== "linkedin.com" || !/^\/(?:pulse|posts)\/[^/]+/.test(url.pathname)) {
+      throw new PublicationError("Paste the link to your LinkedIn article (linkedin.com/pulse/…).");
+    }
+    url.hash = "";
+    url.search = "";
+    return { url: url.href, checkedAt: new Date().toISOString() };
+  }
+  /* a blog on a site you connected in Publishing (e.g. yourblog.ghost.io) counts too */
+  const extra = (opts.extraHosts ?? []).some((h) => onBrand(url, h));
+  if (!onBrand(url, domain) && !extra) {
+    throw new PublicationError(`Use a page on ${domain}${opts.extraHosts?.length ? " or on a site you connected" : ""}.`);
+  }
   url.hash = "";
 
   const page = await safeFetch(url.href, { timeoutMs: 6000, maxBytes: 2_000_000, redirectsLeft: 3 }).catch(() => null);
@@ -34,7 +49,14 @@ export async function verifyPublishedArticle(raw: unknown, domain: string, title
   }
 
   const final = new URL(page.finalUrl);
-  if (!onBrand(final, domain)) throw new PublicationError("The link redirects away from " + domain + ".");
+  /* a password-protected site (Ghost "private site", a coming-soon page…) hides the article from ChatGPT too */
+  if (/^\/(?:private|password|protected)\b/i.test(final.pathname) || /[?&]r=%2F/i.test(final.search)) {
+    throw new PublicationError("This page is behind a password, so ChatGPT can't read it either. Make the site public (in Ghost: Settings → General → turn off \"Make this site private\"), then try again.");
+  }
+  if (!onBrand(final, domain) && !extra) throw new PublicationError("The link redirects away from " + domain + ".");
+  if (!onBrand(final, domain) && extra && !(opts.extraHosts ?? []).some((h) => onBrand(final, h))) {
+    throw new PublicationError("The link redirects to another site. Paste the article's final address.");
+  }
   const $ = cheerio.load(page.body);
   const noindex = $("meta[name]").toArray().some((tag) =>
     /^(?:robots|googlebot|bingbot|oai-searchbot)$/i.test($(tag).attr("name") ?? "") &&

@@ -98,7 +98,7 @@ export default function LatestAnswers({
                         r.youNamed ? "bg-accent/15 text-accent" : "bg-danger/[0.1] text-danger"
                       }`}
                     >
-                      {r.youNamed ? (place && place !== UNRANKED ? `#${place}` : "Named") : "Missing"}
+                      {r.youNamed ? (place && place !== UNRANKED ? `#${place}` : "Named") : r.confusedWith ? "Confused" : "Missing"}
                     </span>
                   </td>
                   <td className="numeric py-3 pr-5 text-right text-[12px] text-ink-muted sm:pr-6">{shortDate(r.date)}</td>
