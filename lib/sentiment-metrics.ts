@@ -6,7 +6,7 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import type { Polarity, SentimentPhrase } from "@/lib/sentiment";
-import type { ReportModel } from "@/lib/report-metrics";
+import { headlineRuns, type ReportModel } from "@/lib/report-metrics";
 
 export interface ThemeStat {
   theme: string;
@@ -41,7 +41,7 @@ export interface SentimentReport {
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 export function buildSentiment(model: ReportModel): SentimentReport {
-  const named = model.runs.filter((r) => r.youNamed);
+  const named = headlineRuns(model).filter((r) => r.youNamed);
   const done = named.filter((r) => r.sentiment);
 
   const counts: Record<Polarity, number> = { positive: 0, mixed: 0, negative: 0, neutral: 0 };

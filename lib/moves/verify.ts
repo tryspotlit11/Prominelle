@@ -54,7 +54,16 @@ export async function verifyMove(m: Move, brand: string): Promise<MoveCheck> {
     if (!p.ok) return blocked(p.status) ? done(false, "The page opens, but it blocked our check. Check it yourself in a private window.", "live") : done(false, `No pricing page at ${url} yet.`);
     return PRICE_RE.test(p.text) ? done(true, "Verified live: prices are in the page's HTML, so ChatGPT can read them.") : done(false, "The page is live, but prices still aren't in the HTML (they may load with JavaScript).", "live");
   }
-  if (kind === "cited_not_named") {
+  if (kind === "identity") {
+    const p = await readPage(m.liveUrl ?? `https://${m.domain}/`);
+    if (!p.ok) return blocked(p.status) ? done(false, "Your homepage blocked our check. Check it in a private window.", "live") : done(false, `Your homepage doesn't open (${p.status || "no answer"}).`);
+    const top = p.text.slice(0, 2500).toLowerCase();
+    const named = brand.length >= 3 && top.includes(brand.toLowerCase());
+    return named && top.includes(m.domain.toLowerCase().replace(/^www\./, ""))
+      ? done(true, `Verified live: your homepage says ${brand} and ${m.domain} together near the top.`)
+      : done(false, `Your homepage doesn't say ${brand} and ${m.domain} together near the top yet.`, "live");
+  }
+  if (kind === "cited_not_named" || kind === "improve_page") {
     const url = m.liveUrl ?? m.evidence.page?.url;
     if (!url) return done(false, "No page to check.");
     const p = await readPage(url);

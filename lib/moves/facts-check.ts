@@ -27,7 +27,7 @@ import type { BrandFacts, FactCheck, FactIssue } from "./types";
 
 const PAGE_CHARS = 9000;
 const PRICE_RE = /([$€£₹]\s?\d|\d+\s?(usd|eur|gbp)|\/\s?(mo|month|yr|year)\b|per (user|seat|month))/i;
-const TOPICS = new Set<FactIssue["topic"]>(["pricing", "plans", "free_plan", "features", "integrations", "security", "audience", "other"]);
+const TOPICS = new Set<FactIssue["topic"]>(["pricing", "plans", "free_plan", "features", "integrations", "security", "audience", "identity", "other"]);
 
 interface Page {
   url: string;
@@ -143,14 +143,16 @@ Rules:
 - severity "high" if it misleads a buyer about price, free plan or what the product is; else "medium".
 - answer: the [number] of the answer the claim is in. source_url: the cited URL most likely behind the claim, or "".
 - right: up to 3 short facts ChatGPT got right about ${brand} (pricing or plans first).
+- identity: does ChatGPT describe the SAME company as the official pages (same product, same website ${domain})? ok=false only if the answers clearly describe a different company or product with this name, or point to a different website. says = what ChatGPT thinks ${brand} is, max 25 words. If it does, add one issue with topic "identity", severity "high".
 
 Return ONLY JSON:
-{"issues":[{"topic":"pricing|plans|free_plan|features|integrations|security|audience|other","ai_says":"","truth":"","truth_from":"pricing page|homepage|your facts|your page","severity":"high|medium","answer":0,"source_url":""}],"right":[""]}`;
+{"issues":[{"topic":"pricing|plans|free_plan|features|integrations|security|audience|identity|other","ai_says":"","truth":"","truth_from":"pricing page|homepage|your facts|your page","severity":"high|medium","answer":0,"source_url":""}],"right":[""],"identity":{"ok":true,"says":""}}`;
 }
 
 interface Parsed {
   issues?: { topic?: string; ai_says?: string; truth?: string; truth_from?: string; severity?: string; answer?: number; source_url?: string }[];
   right?: string[];
+  identity?: { ok?: boolean; says?: string };
 }
 
 export async function runFactsCheck(
@@ -227,7 +229,16 @@ export async function runFactsCheck(
     });
     if (issues.length >= 8) break;
   }
-  const check: FactCheck = { ...base, issues, right: (parsed.right ?? []).map((r) => String(r).slice(0, 160)).filter(Boolean).slice(0, 3) };
+  /* identity: the checker's read, plus the scans' own evidence (answers
+     that used the name but linked a lookalike site) */
+  const confused = model.confusions[0];
+  const says = String(parsed.identity?.says ?? "").trim().slice(0, 200);
+  const identity = confused
+    ? { ok: false, says: `Some answers use the name ${brand} but link ${confused.domain}, a different site.` }
+    : parsed.identity && typeof parsed.identity.ok === "boolean"
+      ? { ok: parsed.identity.ok, says }
+      : null;
+  const check: FactCheck = { ...base, issues, identity, right: (parsed.right ?? []).map((r) => String(r).slice(0, 160)).filter(Boolean).slice(0, 3) };
   if (client.id) await saveFactCheck(ownerId, client.id, facts, check).catch(() => {});
   return check;
 }

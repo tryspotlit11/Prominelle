@@ -156,7 +156,9 @@ export default function AnswerModal({
                     ? yourPlace && yourPlace !== UNRANKED
                       ? `Named you #${yourPlace}`
                       : "Named you"
-                    : "Didn't name you"}
+                    : run.confusedWith
+                      ? `Meant ${run.confusedWith}, not you`
+                      : "Didn't name you"}
                 </span>
                 <span className="ml-auto flex items-center gap-3 text-[11px] text-ink-muted">
                   <span className="inline-flex items-center gap-1.5">

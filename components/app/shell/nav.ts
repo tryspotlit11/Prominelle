@@ -42,9 +42,12 @@ export const NAV: NavGroup[] = [
     label: "Improve",
     items: [
       { href: "/app/moves", label: "This week", icon: "sparkle" },
+      { href: "/app/agent", label: "Ask AI", icon: "agent" },
+      { href: "/app/listed", label: "Get listed", icon: "listed" },
       { href: "/app/content", label: "Content", icon: "pen" },
-      { href: "/app/record", label: "Results", icon: "results" },
+      { href: "/app/facts", label: "Facts", icon: "facts" },
       { href: "/app/site", label: "Site check", icon: "access" },
+      { href: "/app/record", label: "Results", icon: "results" },
     ],
   },
   {

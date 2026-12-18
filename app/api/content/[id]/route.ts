@@ -4,6 +4,7 @@ import { cleanOutline } from "@/lib/content/ai";
 import { extractFaq } from "@/lib/content/markdown";
 import { findPublicationMove, PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
 import { MoveInputError, startMove } from "@/lib/moves/actions";
+import { listConnections } from "@/lib/publish";
 import { deletePiece, getPiece, updatePiece } from "@/lib/content/store";
 import type { ContentMeta, FaqItem } from "@/lib/content/types";
 
@@ -99,7 +100,10 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (b.status === "published") {
       if (piece.stage !== "ready" || !piece.body) return NextResponse.json({ error: "Finish the draft first." }, { status: 400 });
       try {
-        const article = await verifyPublishedArticle(str(b.publishedUrl, 500), piece.domain, patch.title ?? piece.title);
+        const extraHosts = (await listConnections(uid).catch(() => []))
+          .filter((c) => c.kind !== "webhook")
+          .map((c) => new URL(c.siteUrl).hostname.replace(/^www\./, ""));
+        const article = await verifyPublishedArticle(str(b.publishedUrl, 500), piece.domain, patch.title ?? piece.title, { linkedin: piece.format === "linkedin", extraHosts });
         const move = await findPublicationMove(piece);
         const started = move ? await startMove(move.id, uid, article.url, article) : null;
         if (move && !started) return NextResponse.json({ error: "The linked move is no longer available." }, { status: 409 });

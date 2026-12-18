@@ -99,6 +99,9 @@ export interface SafeFetchOptions {
   maxBytes?: number;
   headers?: Record<string, string>;
   redirectsLeft?: number;
+  /** GET by default. A POST/PUT is never re-sent to a redirect target. */
+  method?: string;
+  body?: string;
 }
 
 const DEFAULT_TIMEOUT = 10_000;
@@ -146,8 +149,13 @@ export async function safeFetch(
       headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0; +https://tryspotlit.com)", ...headers },
       redirect: "manual",
       signal: controller.signal,
+      ...(opts.method ? { method: opts.method } : {}),
+      ...(opts.body !== undefined ? { body: opts.body } : {}),
     });
 
+    if (res.status >= 300 && res.status < 400 && opts.method && opts.method !== "GET") {
+      return { ok: false, status: res.status, body: "", finalUrl: parsed.toString() };
+    }
     if (res.status >= 300 && res.status < 400) {
       const location = res.headers.get("location");
       if (!location) {

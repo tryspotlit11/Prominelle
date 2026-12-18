@@ -233,6 +233,41 @@ export interface Run {
   links?: AnswerLink[];
   /** How the answer talks about you (answers that name you, once analysed). */
   sentiment?: AnswerSentiment;
+  /** The answer used your name but linked a lookalike company's site
+      (usespotlit.ai for Spotlit) and never your own: it meant someone
+      else, so youNamed is false (18 Dec, step 1). */
+  confusedWith?: string;
+}
+
+/* ── Identity: name + domain, not name alone (18 Dec) ────────────────
+   A name match alone counted "Spotlit (usespotlit.ai)" as us. A run that
+   names you counts only if it doesn't point at a lookalike site instead
+   of yours. A lookalike is a different site whose name is your name with
+   a start-up prefix or suffix (try-, get-, use-, -app, -hq, -ai …). The
+   same name on another TLD is NOT flagged: brands often own several. */
+const LOOKALIKE_PRE = /^(try|get|use|go|join|hey|hello|with|my|the)/;
+const LOOKALIKE_POST = /(app|hq|ai|io|labs|inc|team|online|software)$/;
+
+export function isLookalike(domain: string, ownDomain: string, brandName: string): boolean {
+  const d = domain.toLowerCase().replace(/^www\./, "");
+  const own = ownDomain.toLowerCase().replace(/^www\./, "");
+  if (!d || !own || d === own || d.endsWith("." + own) || own.endsWith("." + d)) return false;
+  const label = domainLabel(d);
+  const ownLabel = domainLabel(own);
+  if (!label || label === ownLabel || label === slug(brandName)) return false;
+  const bare = (n: string) => n.replace(LOOKALIKE_PRE, "").replace(LOOKALIKE_POST, "");
+  const names = [ownLabel, slug(brandName)].filter((n) => n.length >= 4);
+  const cores = new Set([...names, ...names.map(bare)].filter((n) => n.length >= 4));
+  return [label.replace(LOOKALIKE_PRE, ""), label.replace(LOOKALIKE_POST, ""), bare(label)].some((c) => c !== label && cores.has(c));
+}
+
+/** The lookalike site an answer points at instead of yours, or null. */
+function confusionOf(q: QuestionData, sources: RunSource[], ownDomain: string, brandName: string): string | null {
+  if (!q.mentioned || !ownDomain) return null;
+  const own = ownDomain.toLowerCase().replace(/^www\./, "");
+  const pointed = [...blockDomains(q.blocks, q.links), ...sources.map((s) => s.domain)].map((d) => d.toLowerCase().replace(/^www\./, ""));
+  if (pointed.some((d) => d === own || d.endsWith("." + own))) return null;
+  return pointed.find((d) => isLookalike(d, own, brandName)) ?? null;
 }
 
 function hostOf(url: string) {
@@ -256,7 +291,7 @@ function withAliases(text: string, pairs: [string, string][]): string {
   return out;
 }
 
-function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[], aliases: [string, string][] = []): Run {
+function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[], aliases: [string, string][] = [], who?: { domain: string; name: string }): Run {
   const text = clean(q.text || "");
   const places = answerPositions(aliases.length ? withAliases(text, aliases) : text, brands);
   const seen = new Set<string>();
@@ -266,6 +301,8 @@ function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[], al
     seen.add(c.url);
     sources.push({ url: c.url, title: c.title || c.url, domain: c.domain || hostOf(c.url) });
   }
+  const confusedWith = who ? confusionOf(q, sources, who.domain, who.name) : null;
+  if (confusedWith && who) places.delete(who.name);
   return {
     scanId: scan.id,
     date: scan.createdAt,
@@ -274,13 +311,14 @@ function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[], al
     kind: kindOf(q),
     text,
     sources,
-    youNamed: q.mentioned,
+    youNamed: q.mentioned && !confusedWith,
     places: Object.fromEntries(places),
     search: q.searchQuery || q.question,
     engine: q.engine ?? "simulated",
     ...(q.blocks?.length ? { blocks: q.blocks } : {}),
     ...(q.links?.length ? { links: q.links } : {}),
-    ...(q.sentiment ? { sentiment: q.sentiment } : {}),
+    ...(q.sentiment && !confusedWith ? { sentiment: q.sentiment } : {}),
+    ...(confusedWith ? { confusedWith } : {}),
   };
 }
 
@@ -423,6 +461,19 @@ export interface ReportModel {
   changedSince: string | null;
   /** Per brand: latest scan vs the one before it. */
   deltas: Record<string, BrandDelta>;
+  /** The headline numbers (brands, answers, trend, timeline, deltas) leave
+      out the "Your brand" question: asking "what is <you>?" always names
+      you, and counting it lifted visibility, position and sentiment (18 Dec). */
+  brandedExcluded: boolean;
+  /** Sites ChatGPT confused you with: answers that used your name but
+      pointed at another company's site. Most answers first. */
+  confusions: { domain: string; answers: number; questions: string[] }[];
+}
+
+/** The runs the headline numbers use: everything but the branded question
+    (unless that's all there is). */
+export function headlineRuns(model: Pick<ReportModel, "runs" | "brandedExcluded">): Run[] {
+  return model.brandedExcluded ? model.runs.filter((r) => r.kind !== "Your brand") : model.runs;
 }
 
 /* ── The build ─────────────────────────────────────────────────────── */
@@ -529,9 +580,15 @@ export function buildReport(
   const untracked = new Set(discovered);
   const allNames = [yourName, ...rivalSet, ...discovered];
 
-  const allRuns = inRange.flatMap((s) => s.questions.map((q) => toRun(s, q, allNames, aliasPairs)));
+  const who = { domain: latest.domain || "", name: yourName };
+  const allRuns = inRange.flatMap((s) => s.questions.map((q) => toRun(s, q, allNames, aliasPairs, who)));
   const kindsPresent = KINDS.filter((k) => allRuns.some((r) => r.kind === k));
   const runs = filters.kind === "all" ? allRuns : allRuns.filter((r) => r.kind === filters.kind);
+  /* headline runs: "all" leaves out the branded question when others exist */
+  const unbranded = (list: Run[]) => list.filter((r) => r.kind !== "Your brand");
+  const brandedExcluded = filters.kind === "all" && unbranded(allRuns).length > 0 && unbranded(allRuns).length < allRuns.length;
+  const headOf = (list: Run[]) => (brandedExcluded ? unbranded(list) : list);
+  const head = headOf(runs);
 
   /* Logos: resolve against every cited domain in range. */
   const citedDomains = new Set<string>();
@@ -578,8 +635,8 @@ export function buildReport(
   const isTracked = (name: string) => !untracked.has(name);
 
   /* Per-brand stats. */
-  const answers = runs.length;
-  const brands = statsFor(runs, allNames, yourName, domainFor, isTracked).sort(
+  const answers = head.length;
+  const brands = statsFor(head, allNames, yourName, domainFor, isTracked).sort(
     (a, b) =>
       b.mentions - a.mentions ||
       (a.avgPosition ?? 99) - (b.avgPosition ?? 99) ||
@@ -590,9 +647,9 @@ export function buildReport(
   const deltas: Record<string, BrandDelta> = {};
   if (history.length >= 2) {
     const scanRuns = (s: DashboardScanSummary) =>
-      s.questions
-        .map((q) => toRun(s, q, allNames, aliasPairs))
-        .filter((r) => filters.kind === "all" || r.kind === filters.kind);
+      headOf(s.questions
+        .map((q) => toRun(s, q, allNames, aliasPairs, who))
+        .filter((r) => filters.kind === "all" || r.kind === filters.kind));
     const last = new Map(statsFor(scanRuns(history[0]), allNames, yourName, domainFor, isTracked).map((x) => [x.name, x]));
     const prev = new Map(statsFor(scanRuns(history[1]), allNames, yourName, domainFor, isTracked).map((x) => [x.name, x]));
     const diff = (x: number | null | undefined, y: number | null | undefined) =>
@@ -649,13 +706,13 @@ export function buildReport(
   /* Coverage per scan in range, oldest → newest. */
   const trend: TrendPoint[] = [...inRange]
     .reverse()
-    .map((s) => pointFor(s.id, s.createdAt, runs.filter((r) => r.scanId === s.id)));
+    .map((s) => pointFor(s.id, s.createdAt, head.filter((r) => r.scanId === s.id)));
 
   /* The same for every scan of the brand, for the headline cards. */
   const timeline: TrendPoint[] = [...history].reverse().map((s) => {
-    const own = s.questions
-      .map((q) => toRun(s, q, allNames, aliasPairs))
-      .filter((r) => filters.kind === "all" || r.kind === filters.kind);
+    const own = headOf(s.questions
+      .map((q) => toRun(s, q, allNames, aliasPairs, who))
+      .filter((r) => filters.kind === "all" || r.kind === filters.kind));
     return pointFor(s.id, s.createdAt, own);
   });
 
@@ -713,9 +770,11 @@ export function buildReport(
       .filter((d): d is string => Boolean(d))
       .map(domainLabel),
   );
+  const lookalike = (domain: string) => isLookalike(domain, latest.domain || "", yourName);
   const typeOf = (domain: string, titles: string[]): SourceKind => {
     const label = domainLabel(domain);
     if (ownLabel && label === ownLabel) return "owned";
+    if (lookalike(domain)) return "competitor";
     if (rivalLabels.has(label)) return "competitor";
     return classifySource({ domain, urls: [], titles, citationCount: 0, brandPresent: false });
   };
@@ -738,7 +797,7 @@ export function buildReport(
       domain: src.domain,
       kind: typeOf(src.domain, [src.title]),
       cited: rs.size,
-      mentionsYou: presence.get(src.domain) ?? false,
+      mentionsYou: !lookalike(src.domain) && (presence.get(src.domain) ?? false),
       prompts: keys.size,
       promptKeys: [...keys],
       firstSeen: first,
@@ -763,7 +822,7 @@ export function buildReport(
       kind: typeOf(domain, e.titles),
       cited: e.cited,
       share: totalCitations ? (e.cited / totalCitations) * 100 : 0,
-      mentionsYou: presence.get(domain) ?? false,
+      mentionsYou: !lookalike(domain) && (presence.get(domain) ?? false),
       pages: e.pages.size,
       prompts: e.keys.size,
       gapScore: 0,
@@ -820,7 +879,23 @@ export function buildReport(
     changes,
     changedSince: delta?.previousScanDate ?? null,
     deltas,
+    brandedExcluded,
+    confusions: confusionsOf(allRuns),
   };
+}
+
+function confusionsOf(runs: Run[]): ReportModel["confusions"] {
+  const by = new Map<string, { answers: number; questions: Set<string> }>();
+  for (const r of runs) {
+    if (!r.confusedWith) continue;
+    const e = by.get(r.confusedWith) ?? { answers: 0, questions: new Set<string>() };
+    e.answers += 1;
+    e.questions.add(r.question);
+    by.set(r.confusedWith, e);
+  }
+  return [...by.entries()]
+    .sort((a, b) => b[1].answers - a[1].answers)
+    .map(([domain, e]) => ({ domain, answers: e.answers, questions: [...e.questions].slice(0, 5) }));
 }
 
 /* Per-brand numbers over a set of runs. */

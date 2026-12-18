@@ -33,7 +33,10 @@ export type IconName =
   | "panelLeft"
   | "settings"
   | "sentiment"
-  | "pen";
+  | "pen"
+  | "agent"
+  | "listed"
+  | "facts";
 
 const PATHS: Record<IconName, ReactNode> = {
   pen: (
@@ -81,6 +84,25 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
       <circle cx="12" cy="12" r="2.75" />
+    </>
+  ),
+  agent: (
+    <>
+      <path d="M12 3.5 13.4 7.6 17.5 9 13.4 10.4 12 14.5 10.6 10.4 6.5 9 10.6 7.6Z" />
+      <path d="M18.5 14.5 19.2 16.3 21 17l-1.8.7-.7 1.8-.7-1.8L16 17l1.8-.7Z" />
+      <path d="M5.5 15.5 6 17l1.5.5L6 18l-.5 1.5L5 18l-1.5-.5L5 17Z" />
+    </>
+  ),
+  listed: (
+    <>
+      <path d="M8 6h12M8 12h12M8 18h12" />
+      <path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
+    </>
+  ),
+  facts: (
+    <>
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6Z" />
+      <path d="M12 8v4.5M12 16h.01" />
     </>
   ),
   answers: <path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5Z" />,

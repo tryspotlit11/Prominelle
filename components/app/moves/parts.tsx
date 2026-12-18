@@ -29,7 +29,7 @@ export function statusOf(m: Move): { tone: Tone; label: string } {
     return { tone, label: VERDICT_LABEL[m.verdict] };
   }
   if (m.status === "measuring") return { tone: "neutral", label: "Measuring" };
-  if (m.status === "in_progress") return { tone: "neutral", label: "In progress" };
+  if (m.status === "in_progress") return { tone: "neutral", label: "To do" };
   if (m.status === "dismissed") return { tone: "neutral", label: "Dismissed" };
   return { tone: "neutral", label: m.draft ? "Draft ready" : "Ready" };
 }
@@ -69,7 +69,7 @@ export function daysLeft(m: Move): number | null {
 /** The move's kind in words: the SaaS kind when there is one, else the type. */
 export function KindTag({ m }: { m: Move }) {
   const k = m.evidence.kind;
-  const label = k === "wrong_fact" ? "Wrong fact" : k === "facts_page" ? "Pricing page" : k === "compare" ? "Comparison" : k === "alternatives" ? "Alternatives" : k === "cited_not_named" ? "Your page" : TYPE_LABEL[m.type];
+  const label = k === "wrong_fact" ? "Wrong fact" : k === "facts_page" ? "Pricing page" : k === "compare" ? "Comparison" : k === "alternatives" ? "Alternatives" : k === "cited_not_named" || k === "improve_page" ? "Your page" : k === "identity" ? "Identity" : TYPE_LABEL[m.type];
   return <Tag>{label}</Tag>;
 }
 

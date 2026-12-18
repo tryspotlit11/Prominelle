@@ -13,6 +13,10 @@ import {
 import { loadBrandReport } from "@/lib/brand-report";
 import { listPromptFanOuts } from "@/lib/fan-outs";
 import { getFocusBrand } from "@/lib/focus-brand";
+import GoalMoves from "@/components/app/moves/GoalMoves";
+import { loadImprove } from "@/lib/moves/load";
+import { isoWeek } from "@/lib/moves/sync";
+import { goalOf } from "@/lib/moves/types";
 
 export const metadata: Metadata = { title: "Site check" };
 
@@ -38,11 +42,12 @@ export default async function SitePageRoute() {
   const site = domain ? await getAuditSiteByDomain(user.id, domain) : null;
 
   const [latest, finished] = site ? await Promise.all([getLatestRun(site.id), getLatestFinishedRun(site.id)]) : [null, null];
-  const [checks, rows, report, fanOuts] = await Promise.all([
+  const [checks, rows, report, fanOuts, improve] = await Promise.all([
     finished ? getRunChecks(finished.id).then((r) => r.checks) : Promise.resolve([]),
     finished ? getRunPages(finished.id) : Promise.resolve([]),
     loadBrandReport(),
     site ? listPromptFanOuts(site.id) : Promise.resolve([]),
+    loadImprove().catch(() => null),
   ]);
 
   /* Why a page matters: AI already cites it, or it is the page that answers
@@ -57,5 +62,16 @@ export default async function SitePageRoute() {
     return { ...p, tags };
   });
 
-  return <SiteCheck domain={domain} run={finished} state={siteCheckState(latest)} checks={checks} pages={pages} />;
+  const fixes = (improve?.moves ?? []).filter((m) => goalOf(m) === "reach" && m.status !== "dismissed" && m.status !== "expired");
+  const check = <SiteCheck domain={domain} run={finished} state={siteCheckState(latest)} checks={checks} pages={pages} />;
+  if (fixes.length === 0) return check;
+  return (
+    <div className="flex flex-col gap-6">
+      {check}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-[15px] font-[550] text-ink">Fixes with a ready prompt</h2>
+        <GoalMoves moves={fixes} week={isoWeek()} empty="" />
+      </section>
+    </div>
+  );
 }

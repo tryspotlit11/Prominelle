@@ -26,6 +26,40 @@ export interface Client {
   competitors: TrackedRival[];
   /** The brand as confirmed in the scan flow; rescans reuse it. */
   brand: SetupBrand | null;
+  /** Questions added between scans (Prompt research, migration 027). */
+  extraPrompts: ExtraPrompt[];
+}
+
+export interface ExtraPrompt {
+  question: string;
+  /** Report topic: Discovery, Comparison, Alternatives, Use case, Problem, Pricing … */
+  topic: string;
+  addedAt: string;
+}
+
+function toExtra(raw: unknown): ExtraPrompt[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((p): p is Record<string, unknown> => Boolean(p) && typeof p === "object" && typeof (p as { question?: unknown }).question === "string")
+    .map((p) => ({ question: String(p.question).slice(0, 200), topic: String(p.topic ?? "Your questions").slice(0, 30), addedAt: String(p.addedAt ?? "") }))
+    .slice(0, 25);
+}
+
+/** Add one question to a brand's next scan. Throws a plain message. */
+export async function addExtraPrompt(client: Client, prompt: ExtraPrompt): Promise<ExtraPrompt[]> {
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (client.extraPrompts.some((p) => key(p.question) === key(prompt.question))) return client.extraPrompts;
+  const next = [...client.extraPrompts, prompt].slice(-25);
+  const { error } = await createAdminClient().from("clients").update({ extra_prompts: next }).eq("id", client.id).eq("owner_id", client.ownerId);
+  if (error) throw new Error(/extra_prompts/.test(error.message) ? "Adding questions needs a database update (migration 027)." : "Couldn't save the question. Try again.");
+  return next;
+}
+
+export async function removeExtraPrompt(client: Client, question: string): Promise<ExtraPrompt[]> {
+  const next = client.extraPrompts.filter((p) => p.question !== question);
+  const { error } = await createAdminClient().from("clients").update({ extra_prompts: next }).eq("id", client.id).eq("owner_id", client.ownerId);
+  if (error) throw new Error("Couldn't remove the question. Try again.");
+  return next;
 }
 
 function toClient(row: Record<string, unknown>): Client {
@@ -42,6 +76,7 @@ function toClient(row: Record<string, unknown>): Client {
     updatedAt: row.updated_at as string,
     competitors: cleanRivals(row.competitors),
     brand: row.brand && typeof row.brand === "object" ? (row.brand as SetupBrand) : null,
+    extraPrompts: toExtra(row.extra_prompts),
   };
 }
 

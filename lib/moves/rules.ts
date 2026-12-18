@@ -62,6 +62,42 @@ export interface RuleInput {
   pricingMissing?: boolean;
   /** Lowercase rival names that already have a comparison / alternatives page in Content. */
   coveredRivals?: Set<string>;
+  /** Pages of your site (latest Site check), to improve before writing new ones. */
+  ownPages?: { url: string; title: string }[];
+}
+
+/* ── Match a question to a page you already have (18 Dec, step 4) ────
+   Peec: "improve an existing page before writing a new one". A page
+   matches when its path or title shares at least 2 of the question's
+   content words and 40% of them. No AI: same input, same answer. */
+const STOP = new Set(
+  "the and are best for how what which with your you can does top tool tools software app apps free good list most new use using who why when where that this from into than vs versus 2024 2025 2026 2027 platform platforms solution solutions service services company companies get help make need way".split(" "),
+);
+const stem = (w: string) => w.replace(/ies$/, "y").replace(/(?<=[a-z]{3})s$/, "");
+function words(s: string): string[] {
+  return s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !STOP.has(w)).map(stem);
+}
+
+export function matchPage(question: string, pages: { url: string; title: string }[]): { url: string; title: string; overlap: number } | null {
+  const q = new Set(words(question));
+  if (q.size < 2) return null;
+  let best: { url: string; title: string; overlap: number } | null = null;
+  for (const p of pages) {
+    let path = "";
+    try {
+      path = decodeURIComponent(new URL(p.url).pathname);
+    } catch {
+      continue;
+    }
+    if (path === "/" || /\/(tag|category|author|page)\//.test(path)) continue;
+    /* the section ("/blog/", "/shortlists/", "/tools/") says nothing about the topic */
+    const parts = path.split("/").filter(Boolean);
+    const topic = parts.length > 1 ? parts.slice(1).join(" ") : parts.join(" ");
+    const have = new Set(words(`${topic} ${p.title}`));
+    const hit = [...q].filter((w) => have.has(w)).length;
+    if (hit >= 2 && hit / q.size >= 0.4 && (!best || hit > best.overlap)) best = { url: p.url, title: p.title || path, overlap: hit };
+  }
+  return best;
 }
 
 /* Questions where a move can help: rivals named, you named in under half. */
@@ -239,12 +275,46 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
      your site has no page it cites. One question per page; the title and
      first paragraph match the question. */
   const ownCited = new Set(model.citations.filter((c) => c.kind === "owned").flatMap((c) => c.promptKeys));
+  /* your pages: the ones ChatGPT cited for anything, plus the Site check's list */
+  const ownPages = new Map<string, { url: string; title: string }>();
+  for (const c of model.citations) if (c.kind === "owned") ownPages.set(c.url.split("#")[0], { url: c.url.split("#")[0], title: c.title });
+  for (const p of input.ownPages ?? []) if (!ownPages.has(p.url)) ownPages.set(p.url, p);
   for (const p of lost) {
     if (input.coveredKeys.has(p.key) || ownCited.has(p.key)) continue;
     const searched = searchedShare(p.history.slice(0, 3)) > 0;
     if (!searched) continue;
     const rivals = rivalsOf(model, [p]);
     const fmt = input.formats?.get(p.key);
+    const have = matchPage(p.question, [...ownPages.values()]);
+    if (have) {
+      let path = have.url;
+      try {
+        path = new URL(have.url).pathname;
+      } catch {
+        /* keep the url */
+      }
+      out.push({
+        key: `improve:${p.key}`,
+        type: "answer_page",
+        title: `Improve ${path} for ${q(p.question)}`,
+        why: `You already have a page on this. ChatGPT names ${names(rivals)} here and doesn't cite it. Make it answer the question directly before writing a new page.`,
+        score: score("answer_page", [p], 0.9, levers) + 1,
+        effortMin: 25,
+        evidence: {
+          kind: "improve_page",
+          targets: targetsOf([p]),
+          rivals,
+          format: fmt?.format,
+          page: { url: have.url, title: have.title, domain: model.you.domain ?? "", cited: 0, kind: "owned" },
+          facts: [
+            `Named in ${p.named} of ${p.runs} answers to this question.`,
+            `Your page ${path} covers the same topic, but ChatGPT doesn't cite it for this question.`,
+            "Improving a page that already ranks is faster than a new one: it keeps its links and Google history.",
+          ],
+        },
+      });
+      continue;
+    }
     out.push({
       key: `page:${p.key}`,
       type: "answer_page",
@@ -386,6 +456,32 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
           `True (${issue.truthFrom}): ${issue.truth}`,
           src ? `The page ChatGPT cited next to it: ${src}.` : "ChatGPT cited no page for it, so it may come from memory or an old page.",
           "A wrong price or plan loses deals before a buyer ever reaches your site.",
+        ],
+      },
+    });
+  }
+
+  /* 7b · Identity: answers use your name but point at another company's
+     site (usespotlit.ai for Spotlit). Buyers who ask about you land there.
+     The fix is on your side: say plainly who you are, with your domain. */
+  for (const c of model.confusions.slice(0, 1)) {
+    const prompts = model.prompts.filter((p) => c.questions.includes(p.question));
+    out.push({
+      key: `identity:${c.domain}`,
+      type: "fix_fact",
+      title: `ChatGPT confuses ${you} with ${c.domain}`,
+      why: `${c.answers} ${c.answers === 1 ? "answer" : "answers"} used your name but linked ${c.domain}, a different site. Buyers who ask about ${you} may end up there.`,
+      score: 13,
+      effortMin: 20,
+      evidence: {
+        kind: "identity",
+        targets: targetsOf(prompts),
+        rivals: [],
+        page: { url: `https://${c.domain}/`, title: c.domain, domain: c.domain, cited: c.answers, kind: "competitor" },
+        facts: [
+          `ChatGPT linked ${c.domain} in ${c.answers} ${c.answers === 1 ? "answer" : "answers"} that used the name ${you}, and never your own site.`,
+          "We no longer count those answers as naming you.",
+          "AI tells companies apart by name + website. Put both together, the same way, on your site and your profiles.",
         ],
       },
     });

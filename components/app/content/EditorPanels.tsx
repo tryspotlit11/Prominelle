@@ -317,9 +317,9 @@ export function OptimizationPanel({
         />
         <ul className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto pr-1">
           {tab === "terms"
-            ? termRows.map((t) => (
+            ? termRows.map((t, ti) => (
                 <li
-                  key={t.term}
+                  key={`${ti}-${t.term}`}
                   className={`flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-[12px] ${
                     t.state === "good" ? "bg-white/[0.05] text-ink" : t.state === "over" ? "bg-danger/[0.07] text-danger" : "bg-spot/[0.06] text-ink-secondary"
                   }`}
@@ -330,8 +330,8 @@ export function OptimizationPanel({
                   </span>
                 </li>
               ))
-            : listRows.map((t) => (
-                <li key={t.name} className={`flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-[12px] ${t.covered ? "bg-white/[0.05] text-ink" : "bg-spot/[0.06] text-ink-secondary"}`}>
+            : listRows.map((t, ti) => (
+                <li key={`${ti}-${t.name}`} className={`flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-[12px] ${t.covered ? "bg-white/[0.05] text-ink" : "bg-spot/[0.06] text-ink-secondary"}`}>
                   <span className="truncate">{t.name}</span>
                   <span className="shrink-0 text-[11px]">{t.covered ? "✓" : <span className="text-spot">missing</span>}</span>
                 </li>
@@ -505,11 +505,11 @@ export function GeoPanel({
           />
           <ul className="mt-3 flex max-h-[52vh] flex-col gap-2 overflow-y-auto pr-1">
             {tab === "facts" &&
-              facts.map((f) => {
+              facts.map((f, fi) => {
                 /* several facts share a page: the link alone doesn't mean this one is used */
                 const used = md.includes(f.url) && phraseCovered(f.text, md);
                 return (
-                  <li key={f.text} className={`rounded-[12px] border p-3 ${used ? "border-white/[0.12] bg-white/[0.03]" : "border-white/[0.06]"}`}>
+                  <li key={`${fi}-${f.text}`} className={`rounded-[12px] border p-3 ${used ? "border-white/[0.12] bg-white/[0.03]" : "border-white/[0.06]"}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
                         <Favicon domain={f.domain} size={14} />
@@ -532,10 +532,10 @@ export function GeoPanel({
                 );
               })}
             {tab === "fanout" &&
-              (research?.searches ?? []).map((s) => {
+              (research?.searches ?? []).map((s, si) => {
                 const ok = phraseCovered(s, md, 0.8);
                 return (
-                  <li key={s} className="flex items-start gap-2.5 rounded-[12px] border border-white/[0.06] p-3">
+                  <li key={`${si}-${s}`} className="flex items-start gap-2.5 rounded-[12px] border border-white/[0.06] p-3">
                     <Favicon domain="chatgpt.com" size={14} className="mt-0.5 !rounded-full" />
                     <span className="min-w-0 flex-1 text-[12px] text-ink-secondary">{s}</span>
                     {ok ? (
@@ -549,10 +549,10 @@ export function GeoPanel({
                 );
               })}
             {tab === "paa" &&
-              (research?.questions ?? []).map((s) => {
+              (research?.questions ?? []).map((s, qi) => {
                 const ok = phraseCovered(s, md, 1) || faqNow.some((f) => f.q.toLowerCase().includes(s.toLowerCase().replace(/\?$/, "")));
                 return (
-                  <li key={s} className="flex items-start gap-2.5 rounded-[12px] border border-white/[0.06] p-3">
+                  <li key={`${qi}-${s}`} className="flex items-start gap-2.5 rounded-[12px] border border-white/[0.06] p-3">
                     <Favicon domain="google.com" size={14} className="mt-0.5" />
                     <span className="min-w-0 flex-1 text-[12px] text-ink-secondary">{s}</span>
                     {ok ? (
@@ -721,8 +721,8 @@ export function OutlinePanel({
             <span className="text-[10px] text-ink-faint">{picked.length} sources</span>
           </div>
           <ul className="mt-2 flex flex-col gap-1.5">
-            {picked.map((b) => (
-              <li key={b.url} className="rounded-[10px] border border-white/[0.06]">
+            {picked.map((b, bi) => (
+              <li key={`${bi}-${b.url}`} className="rounded-[10px] border border-white/[0.06]">
                 <details>
                   <summary className="flex cursor-pointer items-center gap-2.5 px-2.5 py-2">
                     <Favicon domain={b.domain} size={18} />
@@ -763,6 +763,78 @@ export function OutlinePanel({
 
 /* ── Publish & results ────────────────────────────────────────────── */
 
+/* Send the finished article to the founder's CMS as a draft (18 Dec):
+   WordPress, Ghost, Webflow, Shopify or a webhook, connected once in
+   Settings → Connections. Always a draft: they publish it there. */
+type CmsConn = { id: string; label: string };
+function SendToCms({ piece }: { piece: ContentPiece }) {
+  const [conns, setConns] = useState<CmsConn[] | null>(null);
+  const [pick, setPick] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [edit, setEdit] = useState<string | null>(piece.settings.sentTo?.editUrl ?? null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/publish")
+      .then((r) => (r.ok ? r.json() : { connections: [] }))
+      .then((d: { connections?: CmsConn[] }) => {
+        if (!live) return;
+        setConns(d.connections ?? []);
+        setPick(d.connections?.[0]?.id ?? "");
+      })
+      .catch(() => live && setConns([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+  async function send() {
+    setState("sending");
+    setMsg(null);
+    const res = await fetch("/api/publish/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pieceId: piece.id, connectionId: pick }) }).catch(() => null);
+    const d = (res ? await res.json().catch(() => ({})) : {}) as { error?: string; editUrl?: string | null; label?: string };
+    if (!res?.ok) {
+      setState("error");
+      setMsg(d.error ?? "Couldn't send it. Try again.");
+      return;
+    }
+    setState("sent");
+    setEdit(d.editUrl ?? null);
+    setMsg(`Draft sent to ${d.label ?? "your CMS"}. Review it there and press Publish.`);
+  }
+  if (conns === null) return <p className="text-[12px] text-ink-muted">Checking your connections…</p>;
+  if (conns.length === 0) {
+    return (
+      <div className="flex flex-col gap-1.5 rounded-[12px] border border-dashed border-white/[0.1] p-3">
+        <p className="text-body-13 text-ink">Send it to your site in one click</p>
+        <p className="text-[12px] text-ink-muted">Connect WordPress, Ghost, Webflow, Shopify, or any CMS through a webhook. It arrives as a draft.</p>
+        <Link href="/app/settings/connections#publishing" className={`${BTN_SECONDARY} mt-1 self-start`}>Connect your CMS</Link>
+      </div>
+    );
+  }
+  const sentBefore = piece.settings.sentTo && state === "idle";
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {conns.length > 1 && (
+          <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Where to send" className={`h-9 rounded-[10px] border border-white/[0.09] bg-[#161616] px-2 text-[12px] text-ink ${FOCUS}`}>
+            {conns.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </select>
+        )}
+        <button type="button" onClick={send} disabled={state === "sending" || !pick} className={`${BTN_PRIMARY} disabled:opacity-50`}>
+          {state === "sending" ? "Sending…" : `Send as draft${conns.length === 1 ? ` to ${conns[0].label.split(" · ")[0]}` : ""}`}
+        </button>
+      </div>
+      {sentBefore && <p className="text-[12px] text-ink-muted">Sent to {piece.settings.sentTo!.label} {formatDate(piece.settings.sentTo!.at)}.</p>}
+      {msg && <p role="status" className={`text-[12px] ${state === "error" ? "text-danger" : "text-[#4fd1a5]"}`}>{msg}</p>}
+      {edit && (state === "sent" || sentBefore) && (
+        <a href={edit} target="_blank" rel="noopener noreferrer" className="text-[12px] text-accent hover:underline">Open the draft ↗</a>
+      )}
+    </div>
+  );
+}
+
 export function PublishPanel({
   piece,
   proof,
@@ -781,24 +853,35 @@ export function PublishPanel({
   onCopyPrBrief?: () => void;
 }) {
   const [url, setUrl] = useState(piece.publishedUrl ?? "");
+  const linkedin = piece.format === "linkedin";
   if (piece.status !== "published" || !piece.settings.verifiedLiveAt) {
     return (
       <div className={`${BOX} flex flex-col gap-3`}>
-        <p className="text-body-15 font-[600] text-ink">Publish, then track it</p>
+        <p className="text-body-15 font-[600] text-ink">{linkedin ? "Post it, then track it" : "Publish, then track it"}</p>
         <p className="text-body-13 text-ink-secondary">
           {piece.publishedUrl && !piece.settings.verifiedLiveAt
             ? "Verify the public article to start tracking."
-            : "Publish this draft on your site, then paste the public article URL."}
+            : linkedin
+              ? "1. Copy the article. 2. Paste it in LinkedIn's article editor on your personal profile and publish. 3. Paste the article link here."
+              : "Send it to your site as a draft, publish it there, then paste the public link here."}
         </p>
+        {linkedin ? (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onCopyPage} className={BTN_PRIMARY}>Copy article</button>
+            <a href="https://www.linkedin.com/article/new/" target="_blank" rel="noopener noreferrer" className={BTN_SECONDARY}>Open LinkedIn editor ↗</a>
+          </div>
+        ) : (
+          <SendToCms piece={piece} />
+        )}
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onCopyPage} className={BTN_SECONDARY}>Copy draft</button>
+          {!linkedin && <button type="button" onClick={onCopyPage} className={BTN_SECONDARY}>Copy draft</button>}
           {onCopyPrBrief && (
             <button type="button" onClick={onCopyPrBrief} className={BTN_SECONDARY}>Copy GitHub PR brief</button>
           )}
         </div>
         <div className="flex items-center gap-2 rounded-[10px] border border-white/[0.09] bg-white/[0.02] px-2.5 focus-within:border-accent/50">
           {piece.domain && <Favicon domain={piece.domain} size={14} />}
-          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={`https://${piece.domain}/…`} aria-label="Live page address" className="h-10 min-w-0 flex-1 bg-transparent text-[12px] text-ink focus:outline-none" />
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={linkedin ? "https://www.linkedin.com/pulse/…" : `https://${piece.domain}/…`} aria-label="Live page address" className="h-10 min-w-0 flex-1 bg-transparent text-[12px] text-ink focus:outline-none" />
         </div>
         <button type="button" onClick={() => onPublish(url.trim())} disabled={Boolean(busy) || !/^https?:\/\/\S+\.\S+/.test(url.trim())} className={`${BTN_PRIMARY} disabled:opacity-50`}>
           {busy === "meta" ? "Verifying…" : "Verify & start tracking"}

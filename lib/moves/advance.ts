@@ -175,7 +175,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
     try {
       const client = (await clientsOf(m.ownerId)).find((c) => c.domain === m.domain);
       const brand = client?.brand?.brandName || client?.brandName || client?.displayName || m.domain;
-      await updateMove(m.id, m.ownerId, { check_result: await verifyMove(m, brand) });
+      await updateMove(m.id, m.ownerId, { check_result: { ...(await verifyMove(m, brand)), ...(m.check?.samples ? { samples: m.check.samples } : {}), ...(m.check?.sampleJob ? { sampleJob: m.check.sampleJob } : {}) } });
       checked += 1;
     } catch (err) {
       console.error(`[moves] check ${m.id}:`, err);

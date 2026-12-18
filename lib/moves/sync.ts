@@ -1,18 +1,20 @@
 /* ── Sync: keep one brand's moves in step with its latest data ────────
    Runs when This week opens and after every scan (daily cron). It is
-   cheap (no AI, no fetches):
+   cheap (no AI; one sitemap fetch per brand every 6 hours):
      1. build the report from the brand's saved scans
      2. run the rules → candidates
      3. refresh open moves, retire the ones whose trigger is gone
         (Trakkr: an idea retires itself when it is no longer true),
         bring a retired one back if its trigger returns
-     4. add new candidates, keeping at most 10 waiting (queue cap)
+     4. add new candidates: the 10 best by score among waiting + new
+        (18 Dec: a full queue of weak moves no longer blocks a strong
+        new one; weaker waiting moves stay, they just rank lower)
      5. pick this week's moves once per ISO week (3 on Pro, 1 on Free;
         at most 2 of one kind, so the week isn't three of the same)
      6. update receipts of moves being measured, and give verdicts
    ───────────────────────────────────────────────────────────────────── */
 
-import { getSiteBlockers } from "@/lib/audit";
+import { getSiteBlockers, getSitePages } from "@/lib/audit";
 import type { BrandReport } from "@/lib/brand-report";
 import type { Client } from "@/lib/clients";
 import { promptOptions } from "@/lib/content/options";
@@ -21,6 +23,7 @@ import { getPlanId } from "@/lib/entitlements";
 import { buildReport, parseFilters, type ReportModel } from "@/lib/report-metrics";
 import type { DashboardScanSummary } from "@/lib/store";
 import { leversFrom, loadLibrary } from "./library";
+import { getSitemapPages } from "./sitemap";
 import { judge } from "./receipt";
 import { buildCandidates } from "./rules";
 import { defaultFacts, getFacts, insertMoves, listBrandScans, listMoves, updateMove } from "./store";
@@ -64,13 +67,22 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
   const { model, history, facts } = context;
   const domain = client.domain;
 
-  const [site, pieces, library, existing, picks] = await Promise.all([
+  const [site, pieces, library, existing, picks, auditPages, mapPages] = await Promise.all([
     getSiteBlockers(ownerId, domain).catch(() => null),
     listPieces(ownerId, domain).catch(() => []),
     loadLibrary(),
     listMoves(ownerId, domain),
     picksFor(ownerId),
+    getSitePages(ownerId, domain).catch(() => []),
+    getSitemapPages(domain).catch(() => []),
   ]);
+  const seen = new Set<string>();
+  const sitePages = [...auditPages, ...mapPages].filter((p) => {
+    const k = p.url.replace(/\/$/, "").toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 
   /* a Content comparison / alternatives piece that names a rival covers it */
   const coveredRivals = new Set<string>();
@@ -96,6 +108,7 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
     pricingReadable: check ? check.pricingReadable : null,
     pricingMissing: Boolean(check && !check.error && check.pricingUrl === null),
     coveredRivals,
+    ownPages: sitePages,
   });
   const byKey = new Map(candidates.map((c) => [c.key, c]));
   const known = new Map(existing.map((m) => [m.key, m]));
@@ -111,8 +124,12 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
   }
 
   /* 4 · new candidates, queue capped */
-  const waiting = existing.filter((m) => m.status === "new" && byKey.has(m.key)).length;
-  const fresh = candidates.filter((c) => !known.has(c.key)).slice(0, Math.max(0, QUEUE_CAP - waiting));
+  const waitingScores = existing.filter((m) => m.status === "new" && byKey.has(m.key)).map((m) => byKey.get(m.key)!.score);
+  const newOnes = candidates.filter((c) => !known.has(c.key));
+  const bar = [...waitingScores, ...newOnes.map((c) => c.score)].sort((a, b) => b - a)[QUEUE_CAP - 1] ?? -Infinity;
+  /* "Improve your page" replaces a question's "Write a page" move: always let it in */
+  const replaces = (key: string) => key.startsWith("improve:") && known.has(`page:${key.slice(8)}`);
+  const fresh = newOnes.filter((c) => c.score >= bar || replaces(c.key)).slice(0, QUEUE_CAP + 5);
   await Promise.all(writes);
   await insertMoves(ownerId, client.id, domain, fresh);
 

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import MoveFocus from "@/components/app/moves/MoveFocus";
+import MoveFocus, { type PageTracker } from "@/components/app/moves/MoveFocus";
 import { getCurrentUser } from "@/lib/auth";
 import { findClient } from "@/lib/clients";
 import { findMovePiece } from "@/lib/content/store";
 import { outreachPage } from "@/lib/moves/contact";
 import { ladderFor } from "@/lib/moves/ladder";
 import { outreachSender } from "@/lib/moves/outreach";
+import { getPageClicks, gscEnabled } from "@/lib/gsc";
 import { getMove } from "@/lib/moves/store";
 import { loadBrandContext } from "@/lib/moves/sync";
 
@@ -33,5 +34,23 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
   const ladder = ctx ? ladderFor(move, ctx.model) : [];
   const external = Boolean(outreachPage(move));
-  return <MoveFocus key={id} initial={move} brand={brand} ladder={ladder} contentId={contentId} external={external} sender={external ? outreachSender(user) : null} />;
+  const tracker = ctx ? trackPage(move, ctx.model.runs) : null;
+  /* Google clicks to the move's own page, before vs since (Search Console) */
+  const clicks = tracker && move.startedAt ? await getPageClicks(user.id, move.domain, tracker.url, move.startedAt).catch(() => null) : null;
+  return <MoveFocus key={id} initial={move} brand={brand} ladder={ladder} contentId={contentId} external={external} sender={external ? outreachSender(user) : null} tracker={tracker} clicks={clicks} gscOn={gscEnabled()} />;
+}
+
+/* Page tracker (Promptwatch, 18 Dec): after a move's page goes live,
+   which tracked questions' answers cite it, from the scans since. */
+const norm = (u: string) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[#?].*$/, "").replace(/\/$/, "");
+function trackPage(m: Awaited<ReturnType<typeof getMove>>, runs: { date: string; key: string; question: string; sources: { url: string }[] }[]): PageTracker | null {
+  if (!m || !m.startedAt) return null;
+  const own = m.evidence.page?.kind === "owned" ? m.evidence.page.url : null;
+  const url = m.liveUrl ?? own;
+  if (!url || m.type === "cited_page") return null;
+  const target = norm(url);
+  const hits = runs.filter((r) => r.date >= m.startedAt! && r.sources.some((s) => norm(s.url) === target));
+  const questions = [...new Map(hits.map((r) => [r.key, { key: r.key, question: r.question }])).values()].slice(0, 6);
+  const lastSeen = hits.reduce<string | null>((a, r) => (!a || r.date > a ? r.date : a), null);
+  return { url, cited: hits.length, questions, lastSeen };
 }

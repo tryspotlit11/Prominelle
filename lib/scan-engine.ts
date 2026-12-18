@@ -19,7 +19,7 @@ import { runDiagnostics } from "@/lib/diagnostics";
 import type { Citation } from "@/lib/gemini";
 import { ensureClient, findClient, saveClientBrand, saveClientCompetitors } from "@/lib/clients";
 import { assertPublicHost } from "@/lib/net-guard";
-import { MAX_TRACKED, type ScanSetup, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
+import { MAX_PROMPTS, MAX_TRACKED, type ScanSetup, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
 import type { EngineAnswer } from "@/lib/brightdata";
 import { analyzeSentiment } from "@/lib/sentiment";
 import type { AnswerBlock, AnswerLink } from "@/lib/answer-blocks";
@@ -117,6 +117,33 @@ export async function prepareScan(opts: {
 
   if (frozenSet && frozenSet.length > 0) {
     promptSet = frozenSet;
+    /* Questions added between scans (Prompt research, 18 Dec): appended as
+       custom_N slots, pinned to the set's market, and saved as the new
+       frozen set so later scans keep asking them. */
+    const owner = saved ?? (opts.userId ? await findClient(opts.userId, host).catch(() => null) : null);
+    const have = new Set(frozenSet.map((q) => q.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()));
+    const extra = (owner?.extraPrompts ?? []).filter((p) => !have.has(p.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()));
+    if (extra.length) {
+      const used = new Set<string>(frozenSet.map((q) => q.slot));
+      const slot = () => {
+        for (let i = 1; i < 200; i++) if (!used.has(`custom_${i}`)) return used.add(`custom_${i}`), `custom_${i}` as const;
+        return `custom_${used.size + 1}` as const;
+      };
+      const market = frozenSet.find((q) => q.country);
+      const room = Math.max(0, MAX_PROMPTS + 1 - frozenSet.length);
+      const added: ScanQuestion[] = extra.slice(0, room).map((p) => ({
+        question: p.question,
+        type: "category",
+        slot: slot() as ScanQuestion["slot"],
+        intent: p.topic === "Problem" ? "natural" : "commercial",
+        kind: p.topic,
+        ...(market?.country ? { country: market.country, language: market.language } : {}),
+      }));
+      if (added.length) {
+        promptSet = [...frozenSet, ...added];
+        promptSetIsNew = true;
+      }
+    }
   } else if (opts.setup) {
     /* The questions the person kept on the Questions step (template
        questions keep their slot; ones they wrote are custom_N), plus the

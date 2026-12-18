@@ -11,6 +11,7 @@ const SECTIONS: { href: string; label: string; icon: IconName }[] = [
   { href: "/app/settings", label: "Profile", icon: "user" },
   { href: "/app/settings/plan", label: "Plan & usage", icon: "layers" },
   { href: "/app/settings/brands", label: "Brands & emails", icon: "brands" },
+  { href: "/app/settings/connections", label: "Connections", icon: "sparkle" },
   { href: "/app/settings/security", label: "Security", icon: "lock" },
 ];
 
