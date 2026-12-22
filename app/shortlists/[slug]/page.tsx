@@ -105,7 +105,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
           </p>
           <p className="mt-5 text-body-13 text-ink-muted">
             Answers collected <time dateTime={s.updated}>{collected(s)}</time> · United States · logged out · ChatGPT chose
-            when to search the web. Spotlit makes an AI visibility tool. {s.note}
+            when to search the web. Spotlit (tryspotlit.com) makes an AI visibility tool. {s.note}
           </p>
         </header>
 
@@ -211,6 +211,21 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
             </Link>
           </div>
         </section>
+
+        {s.faq && (
+          <section aria-labelledby="questions" className="mt-12 max-w-3xl sm:mt-16">
+            <h2 id="questions" className="text-title-24 text-ink">Choosing one</h2>
+            <p className="mt-2 text-body-13 text-ink-muted">Our view, not ChatGPT’s. Spotlit is our product.</p>
+            <dl className="mt-5 space-y-5">
+              {s.faq.map((f) => (
+                <div key={f.q}>
+                  <dt className="text-body-15 font-[550] text-ink">{f.q}</dt>
+                  <dd className="mt-1.5 text-body-15 leading-relaxed text-ink-secondary">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
 
         <section aria-labelledby="answers" className="mt-12 max-w-3xl sm:mt-16">
           <h2 id="answers" className="text-title-24 text-ink">The {n} answers</h2>

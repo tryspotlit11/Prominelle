@@ -21,8 +21,8 @@ export const page: DocPage = {
         {
           t: "callout",
           tone: "note",
-          title: "ChatGPT only, for now",
-          text: "Today we track ChatGPT. Perplexity, Gemini and Google AI come next. A signed-in user with memory or past chats can see a different list.",
+          title: "Three AIs",
+          text: "We track ChatGPT, Google AI Mode and Gemini. Perplexity, Claude and Copilot are not tracked yet. A signed-in user with memory or past chats can see a different list.",
         },
       ],
     },

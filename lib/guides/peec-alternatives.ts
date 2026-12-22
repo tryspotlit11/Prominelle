@@ -14,7 +14,7 @@ export const guide: Guide = {
       id: "quick-answer",
       title: "What is a cheaper alternative to Peec for brand visibility monitoring?",
       blocks: [
-        { t: "p", text: "**OtterlyAI Lite ($29/month)** is a lower-cost option for daily tracking across several AI engines if you can keep your prompt set small. **Spotlit Pro ($29/month)** fits SaaS teams that want to track ChatGPT weekly and decide what to improve. **AIclicks Starter ($59/month)** and **SE Visible Basic ($89/month)** fit teams that need more daily prompts. [OtterlyAI pricing](https://otterly.ai/pricing) · [Spotlit pricing](/pricing) · [AIclicks pricing](https://aiclicks.io/pricing) · [SE Visible pricing](https://visible.seranking.com/pricing/)" },
+        { t: "p", text: "**OtterlyAI Lite ($29/month)** is a lower-cost option for daily tracking across several AI engines if you can keep your prompt set small. **Spotlit Pro ($29/month)** fits SaaS teams that want to track ChatGPT, Google AI Mode and Gemini weekly and decide what to improve. **AIclicks Starter ($59/month)** and **SE Visible Basic ($89/month)** fit teams that need more daily prompts. [OtterlyAI pricing](https://otterly.ai/pricing) · [Spotlit pricing](/pricing) · [AIclicks pricing](https://aiclicks.io/pricing) · [SE Visible pricing](https://visible.seranking.com/pricing/)" },
         { t: "p", text: "[Peec AI Starter](https://peec.ai/pricing) lists $95/month for 50 prompts tracked daily across three models you choose. If that matches your workload, a lower subscription price only saves money if the alternative covers enough questions, models, and markets." },
       ],
     },
@@ -34,7 +34,7 @@ export const guide: Guide = {
         { t: "table", head: ["Tool", "Listed price", "Tracking on this plan"], rows: [
           ["[Peec AI Starter](https://peec.ai/pricing)", "$95/month", "50 prompts, three chosen models, daily"],
           ["[OtterlyAI Lite](https://otterly.ai/pricing)", "$29/month", "Daily. Prompt allowance depends on the engines you select"],
-          ["[Spotlit Pro](/pricing)", "$29/month list price", "Weekly tracking in ChatGPT"],
+          ["[Spotlit Pro](/pricing)", "$29/month list price", "Weekly in ChatGPT, Google AI Mode and Gemini; daily on Growth"],
           ["[AIclicks Starter](https://aiclicks.io/pricing)", "$59/month", "30 prompts, three chosen models, one country, daily"],
           ["[SE Visible Basic](https://visible.seranking.com/pricing/)", "$89 monthly or $71/month billed annually", "75 prompts, daily, one location per project"],
         ] },
@@ -47,7 +47,7 @@ export const guide: Guide = {
         { t: "table", head: ["Tool", "A practical fit", "Check before buying"], rows: [
           ["Peec AI", "Marketing teams tracking multiple models daily", "Starter covers one project and three chosen models."],
           ["OtterlyAI", "A small team watching a focused set of questions on several engines", "Prompt allowance changes with the selected engines and countries."],
-          ["Spotlit", "SaaS and online business teams focusing on ChatGPT and weekly fixes", "ChatGPT only. Other options cover more engines and offer daily checks."],
+          ["Spotlit", "SaaS and online business teams that want weekly fixes, not only numbers", "ChatGPT, Google AI Mode and Gemini. Daily checks on Growth. No Perplexity or Claude yet."],
           ["AIclicks", "Small teams needing 30 prompts across three chosen models", "Starter covers one country per project."],
           ["SE Visible", "Teams tracking a larger prompt set daily", "Check engine coverage and the annual commitment before comparing prices."],
         ] },

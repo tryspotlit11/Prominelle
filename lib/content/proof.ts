@@ -5,6 +5,7 @@
    and how many cited the new page itself. Read from saved scans only.
    ───────────────────────────────────────────────────────────────────── */
 
+import { namesYou } from "@/lib/report-metrics";
 import type { DashboardScanSummary } from "@/lib/store";
 
 export interface PageProof {
@@ -46,11 +47,11 @@ export function pageProof(
     for (const q of scan.questions) {
       if (norm(q.question) !== target) continue;
       if (when < at) {
-        beforeRuns.push({ named: q.mentioned });
+        beforeRuns.push({ named: namesYou(scan, q) });
         continue;
       }
       proof.after.runs += 1;
-      if (q.mentioned) proof.after.named += 1;
+      if (namesYou(scan, q)) proof.after.named += 1;
       const urls = (q.citations ?? []).map((c) => c.url).filter(Boolean);
       const page = piece.publishedUrl ? urls.some((u) => samePage(u, piece.publishedUrl!)) : false;
       if (page) {

@@ -13,6 +13,8 @@ import { readFileSync } from "node:fs";
 import { createPolar } from "@polar-sh/sdk/2026-10";
 
 const PRICING = { monthly: 29, yearly: 290, founding: { monthly: 19, yearly: 190, spots: 100 } };
+/* Growth (21 Dec): keep in step with lib/plans.ts PLAN_PRICING.growth */
+const GROWTH = { monthly: 99, yearly: 990, founding: { monthly: 59, yearly: 590 } };
 
 const file = process.argv[2] ?? ".env.local";
 const vars = Object.fromEntries(
@@ -47,7 +49,7 @@ function fixedPrice(p) {
   return p.prices?.find((x) => x.amount_type === "fixed" && !x.is_archived);
 }
 
-async function ensureProduct(tag, interval, usd, name, preferId) {
+async function ensureProduct(tag, interval, usd, name, preferId, description) {
   const matches = (p) =>
     p.recurring_interval === interval && fixedPrice(p)?.price_amount === cents(usd) && !p.is_archived;
   const found =
@@ -61,7 +63,8 @@ async function ensureProduct(tag, interval, usd, name, preferId) {
   const created = await polar.products.create({
     name,
     description:
-      "Track how the real ChatGPT app talks about your brand: 25 buying questions per brand re-checked every week, every page it cites, your competitors, and what to fix next.",
+      description ??
+      "Track how ChatGPT, Google AI Mode and Gemini talk about your brand: your buying questions re-checked every week, every page they cite, your competitors, and what to fix next.",
     recurring_interval: interval,
     prices: [{ amount_type: "fixed", price_amount: cents(usd), price_currency: "usd" }],
     metadata: { spotlit: tag },
@@ -106,6 +109,13 @@ const dYear = await ensureDiscount(
   "Founding price, yearly (first 100)",
 );
 
+const growthDesc =
+  "Three tracked places (brands or countries) checked every day in ChatGPT, Google AI Mode and Gemini, with every page they cite, your competitors, and what to fix next.";
+const gMonthly = await ensureProduct("growth-month", "month", GROWTH.monthly, "Spotlit Growth", vars.POLAR_GROWTH_PRODUCT_ID, growthDesc);
+const gYearly = await ensureProduct("growth-year", "year", GROWTH.yearly, "Spotlit Growth (yearly)", vars.POLAR_GROWTH_YEARLY_PRODUCT_ID, growthDesc);
+const gdMonth = await ensureDiscount("growth-founding-month", gMonthly, GROWTH.monthly - GROWTH.founding.monthly, "Growth founding price (first 100)");
+const gdYear = await ensureDiscount("growth-founding-year", gYearly, GROWTH.yearly - GROWTH.founding.yearly, "Growth founding price, yearly (first 100)");
+
 console.log(`
 Put these in ${environment === "production" ? "Vercel (Production)" : file}:
 
@@ -114,4 +124,8 @@ POLAR_PRO_PRODUCT_ID=${monthly}
 POLAR_PRO_YEARLY_PRODUCT_ID=${yearly}
 POLAR_FOUNDING_DISCOUNT_ID=${dMonth}
 POLAR_FOUNDING_YEARLY_DISCOUNT_ID=${dYear}
+POLAR_GROWTH_PRODUCT_ID=${gMonthly}
+POLAR_GROWTH_YEARLY_PRODUCT_ID=${gYearly}
+POLAR_GROWTH_FOUNDING_DISCOUNT_ID=${gdMonth}
+POLAR_GROWTH_FOUNDING_YEARLY_DISCOUNT_ID=${gdYear}
 `);

@@ -17,16 +17,39 @@ import type { Brand } from "@/lib/report-metrics";
    your average place, and run-by-run consistency. A row opens the
    prompt's own page. */
 
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
 type SortKey = "coverage" | "position" | "latest" | "citations";
 type Show = "all" | "missing" | "named";
 
-export default function PromptsView({ prompts, brands, you }: { prompts: PromptRow[]; brands: Brand[]; you: Brand }) {
+export default function PromptsView({ prompts, brands, you, tracking }: { prompts: PromptRow[]; brands: Brand[]; you: Brand; tracking?: { domain: string; questions: { question: string; locked: boolean }[] } }) {
   const router = useRouter();
   const params = useSearchParams();
   const [query, setQuery] = useState("");
   const [show, setShow] = useState<Show>("all");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "coverage", dir: -1 });
   const byName = useMemo(() => new Map(brands.map((b) => [b.name, b])), [brands]);
+
+  /* Stop or bring back a question (lib/tracking.ts): the next scan skips or
+     asks it; its old answers stay here. */
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<{ text: string; undo?: PromptRow } | null>(null);
+  const asks = useMemo(() => new Map((tracking?.questions ?? []).map((q) => [norm(q.question), q])), [tracking]);
+  async function setAsked(p: PromptRow, on: boolean) {
+    setBusy(p.key);
+    setNote(null);
+    try {
+      const res = await fetch("/api/prompts/track", { method: on ? "POST" : "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain: tracking?.domain, question: p.question, topic: p.kind }) });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || "That didn't work. Try again.");
+      setNote(on ? { text: "Tracking it again from the next scan." } : { text: `Stopped: “${p.question}”. Old answers stay.`, undo: p });
+      router.refresh();
+    } catch (e) {
+      setNote({ text: e instanceof Error ? e.message : "That didn't work. Try again." });
+    } finally {
+      setBusy(null);
+    }
+  }
 
   /* Keep the date range when opening a prompt. */
   const range = params.get("range");
@@ -124,18 +147,29 @@ export default function PromptsView({ prompts, brands, you }: { prompts: PromptR
         </div>
       </div>
 
+      {note && (
+        <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/[0.07] px-5 py-2.5 text-body-13 text-ink sm:px-6">
+          {note.text}
+          {note.undo && (
+            <button type="button" disabled={!!busy} onClick={() => setAsked(note.undo!, true)} className={`cursor-pointer font-[550] text-accent hover:underline ${FOCUS}`}>
+              Undo
+            </button>
+          )}
+        </p>
+      )}
+
       <div className="relative overflow-x-auto">
         <table className="w-full min-w-[40rem] table-fixed border-collapse text-left">
           <caption className="sr-only">Prompts. Select a prompt to open its page.</caption>
           {/* Fixed widths: the question gets the room, numbers stay narrow. */}
           <colgroup>
-            <col className="w-[38%]" />
+            <col className="w-[36%]" />
             <col className="w-[13%]" />
             <col className="w-[14%]" />
             <col className="w-[10%]" />
             <col className="w-[14%]" />
             <col className="w-[6%]" />
-            <col className="w-[5%]" />
+            <col className="w-[7%]" />
           </colgroup>
           <thead>
             <tr className="border-y border-white/[0.07] bg-white/[0.015] text-[12px] text-ink-muted">
@@ -146,7 +180,7 @@ export default function PromptsView({ prompts, brands, you }: { prompts: PromptR
               <th scope="col" className="py-2.5 pr-3 font-[500]">Runs</th>
               <SortTh k="citations" sort={sort} setSort={setSort} align="right">Sources</SortTh>
               <th scope="col" className="py-2.5 pr-3">
-                <span className="sr-only">Open</span>
+                <span className="sr-only">{tracking ? "Track" : "Open"}</span>
               </th>
             </tr>
           </thead>
@@ -176,6 +210,7 @@ export default function PromptsView({ prompts, brands, you }: { prompts: PromptR
                     </Link>
                     <span className="mt-1.5 flex min-w-0 items-center gap-2.5 overflow-hidden text-[11px] text-ink-muted">
                       <span className="shrink-0 rounded-full border border-white/[0.08] px-1.5 py-px">{p.kind}</span>
+                      {tracking && !asks.has(norm(p.question)) && <span className="shrink-0 text-[#e5b567]">Stopped</span>}
                       {p.ranking.length > 0 && (
                         <span className="flex min-w-0 items-center gap-1.5">
                           <span className="shrink-0">Ranking</span>
@@ -206,8 +241,24 @@ export default function PromptsView({ prompts, brands, you }: { prompts: PromptR
                     <RunDots trend={p.trend} named={p.named} runs={p.runs} />
                   </td>
                   <td className="numeric py-3.5 pr-3 text-right text-body-13 text-ink-secondary">{p.citations}</td>
-                  <td className="py-3.5 pr-3 text-ink-faint transition-colors duration-150 group-hover:text-ink">
-                    <Icon name="chevronRight" size={16} />
+                  <td className="py-3.5 pr-3 text-right text-ink-faint transition-colors duration-150 group-hover:text-ink">
+                    {!tracking || asks.get(norm(p.question))?.locked ? (
+                      <Icon name="chevronRight" size={16} className="ml-auto" />
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!!busy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void setAsked(p, !asks.has(norm(p.question)));
+                        }}
+                        aria-label={`${asks.has(norm(p.question)) ? "Stop tracking" : "Track again"}: ${p.question}`}
+                        title={asks.has(norm(p.question)) ? "Scans ask this every time. Stop it to free a place." : "No scan asks this now."}
+                        className={`min-h-8 cursor-pointer rounded-md px-1.5 text-[12px] text-ink-muted hover:text-ink hover:underline disabled:opacity-50 ${FOCUS}`}
+                      >
+                        {asks.has(norm(p.question)) ? "Stop" : "Track"}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))

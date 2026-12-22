@@ -1,9 +1,9 @@
 import nodemailer from "nodemailer";
 import type { User } from "@supabase/supabase-js";
-import { MoveInputError, recheckMove } from "./actions";
+import { findClient } from "@/lib/clients";
+import { MoveInputError, recheckMove, trackTargets } from "./actions";
 import { outreachPage } from "./contact";
-import { makeBet } from "./receipt";
-import { claimOutreach, getMove, listBrandScans, updateMove } from "./store";
+import { claimOutreach, getMove, updateMove } from "./store";
 
 function mailboxFor(user: User) {
   const { OUTREACH_ACCOUNT_EMAIL, OUTREACH_SMTP_HOST, OUTREACH_SMTP_PORT, OUTREACH_SMTP_USER, OUTREACH_SMTP_PASSWORD, OUTREACH_FROM_EMAIL } = process.env;
@@ -51,9 +51,8 @@ export async function sendMoveEmail(id: string, user: User, fields: { to?: unkno
   }
   if (/\[the correct fact\]/i.test(message)) throw new MoveInputError("Fill in the correct fact before sending.");
 
-  const bet = move.type === "cited_page"
-    ? makeBet(move.type, move.evidence.targets.map(({ key, question }) => ({ key, question })), await listBrandScans(user.id, move.domain))
-    : null;
+  /* sent isn't listed: the bet freezes when their page names you (applyCheck) */
+  const pitch = move.type === "cited_page";
   const outreach = { to, attemptedAt: new Date().toISOString() };
   if (!(await claimOutreach(id, user.id, outreach))) {
     const current = await getMove(id, user.id);
@@ -79,8 +78,9 @@ export async function sendMoveEmail(id: string, user: User, fields: { to?: unkno
 
   const sent = await updateMove(id, user.id, {
     outreach: { ...outreach, sentAt: new Date().toISOString() },
-    ...(bet ? { status: "measuring", bet, started_at: bet.startedAt, check_result: null } : {}),
+    ...(pitch ? { status: "measuring", bet: null, started_at: null, check_result: null } : {}),
   });
-  if (!sent || !bet) return sent;
+  if (!sent || !pitch) return sent;
+  await trackTargets(sent, await findClient(user.id, sent.domain).catch(() => null));
   return await recheckMove(id, user.id).catch(() => null) ?? sent;
 }

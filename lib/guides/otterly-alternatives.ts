@@ -16,7 +16,7 @@ export const guide: Guide = {
     { id: "comparison", title: "Prices and coverage compared", blocks: [
       { t: "table", head: ["Tool", "Monthly starting price", "Plan details"], rows: [
         ["[OtterlyAI Lite](https://otterly.ai/pricing)", "$29", "Daily tracking. Prompt allowance varies with engines and countries."],
-        ["[Spotlit Pro](/pricing)", "$29 list price", "ChatGPT, weekly tracking and up to three weekly improvement priorities."],
+        ["[Spotlit Pro](/pricing)", "$29 list price", "ChatGPT, Google AI Mode and Gemini, weekly tracking and three weekly moves. Daily on Growth ($99)."],
         ["[Peec AI Starter](https://peec.ai/pricing)", "$95", "50 prompts, three selected models, daily, one project."],
         ["[AIclicks Starter](https://aiclicks.io/pricing)", "$59", "30 prompts, three selected models and one country per project."],
         ["[SE Visible Basic](https://visible.seranking.com/pricing/)", "$89 monthly", "75 prompts, daily, one location per project. $71/month equivalent billed annually."],

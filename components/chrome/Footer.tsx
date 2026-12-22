@@ -68,7 +68,7 @@ export default function Footer() {
         <p className="mt-14 max-w-[90ch] text-[12px] leading-relaxed text-ink-faint">{ENTITY_LINE}</p>
 
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-white/[0.06] pt-6 text-body-13 text-ink-faint sm:flex-row sm:items-center">
-          <p>© 2026 Spotlit · Part of the ReachFlow ecosystem</p>
+          <p>© 2026 Spotlit · tryspotlit.com · Part of the ReachFlow ecosystem</p>
           <p>AI visibility, measured with sources</p>
         </div>
       </div>

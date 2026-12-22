@@ -58,7 +58,7 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
 
         <Reveal load delay={140} className="mt-[var(--hero-s2)]">
           <p className="mx-auto max-w-[48ch] text-body-17 leading-[var(--hero-lh)] text-ink-secondary">
-            See who ChatGPT recommends, get fixes ready to ship, and measure what changes on the same buyer questions.
+            Spotlit (tryspotlit.com) shows who ChatGPT recommends, drafts your fixes, and measures what changes on the same buyer questions.
           </p>
         </Reveal>
 

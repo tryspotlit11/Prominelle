@@ -6,7 +6,7 @@
    reopen   undo a dismiss
    ───────────────────────────────────────────────────────────────────── */
 
-import { findClient } from "@/lib/clients";
+import { findClient, type Client } from "@/lib/clients";
 import { PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
 import { outreachPage } from "./contact";
 import { resolveOutreachContact, writeDraft } from "./drafts";
@@ -14,9 +14,10 @@ import { agentReply, type ChatTurn } from "./agent";
 import { editsWorkOrder } from "./improve";
 import { readSample, startSample } from "./sample";
 import { makeBet } from "./receipt";
-import { defaultFacts, getFacts, getMove, listBrandScans, saveFacts, updateMove } from "./store";
-import { needsContactLookup, type Move } from "./types";
+import { defaultFacts, getFacts, getMove, listBrandScans, saveFacts, updateMove, type MovePatch } from "./store";
+import { WINDOW_DAYS, awaitingListing, draftStale, needsContactLookup, pitchedAt, type Move, type MoveCheck } from "./types";
 import { verifyMove } from "./verify";
+import { trackQuestions } from "@/lib/tracking";
 
 async function brandOf(m: Move) {
   const client = await findClient(m.ownerId, m.domain).catch(() => null);
@@ -30,7 +31,7 @@ export async function openMove(id: string, ownerId: string, action: "open" | "re
   if (!m) return null;
   if (m.outreach || !["new", "in_progress"].includes(m.status)) return m;
   const source = outreachPage(m);
-  if (m.draft && action !== "rewrite") {
+  if (m.draft && action !== "rewrite" && !draftStale(m)) {
     const email = m.draft.email;
     if (source && email && (action === "find_email" || needsContactLookup(email))) {
       return updateMove(id, ownerId, { draft: { ...m.draft, ...await resolveOutreachContact(source, email) } });
@@ -41,7 +42,12 @@ export async function openMove(id: string, ownerId: string, action: "open" | "re
   const draft = await writeDraft(m, brand, m.domain, facts);
   /* opening a move only writes its draft: "In progress" is the founder's
      choice (Accept), not a side effect of looking (self-use fix, 18 Dec) */
-  return updateMove(id, ownerId, { draft });
+  return updateMove(id, ownerId, { draft: keepChat(draft, m) });
+}
+
+/** A new draft never loses the conversation the founder had about the move. */
+function keepChat(draft: NonNullable<Move["draft"]>, m: Move): NonNullable<Move["draft"]> {
+  return m.draft?.chat?.length ? { ...draft, chat: m.draft.chat } : draft;
 }
 
 /** Accept: put the move on your to-do list (Otterly's suggestion → to-do). */
@@ -97,13 +103,13 @@ export async function editMove(
     of time, so a move opens ready. Status is left alone (the founder still
     decides); at most `max` drafts per brand per run. */
 export async function prewriteDrafts(moves: Move[], max = 6): Promise<number> {
-  const todo = moves.filter((m) => !m.draft && (m.status === "new" || m.status === "in_progress")).slice(0, max);
+  const todo = moves.filter((m) => (!m.draft || draftStale(m)) && (m.status === "new" || m.status === "in_progress")).slice(0, max);
   if (todo.length === 0) return 0;
   const { facts, brand } = await brandOf(todo[0]);
   let n = 0;
   for (const m of todo) {
     try {
-      await updateMove(m.id, m.ownerId, { draft: await writeDraft(m, brand, m.domain, facts) });
+      await updateMove(m.id, m.ownerId, { draft: keepChat(await writeDraft(m, brand, m.domain, facts), m) });
       n += 1;
     } catch (err) {
       console.error(`[moves] prewrite ${m.id}:`, err);
@@ -123,6 +129,15 @@ function cleanUrl(raw: unknown): string | null {
 }
 
 export class MoveInputError extends Error {}
+
+/** A live move's questions must be in the next scans, or it can never get
+    a verdict. Never blocks going live: with all 25 used, the receipt says
+    so and asks to make room (TrackingNote). */
+export async function trackTargets(m: Move, client: Client | null): Promise<void> {
+  if (!client) return;
+  const topic = m.evidence.kind === "wrong_fact" ? "Your brand" : undefined;
+  await trackQuestions(client, m.evidence.targets.map((t) => ({ question: t.question, topic }))).catch((err) => console.error(`[moves] track ${m.id}:`, err));
+}
 
 export async function startMove(
   id: string,
@@ -155,8 +170,14 @@ export async function startMove(
     ? { ok: true, state: "verified" as const, label: "Verified live: your page is up and readable.", checkedAt: article.checkedAt }
     : await verifyMove({ ...m, liveUrl }, brand);
   if (m.type === "answer_page" && !check.ok) throw new MoveInputError(check.label);
-  const history = await listBrandScans(ownerId, m.domain);
-  const bet = makeBet(m.type, m.evidence.targets.map((t) => ({ key: t.key, question: t.question })), history);
+  /* a pitch: nothing to measure until their page lists you (applyCheck) */
+  if (m.type === "cited_page" && !check.ok) {
+    const pitched = await updateMove(id, ownerId, { status: "measuring", bet: null, started_at: null, verdict: null, result: null, check_result: { ...check, pitchedAt: new Date().toISOString() } }, m.status);
+    if (!pitched) throw new MoveInputError("This move changed. Refresh and try again.");
+    await trackTargets(pitched, client);
+    return pitched;
+  }
+  const bet = await betFor(m);
   const started = await updateMove(id, ownerId, {
     status: "measuring",
     bet,
@@ -172,14 +193,56 @@ export async function startMove(
     throw new MoveInputError("This move changed. Refresh and try again.");
   }
   if (m.type === "hub" && client) await saveFacts(ownerId, client.id, { ...facts, hubClaimed: true }).catch(() => {});
+  await trackTargets(started, client);
   return started;
+}
+
+/** The frozen bet: this move's questions and how often you're named today. */
+async function betFor(m: Move) {
+  return makeBet(m.type, m.evidence.targets.map((t) => ({ key: t.key, question: t.question })), await listBrandScans(m.ownerId, m.domain));
+}
+
+/** One look at the step, and what it means for a pitch: their page lists
+    you → the bet freezes and the window starts; `WINDOW_DAYS` without a
+    listing → the move ends as not listed, never as a loss. */
+export async function applyCheck(m: Move, brand: string): Promise<Move | null> {
+  const seen = await verifyMove(m, brand);
+  const pitched = pitchedAt(m);
+  const check: MoveCheck = {
+    ...seen,
+    ...(m.check?.samples ? { samples: m.check.samples } : {}),
+    ...(m.check?.sampleJob ? { sampleJob: m.check.sampleJob } : {}),
+    ...(m.check?.pitchedAt ? { pitchedAt: m.check.pitchedAt } : {}),
+  };
+  let patch: MovePatch = { check_result: check };
+  if (awaitingListing(m)) {
+    if (seen.ok) {
+      const bet = await betFor(m);
+      patch = { ...patch, bet, started_at: bet.startedAt };
+    } else if (pitched && Date.now() - Date.parse(pitched) > WINDOW_DAYS.cited_page * 86_400_000) {
+      patch = { ...patch, status: "done", verdict: "couldnt_measure", measured_at: new Date().toISOString() };
+    }
+  }
+  return updateMove(m.id, m.ownerId, patch, m.status);
+}
+
+/** "They listed us", for a page that blocks our check. */
+export async function listedMove(id: string, ownerId: string): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m || !awaitingListing(m)) return m;
+  const { brand } = await brandOf(m);
+  const now = await applyCheck(m, brand);
+  if (!now || !awaitingListing(now)) return now;
+  if (now.check?.state !== "live") throw new MoveInputError(now.check?.label ?? "Their page doesn't list you yet.");
+  const bet = await betFor(now);
+  return updateMove(id, ownerId, { bet, started_at: bet.startedAt, check_result: { ...now.check, label: "You told us the page lists you. It blocks our own check." } }, "measuring");
 }
 
 export async function recheckMove(id: string, ownerId: string): Promise<Move | null> {
   const m = await getMove(id, ownerId);
   if (!m) return null;
   const { brand } = await brandOf(m);
-  return updateMove(id, ownerId, { check_result: { ...(await verifyMove(m, brand)), ...(m.check?.samples ? { samples: m.check.samples } : {}), ...(m.check?.sampleJob ? { sampleJob: m.check.sampleJob } : {}) } });
+  return (await applyCheck(m, brand)) ?? getMove(id, ownerId);
 }
 
 /** "Do it with AI": one turn of the move's scoped helper. */

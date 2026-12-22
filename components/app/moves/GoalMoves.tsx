@@ -114,7 +114,7 @@ function Row({ m, list, action }: { m: Move; list: Move[]; action?: React.ReactN
       </Link>
       <Rivals rivals={m.evidence.rivals} size={16} />
       {!isLive && <span className={`text-[12px] ${impact === "High" ? "text-[#4fd1a5]" : "text-ink-muted"}`}>{impact} impact</span>}
-      {isLive && m.status === "measuring" ? <LiveBadge check={m.check} /> : <MoveStatus m={m} />}
+      {isLive && m.status === "measuring" ? <LiveBadge m={m} /> : <MoveStatus m={m} />}
       {action ?? (
         <Link href={`/app/moves/${m.id}`} aria-label={`Open ${m.title}`} className={`${BTN_QUIET} min-h-8 px-2`}>
           <ArrowRightIcon size={13} />

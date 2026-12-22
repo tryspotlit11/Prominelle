@@ -6,10 +6,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { getFocusBrand } from "@/lib/focus-brand";
 import { getGscConnection, gscEnabled } from "@/lib/gsc";
 import { LIBRARY_MIN, loadLibrary } from "@/lib/moves/library";
-import { lostPrompts } from "@/lib/moves/rules";
 import { listHubLogs, listMoves } from "@/lib/moves/store";
 import { isoWeek, loadBrandContext, picksFor, syncMoves } from "@/lib/moves/sync";
 import { defaultFacts } from "@/lib/moves/store";
+import { trackingState } from "@/lib/tracking";
 
 export const metadata: Metadata = { title: "This week" };
 export const maxDuration = 60;
@@ -33,7 +33,7 @@ export default async function MovesPage() {
 
   const client = focus?.client ?? null;
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
-  const [moves, library, hubLogs, picks, gsc] = await Promise.all([
+  const [moves, library, hubLogs, picks, gsc, tracking] = await Promise.all([
     client && ctx ? syncMoves(user.id, client, ctx).catch((err) => {
       console.error("[moves] sync failed:", err);
       return listMoves(user.id, client.domain).catch(() => []);
@@ -42,6 +42,7 @@ export default async function MovesPage() {
     client ? listHubLogs(user.id, client.domain).catch(() => []) : Promise.resolve([]),
     picksFor(user.id),
     getGscConnection(user.id).catch(() => null),
+    client ? trackingState(client).catch(() => null) : null,
   ]);
   /* Monday 00:00 UTC of this ISO week */
   const now = new Date();
@@ -65,10 +66,11 @@ export default async function MovesPage() {
         hubLogs={hubLogs}
         picks={picks}
         free={picks < 3}
-        lost={ctx ? lostPrompts(ctx.model).length : 0}
-        tracked={ctx?.model.prompts.length ?? 0}
+        named={ctx ? ctx.model.prompts.filter((p) => p.named > 0).length : 0}
+        tracked={ctx?.model.promptCount ?? 0}
         scansThisWeek={ctx ? ctx.model.timeline.filter((t) => t.date >= weekStart).length : 0}
         hasScan={Boolean(ctx)}
+        tracking={tracking}
         gscConnected={Boolean(gsc)}
         gscAvailable={gscEnabled()}
       />

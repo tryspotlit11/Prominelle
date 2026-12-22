@@ -37,6 +37,7 @@ export const page: DocPage = {
           ],
         },
         { t: "p", text: "In the table, each row shows the **Ranking** strip (brand logos in answer order), **Latest answer**, **Visibility**, **Avg. position**, **Runs** (one dot per scan: named or not) and **Sources**. Use the search box, or the **All**, **Not named** and **Named** switch." },
+        { t: "p", text: "You can track 25 questions per brand. Press **Stop** on a row to free a place: later scans skip that question and its old answers stay. **Track** brings it back with the same history." },
       ],
     },
     {

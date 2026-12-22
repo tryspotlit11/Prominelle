@@ -9,6 +9,7 @@ import {
   clearChat,
   dismissMove,
   editMove,
+  listedMove,
   openMove,
   recheckMove,
   reopenMove,
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       case "ask_now_poll": move = await pollAskNowMove(id, user.id); break;
       case "start": move = await startMove(id, user.id, body?.liveUrl); break;
       case "recheck": move = await recheckMove(id, user.id); break;
+      case "listed": move = await listedMove(id, user.id); break;
       case "dismiss": move = await dismissMove(id, user.id, body?.reason); break;
       case "reopen": move = await reopenMove(id, user.id); break;
       default: return NextResponse.json({ error: "Unknown action" }, { status: 400 });

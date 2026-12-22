@@ -8,6 +8,8 @@ import type { BlockEdit, LinkEdit } from "@/lib/content/ai";
 import { SHOP_FACT, phraseCovered, type ContentCheck, type ContentScore } from "@/lib/content/checks";
 import { extractFaq, faqJsonLd, splitBlocks } from "@/lib/content/markdown";
 import type { PageProof } from "@/lib/content/proof";
+import type { TrackingState } from "@/lib/tracking";
+import TrackingNote from "@/components/app/moves/TrackingNote";
 import type { ContentMeta, ContentPiece, FaqItem, Research } from "@/lib/content/types";
 import { Gauge, Pill, Switch, Tabs } from "./ui";
 
@@ -838,6 +840,7 @@ function SendToCms({ piece }: { piece: ContentPiece }) {
 export function PublishPanel({
   piece,
   proof,
+  tracking,
   busy,
   onPublish,
   onUnpublish,
@@ -846,6 +849,7 @@ export function PublishPanel({
 }: {
   piece: ContentPiece;
   proof: PageProof | null;
+  tracking: TrackingState | null;
   busy: string | null;
   onPublish: (url: string) => void;
   onUnpublish: () => void;
@@ -899,7 +903,8 @@ export function PublishPanel({
           {piece.publishedUrl}
         </a>
       </div>
-      {!proof || proof.after.runs === 0 ? (
+      <TrackingNote t={tracking} />
+      {(!proof || proof.after.runs === 0) ? tracking?.missing.length ? null : (
         <p className="rounded-[12px] border border-white/[0.07] p-3 text-body-13 text-ink-secondary">
           The next scan asks ChatGPT this question again; results show here. ChatGPT can take a few weeks to find a new page.
         </p>

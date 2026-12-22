@@ -123,7 +123,7 @@ export const ROWS: Row[] = [
     hint: "Where they are stronger today",
     cells: {
       reachradar: {
-        text: "Real ChatGPT app, collected live. ChatGPT only today",
+        text: "Real ChatGPT, Google AI Mode and Gemini apps, collected live",
         mark: "partial",
       },
       profound: {

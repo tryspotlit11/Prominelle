@@ -41,7 +41,8 @@ export function sanitizeRedirectPath(
   value: string | null | undefined,
   fallback = "/app",
 ) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+  /* browsers read "/\\evil.com" as "//evil.com" */
+  if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\t\r\n]/.test(value)) {
     return fallback;
   }
 

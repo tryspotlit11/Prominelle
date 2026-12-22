@@ -95,7 +95,8 @@ export default function BrandHeader({
       <FilterBar
         filters={model.filters}
         kinds={showKinds ? model.kindsPresent : []}
-        live={model.runs.length > 0 && model.runs.every((r) => r.engine === "chatgpt")}
+        live={model.runs.length > 0 && model.runs.every((r) => r.engine !== "simulated" && r.engine !== "sample")}
+        aiView={report.aiView}
         sample={model.runs.some((r) => r.engine === "sample")}
         summary={
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">

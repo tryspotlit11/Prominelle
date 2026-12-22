@@ -3,8 +3,9 @@
 
 import { findContact, outreachPage } from "./contact";
 import { editsWorkOrder, suggestEdits } from "./improve";
+import { identityGaps } from "./verify";
 import { reviewHome } from "./rules";
-import type { BrandFacts, Move, MoveDraft } from "./types";
+import { DRAFT_VERSION, type BrandFacts, type Move, type MoveDraft } from "./types";
 
 const ROBOTS: Record<string, string> = {
   "ChatGPT search": "OAI-SearchBot",
@@ -50,13 +51,13 @@ export async function resolveOutreachContact(url: string, draft: NonNullable<Mov
       ...draft,
       to,
       body: contact.name ? draft.body.replace(/^Hi there,/, `Hi ${contact.name},`) : draft.body,
-      contactHint: to ? null : contact.contactPage ? "No public email found. Try the contact page below." : "No public email found. You can enter an address if you have one.",
+      contactHint: to ? null : contact.emailPage ? "Their email is on the page below (hidden from bots). Open it and paste the address here." : contact.contactPage ? "No public email found. Try the contact page below." : "No public email found. You can enter an address if you have one.",
       contactSource: contact.source ?? draft.contactSource ?? null,
       contactCheckedAt: new Date().toISOString(),
     },
-    link: { label: contact.contactPage ? "Open their contact page" : "Open the source page", url: contact.contactPage ?? url },
+    link: !to && contact.emailPage ? { label: "Open the page with their email", url: contact.emailPage } : { label: contact.contactPage ? "Open their contact page" : "Open the source page", url: contact.contactPage ?? url },
     /* no public email: the other ways in, so the move never dead-ends */
-    channels: to ? [] : [...(contact.contactPage ? [{ label: "Contact form", url: contact.contactPage }] : []), ...(contact.socials ?? [])],
+    channels: to ? [] : [...(contact.contactPage && contact.contactPage !== contact.emailPage ? [{ label: "Contact page", url: contact.contactPage }] : []), ...(contact.socials ?? [])],
     selfListed: contact.selfListed ?? null,
   };
 }
@@ -84,12 +85,17 @@ function outreachDraft(url: string, subject: string, message: string, sender: st
 const FACT_CHECKS = ["Every price and plan matches your live pricing page today.", "Every feature and integration named is one you really have.", "Nothing claims to be #1 or best unless it's true and checkable."];
 
 export async function writeDraft(m: Move, brand: string, domain: string, f: BrandFacts): Promise<MoveDraft> {
+  return { ...(await compose(m, brand, domain, f)), v: DRAFT_VERSION };
+}
+
+async function compose(m: Move, brand: string, domain: string, f: BrandFacts): Promise<MoveDraft> {
   const now = new Date().toISOString();
   const sender = f.sender || `The ${brand} team`;
   const target = m.evidence.targets[0]?.question ?? "";
 
   /* ── SaaS kinds (12 Dec) ── */
   switch (m.evidence.kind) {
+    case "cited_not_named":
     case "improve_page": {
       const page = m.evidence.page!;
       const { edits, by } = await suggestEdits(m, brand, f);
@@ -98,7 +104,7 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
         edits,
         workOrder:
           order ||
-          `Edit my page ${page.url} so it answers “${target}” directly:\n1. Make the H1 close to the question.\n2. Answer it in the first 2–3 sentences and name ${brand} there.\n3. Say "${brand}" instead of "we" where the page states its key fact.\n4. Add one FAQ entry with the question, and a visible "Last updated ${month()}" line.\nFacts (don't invent others):\n${factsBlock(brand, f)}\nShow me the diff before applying.`,
+          `Edit my page ${page.url} so it answers ${m.evidence.targets.length > 1 ? "these questions" : "this question"} directly:\n${m.evidence.targets.map((t) => `- ${t.question}`).join("\n")}\n\n1. Keep one clear H1 about the page's topic. Never call ${brand} "the best".\n2. Answer in the first 2–3 sentences and name ${brand} there.\n3. Say "${brand}" instead of "we" where the page states its key fact.\n4. Add one short FAQ entry per question, and a visible "Last updated ${month()}" line.\nFacts (don't invent others):\n${factsBlock(brand, f)}\nShow me the diff before applying.`,
         link: { label: "Open your page", url: page.url },
         steps: [
           "Accept the blue edits, answer the orange ones (once: we save the answer to your facts).",
@@ -111,22 +117,35 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
     }
     case "identity": {
       const other = m.evidence.page?.domain ?? "another site";
+      /* what your homepage already does is left out of the work order */
+      const gaps = await identityGaps(domain, brand);
+      const priceWrong = m.evidence.alsoWrong?.some((i) => i.topic === "pricing" || i.topic === "plans" || i.topic === "free_plan");
+      const todo = [
+        gaps.intro && `Homepage: near the top, in the HTML the server sends, one plain sentence that says "${brand} (${domain}) is …" using the facts below.`,
+        gaps.schema && `Homepage: add Organization structured data (JSON-LD): name "${brand}", url "https://${domain}", logo, and sameAs links to our official profiles (only ones that exist: LinkedIn, X, GitHub, G2, Product Hunt, Crunchbase).`,
+        gaps.profiles && `Homepage: add sameAs links to our official profiles in the Organization JSON-LD (only ones that exist).`,
+        gaps.footer && `Footer: "© ${brand} · ${domain}".`,
+        `About page: say plainly that ${brand} is the company at ${domain}, and what it sells.`,
+        `FAQ: one entry, "Is ${brand} the same as ${other}?" "No. ${brand} (${domain}) is …"${priceWrong ? " and state our real price there" : ""}. Stay neutral: say nothing about the other company except that it is separate.`,
+      ].filter(Boolean);
+      const done = [!gaps.intro && "name and website together near the top", !gaps.schema && !gaps.profiles && "structured data with your profiles", !gaps.footer && "website in the footer"].filter(Boolean);
       return {
         workOrder:
-          `ChatGPT mixes up my company ${brand} (${domain}) with ${other}, a different company. Make it impossible to confuse us:\n` +
-          `1. Homepage: the first sentence, in the HTML the server sends, says "${brand} (${domain}) is …" using the facts below.\n` +
-          `2. Add Organization structured data (JSON-LD) to the homepage: name "${brand}", url "https://${domain}", logo, and sameAs links to our official profiles (only ones that exist: LinkedIn, X, GitHub, G2, Product Hunt, Crunchbase).\n` +
-          `3. About page: say plainly that ${brand} is the company at ${domain}, who founded it and what it sells.\n` +
-          `4. Footer: "© ${brand} · ${domain}".\n` +
-          `5. Optional, if buyers really mix us up: one FAQ line "Is ${brand} the same as ${other}? No. ${brand} is …".\n` +
+          `ChatGPT mixes up my company ${brand} (${domain}) with ${other}, a different company. Make it clear who we are:\n` +
+          `${todo.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n` +
           `Facts (don't invent others):\n${factsBlock(brand, f)}\nShow me the diff before applying.`,
-        snippet: {
-          label: "Organization JSON-LD for your homepage <head> (fill in your real profiles)",
-          text: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: brand, url: `https://${domain}`, logo: `https://${domain}/logo.png`, sameAs: ["https://www.linkedin.com/company/…", "https://x.com/…"] }, null, 2),
-        },
+        ...(gaps.schema
+          ? {
+              snippet: {
+                label: "Organization JSON-LD for your homepage <head> (fill in your real profiles)",
+                text: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: brand, url: `https://${domain}`, logo: `https://${domain}/logo.png`, sameAs: ["https://www.linkedin.com/company/…", "https://x.com/…"] }, null, 2),
+              },
+            }
+          : {}),
         steps: [
+          ...(done.length ? [`Already done on your homepage: ${done.join(", ")}.`] : []),
           "Give the work order to Cursor, Claude Code or your developer.",
-          `Use the exact same name and website (${domain}) on LinkedIn, X, G2, Product Hunt and Crunchbase.`,
+          `On LinkedIn, X, G2 and Product Hunt, start the description with “${brand} (${domain})”.`,
           "Press \"I fixed it\": we check your homepage says who you are.",
         ],
         writtenBy: "template",
@@ -198,22 +217,6 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
         writtenAt: now,
       };
     }
-    case "cited_not_named": {
-      const page = m.evidence.page!;
-      return {
-        workOrder:
-          `ChatGPT reads my page ${page.url} when people ask “${target}”, but it names other tools instead of ${brand}. Edit that page (small changes only):\n` +
-          `1. In the first 2–3 sentences, answer “${target}” directly and name ${brand} in that answer.\n` +
-          `2. Wherever the page states a key fact or step, say "${brand}" instead of "we", "our tool" or "the app".\n` +
-          `3. Add one line that says what only ${brand} does, and who it's for.\n` +
-          `4. Keep the text in the HTML the server sends. Update the "Last updated" date.\n` +
-          `Facts (don't invent others):\n${factsBlock(brand, f)}\nShow me the diff before applying.`,
-        link: { label: "Open your page", url: page.url },
-        steps: ["Give the work order to Cursor, Claude Code or your site builder (or edit it yourself).", "Publish the change.", "Press \"Mark live\": we check your name is near the top."],
-        writtenBy: "template",
-        writtenAt: now,
-      };
-    }
   }
 
   switch (m.type) {
@@ -235,15 +238,19 @@ export async function writeDraft(m: Move, brand: string, domain: string, f: Bran
       const owner = rivalOwner(m);
       /* offer first: why their page matters (our real tracking data), what
          we can give them, then the ask. No flattery, no fake urgency. */
-      const why = target
-        ? `When people ask ChatGPT “${target}”, it reads your page "${page.title}" (${page.cited} ${page.cited === 1 ? "time" : "times"} in our tracking).`
-        : `ChatGPT reads your page "${page.title}" when people ask about tools like ${brand} (${page.cited} ${page.cited === 1 ? "time" : "times"} in our tracking).`;
-      const about = [f.what, f.who && `It's for ${f.who}.`, f.price && `Pricing: ${f.price}.`].filter(Boolean).join(" ");
+      const asked = m.evidence.targets.map((t) => t.question);
+      const example = asked.find((x) => /^(what|which|how|is|are|who)\b/i.test(x)) ?? target;
+      const times = `${page.cited} ${page.cited === 1 ? "time" : "times"}`;
+      const why = example
+        ? `ChatGPT uses your page "${page.title}" as a source. In our tracking it read it ${times}${asked.length > 1 ? `, across ${asked.length} buyer questions like` : " for the question"} “${example}”`
+        : `ChatGPT uses your page "${page.title}" as a source. In our tracking it read it ${times}`;
+      /* the entry is in the email: the editor can paste it, no round trip */
+      const entry = [f.what || `${brand}.`, f.who && `Best for: ${f.who}.`, f.price && `Price: ${f.price}.`, f.freePlan && `Try it: ${f.freePlan.replace(/\.$/, "")}.`, f.proof && `Proof: ${f.proof}.`].filter(Boolean).join("\n");
       const message =
-        `${why} ${brand} isn't on it yet.\n\n` +
-        `If it helps, I can send a short, accurate entry you can paste (what ${brand} does, who it's for, current price), and answer any questions${f.proof ? `. One checkable fact: ${f.proof}` : ""}.\n\n` +
-        (about ? `${about}\nSite: https://${domain}\n\n` : `Site: https://${domain}\n\n`) +
-        `Would you consider adding ${brand} next time you update the page?`;
+        `${why}${/[?!.]$/.test(example) ? "" : "."}\n\n` +
+        `I'm with ${brand}, which isn't on the page yet. If it fits, here is an entry you can paste or edit:\n\n` +
+        `${brand} (https://${domain})\n${entry}\n\n` +
+        `Please check it yourself before adding it. I'm happy to answer questions or correct anything.`;
       const { selfListed, ...pitch } = source ? await outreachDraft(source, `${brand} for your "${page.title.slice(0, 60)}" page`, message, sender) : { selfListed: null };
       const vendor = owner ?? selfListed;
       return {

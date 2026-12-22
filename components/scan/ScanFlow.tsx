@@ -926,7 +926,7 @@ function PromptsStep({
 
 function runStages(n: number) {
   return [
-    { at: 0, label: `Asking AI your ${n} questions` },
+    { at: 0, label: `Asking ChatGPT, Google AI Mode and Gemini your ${n} questions` },
     { at: 18, label: "Reading every page AI cited" },
     { at: 30, label: "Comparing you with your competitors" },
     { at: 40, label: "Checking your site for AI crawlers" },
@@ -1058,7 +1058,7 @@ function RunStep({
 
   return (
     <section>
-      <Title headingRef={headingRef} sub={error ? undefined : "Usually 2–5 minutes. Keep this tab open — your dashboard opens by itself."}>
+      <Title headingRef={headingRef} sub={error ? undefined : "Usually 3–8 minutes: three AIs answer every question. Keep this tab open — your dashboard opens by itself."}>
         {error?.upgradeUrl ? "You've reached your plan's limit" : error ? "The scan didn't finish" : `Scanning ${p.brand.brandName}`}
       </Title>
       {error?.upgradeUrl ? (

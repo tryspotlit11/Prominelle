@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageShell from "@/components/page/PageShell";
 import Section, { SectionHeader } from "@/components/site/Section";
+import Faq, { type FaqItem } from "@/components/marketing/Faq";
+import { PRICING } from "@/lib/plans";
 import { GhostButton, PrimaryButton } from "@/components/site/pages/existing/kit";
 
 export const metadata: Metadata = {
@@ -9,12 +11,24 @@ export const metadata: Metadata = {
   description: "Check whether ChatGPT recommends your business, see competing brands and discover the sources behind its answers. Your first Spotlit scan is free.",
 };
 
+/* Two buyer questions from our own tracking (Improve, 20 Dec). */
+const QUESTIONS: FaqItem[] = [
+  {
+    q: "What should an AI visibility checker for brand monitoring show you?",
+    a: "Real answers, not estimates: who ChatGPT names, how often, and every page it read. Spotlit collects answers from the real ChatGPT app and links each source, so you can check it yourself.",
+  },
+  {
+    q: "Which AI visibility checker suits an early-stage software founder?",
+    a: `One you can try before paying and act on without an SEO team. Spotlit's first scan is free with no card. Pro is $${PRICING.monthly} a month, or $${PRICING.founding.monthly} at the founding price, and adds weekly tracking and drafted fixes.`,
+  },
+];
+
 export default function ChatGPTVisibilityChecker() {
   return (
     <PageShell
       eyebrow="Free ChatGPT visibility checker"
       title="Does ChatGPT recommend your business?"
-      subtitle="See which brands appear when buyers ask about your category, and explore the sources behind the answers. Your first scan is free."
+      subtitle="Spotlit is an AI visibility checker for SaaS, web apps and online businesses. See which brands ChatGPT recommends instead of yours and the pages it reads. Your first scan is free."
       actions={<><PrimaryButton href="/scan">Run your free scan</PrimaryButton><GhostButton href="#sample">See a real example</GhostButton></>}
       visual={
         <div className="surface-premium rounded-[20px] p-7 sm:p-9" id="sample">
@@ -48,6 +62,15 @@ export default function ChatGPTVisibilityChecker() {
       <Section index="02" label="About the scan">
         <SectionHeader title="Built for businesses buyers compare online." sub="SaaS teams, web apps and online businesses can use Spotlit to understand how they appear for relevant buyer questions." />
         <p className="mt-5 max-w-prose text-body-15 text-ink-secondary">The first scan requires a free account. Results reflect the questions and answers collected at the time of the scan. Repeat checks help you see changes over time.</p>
+      </Section>
+      <Section index="03" label="Questions">
+        <SectionHeader title="Choosing an AI visibility checker." />
+        <div className="mt-10 max-w-3xl">
+          <Faq items={QUESTIONS} schema />
+        </div>
+        <p className="mt-6 text-body-13 text-ink-muted">
+          Last updated <time dateTime="2026-12-20">December 20, 2026</time>
+        </p>
       </Section>
     </PageShell>
   );

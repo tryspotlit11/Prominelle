@@ -20,7 +20,7 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "Is this what ChatGPT says about my brand?", a: "Yes. Every answer comes from the real ChatGPT app, asked as a new visitor with no history. Today we track ChatGPT only; Perplexity, Gemini and Google AI come next. See [How answers are made](/docs/method)." },
+            { q: "Is this what ChatGPT says about my brand?", a: "Yes. Every answer comes from the real app, asked as a new visitor with no history. We track ChatGPT, Google AI Mode and Gemini; pick one in the AI menu on your report. See [How answers are made](/docs/method)." },
             { q: "Why does ChatGPT show me something different?", a: "We ask as a new visitor. Your own account can use memory and past chats, and answers change from run to run. Read the trend over several scans, not one answer." },
             { q: "What is my exact AI rank?", a: "There isn't a stable one. Places move between runs, so we show rates and average positions across many answers instead." },
             { q: "Are the fan-out searches real?", a: "They are predicted by our own AI model and marked **Predicted**. ChatGPT doesn't always search or report its searches, so we don't rely on them here." },

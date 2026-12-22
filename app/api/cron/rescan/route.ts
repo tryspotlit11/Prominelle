@@ -16,7 +16,9 @@ import { advanceMoves } from "@/lib/moves/advance";
 
 export const maxDuration = 300;
 
-/* Daily, two passes, neither of which waits on ChatGPT:
+/* Twice each morning (06:00 and 06:40, vercel.json), passes that never
+   wait on an AI. The 06:40 run finishes the rescans 06:00 started, so a
+   daily brand shows today's answers the same morning:
    1. Advance every unfinished scan job — yesterday's rescans, and any scan
       whose page was closed before it finished — so it gets scored and
       saved (rescans email the owner then).

@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { createPolar } from "@polar-sh/sdk/2026-10";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PRICING, type BillingInterval, type PlanId } from "@/lib/plans";
+import { FOUNDING_SPOTS, type BillingInterval, type PaidPlanId, type PlanId } from "@/lib/plans";
 
 /* Payments through Polar (merchant of record; pays out to Pakistan).
 
@@ -15,6 +15,10 @@ import { PRICING, type BillingInterval, type PlanId } from "@/lib/plans";
      POLAR_PRO_YEARLY_PRODUCT_ID      Pro, $290 a year (optional)
      POLAR_FOUNDING_DISCOUNT_ID       $10 off monthly, forever (optional)
      POLAR_FOUNDING_YEARLY_DISCOUNT_ID $100 off yearly, forever (optional)
+     POLAR_GROWTH_PRODUCT_ID          Growth, $99 a month (21 Dec)
+     POLAR_GROWTH_YEARLY_PRODUCT_ID   Growth, $990 a year (optional)
+     POLAR_GROWTH_FOUNDING_DISCOUNT_ID        $40 off monthly, forever
+     POLAR_GROWTH_FOUNDING_YEARLY_DISCOUNT_ID $400 off yearly, forever
 
    One rule keeps the plan honest: Polar is the source of truth. Whenever
    anything happens (a webhook, the return from checkout), we ask Polar for
@@ -30,6 +34,20 @@ const env = () => ({
   monthlyDiscount: process.env.POLAR_FOUNDING_DISCOUNT_ID || null,
   yearlyDiscount: process.env.POLAR_FOUNDING_YEARLY_DISCOUNT_ID || null,
 });
+
+const growthEnv = () => ({
+  monthlyProduct: process.env.POLAR_GROWTH_PRODUCT_ID || null,
+  yearlyProduct: process.env.POLAR_GROWTH_YEARLY_PRODUCT_ID || null,
+  monthlyDiscount: process.env.POLAR_GROWTH_FOUNDING_DISCOUNT_ID || null,
+  yearlyDiscount: process.env.POLAR_GROWTH_FOUNDING_YEARLY_DISCOUNT_ID || null,
+});
+
+const envFor = (plan: PaidPlanId) => (plan === "growth" ? growthEnv() : env());
+
+/** Growth can be bought once its Polar product exists in this environment. */
+export function growthEnabled(): boolean {
+  return billingEnabled() && Boolean(growthEnv().monthlyProduct);
+}
 
 export function billingEnabled(): boolean {
   return Boolean(process.env.POLAR_ACCESS_TOKEN && env().monthlyProduct);
@@ -63,7 +81,9 @@ function siteUrl(): string {
 async function countFoundingRedemptions(): Promise<number | null> {
   const { monthlyDiscount, yearlyDiscount } = env();
   if (!process.env.POLAR_ACCESS_TOKEN || !monthlyDiscount) return null;
-  const ids = [monthlyDiscount, yearlyDiscount].filter((id): id is string => Boolean(id));
+  const g = growthEnv();
+  /* one count of 100 across both plans, monthly and yearly */
+  const ids = [monthlyDiscount, yearlyDiscount, g.monthlyDiscount, g.yearlyDiscount].filter((id): id is string => Boolean(id));
   try {
     const found = await Promise.all(ids.map((id) => polar().discounts.get(id)));
     return found.reduce((sum, d) => sum + (d.redemptions_count ?? 0), 0);
@@ -83,7 +103,7 @@ const cachedRedemptions = unstable_cache(countFoundingRedemptions, ["founding-re
 export async function foundingSpotsLeft(): Promise<number | null> {
   const used = await cachedRedemptions();
   if (used === null) return null;
-  return Math.max(0, PRICING.founding.spots - used);
+  return Math.max(0, FOUNDING_SPOTS - used);
 }
 
 /** A Polar checkout for Pro, tied to this user. Applies the founding
@@ -92,15 +112,25 @@ export async function createProCheckout(
   user: { id: string; email?: string | null },
   interval: BillingInterval = "month",
 ): Promise<string> {
-  const ids = env();
+  return createCheckout(user, "pro", interval);
+}
+
+/** A Polar checkout for a plan, tied to this user. Applies the founding
+    discount while spots remain. */
+export async function createCheckout(
+  user: { id: string; email?: string | null },
+  plan: PaidPlanId,
+  interval: BillingInterval = "month",
+): Promise<string> {
+  const ids = envFor(plan);
   const yearly = interval === "year" && ids.yearlyProduct;
   const productId = yearly ? ids.yearlyProduct : ids.monthlyProduct;
-  if (!productId) throw new Error("POLAR_PRO_PRODUCT_ID not configured.");
+  if (!productId) throw new Error(`Polar product for ${plan} not configured.`);
 
   const discountId = yearly ? ids.yearlyDiscount : ids.monthlyDiscount;
   /* fresh count, not the cached one: the 100th spot must not be sold twice */
   const used = discountId ? await countFoundingRedemptions() : null;
-  const founding = discountId && used !== null && used < PRICING.founding.spots ? discountId : null;
+  const founding = discountId && used !== null && used < FOUNDING_SPOTS ? discountId : null;
 
   const base = {
     products: [productId],
@@ -108,7 +138,7 @@ export async function createProCheckout(
     ...(user.email ? { customer_email: user.email } : {}),
     success_url: `${siteUrl()}/app/settings/plan?checkout=success`,
     return_url: `${siteUrl()}/pricing`,
-    metadata: { user_id: user.id, interval: yearly ? "year" : "month" },
+    metadata: { user_id: user.id, plan, interval: yearly ? "year" : "month" },
   };
 
   if (founding) {
@@ -140,13 +170,20 @@ export async function createPortalUrl(userId: string): Promise<string> {
 export async function syncPlanFromPolar(userId: string): Promise<PlanId> {
   const { monthlyProduct, yearlyProduct } = env();
   const proProducts = [monthlyProduct, yearlyProduct].filter(Boolean);
+  const g = growthEnv();
+  const growthProducts = [g.monthlyProduct, g.yearlyProduct].filter(Boolean);
   let plan: PlanId = "free";
   try {
     const state = await polar().customers.getStateExternal(userId);
     /* active_subscriptions holds active and trialing ones, including a
        cancelled one that runs to the end of its paid period */
-    const pro = state.active_subscriptions.some((s) => proProducts.includes(s.product_id));
-    plan = pro ? "pro" : "free";
+    const subs = state.active_subscriptions;
+    /* Growth wins when both are active (an upgrade mid-period) */
+    plan = subs.some((s) => growthProducts.includes(s.product_id))
+      ? "growth"
+      : subs.some((s) => proProducts.includes(s.product_id))
+        ? "pro"
+        : "free";
   } catch (err) {
     const status = (err as { statusCode?: number; status?: number })?.statusCode ?? (err as { status?: number })?.status;
     /* 404: no Polar customer yet → free. Anything else is an outage:

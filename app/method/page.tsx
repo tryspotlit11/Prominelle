@@ -34,7 +34,7 @@ const MEASURED = [
 ];
 
 const NOT_MEASURED = [
-  "Perplexity, Claude, Gemini or Google AI Overviews (ChatGPT only, for now)",
+  "Perplexity, Claude or Copilot (we read ChatGPT, Google AI Mode and Gemini)",
   "Your own signed-in ChatGPT, with its history and memory",
   "Real people's chats, or how often people ask a question",
   "Traffic, leads or revenue that came from AI",
@@ -49,7 +49,7 @@ const LIMITS: { title: string; body: string; means: string }[] = [
   {
     title: "One engine, logged out",
     body: `Answers come from ${FACTS.engine}, as a new visitor with no history. A signed-in user with memory or past chats can see a different list.`,
-    means: "Read it as what ChatGPT tells a new buyer. Perplexity, Gemini and Google AI are not tracked yet.",
+    means: "Read it as what each AI tells a new buyer. Perplexity, Claude and Copilot are not tracked yet.",
   },
   {
     title: "Country means where ChatGPT is asked from",

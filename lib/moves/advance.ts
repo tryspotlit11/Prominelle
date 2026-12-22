@@ -19,13 +19,12 @@ import { Resend } from "resend";
 import { listClients, type Client } from "@/lib/clients";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteOrigin } from "@/lib/site-url";
-import { prewriteDrafts } from "./actions";
+import { applyCheck, prewriteDrafts } from "./actions";
 import { runFactsCheck } from "./facts-check";
 import { isoWeek, loadBrandContext, syncMoves } from "./sync";
-import { getFacts, listOpenMoves, saveFacts, setEmailWeek, updateMove } from "./store";
-import { QUICK_MIN, TYPE_LABEL, VERDICT_LABEL, type Move } from "./types";
+import { getFacts, listOpenMoves, saveFacts, setEmailWeek } from "./store";
+import { QUICK_MIN, TYPE_LABEL, VERDICT_LABEL, awaitingListing, type Move } from "./types";
 import type { ReportModel } from "@/lib/report-metrics";
-import { verifyMove } from "./verify";
 
 const MAX_SYNC = 15;
 const MAX_CHECKS = 20;
@@ -45,7 +44,7 @@ export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], 
   const row = (m: Move) =>
     `<li style="margin:0 0 14px"><span style="color:#888;font-size:11px">${esc(TYPE_LABEL[m.type])} · ~${m.effortMin} min</span><br><span style="color:#fff;font-size:15px">${esc(m.title)}</span><br><span style="color:#999;font-size:13px">${esc(m.why)}</span></li>`;
   const rec = (m: Move) =>
-    `<li style="margin:0 0 8px;color:#ccc;font-size:13px">${esc(m.title)}: <b style="color:${m.verdict === "worked" ? "#4fd1a5" : "#ddd"}">${esc(m.verdict ? VERDICT_LABEL[m.verdict] : "Measuring")}</b>${m.result ? ` (named in ${m.result.after.named} of ${m.result.after.runs} answers since, ${m.result.before.named} of ${m.result.before.runs} before)` : ""}</li>`;
+    `<li style="margin:0 0 8px;color:#ccc;font-size:13px">${esc(m.title)}: <b style="color:${m.verdict === "worked" ? "#4fd1a5" : "#ddd"}">${esc(m.verdict ? (m.type === "cited_page" && !m.bet ? "Not listed" : VERDICT_LABEL[m.verdict]) : awaitingListing(m) ? "Pitched, not listed yet" : "Measuring")}</b>${m.result && m.result.fact === undefined ? ` (named in ${m.result.after.named} of ${m.result.after.runs} answers since, ${m.result.before.named} of ${m.result.before.runs} before)` : ""}</li>`;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#0a0a0a">
 <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
@@ -175,7 +174,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
     try {
       const client = (await clientsOf(m.ownerId)).find((c) => c.domain === m.domain);
       const brand = client?.brand?.brandName || client?.brandName || client?.displayName || m.domain;
-      await updateMove(m.id, m.ownerId, { check_result: { ...(await verifyMove(m, brand)), ...(m.check?.samples ? { samples: m.check.samples } : {}), ...(m.check?.sampleJob ? { sampleJob: m.check.sampleJob } : {}) } });
+      await applyCheck(m, brand);
       checked += 1;
     } catch (err) {
       console.error(`[moves] check ${m.id}:`, err);
@@ -209,7 +208,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
       const to = await emailOf(c.owner_id as string);
       if (!to) continue;
       const asMove = (r: Record<string, unknown>) =>
-        ({ type: r.type, title: r.title, why: r.why, effortMin: r.effort_min, verdict: r.verdict, result: r.result }) as unknown as Move;
+        ({ type: r.type, status: r.status, bet: r.bet, title: r.title, why: r.why, effortMin: r.effort_min, verdict: r.verdict, result: r.result }) as unknown as Move;
       const receipts = all.filter((r) => r.status === "measuring" || (r.status === "done" && r.measured_at && now - Date.parse(String(r.measured_at)) < 8 * DAY));
       const brand = (c.brand_name as string) || (c.display_name as string) || (c.domain as string);
       try {

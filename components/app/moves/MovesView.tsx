@@ -9,6 +9,8 @@ import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, EmptyState, FOCUS, LINK, formatD
 import type { LibraryRow } from "@/lib/moves/library";
 import type { HubLog } from "@/lib/moves/store";
 import { GOAL_LABEL, QUICK_MIN, TYPE_NAME, goalOf, type BrandFacts, type FactCheck, type Move } from "@/lib/moves/types";
+import type { TrackingState } from "@/lib/tracking";
+import TrackingNote from "./TrackingNote";
 import { BeforeAfter, KindTag, LiveBadge, MoveStatus, Rivals, daysLeft } from "./parts";
 
 /* Improve · This week: the Monday plan.
@@ -38,10 +40,13 @@ export interface MovesViewProps {
   hubLogs: HubLog[];
   picks: number;
   free: boolean;
-  lost: number;
+  /** Questions ChatGPT names you in at least once (the same count as Prompts). */
+  named: number;
   tracked: number;
   scansThisWeek: number;
   hasScan: boolean;
+  /** Weekly checks: the note shows when they're off. */
+  tracking?: TrackingState | null;
   /** Search Console connected (Settings → Connections). */
   gscConnected?: boolean;
   gscAvailable?: boolean;
@@ -79,7 +84,9 @@ export default function MovesView(p: MovesViewProps) {
 
   return (
     <div className="flex flex-col gap-7">
-      <Plan p={p} thisWeek={thisWeek} targeted={targeted} earned={earned} measuring={measuring.length} auto={auto} />
+      <Plan p={p} thisWeek={thisWeek} targeted={targeted} earned={earned} measuring={measuring.filter((m) => m.bet).length} auto={auto} />
+
+      <TrackingNote t={p.tracking ?? null} live={false} />
 
       {!p.factsSaved && <FactsNudge />}
 
@@ -179,9 +186,9 @@ function Plan({
       ? `No big moves this week. ChatGPT names ${p.brand} in the questions you track.`
       : shipped === thisWeek.length
         ? `All ${thisWeek.length} moves are live. The scans do the rest.`
-        : `ChatGPT misses ${p.brand} in ${p.lost} of ${p.tracked} questions. ${thisWeek.length === 1 ? "This week's move targets" : `This week's ${thisWeek.length} moves target`} ${targeted} of them.`;
+        : `ChatGPT names ${p.brand} in ${p.named} of ${p.tracked} questions. ${thisWeek.length === 1 ? "This week's move targets" : `This week's ${thisWeek.length} moves target`} ${targeted} of them.`;
   const items: { label: string; done: boolean }[] = [
-    { label: auto.scans ? `Read ${auto.scans} ${auto.scans === 1 ? "scan" : "scans"} of real ChatGPT answers` : "Waiting for this week's scan", done: auto.scans > 0 },
+    { label: auto.scans ? `Read ${auto.scans} ${auto.scans === 1 ? "scan" : "scans"} of real ChatGPT answers` : p.tracking && !p.tracking.on ? "Weekly checks are off" : "Waiting for this week's scan", done: auto.scans > 0 },
     { label: auto.factsAt ? `Checked your facts ${formatDate(auto.factsAt)}` : "Facts check not run yet", done: Boolean(auto.factsAt && auto.factsAt >= p.weekStart) },
     { label: `Found ${auto.found} new ${auto.found === 1 ? "move" : "moves"}`, done: auto.found > 0 },
     { label: `Wrote ${auto.drafts} ${auto.drafts === 1 ? "draft" : "drafts"}`, done: auto.drafts > 0 },
@@ -243,7 +250,7 @@ export function MoveCard({ m, n }: { m: Move; n: number }) {
           <span className="numeric flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.12] text-[11px] text-ink-secondary">{n}</span>
           <KindTag m={m} />
         </span>
-        {live ? <LiveBadge check={m.check} /> : <MoveStatus m={m} />}
+        {live ? <LiveBadge m={m} /> : <MoveStatus m={m} />}
       </div>
       <h3 className="text-body-15 leading-6 font-[550] text-ink">{m.title}</h3>
       <p className="line-clamp-3 text-body-13 text-ink-secondary">{m.why}</p>
@@ -387,7 +394,7 @@ export function ReceiptRow({ m }: { m: Move }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body-13 font-[500] text-ink">{m.title}</span>
           <span className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-muted">
-            {m.status === "measuring" ? <LiveBadge check={m.check} /> : <span>{TYPE_NAME[m.type]}</span>}
+            {m.status === "measuring" ? <LiveBadge m={m} /> : <span>{TYPE_NAME[m.type]}</span>}
             {m.status === "measuring" && left !== null ? <span>· {left} {left === 1 ? "day" : "days"} left</span> : m.measuredAt ? <span>· {formatDate(m.measuredAt)}</span> : null}
           </span>
         </span>
@@ -452,6 +459,9 @@ export function FactsCheckCard({ domain, brand, check, job, moves }: { domain: s
   }
   const moveFor = (id: string) => moves.find((m) => m.evidence.claim?.id === id || (m.evidence.kind === "wrong_fact" && m.evidence.claim?.aiSays && check?.issues.find((i) => i.id === id)?.aiSays === m.evidence.claim.aiSays));
   const issues = check?.issues ?? [];
+  /* wrong facts that are another company's: one fix, the identity move */
+  const identity = moves.find((m) => m.evidence.kind === "identity" && m.status !== "dismissed" && m.status !== "expired");
+  const theirs = new Set((identity?.evidence.alsoWrong ?? []).map((i) => i.id));
   const tone = !check ? "idle" : check.error && !issues.length ? "error" : issues.length ? "bad" : "good";
 
   return (
@@ -503,7 +513,7 @@ export function FactsCheckCard({ domain, brand, check, job, moves }: { domain: s
         {issues.length > 0 && (
           <ul className="flex flex-col gap-2">
             {issues.map((i) => {
-              const m = moveFor(i.id);
+              const m = theirs.has(i.id) ? identity : moveFor(i.id);
               return (
                 <li key={i.id} className="grid gap-2 rounded-[12px] border border-white/[0.07] p-3 sm:grid-cols-[110px_1fr_1fr_auto] sm:items-center sm:gap-4">
                   <span className="flex items-center gap-2 text-[12px] font-[550] text-ink">
@@ -512,6 +522,7 @@ export function FactsCheckCard({ domain, brand, check, job, moves }: { domain: s
                   </span>
                   <span className="text-body-13 text-ink-secondary">
                     <span className="text-[11px] tracking-[0.05em] text-danger uppercase">ChatGPT · </span>“{i.aiSays}”
+                    {theirs.has(i.id) && <span className="block text-[12px] text-ink-muted">Likely about {identity!.evidence.page?.domain}, not you.</span>}
                   </span>
                   <span className="text-body-13 text-ink">
                     <span className="text-[11px] tracking-[0.05em] text-[#4fd1a5] uppercase">True · </span>
@@ -782,7 +793,7 @@ export function HowPicked() {
         </p>
         <p>Three big moves are picked every Monday (one on Free), at most two of one kind. Every other move waits in All moves: Accept one to add it to your to-do. A move retires itself when its reason is gone, and a dismissed move never comes back.</p>
         <p>
-          <span className="text-ink">Measuring.</span> When you mark a move live, we check it&apos;s really live (verified, live but unreadable, or not live yet) and freeze the bet: its questions, the named rate before, and a window (14 days for robots.txt and fact fixes, 28 for your own pages, 42 for other sites and reviews). &ldquo;Earned&rdquo; needs the named rate up at least 25% and 15 points, on 2+ answers. Each question also shows its stage: Missing → Named → Top 3 → Cited.
+          <span className="text-ink">Measuring.</span> When you mark a move live, we check it&apos;s really live (verified, live but unreadable, or not live yet) and freeze the bet: its questions, the named rate before, and a window (14 days for robots.txt and fact fixes, 28 for your own pages, 42 for other sites and reviews; a pitch's clock starts when their page lists you). &ldquo;Earned&rdquo; needs the named rate up at least 25% and 15 points, with ChatGPT naming you in 2 different scans; one lucky answer never counts, and a company with a similar name is never counted as you. A wrong fact is earned when ChatGPT gets it right. Each question also shows its stage: Missing → Named → Top 3 → Cited.
         </p>
         <p>
           What we never do: send, publish or post for you, post on Reddit, swap or buy links, write fake reviews, or sell llms.txt and schema as fixes (no evidence they help). Details in the <Link href="/docs" className={LINK}>docs</Link>.

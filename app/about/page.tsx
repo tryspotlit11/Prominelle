@@ -31,8 +31,8 @@ export const metadata: Metadata = {
 };
 
 /* Claim boundary (PRODUCT_CONTEXT §6): since 11 Oct every scan answer comes
-   from the real ChatGPT app (logged out, collected live). ChatGPT is the only
-   engine today; never claim Perplexity, Claude or Gemini until they're built. */
+   from the real apps (logged out, collected live): ChatGPT, and since 21 Dec
+   Google AI Mode and Gemini. Never claim Perplexity or Claude until built. */
 
 const STEPS = [
   {
@@ -98,7 +98,7 @@ export default async function AboutPage() {
     <PageShell
       eyebrow="about"
       title="We help online businesses get recommended by AI."
-      subtitle="When buyers ask ChatGPT what to choose, Spotlit shows who gets named, which pages shape the answer, and what you can fix."
+      subtitle="Spotlit (tryspotlit.com) shows who ChatGPT names when buyers ask what to choose, which pages shape the answer, and what you can fix."
       actions={<HeroActions />}
       visual={<FounderNote />}
       closingId="domain-about"

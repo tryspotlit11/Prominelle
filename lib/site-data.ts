@@ -26,16 +26,17 @@ export const CTA = {
 /* Facts that may be printed anywhere. Update here, nowhere else. */
 export const FACTS = {
   scanTime: "a few minutes",
-  /* lib/plans.ts PRICING — launch pricing (24 Oct): one plan, founding
-     price for the first 100 customers, first scan free */
-  price: `Pro $${PRO.price}/month, $${PRICING.founding.monthly} founding price for the first ${PRICING.founding.spots}`,
+  /* lib/plans.ts PLAN_PRICING — two plans since 21 Dec (Pro, Growth),
+     founding price for the first 100 customers, first scan free */
+  price: `Pro $${PRO.price}/month ($${PRICING.founding.monthly} founding), Growth $99/month ($59 founding), for the first ${PRICING.founding.spots}`,
   priceDetail: "First scan free, no card",
   fairUse: `${FREE.scansPerMonth} free scan, then ${PRO.scansPerMonth} scans a month on Pro`,
   /* lib/scan-setup.ts MAX_PROMPTS = 25 */
   questionsPerScan: "up to 25 buying questions",
-  engine: "the real ChatGPT app, collected live",
-  engineShort: "Real ChatGPT answers",
-  notMeasured: "ChatGPT is the engine Spotlit tracks today.",
+  /* three AIs since 21 Dec: ChatGPT, Google AI Mode, Gemini (lib/brightdata.ts ENGINES) */
+  engine: "the real ChatGPT, Google AI Mode and Gemini apps, collected live",
+  engineShort: "Real answers from ChatGPT, Google AI Mode and Gemini",
+  notMeasured: "Spotlit tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
   lastReviewed: "14 December 2026",
 } as const;
 
@@ -136,4 +137,4 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
 
 /* The one plain sentence about Spotlit for people and AI crawlers. */
 export const ENTITY_LINE =
-  "Spotlit is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT recommends, drafts fixes, and checks the same buyer questions after you ship them.";
+  "Spotlit (tryspotlit.com) is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT recommends, drafts fixes, and checks the same buyer questions after you ship them.";

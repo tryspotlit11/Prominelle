@@ -4,6 +4,8 @@ import { cleanOutline } from "@/lib/content/ai";
 import { extractFaq } from "@/lib/content/markdown";
 import { findPublicationMove, PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
 import { MoveInputError, startMove } from "@/lib/moves/actions";
+import { findClient } from "@/lib/clients";
+import { trackQuestions } from "@/lib/tracking";
 import { listConnections } from "@/lib/publish";
 import { deletePiece, getPiece, updatePiece } from "@/lib/content/store";
 import type { ContentMeta, FaqItem } from "@/lib/content/types";
@@ -112,6 +114,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
         patch.publishedUrl = article.url;
         patch.publishedAt = samePage ? piece.publishedAt ?? article.checkedAt : started?.startedAt ?? article.checkedAt;
         patch.settings = { ...piece.settings, moveId: started?.id, verifiedLiveAt: article.checkedAt };
+        /* the page's own question joins the next scans, or it never gets a result */
+        const client = await findClient(uid, piece.domain).catch(() => null);
+        if (client) await trackQuestions(client, [{ question: piece.prompt }]).catch((err) => console.error("[content] track", err));
       } catch (err) {
         if (err instanceof PublicationError || err instanceof MoveInputError) {
           return NextResponse.json({ error: err.message }, { status: 400 });

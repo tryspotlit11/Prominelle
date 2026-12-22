@@ -9,7 +9,7 @@
 
 import { ungroundedQuery } from "@/lib/gemini";
 import { getFocusBrand } from "@/lib/focus-brand";
-import { lostPrompts } from "./rules";
+import { lostPrompts, splitIssues } from "./rules";
 import { listMoves } from "./store";
 import { loadBrandContext } from "./sync";
 import { GOAL_LABEL, goalOf, type BrandFacts, type Move } from "./types";
@@ -77,6 +77,8 @@ async function brandContext(ownerId: string): Promise<{ text: string; meta: Agen
   const open = moves.filter((m) => m.status === "new" || m.status === "in_progress").sort((a, b) => b.score - a.score).slice(0, 12);
   const live = moves.filter((m) => m.status === "measuring" || m.status === "done").slice(0, 8);
   const check = facts.check;
+  const other = model.confusions[0]?.domain ?? null;
+  const wrong = splitIssues(check?.issues ?? [], other, check?.pricingReadable);
 
   const text = [
     `BRAND: ${brand} (${client.domain})`,
@@ -92,7 +94,7 @@ async function brandContext(ownerId: string): Promise<{ text: string; meta: Agen
     gaps.length ? `PAGES CHATGPT CITES THAT DON'T NAME ${brand.toUpperCase()} (get-listed targets):\n${gaps.map((c) => `- ${c.title || c.url} (${c.domain}) · cited ${c.cited}× · ${c.url}`).join("\n")}` : "",
     owned.length ? `ITS OWN PAGES CHATGPT CITES:\n${owned.map((c) => `- ${c.url} · cited ${c.cited}×`).join("\n")}` : `ITS OWN PAGES CHATGPT CITES: none yet.`,
     model.confusions.length ? `CONFUSED WITH: ${model.confusions.map((c) => `${c.domain} (${c.answers} answers)`).join(", ")}` : "",
-    check ? `FACTS CHECK (${check.checkedAt.slice(0, 10)}): ${check.issues.length ? check.issues.map((i) => `ChatGPT says "${i.aiSays}" but true is "${i.truth}"`).join("; ") : "no wrong facts found"}` : "FACTS CHECK: not run yet (Improve → Facts).",
+    check ? `FACTS CHECK (${check.checkedAt.slice(0, 10)}): ${wrong.mine.length ? wrong.mine.map((i) => `ChatGPT says "${i.aiSays}" but true is "${i.truth}"`).join("; ") : "no wrong facts about the brand itself"}${wrong.theirs.length ? `. THESE LIKELY DESCRIBE ${other}, A DIFFERENT COMPANY (the fix is the identity move, not editing the pricing page): ${wrong.theirs.map((i) => `"${i.aiSays}"`).join("; ")}` : ""}` : "FACTS CHECK: not run yet (Improve → Facts).",
     `FACTS (the only facts you may state about ${brand}):\n${factsText(facts)}`,
     open.length ? `OPEN MOVES (best first):\n${open.map(moveLine).join("\n")}` : "OPEN MOVES: none.",
     live.length ? `LIVE / MEASURED MOVES:\n${live.map(moveLine).join("\n")}` : "",

@@ -38,7 +38,7 @@ export default function AIclicksComparisonPage() {
         ["Integrations", "Export drafts to your own website or CMS.", "CMS on all plans. GA4, API and MCP from Pro."],
       ]}
       theyLead={[
-        { title: "More AI engines.", text: "AIclicks lists 10+ platforms in one dashboard. Spotlit reads ChatGPT only today, so choose AIclicks if your buyers also use Perplexity, Gemini or Google AI Mode." },
+        { title: "More AI engines.", text: "AIclicks lists 10+ platforms in one dashboard. Spotlit reads ChatGPT, Google AI Mode and Gemini, so choose AIclicks if your buyers also use Perplexity, Claude or Copilot." },
         { title: "Daily data and more prompts.", text: "Even Starter tracks 30 prompts daily. Pro and Business scale to 150 and 300 prompts with unlimited countries." },
         { title: "Content and integrations built in.", text: "Monthly AI-optimized articles, an agent, and GA4, API and MCP connections on higher plans." },
       ]}

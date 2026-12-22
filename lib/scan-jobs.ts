@@ -6,8 +6,12 @@ import {
   EngineUnavailableError,
   type ScanContext,
   type CollectedAnswer,
+  type ViewAnswers,
 } from "@/lib/scan-engine";
-import { triggerChatGPT, readChatGPTSnapshot, type EngineAnswer } from "@/lib/brightdata";
+import { triggerAnswer, readAnswerSnapshot, ENGINES, type Engine, type EngineAnswer } from "@/lib/brightdata";
+import { findClient } from "@/lib/clients";
+import { getPlanId } from "@/lib/entitlements";
+import { getPlan } from "@/lib/plans";
 import { recordRescanRun } from "@/lib/rescan";
 import { sendDiffEmail } from "@/lib/email";
 import type { ScanSetup } from "@/lib/scan-setup";
@@ -27,13 +31,20 @@ import type { ScanSetup } from "@/lib/scan-setup";
 /** The longest a scan waits for ChatGPT before it is scored without the
     missing answers. */
 const MAX_WAIT_MS = 12 * 60_000;
-/** Once 80% of answers are in, the rest get this long. */
-const STRAGGLER_GRACE_MS = 2 * 60_000;
+/** Once 80% of answers are in, the rest get this long. Google AI Mode
+    is the slowest of the three AIs (several minutes, measured 21 Dec). */
+const STRAGGLER_GRACE_MS = 3 * 60_000;
 /** A job stuck in "finishing" this long (its request died) may be retried. */
 const FINISH_LEASE_MS = 5 * 60_000;
 
 interface JobItem {
   snapshotId: string | null;
+  /** which AI and country; absent on jobs from before 21 Dec = ChatGPT,
+      main country, question i */
+  engine?: Engine;
+  country?: string;
+  /** index into context.promptSet */
+  q?: number;
   state: "running" | "ready" | "failed";
   answer?: EngineAnswer | null;
   /** ms from job start to the answer settling */
@@ -127,17 +138,40 @@ export async function startScanJob(opts: {
 
   const ctx = await prepareScan({ domain: host, setup: opts.setup, userId: opts.userId });
 
+  /* Every plan asks all three AIs in the brand's main country; Growth also
+     asks them in the brand's extra countries (one brand in one country is
+     one tracked place, lib/plans.ts). */
+  const main = ctx.promptSet.find((q) => q.country)?.country ?? "global";
+  const [planId, client] = await Promise.all([
+    getPlanId(opts.userId).catch(() => "free" as const),
+    findClient(opts.userId, ctx.host).catch(() => null),
+  ]);
+  const plan = getPlan(planId);
+  const extraRoom = plan.places === null ? 5 : Math.max(0, plan.places - 1);
+  const extraCountries = (client?.extraCountries ?? []).filter((c) => c !== main).slice(0, extraRoom);
+  ctx.views = [
+    ...ENGINES.filter((e) => e !== "chatgpt").map((engine) => ({ engine, country: main })),
+    ...extraCountries.flatMap((country) => ENGINES.map((engine) => ({ engine, country }))),
+  ];
+
+  const plannedRuns: { engine: Engine; country: string | undefined; q: number }[] = [
+    ...ctx.promptSet.map((q, i) => ({ engine: "chatgpt" as Engine, country: q.country, q: i })),
+    ...ctx.views.flatMap((v) => ctx.promptSet.map((_, i) => ({ engine: v.engine, country: v.country, q: i }))),
+  ];
   const items: JobItem[] = await Promise.all(
-    ctx.promptSet.map(async (q): Promise<JobItem> => {
+    plannedRuns.map(async (r): Promise<JobItem> => {
+      const q = ctx.promptSet[r.q];
+      const base = { engine: r.engine, country: r.country ?? "global", q: r.q };
       try {
-        const snapshotId = await triggerChatGPT({ prompt: q.question, country: q.country });
-        return { snapshotId, state: "running" };
+        const snapshotId = await triggerAnswer(r.engine, { prompt: q.question, country: r.country, language: q.language });
+        return { ...base, snapshotId, state: "running" };
       } catch (err) {
-        return { snapshotId: null, state: "failed", error: err instanceof Error ? err.message : "trigger failed" };
+        return { ...base, snapshotId: null, state: "failed", error: err instanceof Error ? err.message : "trigger failed" };
       }
     }),
   );
-  if (items.every((i) => i.state === "failed")) {
+  /* ChatGPT in the main country is the scan: without any of it, stop */
+  if (items.slice(0, ctx.promptSet.length).every((i) => i.state === "failed")) {
     console.error("[scan-jobs] no question could be started:", items[0]?.error);
     throw new EngineUnavailableError("Couldn't reach ChatGPT right now. Nothing was saved — please try again in a few minutes.");
   }
@@ -180,7 +214,7 @@ export async function advanceScanJob(id: string, userId?: string): Promise<JobSu
     await Promise.all(
       items.map(async (it, i) => {
         if (it.state !== "running" || !it.snapshotId) return;
-        const s = await readChatGPTSnapshot(it.snapshotId);
+        const s = await readAnswerSnapshot(it.engine ?? "chatgpt", it.snapshotId);
         if (s.state === "running") return;
         changed = true;
         items[i] =
@@ -221,15 +255,26 @@ async function finishJob(job: JobRow, retaking: boolean): Promise<JobSummary> {
   if (!claimed) return summarize(job);
   const row = claimed as JobRow;
 
-  const answers: (CollectedAnswer | null)[] = row.items.map((it) =>
-    it.state === "ready" && it.answer ? { answer: it.answer, latencyMs: it.at ?? 0 } : null,
-  );
+  const n = row.context.promptSet.length;
+  const toAnswer = (it: JobItem): CollectedAnswer | null =>
+    it.state === "ready" && it.answer ? { answer: it.answer, latencyMs: it.at ?? 0 } : null;
+  /* the first n items are ChatGPT in the main country, question by question */
+  const answers: (CollectedAnswer | null)[] = row.items.slice(0, n).map(toAnswer);
+  const extra: ViewAnswers[] = (row.context.views ?? []).map((v) => {
+    const out: (CollectedAnswer | null)[] = Array.from({ length: n }, () => null);
+    for (const it of row.items.slice(n)) {
+      if (it.engine === v.engine && it.country === v.country && typeof it.q === "number") out[it.q] = toAnswer(it);
+    }
+    return { engine: v.engine, country: v.country, answers: out };
+  });
 
   try {
-    const { id: scanId, scanData } = await finishScan(row.context, answers, {
-      userId: row.user_id,
-      clientId: row.client_id,
-    });
+    const { id: scanId, scanData } = await finishScan(
+      row.context,
+      answers,
+      { userId: row.user_id, clientId: row.client_id },
+      extra,
+    );
     const { data: done } = await db
       .from("scan_jobs")
       .update({ status: "done", scan_id: scanId, updated_at: new Date().toISOString() })

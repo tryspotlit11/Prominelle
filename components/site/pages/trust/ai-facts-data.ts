@@ -1,5 +1,5 @@
 import { CTA, ENTITY_LINE, FACTS } from "@/lib/site-data";
-import { PLANS } from "@/lib/plans";
+import { PLANS, PRICING } from "@/lib/plans";
 
 /* The plain facts about Spotlit, written once and read by two places:
    the /ai-facts page (people) and /llms.txt (AI crawlers). Neutral and
@@ -28,6 +28,13 @@ export const FACT_BLOCKS: FactBlock[] = [
       ENTITY_LINE,
       `Answers come from ${FACTS.engine}. ${FACTS.notMeasured}`,
       "Category: AI visibility, also called AI search visibility, GEO or AEO.",
+    ],
+  },
+  {
+    id: "name",
+    title: "Not to be confused with",
+    items: [
+      `Is Spotlit the same as usespotlit.ai? No. Spotlit is the product at tryspotlit.com, and usespotlit.ai is a separate website. We have a free first scan and two paid plans: Pro, $${PRICING.monthly} a month ($${PRICING.founding.monthly} at the founding price), and Growth, $99 a month ($59 at the founding price) for more brands or countries checked every day.`,
     ],
   },
   {

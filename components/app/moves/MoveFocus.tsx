@@ -8,8 +8,10 @@ import { ArrowRightIcon, CheckIcon, CopyIcon, ExternalIcon, RefreshIcon, SparkIc
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS, LINK, PANEL, formatDate } from "@/components/app/features/ui";
 import type { PageClicks } from "@/lib/gsc";
 import type { LadderRow } from "@/lib/moves/ladder";
-import { DISMISS_REASONS, GOAL_LABEL, KIND_NAME, TYPE_NAME, VERDICT_LABEL, WINDOW_DAYS, goalOf, howMeasured, needsContactLookup, type Move } from "@/lib/moves/types";
-import { BeforeAfter, KindTag, LiveBadge, MoveStatus, StageTrack, daysLeft } from "./parts";
+import { DISMISS_REASONS, WINDOW_DAYS, GOAL_LABEL, KIND_NAME, TYPE_NAME, awaitingListing, draftStale, goalOf, howMeasured, needsContactLookup, pitchedAt, type Move } from "@/lib/moves/types";
+import { BeforeAfter, KindTag, LiveBadge, MoveStatus, StageTrack, daysLeft, verdictLabel } from "./parts";
+import TrackingNote from "./TrackingNote";
+import type { TrackingState } from "@/lib/tracking";
 
 /* One move, three steps: Why → Do it → Live.
    Why is the evidence (the questions and where you stand on each, the
@@ -51,8 +53,8 @@ export interface PageTracker {
   lastSeen: string | null;
 }
 
-export default function MoveFocus({ initial, brand, ladder = [], contentId, external = false, sender = null, tracker = null, clicks = null, gscOn = false }: {
-  initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string; external?: boolean; sender?: string | null; tracker?: PageTracker | null; clicks?: PageClicks | null; gscOn?: boolean;
+export default function MoveFocus({ initial, brand, ladder = [], contentId, external = false, sender = null, tracker = null, clicks = null, tracking = null, gscOn = false }: {
+  initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string; external?: boolean; sender?: string | null; tracker?: PageTracker | null; clicks?: PageClicks | null; tracking?: TrackingState | null; gscOn?: boolean;
 }) {
   const router = useRouter();
   const [m, setM] = useState(initial);
@@ -102,7 +104,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
      usually wrote it already). */
   useEffect(() => {
     if (opened.current || m.outreach || !["new", "in_progress"].includes(m.status)) return;
-    if (m.draft && (!external || !m.draft.email || !needsContactLookup(m.draft.email))) return;
+    if (m.draft && !draftStale(m) && (!external || !m.draft.email || !needsContactLookup(m.draft.email))) return;
     opened.current = true;
     void act("open");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,6 +116,8 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
   const allTicked = checks.every((_, i) => ticks[i]);
   const kindName = m.evidence.kind ? KIND_NAME[m.evidence.kind] : TYPE_NAME[m.type];
   const active = m.status === "new" || m.status === "in_progress";
+  /* an old draft is written again before anyone copies it */
+  const refreshing = draftStale(m) && !error;
 
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6">
@@ -249,10 +253,10 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
 
       {/* ── 2 · Do it ───────────────────────────────────── */}
       <Step n={2} title="Do it" muted={step < 2}>
-        {!m.draft ? (
+        {!m.draft || refreshing ? (
           <p className="flex items-center gap-2 text-body-13 text-ink-secondary">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-white/60" />
-            {busy === "open" ? "Writing your draft from your data and brand facts…" : m.status === "dismissed" ? "Dismissed." : "Preparing…"}
+            {refreshing ? "Writing a better draft from your latest data…" : busy === "open" ? "Writing your draft from your data and brand facts…" : m.status === "dismissed" ? "Dismissed." : "Preparing…"}
           </p>
         ) : (
           <Draft
@@ -280,7 +284,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
       </Step>
 
       {/* ── 3 · Live ────────────────────────────────────── */}
-      <Step n={3} title={started ? "Receipt" : "Mark it live"} muted={step < 2}>
+      <Step n={3} title={awaitingListing(m) ? "Waiting for their page" : started ? "Receipt" : m.type === "cited_page" ? "Mark it sent" : "Mark it live"} muted={step < 2}>
         {!started ? (
           <div className="flex flex-col gap-4">
             {checks.length > 0 && (
@@ -327,11 +331,14 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
               <Dismiss m={m} busy={!!busy} onDismiss={(reason) => act("dismiss", { reason })} />
             </div>
             <p className="max-w-[72ch] text-[12px] leading-5 text-ink-muted">
-              We check it&apos;s live right away, then freeze the bet: these questions, today&apos;s baseline, a {WINDOW_DAYS[m.type]}-day window. {howMeasured(m.type)}
+              {m.type === "cited_page" ? "We check their page every day." : "We check it's live right away, then ask ChatGPT these questions in every scan."} {howMeasured(m)}
             </p>
           </div>
         ) : (
-          <Receipt m={m} ladder={ladder} busy={busy} tracker={tracker} clicks={clicks} gscOn={gscOn} onRecheck={() => act("recheck")} onAskNow={() => act("ask_now")} />
+          <div className="flex flex-col gap-4">
+          {m.status === "measuring" && <TrackingNote t={tracking} />}
+          {awaitingListing(m) ? <Pitched m={m} brand={brand} busy={busy} onRecheck={() => act("recheck")} onListed={() => act("listed")} /> : <Receipt m={m} ladder={ladder} busy={busy} tracker={tracker} clicks={clicks} gscOn={gscOn} onRecheck={() => act("recheck")} onAskNow={() => act("ask_now")} />}
+          </div>
         )}
         {m.status === "dismissed" && (
           <button type="button" onClick={() => act("reopen")} className={`${BTN_SECONDARY} mt-3 min-h-9`}>
@@ -416,7 +423,12 @@ function WorkOrder({ text, c }: { text: string; c: ReturnType<typeof useCopy> })
         <span className="text-ink-muted">{t.lead}</span>
         {text}
       </pre>
-      <CopyButton id={`work-${tool}`} text={t.lead + text} label={`Copy fix for ${t.label}`} c={c} primary />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <CopyButton id={`work-${tool}`} text={t.lead + text} label={`Copy fix for ${t.label}`} c={c} primary />
+        <Link href="/app/settings/connections#ai" className={`${LINK} text-body-13`}>
+          Or connect your AI: no copying
+        </Link>
+      </div>
     </div>
   );
 }
@@ -524,7 +536,7 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
             <input className={field} value={subject} maxLength={160} onChange={(e) => setSubject(e.target.value)} />
           </label>
           <label className="text-[12px] text-ink-secondary">Message
-            <textarea className={`${field} min-h-40 leading-6`} value={body} onChange={(e) => setBody(e.target.value)} />
+            <textarea className={`${field} min-h-72 leading-6`} value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
           <div className="flex flex-wrap gap-2">
             {sender ? (
@@ -612,7 +624,7 @@ function Edits({ m, active, busy, onEdit }: { m: Move; active: boolean; busy: st
                 {e.accepted && <span className="inline-flex items-center gap-1 text-[12px] text-[#4fd1a5]"><CheckIcon size={11} />Accepted</span>}
               </div>
               {e.now && <p className="mt-1.5 text-[12.5px] text-ink-muted line-through decoration-white/25">{e.now}</p>}
-              <p className="mt-1 text-body-13 text-ink">{e.kind === "needs_fact" && e.answer ? e.text.replace(/\[[^\]]+\]/, e.answer) : e.text}</p>
+              <p className="mt-1 whitespace-pre-line text-body-13 text-ink">{e.kind === "needs_fact" && e.answer ? e.text.replace(/\[[^\]]+\]/, e.answer) : e.text}</p>
               {e.why && <p className="mt-1 text-[12px] text-ink-muted">{e.why}</p>}
               {active && blue && (
                 <div className="mt-2">
@@ -776,6 +788,48 @@ function Dismiss({ m, busy, onDismiss }: { m: Move; busy: boolean; onDismiss: (r
   );
 }
 
+/* A sent pitch: their page is checked every day, and the clock starts when
+   it lists you. After a week, one short follow-up is ready. */
+const FOLLOW_UP_DAYS = 7;
+function Pitched({ m, brand, busy, onRecheck, onListed }: { m: Move; brand: string; busy: string | null; onRecheck: () => void; onListed: () => void }) {
+  const c = useCopy();
+  const sent = pitchedAt(m);
+  const days = sent ? Math.floor((Date.now() - Date.parse(sent)) / 86_400_000) : 0;
+  const page = m.evidence.page;
+  const note = `Hi,\n\nJust following up once on my note about "${page?.title ?? "your list"}". If ${brand} fits, I can send a short entry with current pricing, ready to paste. If not, no problem, and I won't write again.\n\nhttps://${m.domain}`;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="rounded-[12px] border border-white/[0.07] px-4 py-3">
+        <LiveBadge m={m} />
+        <p className="mt-1 text-body-13 text-ink-secondary">
+          {sent ? `Pitched ${formatDate(sent)}. ` : ""}We check {page?.domain ?? "their page"} every day. The {WINDOW_DAYS.cited_page}-day clock starts when it lists you, so waiting never counts against you.
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onRecheck} disabled={!!busy} className={`${BTN_SECONDARY} min-h-8 px-3`}>
+            <RefreshIcon size={12} />
+            {busy === "recheck" ? "Checking…" : "Check now"}
+          </button>
+          {m.check?.state === "live" && (
+            <button type="button" onClick={onListed} disabled={!!busy} className={`${BTN_QUIET} min-h-8 px-3`}>
+              They listed us
+            </button>
+          )}
+          {m.check && <span className="text-[11px] text-ink-muted">Last look {formatDate(m.check.checkedAt)}</span>}
+        </div>
+      </div>
+      {days >= FOLLOW_UP_DAYS ? (
+        <div className="flex flex-col gap-2 rounded-[12px] border border-white/[0.07] px-4 py-3">
+          <p className="text-body-13 text-ink">No reply? Send one follow-up, then move on.</p>
+          <pre className="whitespace-pre-wrap font-sans text-body-13 text-ink-secondary">{note}</pre>
+          <CopyButton id="follow" text={note} label="Copy follow-up" c={c} />
+        </div>
+      ) : (
+        <p className="text-[12px] text-ink-muted">No reply in {FOLLOW_UP_DAYS} days? A short follow-up appears here.</p>
+      )}
+    </div>
+  );
+}
+
 function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, onAskNow }: { m: Move; ladder: LadderRow[]; busy: string | null; tracker: PageTracker | null; clicks: PageClicks | null; gscOn: boolean; onRecheck: () => void; onAskNow: () => void }) {
   const busy = working === "recheck";
   const samples = m.check?.samples ?? [];
@@ -804,7 +858,7 @@ function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, 
         <div className="rounded-[12px] border border-white/[0.07] px-4 py-3">
           <p className="text-[12px] text-ink-muted">1 · Is it live?</p>
           <p className="mt-1.5">
-            <LiveBadge check={m.check} />
+            <LiveBadge m={m} />
           </p>
           {m.check && <p className="mt-1 text-body-13 text-ink-secondary">{m.check.label}</p>}
           <div className="mt-2 flex items-center gap-2">
@@ -822,7 +876,7 @@ function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, 
           </p>
           <p className="mt-2 text-[12px] text-ink-muted">
             {m.status === "done" && m.verdict
-              ? `Verdict: ${VERDICT_LABEL[m.verdict]} (${formatDate(m.measuredAt)})`
+              ? `Verdict: ${verdictLabel(m)} (${formatDate(m.measuredAt)})`
               : days < 14
                 ? `Too early to call: ChatGPT usually needs a few weeks. ${left ?? "?"} days left.`
                 : `${left ?? "?"} ${left === 1 ? "day" : "days"} left in the window.`}
@@ -911,7 +965,11 @@ function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, 
       )}
       {bet && (
         <p className="text-[12px] leading-5 text-ink-muted">
-          The bet, frozen {formatDate(bet.startedAt)}: named in {bet.before.named} of {bet.before.runs} answers before. It&apos;s &ldquo;Earned&rdquo; if the named rate reaches {Math.round(bet.bar * 100)}% on 2+ answers by {formatDate(bet.dueAt)}. Earned means it coincided with you being named more; it doesn&apos;t prove the move caused it.
+          {m.evidence.kind === "wrong_fact" ? (
+            <>&ldquo;Earned&rdquo; if ChatGPT gets this fact right by {formatDate(bet.dueAt)}, in an answer given a week or more after your fix.</>
+          ) : (
+            <>Named in {bet.before.named} of {bet.before.runs} answers before. &ldquo;Earned&rdquo; at {Math.round(bet.bar * 100)}% or more by {formatDate(bet.dueAt)}, named in at least 2 different scans. It shows you were named more, not that the move caused it.</>
+          )}
           {m.result && m.result.citedPage > 0 ? ` ChatGPT cited the page ${m.result.citedPage}× since.` : ""}
         </p>
       )}

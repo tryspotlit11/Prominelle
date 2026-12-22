@@ -227,7 +227,7 @@ export interface Run {
   search: string;
   /** "chatgpt" = real ChatGPT app answer; "simulated" = our own engine;
       "sample" = made up for the /demo report */
-  engine: "chatgpt" | "simulated" | "sample";
+  engine: "chatgpt" | "google_ai_mode" | "gemini" | "simulated" | "sample";
   /** the answer as ChatGPT laid it out; absent on older scans */
   blocks?: AnswerBlock[];
   links?: AnswerLink[];
@@ -268,6 +268,14 @@ function confusionOf(q: QuestionData, sources: RunSource[], ownDomain: string, b
   const pointed = [...blockDomains(q.blocks, q.links), ...sources.map((s) => s.domain)].map((d) => d.toLowerCase().replace(/^www\./, ""));
   if (pointed.some((d) => d === own || d.endsWith("." + own))) return null;
   return pointed.find((d) => isLookalike(d, own, brandName)) ?? null;
+}
+
+/** Does this answer name the scan's own brand? The same name + domain rule
+    as the report, for code that reads saved scans directly (receipts and
+    page proof): the raw `mentioned` flag is a name match only. */
+export function namesYou(scan: Pick<DashboardScanSummary, "domain" | "businessName">, q: QuestionData): boolean {
+  const sources = (q.citations ?? []).filter((c) => c?.url).map((c) => ({ url: c.url, title: c.title || c.url, domain: c.domain || hostOf(c.url) }));
+  return q.mentioned && !confusionOf(q, sources, scan.domain || "", scan.businessName || scan.domain || "");
 }
 
 function hostOf(url: string) {

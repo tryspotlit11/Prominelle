@@ -24,10 +24,11 @@ import { buildReport, parseFilters, type ReportModel } from "@/lib/report-metric
 import type { DashboardScanSummary } from "@/lib/store";
 import { leversFrom, loadLibrary } from "./library";
 import { getSitemapPages } from "./sitemap";
-import { judge } from "./receipt";
-import { buildCandidates } from "./rules";
+import { judge, judgeFact } from "./receipt";
+import { vendorOf } from "./contact";
+import { buildCandidates, downrankVendors } from "./rules";
 import { defaultFacts, getFacts, insertMoves, listBrandScans, listMoves, updateMove } from "./store";
-import type { BrandFacts, Move } from "./types";
+import type { BrandFacts, Move, MoveCandidate } from "./types";
 
 export const QUEUE_CAP = 10;
 
@@ -54,11 +55,41 @@ export interface BrandContext {
 }
 
 export async function loadBrandContext(ownerId: string, client: Client): Promise<BrandContext | null> {
-  const history = await listBrandScans(ownerId, client.domain);
+  const [history, saved] = await Promise.all([listBrandScans(ownerId, client.domain), getFacts(ownerId, client.id).catch(() => null)]);
   if (history.length === 0) return null;
   const model = buildReport(history, parseFilters(undefined), Date.now(), client.competitors ?? []);
-  const saved = await getFacts(ownerId, client.id).catch(() => null);
   return { history, model, facts: saved ?? defaultFacts(client), factsSaved: Boolean(saved) };
+}
+
+/* Who owns each page we'd pitch. Read once a month per page and kept on
+   the move, so opening This week stays fast. */
+const VENDOR_TTL = 30 * 86_400_000;
+async function withOwners(list: MoveCandidate[], existing: Move[]): Promise<MoveCandidate[]> {
+  const known = new Map(existing.map((m) => [m.key, m.evidence.page]));
+  return Promise.all(
+    list.map(async (c) => {
+      const page = c.evidence.page;
+      if (c.type !== "cited_page" || !page) return c;
+      const old = known.get(c.key);
+      const fresh = old?.vendorCheckedAt && Date.now() - Date.parse(old.vendorCheckedAt) < VENDOR_TTL;
+      const owner = fresh
+        ? { vendor: old.vendor ?? null, vendorCheckedAt: old.vendorCheckedAt }
+        : { vendor: await vendorOf(page.url).catch(() => null), vendorCheckedAt: new Date().toISOString() };
+      return { ...c, evidence: { ...c.evidence, page: { ...page, ...owner } } };
+    }),
+  );
+}
+
+/* The database returns JSON keys in its own order, so compare sorted. */
+function sorted(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(sorted);
+  if (!v || typeof v !== "object") return v;
+  return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, sorted(x)]));
+}
+/** Only a move whose reason changed is written again. */
+function changed(m: Move, c: MoveCandidate): boolean {
+  const key = (x: Move | MoveCandidate) => JSON.stringify(sorted([x.title, x.why, x.score, x.evidence]));
+  return key(m) !== key(c);
 }
 
 export async function syncMoves(ownerId: string, client: Client, ctx?: BrandContext | null): Promise<Move[]> {
@@ -97,7 +128,7 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
   const formats = new Map(
     promptOptions({ model } as BrandReport).map((o) => [o.key, { format: o.format, reason: o.formatReason }]),
   );
-  const candidates = buildCandidates({
+  const found = buildCandidates({
     model,
     blockedBots: site?.bots ?? [],
     coveredKeys: new Set(pieces.map((p) => p.promptKey).filter((k): k is string => Boolean(k))),
@@ -110,6 +141,7 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
     coveredRivals,
     ownPages: sitePages,
   });
+  const candidates = downrankVendors(await withOwners(found, existing));
   const byKey = new Map(candidates.map((c) => [c.key, c]));
   const known = new Map(existing.map((m) => [m.key, m]));
   const writes: Promise<unknown>[] = [];
@@ -119,8 +151,9 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
     const c = byKey.get(m.key);
     /* not started yet (no bet) and its reason is gone: retire it */
     if (!m.outreach && (m.status === "new" || (m.status === "in_progress" && !m.bet)) && !c) writes.push(updateMove(m.id, ownerId, { status: "expired", picked_week: null }));
-    else if (m.status === "new" && c) writes.push(updateMove(m.id, ownerId, { title: c.title, why: c.why, score: c.score, evidence: c.evidence }));
-    else if (m.status === "expired" && c) writes.push(updateMove(m.id, ownerId, { status: "new", title: c.title, why: c.why, score: c.score, evidence: c.evidence }));
+    else if ((m.status === "new" || (m.status === "in_progress" && !m.outreach)) && c) {
+      if (changed(m, c)) writes.push(updateMove(m.id, ownerId, { title: c.title, why: c.why, score: c.score, evidence: c.evidence }));
+    } else if (m.status === "expired" && c) writes.push(updateMove(m.id, ownerId, { status: "new", title: c.title, why: c.why, score: c.score, evidence: c.evidence }));
   }
 
   /* 4 · new candidates, queue capped */
@@ -128,14 +161,15 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
   const newOnes = candidates.filter((c) => !known.has(c.key));
   const bar = [...waitingScores, ...newOnes.map((c) => c.score)].sort((a, b) => b - a)[QUEUE_CAP - 1] ?? -Infinity;
   /* "Improve your page" replaces a question's "Write a page" move: always let it in */
-  const replaces = (key: string) => key.startsWith("improve:") && known.has(`page:${key.slice(8)}`);
-  const fresh = newOnes.filter((c) => c.score >= bar || replaces(c.key)).slice(0, QUEUE_CAP + 5);
+  const replaces = (c: MoveCandidate) => c.evidence.kind === "improve_page" && c.evidence.targets.some((t) => known.has(`page:${t.key}`) || known.has(`improve:${t.key}`));
+  const fresh = newOnes.filter((c) => c.score >= bar || replaces(c)).slice(0, QUEUE_CAP + 5);
   await Promise.all(writes);
-  await insertMoves(ownerId, client.id, domain, fresh);
+  if (fresh.length) await insertMoves(ownerId, client.id, domain, fresh);
 
   /* 5 · this week's picks */
-  let moves = await listMoves(ownerId, domain);
+  let moves = writes.length || fresh.length ? await listMoves(ownerId, domain) : existing;
   const week = isoWeek();
+  let picked = 0;
   const pickedNow = moves.filter((m) => m.pickedWeek === week && m.status !== "expired");
   if (pickedNow.length < picks) {
     const perType = new Map<string, number>();
@@ -143,17 +177,19 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
     const pool = moves.filter((m) => m.status === "new" && m.pickedWeek !== week).sort((a, b) => b.score - a.score);
     const add: Move[] = [];
     /* first one of each kind (a mixed week: other sites + your site +
-       a fix), then fill up to 2 per kind; the Business Hub move only
-       when nothing better is left */
-    for (const [cap, hub] of [[1, false], [2, false], [2, true]] as const) {
+       a fix), then fill up to 2 per kind; the Business Hub move and lists
+       written by a rival only when nothing better is left */
+    const weak = (m: Move) => m.type === "hub" || Boolean(m.evidence.page?.vendor);
+    for (const [cap, last] of [[1, false], [2, false], [2, true]] as const) {
       for (const m of pool) {
         if (pickedNow.length + add.length >= picks) break;
-        if (add.includes(m) || (m.type === "hub") !== hub) continue;
+        if (add.includes(m) || weak(m) !== last) continue;
         if ((perType.get(m.type) ?? 0) >= cap) continue;
         perType.set(m.type, (perType.get(m.type) ?? 0) + 1);
         add.push(m);
       }
     }
+    picked = add.length;
     await Promise.all(add.map((m) => updateMove(m.id, ownerId, { picked_week: week })));
   }
 
@@ -161,7 +197,9 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
   const measuring = moves.filter((m) => m.status === "measuring" && m.bet);
   await Promise.all(
     measuring.map((m) => {
-      const j = judge(m.bet!, history, m.liveUrl ?? m.evidence.page?.url ?? null);
+      const j = m.evidence.kind === "wrong_fact" && m.evidence.claim
+        ? judgeFact(m.bet!, m.evidence.claim, check)
+        : judge(m.bet!, history, m.liveUrl ?? m.evidence.page?.url ?? null);
       return updateMove(m.id, ownerId, {
         result: j.result,
         ...(j.verdict ? { verdict: j.verdict, status: "done" as const, measured_at: new Date().toISOString() } : {}),
@@ -169,6 +207,6 @@ export async function syncMoves(ownerId: string, client: Client, ctx?: BrandCont
     }),
   );
 
-  moves = await listMoves(ownerId, domain);
+  if (picked || measuring.length) moves = await listMoves(ownerId, domain);
   return moves;
 }

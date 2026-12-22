@@ -31,7 +31,7 @@ export const page: DocPage = {
           t: "callout",
           tone: "note",
           title: "Where the answers come from",
-          text: "Every answer comes from the real ChatGPT app, asked as a new visitor. Today we track ChatGPT only. See [How answers are made](/docs/method).",
+          text: "Every answer comes from the real ChatGPT, Google AI Mode and Gemini apps, asked as a new visitor. See [How answers are made](/docs/method).",
         },
       ],
     },

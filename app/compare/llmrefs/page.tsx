@@ -39,7 +39,7 @@ export default function LLMrefsComparisonPage() {
         ["Help with fixes", "Up to three priorities a week, drafted for you, with a before-and-after check on the same questions.", "Citation and source data, content gap insights and free AI SEO tools. CSV export and API."],
       ]}
       theyLead={[
-        { title: "Many AI engines in one price.", text: "LLMrefs covers ten AI engines with no add-on fees. Spotlit reads ChatGPT only today." },
+        { title: "Many AI engines in one price.", text: "LLMrefs covers ten AI engines with no add-on fees. Spotlit reads three: ChatGPT, Google AI Mode and Gemini." },
         { title: "Scale for agencies and bigger teams.", text: "Unlimited projects and seats, 500 prompts, CSV export and API access in one plan." },
         { title: "Less setup.", text: "You add keywords and it generates the prompts. That suits SEO teams who already think in keywords." },
       ]}

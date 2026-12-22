@@ -38,6 +38,21 @@ export interface ScanData {
   overallConfidence?: number;
   delta?: ScanDelta;
   createdAt?: string;
+  /** The same questions in the other AIs and countries (migration 029).
+      The main fields above are always ChatGPT in the main country. */
+  views?: ScanView[];
+}
+
+export type AnswerEngine = "chatgpt" | "google_ai_mode" | "gemini";
+
+/** One AI in one country: the questions as that AI answered them. */
+export interface ScanView {
+  engine: AnswerEngine;
+  /** lowercase ISO-2, or "global" */
+  country: string;
+  /** visibility (same formula as the main score), 0–100 */
+  score: number;
+  questions: QuestionData[];
 }
 
 export interface QuestionData {
@@ -55,7 +70,7 @@ export interface QuestionData {
   kind?: string;
   /** "chatgpt" = the real ChatGPT app (Bright Data); missing on older scans,
       which were all simulated. "sample" = made up for the /demo report */
-  engine?: "chatgpt" | "simulated" | "sample";
+  engine?: AnswerEngine | "simulated" | "sample";
   /** web searches the engine ran for this answer (live answers only) */
   fanOuts?: string[];
   /** ChatGPT's own flag: did it search the web? Absent on older scans;
@@ -103,6 +118,7 @@ export async function saveScan(
     prompt_set_frozen: data.promptSetFrozen ?? false,
     overall_confidence: data.overallConfidence ?? 0,
     delta: data.delta ?? null,
+    ...(data.views?.length ? { views: data.views } : {}),
   });
 
   if (error) {
@@ -266,6 +282,7 @@ export async function getScan(id: string): Promise<(ScanData & { id: string }) |
     promptSet: data.prompt_set || undefined,
     delta: data.delta || undefined,
     createdAt: data.created_at,
+    ...(Array.isArray(data.views) && data.views.length ? { views: data.views as ScanView[] } : {}),
   };
 }
 
@@ -384,6 +401,8 @@ export interface DashboardScanSummary extends SavedScanSummary {
   delta?: ScanDelta;
   overallConfidence?: number;
   promptSetFrozen?: boolean;
+  /** Google AI Mode, Gemini and extra-country answers (migration 029) */
+  views?: ScanView[];
 }
 
 export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
@@ -396,7 +415,7 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
   let query = supabase
     .from("scans")
     .select(
-      "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen",
+      "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen, views",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
@@ -415,7 +434,7 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
     ({ data, error } = await supabase
       .from("scans")
       .select(
-        "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen",
+        "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen, views",
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
@@ -445,6 +464,7 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
     delta: row.delta || undefined,
     overallConfidence: row.overall_confidence ?? 0,
     promptSetFrozen: row.prompt_set_frozen ?? false,
+    ...(Array.isArray(row.views) && row.views.length ? { views: row.views as ScanView[] } : {}),
   }));
 }
 
@@ -462,7 +482,7 @@ export async function listRecentScansByClient(
     clientIds.map((id) =>
       supabase
         .from("scans")
-        .select("id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen")
+        .select("id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen, views")
         .eq("user_id", userId)
         .eq("client_id", id)
         .order("created_at", { ascending: false })
@@ -491,6 +511,7 @@ export async function listRecentScansByClient(
         delta: row.delta || undefined,
         overallConfidence: row.overall_confidence ?? 0,
         promptSetFrozen: row.prompt_set_frozen ?? false,
+        ...(Array.isArray(row.views) && row.views.length ? { views: row.views as ScanView[] } : {}),
       })),
     );
   });

@@ -1,24 +1,19 @@
 import Link from "next/link";
 import Reveal from "@/components/motion/Reveal";
 import { CTA } from "@/lib/site-data";
-import { PRICING, getPlan } from "@/lib/plans";
-import { MAX_PROMPTS } from "@/lib/scan-setup";
+import { PLAN_PRICING } from "@/lib/plans";
+import { PLAN_COPY } from "@/lib/plan-copy";
 
 /* Price on the homepage (Trakkr: "Simple pricing. Every plan ships fixes.";
    RadarKit shows it too). Profound and Peec hide theirs behind a demo; a
    $19 product wins trust by saying the number. Two cards: the free scan
    and Pro. Buying happens on /pricing, where the founding spots are live. */
-const PRO = getPlan("pro");
-const F = PRICING.founding;
+const F = PLAN_PRICING.pro.founding;
+const PRICING = PLAN_PRICING.pro;
+const G = PLAN_PRICING.growth;
 
-const FREE_ROWS = ["One full scan of your brand", "Who ChatGPT names, in order", "Every page it cited", "Your first fixes"];
-const PRO_ROWS = [
-  "Weekly tracking, automatic",
-  `${PRO.brands} brands, ${MAX_PROMPTS} questions each`,
-  "Competitors, sources and sentiment",
-  "Ranked fixes and a content writer",
-  "Before and after, dated",
-];
+const FREE_ROWS = ["One full scan of your brand", "Who ChatGPT, Google AI Mode and Gemini name", "Every page they cite", "Your first fixes"];
+const PRO_ROWS = PLAN_COPY[0].bullets;
 
 function Tick() {
   return (
@@ -40,7 +35,7 @@ export default function HomePricing() {
             Simple pricing.
           </h2>
           <p className="mx-auto mt-4 max-w-[40ch] text-body-17 text-ink-secondary">
-            Start free. Track every week for ${F.monthly} a month.
+            Start free. Pro from ${F.monthly} a month, Growth ${G.founding.monthly} for daily checks.
           </p>
         </Reveal>
 
@@ -106,13 +101,13 @@ export default function HomePricing() {
                 href="/pricing"
                 className="btn-primary group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] px-5 text-body-15 font-[500]"
               >
-                Get Pro
+                See both plans
                 <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
                   →
                 </span>
               </Link>
               <p className="mt-3 text-center text-[12px] text-ink-muted">
-                First {F.spots} customers · Cancel anytime · 14-day refund
+                First 100 customers · Cancel anytime · 14-day refund
               </p>
             </div>
           </article>

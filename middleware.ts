@@ -33,6 +33,9 @@ export const config = {
     "/auth/:path*",
     "/scan",
     "/report/:path*",
-    "/api/((?!favicon).*)",
+    /* the MCP server signs in with its own key, not the session cookie */
+    "/api/((?!favicon|mcp).*)",
+    "/oauth/authorize",
+    "/oauth/decide",
   ],
 };

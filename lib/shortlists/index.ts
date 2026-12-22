@@ -78,6 +78,8 @@ export interface Shortlist {
   searches: string[];
   /** a short disclosure for pages where Spotlit is in the category */
   note?: string;
+  /** Buyer questions answered by us, labelled as ours, apart from ChatGPT's data. */
+  faq?: { q: string; a: string }[];
 }
 
 const domainOf = (url: string) => {
@@ -168,6 +170,7 @@ function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
     domains,
     searches: [...new Set(runs.flatMap((r) => r.searches))],
     note: checked.note,
+    faq: checked.faq,
   };
 }
 

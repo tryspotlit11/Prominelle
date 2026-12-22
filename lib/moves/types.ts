@@ -56,7 +56,16 @@ export interface MoveEvidence {
   /** Brands ChatGPT names there instead of you (logo domains when known). */
   rivals: { name: string; domain: string | null }[];
   /** The page or site this move is about, when there is one. */
-  page?: { url: string; title: string; domain: string; cited: number; kind: string };
+  page?: {
+    url: string;
+    title: string;
+    domain: string;
+    cited: number;
+    kind: string;
+    /** cited_page: who wrote the list, when it features their own product (null = looked, neutral). */
+    vendor?: string | null;
+    vendorCheckedAt?: string;
+  };
   /** Plain facts for the "Why" step, one per line. */
   facts: string[];
   /** Phrases AI repeats (fix_fact). */
@@ -69,6 +78,8 @@ export interface MoveEvidence {
   kind?: MoveKind;
   /** The wrong claim (wrong_fact). */
   claim?: FactIssue;
+  /** identity: wrong facts that belong to the other company, fixed by the same move. */
+  alsoWrong?: FactIssue[];
   /** The rival a compare / alternatives page is about. */
   rival?: string;
 }
@@ -96,6 +107,18 @@ export interface MoveDraft {
   chat?: { role: "user" | "assistant"; text: string; at: string }[];
   writtenBy: "ai" | "template";
   writtenAt: string;
+  /** The draft writer's version (DRAFT_VERSION) when this was written. */
+  v?: number;
+}
+
+/** Raise this when the draft writer gets better: drafts nobody has worked
+    on are then written again, so the best move never ships an old draft. */
+export const DRAFT_VERSION = 5;
+
+/** An older draft the founder hasn't touched (page edits accepted or answered count as touched). */
+export function draftStale(m: Pick<Move, "draft" | "status" | "outreach">): boolean {
+  if (!m.draft || m.outreach || (m.status !== "new" && m.status !== "in_progress")) return false;
+  return (m.draft.v ?? 1) < DRAFT_VERSION && !m.draft.edits?.some((e) => e.accepted || e.answer);
 }
 
 export function needsContactLookup(email: NonNullable<MoveDraft["email"]>, now = Date.now()): boolean {
@@ -122,6 +145,8 @@ export interface MoveCheck {
   state?: "verified" | "live" | "not_live";
   label: string;
   checkedAt: string;
+  /** cited_page: when the founder sent the pitch by hand. */
+  pitchedAt?: string;
   /** "Ask ChatGPT now": each target question asked 3 times (18 Dec). */
   samples?: { key: string; question: string; named: number; runs: number; citedPage: number; at: string }[];
   /** "Ask now" in progress: one Bright Data snapshot per ask. */
@@ -134,6 +159,8 @@ export interface MoveResult {
   /** Answers since the start that cited the move's page. */
   citedPage: number;
   measuredAt: string;
+  /** wrong_fact only: what the newest Facts check found (null = not checked since). */
+  fact?: "right" | "wrong" | null;
 }
 
 export interface Move {
@@ -162,6 +189,17 @@ export interface Move {
   updatedAt: string;
   startedAt: string | null;
   measuredAt: string | null;
+}
+
+/* A pitch changes nothing until the other site lists you (20 Dec). So a
+   cited_page move goes: pitched (measuring, no bet) → the page names you →
+   the bet freezes and the 42 days start. */
+export function awaitingListing(m: Pick<Move, "type" | "status" | "bet">): boolean {
+  return m.type === "cited_page" && m.status === "measuring" && !m.bet;
+}
+
+export function pitchedAt(m: Pick<Move, "outreach" | "check">): string | null {
+  return m.outreach?.sentAt ?? m.check?.pitchedAt ?? null;
 }
 
 /** A candidate from the rules, before it is stored. */
@@ -241,6 +279,8 @@ export interface FactCheck {
   pricingReadable: boolean | null;
   pricingUrl: string | null;
   issues: FactIssue[];
+  /** The questions whose answers were read, and when ChatGPT gave them. */
+  asked?: { question: string; at: string }[];
   /** Facts ChatGPT got right (short), to show it's not all bad. */
   right: string[];
   error?: string;
@@ -317,8 +357,10 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 };
 
 /** How each move is measured, said before it ships. */
-export function howMeasured(type: MoveType): string {
-  return `Counts how many real ChatGPT answers to this move's questions name you, for ${WINDOW_DAYS[type]} days after you mark it live. "Earned" needs at least 25% more answers naming you and 15 points up, on 2+ answers.`;
+export function howMeasured(m: Pick<Move, "type" | "evidence">): string {
+  if (m.evidence.kind === "wrong_fact") return "We ask ChatGPT this question again. “Earned” = it now gets the fact right.";
+  if (m.type === "cited_page") return `The ${WINDOW_DAYS.cited_page} days start when their page names you. “Earned” = ChatGPT then names you clearly more often, in at least 2 different scans.`;
+  return `“Earned” = ChatGPT names you clearly more often within ${WINDOW_DAYS[m.type]} days, in at least 2 different scans. One lucky answer never counts.`;
 }
 
 export const DISMISS_REASONS = ["Already done", "Not relevant to us", "Too much work", "Don't trust this site"] as const;

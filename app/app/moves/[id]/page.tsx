@@ -10,6 +10,7 @@ import { outreachSender } from "@/lib/moves/outreach";
 import { getPageClicks, gscEnabled } from "@/lib/gsc";
 import { getMove } from "@/lib/moves/store";
 import { loadBrandContext } from "@/lib/moves/sync";
+import { trackingState } from "@/lib/tracking";
 
 export const metadata: Metadata = { title: "Move" };
 export const maxDuration = 60;
@@ -37,7 +38,10 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   const tracker = ctx ? trackPage(move, ctx.model.runs) : null;
   /* Google clicks to the move's own page, before vs since (Search Console) */
   const clicks = tracker && move.startedAt ? await getPageClicks(user.id, move.domain, tracker.url, move.startedAt).catch(() => null) : null;
-  return <MoveFocus key={id} initial={move} brand={brand} ladder={ladder} contentId={contentId} external={external} sender={external ? outreachSender(user) : null} tracker={tracker} clicks={clicks} gscOn={gscEnabled()} />;
+  const tracking = client && move.status === "measuring"
+    ? await trackingState(client, move.bet?.targets ?? move.evidence.targets, move.evidence.kind === "wrong_fact" ? "Your brand" : undefined).catch(() => null)
+    : null;
+  return <MoveFocus key={id} initial={move} brand={brand} ladder={ladder} contentId={contentId} external={external} sender={external ? outreachSender(user) : null} tracker={tracker} clicks={clicks} tracking={tracking} gscOn={gscEnabled()} />;
 }
 
 /* Page tracker (Promptwatch, 18 Dec): after a move's page goes live,
