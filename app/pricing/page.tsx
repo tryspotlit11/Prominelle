@@ -96,7 +96,7 @@ export default function PricingPage() {
       <Section index="02" label="Compare" note="plan by plan">
         <SectionHeader title="Compare plans" aside="Same product in both. Growth covers more brands and questions, and checks every day." />
         <div className="mt-10">
-          <CompareTable />
+          <CompareTable growthAvailable={growthEnabled() || !billingEnabled()} />
         </div>
       </Section>
 

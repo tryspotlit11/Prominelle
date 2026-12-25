@@ -9,7 +9,7 @@ import { COMPARE, PLAN_COPY, type Cell } from "@/lib/plan-copy";
 /* sits just under the floating navbar */
 const HEAD = "sticky top-[5.25rem] z-10 border-b border-white/[0.08] bg-[#0c0c0d] py-4 align-top";
 
-export default function CompareTable() {
+export default function CompareTable({ growthAvailable = true }: { growthAvailable?: boolean }) {
   return (
     <table className="w-full table-fixed border-separate border-spacing-0 rounded-[20px] border border-white/[0.08] text-left text-body-15">
       <caption className="sr-only">Compare Pro and Growth</caption>
@@ -31,10 +31,10 @@ export default function CompareTable() {
                 <span className="numeric text-body-13 font-[400] text-ink-secondary">${p.monthly}</span>
               </span>
               <a
-                href={`/api/billing/checkout?plan=${p.id}&interval=month`}
+                href={p.id === "growth" && !growthAvailable ? "/contact" : `/api/billing/checkout?plan=${p.id}&interval=month`}
                 className={`mt-3 hidden min-h-9 w-full items-center justify-center rounded-[10px] text-body-13 font-[550] sm:inline-flex ${i ? "btn-primary" : "btn-ghost"}`}
               >
-                {p.cta}
+                {p.id === "growth" && !growthAvailable ? "Contact us" : p.cta}
               </a>
             </th>
           ))}
