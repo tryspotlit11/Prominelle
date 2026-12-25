@@ -78,6 +78,9 @@ export async function exchangeCode(code: string): Promise<{ refreshToken: string
 
 const tokens = new Map<string, { token: string; until: number }>();
 
+/** Google no longer accepts the saved sign-in: only connecting again helps. */
+export class GoogleExpiredError extends Error {}
+
 export async function googleToken(refreshToken: string): Promise<string> {
   const hit = tokens.get(refreshToken);
   if (hit && hit.until > Date.now()) return hit.token;
@@ -91,8 +94,9 @@ export async function googleToken(refreshToken: string): Promise<string> {
       grant_type: "refresh_token",
     }),
   });
-  const data = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number };
-  if (!res.ok || !data.access_token) throw new Error("Search Console access expired. Connect it again.");
+  const data = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error?: string };
+  if (data.error === "invalid_grant") throw new GoogleExpiredError("Google access expired. Connect it again.");
+  if (!res.ok || !data.access_token) throw new Error(`Google sign-in failed (${res.status} ${data.error ?? "no answer"})`);
   tokens.set(refreshToken, { token: data.access_token, until: Date.now() + Math.max(60, (data.expires_in ?? 3600) - 120) * 1000 });
   return data.access_token;
 }

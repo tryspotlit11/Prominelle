@@ -8,7 +8,7 @@
 
 import { defaultFacts, getFacts, saveFacts } from "@/lib/moves/store";
 import type { Client } from "@/lib/clients";
-import { getGscConnection, googleToken, gscEnabled } from "@/lib/gsc";
+import { getGscConnection, GoogleExpiredError, googleToken, gscEnabled } from "@/lib/gsc";
 
 export const GA_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 
@@ -50,6 +50,8 @@ export type GaState =
   | { state: "pick"; choices: GaProperty[] }
   /** Google is not connected, or without Analytics. */
   | { state: "connect" }
+  /** The saved Google sign-in stopped working. */
+  | { state: "expired" }
   | { state: "none" }
   | { state: "error" };
 
@@ -191,6 +193,7 @@ export async function loadAiTraffic(ownerId: string, client: Client, days: numbe
     return { state: "ready", property, traffic: await report(token, property.property, days), choices };
   } catch (err) {
     if (err instanceof ScopeError) return { state: "connect" };
+    if (err instanceof GoogleExpiredError) return { state: "expired" };
     console.error("[ga]", err);
     return { state: "error" };
   }
