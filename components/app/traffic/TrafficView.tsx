@@ -34,6 +34,14 @@ export default function TrafficView({ domain, ga, clicks, connected, available }
       </div>
     );
   }
+  if (ga.state === "expired") {
+    return (
+      <div className="flex flex-col gap-4">
+        <Connect title="Connect Google again" text="Google ended the connection. Press the button and allow it again, and your numbers come back." />
+        <AskSignups />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       {ga.state === "ready" ? <Visits domain={domain} ga={ga} /> : <NoVisits domain={domain} ga={ga} />}
