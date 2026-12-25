@@ -19,7 +19,7 @@ export default function Footer() {
           <div>
             <Wordmark />
             <p className="mt-4 max-w-[30ch] text-body-15 text-ink-secondary">
-              AI visibility for SaaS and online businesses. Get on ChatGPT&apos;s shortlist.
+              AI visibility for SaaS, web apps and online businesses.
             </p>
             <Link
               href={CTA.primaryHref}

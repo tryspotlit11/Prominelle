@@ -17,7 +17,7 @@ export const page: DocPage = {
       id: "where-answers-come-from",
       title: "Where answers come from",
       blocks: [
-        { t: "p", text: "Every answer comes from the real ChatGPT app, collected live at the time of the scan. We ask logged out, as a new visitor with no history, so you see what a new buyer can see." },
+        { t: "p", text: "Every answer comes from the real ChatGPT, Google AI Mode and Gemini apps, collected live at the time of the scan. We ask logged out, as a new visitor with no history, so you see what a new buyer can see." },
         {
           t: "callout",
           tone: "note",
@@ -33,13 +33,13 @@ export const page: DocPage = {
         {
           t: "steps",
           items: [
-            { title: "Ask", body: "We send the question to the real ChatGPT app, from your chosen country." },
-            { title: "Collect", body: "We save ChatGPT's answer as it came back, with its layout and source links." },
+            { title: "Ask", body: "We send the question to each real AI app, from your chosen country." },
+            { title: "Collect", body: "We save the AI's answer as it came back, with its layout and source links." },
             { title: "Read", body: "We find each tracked brand's name in the answer, and its place when the answer lists brands. We record the pages the answer cited." },
             { title: "Classify sources", body: "Each cited site is sorted into a kind (review site, community, list, reference, other, yours or a rival's) and checked for your brand name." },
           ],
         },
-        { t: "p", text: "A scan does this once for each of your questions, plus the one about your brand. If ChatGPT doesn't answer a question in time, that question is left out of the scan, never guessed." },
+        { t: "p", text: "A scan does this once for each of your questions, plus the one about your brand. If an AI doesn't answer a question in time, that question is left out of the scan, never guessed." },
       ],
     },
     {
@@ -73,7 +73,7 @@ export const page: DocPage = {
       id: "market",
       title: "Country and language",
       blocks: [
-        { t: "p", text: "Your market changes two things: ChatGPT is asked from your chosen country, and your questions are written in your language. With **Global**, no country is set." },
+        { t: "p", text: "Your market changes two things: the AI apps are asked from your chosen country, and your questions are written in your language. With **Global**, no country is set." },
       ],
     },
     {
@@ -85,7 +85,7 @@ export const page: DocPage = {
           items: [
             "**Answers vary.** The same question can name different brands on different runs. We don't show a precise “AI rank”; read rates and trends.",
             "**Name matching is text matching.** An unusual spelling of a brand can be missed, and two similar names can be confused.",
-            "**Fan-outs are predicted.** The searches on [AI searches](/docs/fan-outs) come from our own AI model, not from ChatGPT. It helps with jobs like this, but never writes an answer we score.",
+            "**Fan-outs are predicted.** The searches on [AI searches](/docs/fan-outs) come from our own AI model, not from the AI apps. It helps with jobs like this, but never writes an answer we score.",
             "**A mention is not a visit.** We measure mentions and citations, not clicks, traffic or leads.",
             "**No proven levers.** Studies have not shown that llms.txt or structured data alone get a brand named more often.",
             "**Change is not cause.** [Results](/docs/fix-results) records what changed, not why.",

@@ -97,11 +97,11 @@ export default function Studio({ initial, proof, sites = [], tracking = null }: 
     return (
       <Focus
         crumb={crumb}
-        steps={stage === "writing" ? undefined : { at: stage === "researching" ? 2 : 3, total: 3, label: stage === "researching" ? "Sources" : "Outline" }}
+        steps={stage === "writing" || piece.settings.auto ? undefined : { at: stage === "researching" ? 2 : 3, total: 3, label: stage === "researching" ? "Sources" : "Outline" }}
         stage={<ContentStage scene={stage === "researching" ? "research" : stage === "outlining" ? "outline" : "writing"} {...stageProps} />}
       >
         {alert}
-        <Progress stage={stage} startedAt={since.current.at} />
+        <Progress stage={stage} startedAt={since.current.at} auto={Boolean(piece.settings.auto)} />
       </Focus>
     );
   }

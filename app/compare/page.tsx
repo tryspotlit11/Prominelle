@@ -55,7 +55,7 @@ export default function ComparePage() {
     <PageShell
       eyebrow="compare"
       title="Compare AI visibility tools, honestly."
-      subtitle="Spotlit is built for in-house teams that want ChatGPT tracking, weekly drafts, and before-and-after measurement. Compare that workflow with five alternatives in our October 2026 snapshot."
+      subtitle="Spotlit is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives in our October 2026 snapshot."
       actions={<DateStamp label="Last checked" date={LAST_CHECKED} />}
       wide
       closingTitle="See where you stand before you pick a tool."

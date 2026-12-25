@@ -47,7 +47,7 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "What can it see?", a: "Your brands, ChatGPT answers, sources, moves and facts. Nothing from other accounts." },
+            { q: "What can it see?", a: "Your brands, AI answers, sources, recommendations and facts. Nothing from other accounts." },
             { q: "Can it publish or send emails?", a: "No. Through Spotlit it can only read, and mark a move live when you ask." },
             { q: "How do I disconnect it?", a: "Press **Remove** next to it in [Connections](/app/settings/connections). It stops working at once." },
             { q: "My app can't open a browser", a: "Open **Other app, or no browser? Use a key** in Connections, create a key and send it as an Authorization header." },

@@ -57,7 +57,7 @@ const DEFS: ToolDef[] = [
   {
     name: "list_moves",
     title: "List moves",
-    description: "Spotlit's moves: concrete things to do so ChatGPT names the brand more (pages to write or improve, sites to get on, wrong facts to fix), best first. this_week = the app's picks for this week: start with those. Share each move's link.",
+    description: "Spotlit's moves: concrete things to do so ChatGPT names the brand more (pages to write or improve, sites to get on, wrong facts to fix), best first. Start with the first one. Share each move's link.",
     inputSchema: { type: "object", properties: { ...domainArg, status: { type: "string", enum: ["open", "live", "done", "all"], description: "open (default) = not started; live = measuring." } } },
     annotations: READ,
   },
@@ -197,7 +197,7 @@ export async function callTool(ownerId: string, name: string, args: Record<strin
     case "get_facts": {
       const client = await brandOf(ownerId, args.domain);
       const f = await getFacts(ownerId, client.id);
-      if (!f) return { saved: false, note: "No facts saved yet. Add them on This week in Spotlit." };
+      if (!f) return { saved: false, note: "No facts saved yet. Add them in Spotlit: Recommendations, Fix AI's mistakes." };
       const { check, checkJob: _job, alertScan: _a, ...facts } = f;
       void _job;
       void _a;

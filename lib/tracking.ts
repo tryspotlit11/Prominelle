@@ -2,21 +2,22 @@
    One place that knows a brand's tracked questions (20 Dec):
      · the frozen set: prompt_set of the newest scan that saved one
      · plus the questions waiting for the next scan (clients.extra_prompts)
-   The limit is 25 per brand; the one question about the brand itself is
-   extra and always stays.
+   The limit comes from the plan's question budget (lib/plans.ts, 23 Dec):
+   one question in one country uses one, summed over every brand. The one
+   question about the brand itself is extra and always stays.
    Stopping a question takes it out of both, so later scans skip it. Its
    old answers stay in every report, and tracking it again continues the
    same history (same slot).
    ───────────────────────────────────────────────────────────────────── */
 
-import { saveExtraPrompts, type Client, type ExtraPrompt } from "@/lib/clients";
+import { listClients, saveExtraPrompts, type Client, type ExtraPrompt } from "@/lib/clients";
 import { getEntitlements } from "@/lib/entitlements";
 import { listBrandScans, listMoves } from "@/lib/moves/store";
 import { matchesTarget } from "@/lib/moves/receipt";
 import type { MoveTarget } from "@/lib/moves/types";
-import { canAccess } from "@/lib/plans";
+import { canAccess, getPlan } from "@/lib/plans";
 import type { ScanQuestion } from "@/lib/prompts";
-import { MAX_PROMPTS } from "@/lib/scan-setup";
+import { MAX_QUESTIONS_PER_BRAND } from "@/lib/scan-setup";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -47,18 +48,70 @@ async function frozenSet(client: Client): Promise<{ id: string; set: ScanQuestio
   return data && Array.isArray(set) ? { id: data.id as string, set } : null;
 }
 
-const build = (client: Client, set: ScanQuestion[]): TrackedSet => {
+const build = (client: Client, set: ScanQuestion[], limit = MAX_QUESTIONS_PER_BRAND): TrackedSet => {
   const have = new Set(set.map((q) => key(q.question)));
   const pending = client.extraPrompts.filter((p) => !have.has(key(p.question)));
   const questions = [
     ...set.map((q) => ({ question: q.question, slot: q.slot as string, locked: q.slot === "branded" })),
     ...pending.map((p) => ({ question: p.question, slot: p.slot, locked: false })),
   ];
-  return { questions, pending, used: questions.filter((q) => !q.locked).length, limit: MAX_PROMPTS };
+  return { questions, pending, used: questions.filter((q) => !q.locked).length, limit };
 };
 
+/** Questions one brand uses from the budget: its questions × its countries. */
+async function brandCost(client: Client): Promise<number> {
+  const set = build(client, (await frozenSet(client))?.set ?? []);
+  return set.used * (1 + client.extraCountries.length);
+}
+
+export interface QuestionBudget {
+  /** null = no limit */
+  budget: number | null;
+  /** used by every active brand, countries counted */
+  used: number;
+}
+
+/** The account's question budget and how much of it is used. */
+export async function questionBudget(ownerId: string): Promise<QuestionBudget> {
+  const plan = getPlan((await getEntitlements(ownerId)).planId);
+  const brands = await listClients(ownerId);
+  const costs = await Promise.all(brands.map((c) => brandCost(c).catch(() => 0)));
+  return { budget: plan.questions, used: costs.reduce((a, b) => a + b, 0) };
+}
+
+/** How many questions this brand may track: what is left of the budget
+    after the other brands, divided by this brand's countries. */
+async function brandLimit(client: Client): Promise<number> {
+  const plan = getPlan((await getEntitlements(client.ownerId)).planId);
+  if (plan.questions === null) return MAX_QUESTIONS_PER_BRAND;
+  const others = (await listClients(client.ownerId)).filter((c) => c.id !== client.id);
+  const used = (await Promise.all(others.map((c) => brandCost(c).catch(() => 0)))).reduce((a, b) => a + b, 0);
+  const perCountry = Math.floor((plan.questions - used) / (1 + client.extraCountries.length));
+  return Math.max(0, Math.min(MAX_QUESTIONS_PER_BRAND, perCountry));
+}
+
+/** Fewer free questions than this and a new brand is not worth scanning. */
+export const MIN_NEW_BRAND_QUESTIONS = 5;
+
+/** How many questions a scan of this domain may ask per country: the budget
+    minus what the account's older brands use. Oldest first, so after a
+    downgrade the first brand keeps running instead of every brand blocking
+    the others. null = no limit. */
+export async function scanRoom(ownerId: string, domain: string): Promise<number | null> {
+  const plan = getPlan((await getEntitlements(ownerId)).planId);
+  if (plan.questions === null) return null;
+  let left = plan.questions;
+  for (const c of await listClients(ownerId)) {
+    const places = 1 + c.extraCountries.length;
+    if (c.domain === domain) return Math.max(0, Math.floor(left / places));
+    left -= Math.min(left, await brandCost(c));
+  }
+  return Math.max(0, left);
+}
+
 export async function trackedSet(client: Client): Promise<TrackedSet> {
-  return build(client, (await frozenSet(client))?.set ?? []);
+  const [frozen, limit] = await Promise.all([frozenSet(client), brandLimit(client).catch(() => MAX_QUESTIONS_PER_BRAND)]);
+  return build(client, frozen?.set ?? [], limit);
 }
 
 /** The targets the next scan won't ask. */
@@ -71,8 +124,9 @@ export async function trackQuestions(
   client: Client,
   wanted: { question: string; topic?: string }[],
 ): Promise<{ added: ExtraPrompt[]; full: string[]; tracked: TrackedSet }> {
-  const set = (await frozenSet(client))?.set ?? [];
-  const before = build(client, set);
+  const [frozen, limit] = await Promise.all([frozenSet(client), brandLimit(client)]);
+  const set = frozen?.set ?? [];
+  const before = build(client, set, limit);
   const have = new Set(before.questions.map((q) => key(q.question)));
   const fresh = [...new Map(wanted.map((w) => [key(w.question), w])).entries()].filter(([k]) => k && !have.has(k)).map(([, w]) => w);
   if (fresh.length === 0) return { added: [], full: [], tracked: before };
@@ -92,7 +146,7 @@ export async function trackQuestions(
   });
   const next = [...before.pending, ...added];
   await saveExtraPrompts(client, next);
-  return { added, full, tracked: build({ ...client, extraPrompts: next }, set) };
+  return { added, full, tracked: build({ ...client, extraPrompts: next }, set, limit) };
 }
 
 /** Stop asking a question from the next scan on. Its old answers stay. */

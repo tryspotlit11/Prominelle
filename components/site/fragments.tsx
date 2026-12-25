@@ -230,7 +230,7 @@ export function SourcesFragment({
             <p className="text-body-15 font-[500] text-ink">
               {missing} of the top {top.length} sources don&apos;t mention you.
             </p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">These are the pages ChatGPT reads before it answers.</p>
+            <p className="mt-0.5 text-[12px] text-ink-muted">These are the pages AI reads before it answers.</p>
           </div>
         )}
         <ul className="space-y-1.5">

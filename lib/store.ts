@@ -5,6 +5,7 @@ import { getActiveClientId } from "./active-client";
 import type { Citation } from "./gemini";
 import type { SourceEntry } from "./citations";
 import { classifySource } from "./verdict";
+import { linkScanSources } from "./source-links";
 import type { VariantResult, RepeatStats } from "./variants";
 import type { DiagnosticsResult } from "./diagnostics";
 import type { ColdKnowledgeResult } from "./cold-poll";
@@ -445,7 +446,7 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
     return [];
   }
 
-  return data.map((row) => ({
+  return linkScanSources(data.map((row) => ({
     id: row.id,
     businessName: row.business_name,
     domain: row.domain || "",
@@ -465,7 +466,7 @@ export async function listDashboardScans(): Promise<DashboardScanSummary[]> {
     overallConfidence: row.overall_confidence ?? 0,
     promptSetFrozen: row.prompt_set_frozen ?? false,
     ...(Array.isArray(row.views) && row.views.length ? { views: row.views as ScanView[] } : {}),
-  }));
+  })));
 }
 
 /** The newest scans of each of a user's brands, newest first, for the Brands

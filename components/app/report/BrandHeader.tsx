@@ -80,7 +80,7 @@ export default function BrandHeader({
         <div className="flex flex-wrap items-center gap-2">
           {actions}
           {!readOnly && (
-            <Link href="/scan" className={BTN_PRIMARY}>
+            <Link href={you.domain ? `/scan?d=${encodeURIComponent(you.domain)}` : "/scan"} className={BTN_PRIMARY}>
               <Icon name="scan" size={16} />
               Run a new scan
             </Link>

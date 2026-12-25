@@ -8,7 +8,7 @@ import { FACTS } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "AI visibility tracking — Spotlit",
   description:
-    "See who ChatGPT recommends for your buyers' questions, where your brand stands against competitors, and what changes week to week. First scan free.",
+    "See who ChatGPT, Google AI Mode and Gemini recommend for your buyers' questions, where your brand stands against competitors, and what changes. First scan free.",
 };
 
 /* Visibility — "who AI names, where you rank, what changed". Product
@@ -17,12 +17,12 @@ export default function VisibilityPage() {
   return (
     <PageShell
       eyebrow="visibility"
-      title="See who ChatGPT recommends"
-      subtitle="Track how often ChatGPT names you and your competitors on the questions buyers ask. Pro checks them weekly."
+      title="See who AI recommends"
+      subtitle="Track how often ChatGPT, Google AI Mode and Gemini name you and your competitors on the questions buyers ask. Every week on Pro, every day on Growth."
       actions={<HeroActions />}
       visual={<HeroStage main={<VisibilityBoard />} side={<RankFragment />} />}
       wide
-      closingTitle="See how often ChatGPT names you."
+      closingTitle="See how often AI names you."
     >
       <ProductBody
         current="/product/visibility"
@@ -43,13 +43,13 @@ export default function VisibilityPage() {
           },
           {
             title: "Catch every move",
-            line: "Weekly re-checks show what rose, fell or appeared.",
+            line: "Regular re-checks show what rose, fell or appeared.",
             caption: "What changed",
             ui: <ChangesMini />,
           },
           {
             title: "Trust the trend, not one answer",
-            line: "Weekly re-checks ask the same questions, so one lucky answer isn't a win.",
+            line: "Every re-check asks the same questions, so one lucky answer isn't a win.",
             caption: "Same questions · week by week",
             ui: <RunsMini />,
           },
@@ -79,8 +79,8 @@ export default function VisibilityPage() {
         ]}
         faq={[
           {
-            q: "Does Spotlit read ChatGPT?",
-            a: `Yes. Spotlit asks your questions in ${FACTS.engine}, then reads who it names and which pages it cites. ${FACTS.notMeasured}`,
+            q: "Which AI apps does Spotlit read?",
+            a: `Spotlit asks your questions in ${FACTS.engine}, then reads who it names and which pages it cites. ${FACTS.notMeasured}`,
           },
           {
             q: "What is the visibility score?",
@@ -88,11 +88,11 @@ export default function VisibilityPage() {
           },
           {
             q: "How often is it re-checked?",
-            a: "On Pro, your first brand is re-checked every week automatically, and you can switch weekly checks on for other brands. Re-checks count toward the fair-use limit.",
+            a: "Every week on Pro, every day on Growth, with the same questions each time. You can also run a check yourself. Every check counts toward your monthly scans.",
           },
           {
             q: "Why ask the same question more than once?",
-            a: "AI answers change from run to run. Each scan asks every question once, then weekly re-checks ask again, so one answer is never read as a trend.",
+            a: "AI answers change from run to run. Each scan asks every question once, then each re-check asks again, so one answer is never read as a trend.",
           },
           {
             q: "What does it cost?",

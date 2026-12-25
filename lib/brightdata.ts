@@ -1,6 +1,7 @@
 import type { Citation } from "./gemini";
 import { blocksToText, isCriteriaHead, type AnswerBlock, type AnswerLink } from "./answer-blocks";
 import { parseAnswerHtml } from "./chatgpt-html";
+import { isSiteRoot } from "./source-links";
 
 /* Real answers from the ChatGPT app, collected by Bright Data's ChatGPT
    Scraper API: a real browser opens chatgpt.com, asks the question and
@@ -35,6 +36,8 @@ const DATASET: Record<Engine, string> = {
   google_ai_mode: "gd_mcswdt6z2elth3zqr2",
   gemini: "gd_mbz66arm2mf9cu856y",
 };
+
+const OTHER_FIELDS = ["prompt", "index", "country", "answer_text_markdown", "answer_text", "citations", "links_attached"];
 
 export function isEngine(v: unknown): v is Engine {
   return typeof v === "string" && (ENGINES as string[]).includes(v);
@@ -252,6 +255,46 @@ export function parseRecord(rec: Rec, engine: Engine = "chatgpt"): EngineAnswer 
   };
 }
 
+/* Google wraps some links ("/url?q=…") and adds a text highlight
+   ("#:~:text=…"); left in, one page would count as several. */
+function unwrapGoogle(raw: string): string {
+  try {
+    const u = new URL(raw);
+    const inner = /(^|\.)google\./.test(u.hostname) && u.pathname === "/url" ? (u.searchParams.get("q") ?? u.searchParams.get("url")) : null;
+    const out = new URL(inner || raw);
+    if (out.hash.startsWith("#:~:")) out.hash = "";
+    return out.toString();
+  } catch {
+    return raw;
+  }
+}
+
+/* "Sponsored" alone on its line, in the languages we ask in */
+const AD_LABEL =
+  /^[ \t\u00a0*#]*(?:Sponsored(?: results?)?|Gesponsert|Anzeigen?|Sponsorisé|Patrocinado|Sponsorizzato|Gesponsord|Sponsrad|Sponset|Sponsoreret|Sponsoroitu|Sponsorowane|Sponsorlu|Bersponsor|スポンサー|스폰서|赞助|إعلان مموَّل|ممول)[ \t\u00a0*]*$/im;
+
+/* What Google's page leaves in the text (live 20 Dec): "[Highlight start]"
+   marks, source chips ("\u2060 ZDNET +1 ![icon] ZDNET +1"), links that only
+   work inside Google ("/goto?url=…") and an empty HTML page. Left in, they
+   show up in the answer and get read as brand names. */
+function cleanGoogleText(md: string): string {
+  /* AI Mode prints paid ads under the answer, below a line that only says
+     "Sponsored". An advertiser is not a brand the AI named: cut them off. */
+  const ads = md.search(AD_LABEL);
+  return (ads >= 0 ? md.slice(0, ads) : md)
+    .replace(/^.*\]\([^)\s]*\/aclk\?[^)]*\).*$/gm, "")
+    .replace(/<!DOCTYPE html>[\s\S]*?<\/html>/gi, "")
+    .replace(/(?:\*\*)?\\?\[Highlight start\\?\]/g, "")
+    .replace(/\\?\[Highlight end\\?\](?:\*\*)?/g, "")
+    .replace(/\u2060\s*([^\n]+?)(?:\s+\+\d+)?\s*!\[[^\]]*\]\([^)]*\)\s*\1(?:\s+\+\d+)?/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    /* the page drops the space before a link: "while[Attio](…)" */
+    .replace(/([A-Za-z0-9,;:])(\[[^\]\n]+\]\()/g, "$1 $2")
+    .replace(/\[([^\]\n]+)\]\((?:https?:\/\/www\.google\.[a-z.]+)?\/goto\?[^)]*\)/g, "$1")
+    .replace(/[ \u00a0]+([.,;:!?])(?=\s|$)/gm, "$1")
+    .replace(/\u2060/g, "");
+}
+
 /* Google AI Mode and Gemini: the markdown answer, rewritten into the
    "N. Name — note" lines every reader expects, and the cited pages. Their
    HTML is Google's own page, not ChatGPT's layout, so the answer view
@@ -262,17 +305,41 @@ function parseOtherRecord(rec: Rec): EngineAnswer | null {
     (typeof rec.answer_text === "string" && rec.answer_text.trim()) ||
     (typeof rec.answer === "string" && rec.answer.trim()) ||
     "";
-  const text = normalizeAnswer(md);
+  const text = normalizeAnswer(cleanGoogleText(md));
   if (!text.trim()) return null;
-  let citations = toCitations(rec.citations);
-  if (citations.length === 0) citations = toCitations(rec.sources);
-  if (citations.length === 0) citations = toCitations(rec.links_attached);
+  /* `cited` marks the pages the answer really used; the rest were only shown */
+  const listed = (Array.isArray(rec.citations) ? rec.citations : []) as Rec[];
+  const used = listed.filter((c) => c?.cited === true);
+  const pick = used.length ? used : listed.length ? listed : ((Array.isArray(rec.sources) ? rec.sources : Array.isArray(rec.links_attached) ? rec.links_attached : []) as Rec[]);
+  const citations = otherCitations(pick);
   return {
     text,
     citations,
     searchQueries: toQueries(rec.web_search_query ?? rec.search_queries),
     webSearch: citations.length > 0 ? true : null,
   };
+}
+
+/* Google often gives only the site ("https://www.reddit.com/") with the
+   page's title. Two pages of one site then share a url, so they are told
+   apart by title here; lib/source-links.ts finds the real page later. */
+function otherCitations(list: Rec[]): Citation[] {
+  const seen = new Set<string>();
+  const out: Citation[] = [];
+  for (const c of list) {
+    if (typeof c?.url !== "string") continue;
+    const url = cleanUrl(unwrapGoogle(c.url));
+    const domain = domainOf(url);
+    /* Google's own pages (a search, a map) are not sources */
+    if (!domain || /^((www|gemini|maps)\.)?google\.[a-z.]+$/.test(domain)) continue;
+    const title = typeof c.title === "string" ? c.title : "";
+    const key = isSiteRoot(url) ? `${url}|${title.toLowerCase()}` : url;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ url, title, domain });
+    if (out.length >= 20) break;
+  }
+  return out;
 }
 
 /* A deadline the caller can pull in while requests are in flight. */
@@ -427,8 +494,11 @@ export async function triggerChatGPT(x: EngineInput): Promise<string> {
 
 /** Start one question in one AI. Returns Bright Data's snapshot id. */
 export async function triggerAnswer(engine: Engine, x: EngineInput): Promise<string> {
+  /* a full Google record is 1–11 MB (the whole page's HTML): ask only for
+     the fields we read, about 10 KB */
+  const fields = engine === "chatgpt" ? "" : `&custom_output_fields=${encodeURIComponent(OTHER_FIELDS.join("|"))}`;
   const res = await fetch(
-    `${API}/trigger?dataset_id=${DATASET[engine]}&include_errors=true`,
+    `${API}/trigger?dataset_id=${DATASET[engine]}&include_errors=true${fields}`,
     {
       method: "POST",
       headers: authHeaders(),

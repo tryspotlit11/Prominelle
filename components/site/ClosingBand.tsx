@@ -7,8 +7,8 @@ import { CTA, FACTS } from "@/lib/site-data";
    with one repeated CTA band; Trakkr puts its domain box in it): one input,
    what you get, a way to look first. */
 export default function ClosingBand({
-  title = "Does ChatGPT recommend you?",
-  sub = `Find out in ${FACTS.scanTime}. Free, no card. You keep the full source list, even if ChatGPT never names you.`,
+  title = "Does AI recommend you?",
+  sub = `Find out in ${FACTS.scanTime}. Free, no card. You keep the full source list, even if AI never names you.`,
   inputId = "domain-closing",
 }: {
   title?: React.ReactNode;
@@ -39,7 +39,7 @@ export default function ClosingBand({
               <h2 className="head-fade mx-auto mt-4 max-w-[18ch] text-display-48 lg:mx-0">{title}</h2>
               <p className="mx-auto mt-5 max-w-[44ch] text-body-17 text-ink-secondary lg:mx-0">{sub}</p>
               <ul className="mx-auto mt-6 grid max-w-md gap-2 text-left text-body-15 text-ink-secondary lg:mx-0">
-                {["Who ChatGPT names, in order", "Every page it cited", "Your first fixes, ranked"].map((t) => (
+                {["Who AI names, in order", "Every page it cited", "Your first fixes, ranked"].map((t) => (
                   <li key={t} className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

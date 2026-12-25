@@ -17,24 +17,27 @@ export interface BrandCountryRow {
   domain: string;
   main: string;
   extra: string[];
+  /** questions this brand tracks (asked again in every country) */
+  questions: number;
 }
 
 export default function BrandCountries({
   rows,
-  places,
+  budget,
   canAdd,
 }: {
   rows: BrandCountryRow[];
-  /** tracked places on this plan (null = unlimited) */
-  places: number | null;
-  /** false on the free scan and Pro: the add menu leads to pricing */
+  /** the plan's tracked questions (null = unlimited) */
+  budget: number | null;
+  /** false on the free scan: the add menu leads to pricing */
   canAdd: boolean;
 }) {
   const [state, setState] = useState(rows);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; href?: string } | null>(null);
-  const used = state.reduce((n, r) => n + 1 + r.extra.length, 0);
-  const full = places !== null && used >= places;
+  const used = state.reduce((n, r) => n + r.questions * (1 + r.extra.length), 0);
+  /* a new country fits when this brand's questions fit in what is left */
+  const fits = (r: BrandCountryRow) => budget === null || used + r.questions <= budget;
 
   async function save(row: BrandCountryRow, next: string[]) {
     setBusy(row.id);
@@ -66,19 +69,24 @@ export default function BrandCountries({
   return (
     <>
       <p className="px-5 pt-4 text-body-13 text-ink-muted sm:px-6">
-        {places === null ? (
-          <>No limit on places.</>
+        {budget === null ? (
+          <>No limit on questions.</>
         ) : (
           <>
-            <span className="numeric font-[550] text-ink">{used}</span> of {places} {places === 1 ? "place" : "places"} used. A brand in
-            one country is one place.
+            <span className="numeric font-[550] text-ink">{used}</span> of {budget} tracked questions used. A country asks the
+            brand&apos;s questions again, so it uses that many.
           </>
         )}
       </p>
       {state.map((r) => (
         <div key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5 sm:px-6">
           <Favicon domain={r.domain} size={22} />
-          <p className="min-w-[8rem] flex-1 truncate text-body-13 font-[550] text-ink">{r.name}</p>
+          <p className="min-w-[8rem] flex-1 truncate text-body-13 font-[550] text-ink">
+            {r.name}
+            <span className="numeric ml-2 font-[400] text-ink-muted">
+              {r.questions} questions{r.extra.length ? ` × ${1 + r.extra.length} countries` : ""}
+            </span>
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">
             <Chip label={`${countryOf(r.main).flag} ${countryOf(r.main).name}`} note="main" />
             {r.extra.map((c) => (
@@ -89,7 +97,7 @@ export default function BrandCountries({
               />
             ))}
             {canAdd ? (
-              !full && (
+              fits(r) && (
                 <select
                   aria-label={`Add a country for ${r.name}`}
                   disabled={busy === r.id}
@@ -107,7 +115,7 @@ export default function BrandCountries({
               )
             ) : (
               <Link href="/pricing" className="rounded-full border border-dashed border-white/[0.16] px-3 py-1 text-body-13 text-ink-muted hover:text-ink">
-                + Country · Growth
+                + Country · Pro
               </Link>
             )}
           </div>

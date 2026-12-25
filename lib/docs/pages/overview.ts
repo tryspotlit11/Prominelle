@@ -69,7 +69,7 @@ export const page: DocPage = {
             ["Date range", "**Latest scan**, **Last 7 days**, **Last 30 days**, **Last 90 days** or **All time**. With none chosen, we pick the shortest range that holds two scans, so a trend can show."],
             ["Question type", "Narrow to one kind of question, such as **Discovery** or **Comparison**."],
             ["Freshness", "“Checked 2 days ago · next check …”, or a link to **turn on weekly checks**."],
-            ["Engine label", "**ChatGPT · real answers**. Hover the info icon for what that means."],
+            ["Engine label", "The AI in view, such as **ChatGPT · real answers**. Hover the info icon for what that means."],
             ["Run a new scan", "Starts the scan flow at [/scan](/scan)."],
           ],
         },

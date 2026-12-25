@@ -34,6 +34,7 @@ export const NAV: NavGroup[] = [
       { href: "/app/prompts", label: "Prompts", icon: "answers" },
       { href: "/app/sources", label: "Sources", icon: "sources" },
       { href: "/app/competitors", label: "Competitors", icon: "competitors" },
+      { href: "/app/traffic", label: "AI traffic", icon: "traffic" },
       { href: "/app/sentiment", label: "Sentiment", icon: "sentiment" },
       { href: "/app/fan-outs", label: "AI searches", icon: "searchMap" },
     ],
@@ -41,12 +42,10 @@ export const NAV: NavGroup[] = [
   {
     label: "Improve",
     items: [
-      { href: "/app/moves", label: "This week", icon: "sparkle" },
-      { href: "/app/agent", label: "Ask AI", icon: "agent" },
-      { href: "/app/listed", label: "Get listed", icon: "listed" },
+      { href: "/app/moves", label: "Recommendations", icon: "sparkle" },
       { href: "/app/content", label: "Content", icon: "pen" },
-      { href: "/app/facts", label: "Facts", icon: "facts" },
       { href: "/app/site", label: "Site check", icon: "access" },
+      { href: "/app/agent", label: "Ask AI", icon: "agent" },
       { href: "/app/record", label: "Results", icon: "results" },
     ],
   },

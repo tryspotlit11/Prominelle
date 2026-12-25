@@ -32,7 +32,7 @@ const COPY = {
   },
 } as const;
 
-export default function Progress({ stage, startedAt }: { stage: "researching" | "outlining" | "writing"; startedAt: string }) {
+export default function Progress({ stage, startedAt, auto = false }: { stage: "researching" | "outlining" | "writing"; startedAt: string; /** "Write it for me": all three steps run in a row */ auto?: boolean }) {
   const c = COPY[stage];
   const steps = STAGE_STEPS[stage];
   const [now, setNow] = useState(() => Date.now());
@@ -54,6 +54,7 @@ export default function Progress({ stage, startedAt }: { stage: "researching" | 
         <span className="absolute -bottom-1 -right-1 h-4 w-4 animate-spin rounded-full border-2 border-white/15 border-t-spot" aria-hidden />
       </div>
       <h2 className="mt-5 text-[20px] font-[600] text-ink">{c.title}</h2>
+      {auto && <p className="mt-1 text-[12px] text-ink-muted">Step {["researching", "outlining", "writing"].indexOf(stage) + 1} of 3 · you don&apos;t need to do anything</p>}
       <p className="mx-auto mt-2 max-w-[24rem] text-body-13 leading-relaxed text-ink-muted">
         {c.sub}{" "}
         <span className="inline-flex translate-y-[3px] items-center gap-1 text-ink-secondary">
@@ -96,7 +97,7 @@ export default function Progress({ stage, startedAt }: { stage: "researching" | 
           })}
         </ol>
       </div>
-      <p className="mt-5 text-[11px] tracking-[0.1em] text-ink-faint uppercase">☕ Drink a coffee, we’ll update automatically · {elapsed}s</p>
+      <p className="mt-5 text-[12px] text-ink-muted">You can leave this page. Your draft will be in Content. <span className="numeric text-ink-faint">{elapsed}s</span></p>
     </div>
   );
 }

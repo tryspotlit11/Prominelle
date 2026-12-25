@@ -13,8 +13,10 @@ import {
   openMove,
   recheckMove,
   reopenMove,
+  replyMove,
   startMove,
 } from "@/lib/moves/actions";
+import { returnAgentMessage, takeAgentMessage } from "@/lib/ai-usage";
 import { sendMoveEmail } from "@/lib/moves/outreach";
 
 /* Move actions are scoped to the signed-in owner.
@@ -43,7 +45,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!UUID_RE.test(id)) return NextResponse.json({ error: "Move not found" }, { status: 404 });
   const body = (await req.json().catch(() => null)) as {
     action?: string; liveUrl?: unknown; reason?: unknown; to?: unknown; subject?: unknown; message?: unknown;
-    editId?: unknown; accepted?: unknown; answer?: unknown; all?: unknown; text?: unknown;
+    editId?: unknown; accepted?: unknown; answer?: unknown; all?: unknown; text?: unknown; post?: unknown;
   } | null;
   const action = body?.action;
   if (action === "chat" && !chatAllowed(user.id)) return NextResponse.json({ error: "That's a lot of messages this hour. Try again later." }, { status: 429 });
@@ -57,7 +59,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       case "find_email": move = await openMove(id, user.id, action); break;
       case "accept": move = await acceptMove(id, user.id); break;
       case "edit": move = await editMove(id, user.id, body ?? {}); break;
-      case "chat": move = await chatMove(id, user.id, body?.text); break;
+      case "reply": move = await replyMove(id, user.id, { text: body?.text, post: body?.post }); break;
+      case "chat": {
+        const allowance = await takeAgentMessage(user.id);
+        if (!allowance.ok) return NextResponse.json({ error: allowance.message }, { status: 402 });
+        try {
+          move = await chatMove(id, user.id, body?.text);
+        } catch (err) {
+          await returnAgentMessage(user.id);
+          throw err;
+        }
+        if (!move) await returnAgentMessage(user.id);
+        break;
+      }
       case "clear_chat": move = await clearChat(id, user.id); break;
       case "ask_now": move = await askNowMove(id, user.id); break;
       case "ask_now_poll": move = await pollAskNowMove(id, user.id); break;

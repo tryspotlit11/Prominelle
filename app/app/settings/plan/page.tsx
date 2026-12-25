@@ -4,15 +4,17 @@ import { SettingsCard, SettingsRow } from "@/components/app/settings/SettingsCar
 import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/app/features/ui";
 import { ArrowRightIcon } from "@/components/app/features/icons";
 import { getCurrentUser } from "@/lib/auth";
-import { getEntitlements } from "@/lib/entitlements";
+import { agentMessagesUsed } from "@/lib/ai-usage";
+import { getEntitlements, type Quota } from "@/lib/entitlements";
+import { questionBudget } from "@/lib/tracking";
 import { getPlan } from "@/lib/plans";
-import { PLAN_COPY, FOUNDING_SPOTS, type PlanCopy } from "@/lib/plan-copy";
-import { billingEnabled, foundingSpotsLeft, growthEnabled, polarEnvironment, syncPlanFromPolar, yearlyEnabled } from "@/lib/billing";
+import { PLAN_COPY, type PlanCopy } from "@/lib/plan-copy";
+import { billingEnabled, growthEnabled, polarEnvironment, syncPlanFromPolar, yearlyEnabled } from "@/lib/billing";
 
 export const metadata: Metadata = { title: "Plan & usage" };
 
 /* Settings → Plan & usage: your plan, the two paid plans (Pro and
-   Growth, with the founding price while it lasts), and the way to upgrade (Polar checkout)
+   Growth), and the way to upgrade (Polar checkout)
    or manage billing (Polar portal). Coming back from a
    checkout syncs the plan from Polar straight away, so it never waits on
    the webhook. */
@@ -43,7 +45,12 @@ export default async function PlanSettingsPage({
     notice = { tone: "warn", text: "Couldn't open billing. Please try again in a minute." };
   }
 
-  const ent = await getEntitlements(user.id);
+  const [ent, questions, agentUsed] = await Promise.all([
+    getEntitlements(user.id),
+    questionBudget(user.id).catch(() => null),
+    agentMessagesUsed(user.id).catch(() => 0),
+  ]);
+  const quota = (used: number, limit: number | null): Quota => ({ used, limit, remaining: limit === null ? null : Math.max(0, limit - used) });
   const current = getPlan(ent.planId);
   const resets = new Date(ent.periodEnd).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const testMode = billingEnabled() && polarEnvironment() === "sandbox";
@@ -88,25 +95,29 @@ export default async function PlanSettingsPage({
       {(ent.planId === "free" || ent.planId === "pro") && (
         <PlanOffers
           plans={PLAN_COPY.filter((p) => p.id !== ent.planId && (p.id !== "growth" || growthEnabled() || !billingEnabled()))}
-          spotsLeft={await foundingSpotsLeft()}
           yearly={yearlyEnabled()}
           upgrade={ent.planId === "pro"}
         />
       )}
 
-      <SettingsCard id="usage" title="Usage this month" description="Weekly re-checks count as scans.">
+      <SettingsCard id="usage" title="Usage this month" description="Automatic checks count as scans.">
         <div className="px-5 py-2 sm:px-6">
-          <UsageMeter entitlements={ent} />
+          <UsageMeter
+            entitlements={ent}
+            extra={[
+              ...(questions ? [{ label: "Questions", quota: quota(questions.used, questions.budget), href: "/app/prompts" }] : []),
+              { label: "Ask AI messages", quota: quota(agentUsed, current.agentMessages), href: "/app/settings/plan" },
+            ]}
+          />
         </div>
       </SettingsCard>
     </>
   );
 }
 
-function PlanOffers({ plans, spotsLeft, yearly, upgrade }: { plans: PlanCopy[]; spotsLeft: number | null; yearly: boolean; upgrade: boolean }) {
-  const founding = spotsLeft === null || spotsLeft > 0;
+function PlanOffers({ plans, yearly, upgrade }: { plans: PlanCopy[]; yearly: boolean; upgrade: boolean }) {
   return (
-    <SettingsCard id="plans" title={upgrade ? "Upgrade" : "Plans"} description={founding ? `Founding price for the first ${FOUNDING_SPOTS} customers, kept while you stay subscribed.` : undefined}>
+    <SettingsCard id="plans" title={upgrade ? "Upgrade" : "Plans"}>
       <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-6">
         {plans.map((p) => (
           <div key={p.id} className="flex flex-col gap-4 rounded-[14px] border border-white/[0.08] bg-white/[0.02] p-5">
@@ -114,13 +125,12 @@ function PlanOffers({ plans, spotsLeft, yearly, upgrade }: { plans: PlanCopy[]; 
               <p className="text-body-15 font-[550] text-ink">{p.name}</p>
               <p className="text-body-13 text-ink-muted">{p.forWho}</p>
               <p className="mt-3 text-ink">
-                <span className="numeric text-[30px] font-[600]">${founding ? p.founding.monthly : p.monthly}</span>
-                {founding && <span className="numeric ml-2 text-body-15 text-ink-muted line-through">${p.monthly}</span>}
+                <span className="numeric text-[30px] font-[600]">${p.monthly}</span>
                 <span className="text-body-13 text-ink-muted"> / month</span>
               </p>
             </div>
             <ul className="flex flex-col gap-1.5 text-body-13 text-ink-secondary">
-              {p.bullets.map((l) => (
+              {p.specs.map(({ line: l }) => (
                 <li key={l}>· {l}</li>
               ))}
             </ul>

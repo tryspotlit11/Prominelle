@@ -19,7 +19,7 @@ const QUESTIONS: FaqItem[] = [
   },
   {
     q: "Which AI visibility checker suits an early-stage software founder?",
-    a: `One you can try before paying and act on without an SEO team. Spotlit's first scan is free with no card. Pro is $${PRICING.monthly} a month, or $${PRICING.founding.monthly} at the founding price, and adds weekly tracking and drafted fixes.`,
+    a: `One you can try before paying and act on without an SEO team. Spotlit's first scan is free with no card. Pro is $${PRICING.monthly} a month and adds weekly tracking and drafted fixes.`,
   },
 ];
 

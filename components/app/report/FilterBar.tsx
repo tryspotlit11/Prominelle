@@ -1,5 +1,6 @@
 "use client";
 
+import AiLogo from "@/components/app/AiLogo";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition, type ReactNode } from "react";
 import Hint from "@/components/app/features/Hint";
@@ -94,6 +95,7 @@ export default function FilterBar({
           options={aiView.engines.map((e) => ({
             value: e.engine,
             label: e.label,
+            logo: <AiLogo engine={e.engine} size={15} />,
             note: e.score === null ? "next check" : `${e.score}%`,
           }))}
           onChange={(v) => set("ai", v)}
@@ -160,7 +162,7 @@ function Dropdown({
   label: string;
   icon: "calendar" | "tag" | "ai" | "globe";
   value: string;
-  options: { value: string; label: string; note?: string }[];
+  options: { value: string; label: string; note?: string; logo?: ReactNode }[];
   onChange: (value: string) => void;
 }) {
   const menu = useMenu();
@@ -172,7 +174,7 @@ function Dropdown({
         {...menu.buttonProps}
         className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-3 text-body-13 font-[500] text-ink transition-colors duration-150 hover:border-white/[0.16] hover:bg-white/[0.05] ${focusRing}`}
       >
-        <FilterIcon name={icon} />
+        {current.logo ?? <FilterIcon name={icon} />}
         <span className="sr-only">{label}: </span>
         {current.label}
         <Icon name="chevronsUpDown" size={14} className="text-ink-muted" />
@@ -199,6 +201,7 @@ function Dropdown({
                   checked ? "font-[550] text-ink" : "text-ink-secondary"
                 } ${focusRingInset}`}
               >
+                {o.logo}
                 <span className="flex-1">{o.label}</span>
                 {o.note && <span className="numeric text-body-13 text-ink-muted">{o.note}</span>}
                 {checked && <Icon name="check" size={15} className="text-accent" />}

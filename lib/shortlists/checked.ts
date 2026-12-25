@@ -20,7 +20,7 @@ export const CHECKED: Record<string, { runs: Record<number, string[]>; note?: st
       },
       {
         q: "Which AI visibility tracker suits a bootstrapped SaaS?",
-        a: `One with a price you can keep paying and fixes you can ship without an SEO team. Spotlit's first scan is free. Pro is $${PRICING.monthly} a month, or $${PRICING.founding.monthly} at the founding price, and tracks ChatGPT only. If you need several AI engines today, look at the other tools on this page.`,
+        a: `One with a price you can keep paying and fixes you can ship without an SEO team. Spotlit's first scan is free. Pro is $${PRICING.monthly} a month and tracks ChatGPT, Google AI Mode and Gemini. If you need Perplexity, Claude or Copilot today, look at the other tools on this page.`,
       },
     ],
     runs: {

@@ -18,7 +18,7 @@ export const page: DocPage = {
       id: "plan-and-fair-use",
       title: "Plan and fair use",
       blocks: [
-        { t: "p", text: "Your first scan is free, with no card: one brand and the full report. Spotlit Pro adds weekly tracking, up to 5 brands, 100 scans and 30 written pages a month. See [Pricing](/pricing)." },
+        { t: "p", text: "Your first scan is free, with no card: one brand and the full report. Pro tracks 1 brand with 25 buyer questions, checked every week, and writes 5 articles a month. Growth tracks up to 3 brands with 50 questions, checked every day, and writes 15. See [Pricing](/pricing)." },
         {
           t: "kv",
           rows: [
@@ -29,7 +29,7 @@ export const page: DocPage = {
           ],
         },
         { t: "callout", tone: "warn", title: "When you reach the limit", text: "New scans stop with a message that you've used this month's scans. Your existing reports stay available. Scans start again when the month resets, or right away on Pro." },
-        { t: "p", text: "Why a limit at all? Every question in a scan is asked in the real ChatGPT app, and that is our one real cost. See [Pricing](/pricing)." },
+        { t: "p", text: "Why a limit at all? Every question in a scan is asked in the real ChatGPT, Google AI Mode and Gemini apps, and that is our main cost. See [Pricing](/pricing)." },
       ],
     },
     {

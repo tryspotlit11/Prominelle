@@ -1,8 +1,11 @@
 import * as cheerio from "cheerio";
 import { safeFetch } from "@/lib/net-guard";
 import type { Move } from "./types";
+import { listsYou, parsePage } from "./verify";
 
 export function outreachPage(m: Move): string | null {
+  /* a thread has no owner to email: you reply there yourself */
+  if (m.evidence.kind === "conversation") return null;
   const source = m.type === "cited_page"
     ? m.evidence.page?.url
     : m.type === "fix_fact"
@@ -30,6 +33,8 @@ interface Contact {
   socials?: { label: string; url: string }[];
   /** The page's own site appears as an entry in its own list: a vendor's list. */
   selfListed?: string | null;
+  /** The site refused our reader, so we don't know what it shows people. */
+  blocked?: boolean;
 }
 
 /* A "best tools" list whose own site is one of its entries (a heading or
@@ -52,9 +57,10 @@ function listsItself(html: string, site: string): string | null {
 }
 
 /** Who wrote a list that features their own product, or null (neutral, or unreadable). */
-export async function vendorOf(url: string): Promise<string | null> {
+export async function pageOwner(url: string, brand: string, domain: string): Promise<{ vendor: string | null; listsYou: boolean }> {
   const res = await safeFetch(url, { timeoutMs: 4000, maxBytes: 1_200_000 }).catch(() => null);
-  return res?.ok ? listsItself(res.body, siteOf(res.finalUrl || url)) : null;
+  if (!res?.ok) return { vendor: null, listsYou: false };
+  return { vendor: listsItself(res.body, siteOf(res.finalUrl || url)), listsYou: listsYou(parsePage(res.body, res.finalUrl || url), brand, domain) };
 }
 
 function socialOf(href: string): { label: string; url: string } | null {
@@ -185,5 +191,9 @@ export async function findContact(url: string): Promise<Contact> {
   }
   const best = candidates.sort((a, b) => b.score - a.score)[0];
   if (surfer && (!best || best.score < 32)) return { ...surferContact, selfListed };
-  return best ? { email: best.email, name: best.name, source: best.source, contactPage, socials, selfListed } : { ...empty, contactPage, emailPage, socials, selfListed };
+  /* never dress up as a browser to get in: say so and point to the page */
+  const blocked = !best && !main;
+  return best
+    ? { email: best.email, name: best.name, source: best.source, contactPage, socials, selfListed }
+    : { ...empty, contactPage: contactPage ?? (blocked ? new URL("/contact/", origin).href : null), emailPage, socials, selfListed, blocked };
 }

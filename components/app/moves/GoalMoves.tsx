@@ -1,125 +1,95 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRightIcon, CheckIcon } from "@/components/app/features/icons";
-import { BTN_QUIET, FOCUS } from "@/components/app/features/ui";
-import { QUICK_MIN, type Move } from "@/lib/moves/types";
-import { KindTag, LiveBadge, MoveStatus, Rivals } from "./parts";
+import { ArrowRightIcon } from "@/components/app/features/icons";
+import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS } from "@/components/app/features/ui";
+import type { Move } from "@/lib/moves/types";
+import { KindTag, LiveBadge, MoveStatus } from "./parts";
 
-/* One goal's moves on its own Improve page (Get listed, Facts, Content,
-   Site check). Same shape everywhere, Peec/Otterly style but short:
-     Doing      accepted or picked this week
-     Suggested  best first, one click to Accept (max 10, the rest wait)
-     Live       shipped and being measured, or earned
-   Opening a row shows the evidence, the draft and "Do it with AI". */
+/* One goal's recommendations: a single list, best first (23 Dec: the
+   Doing / Suggested groups and the Accept step are gone; AIclicks and Peec
+   both show one ranked list with one button). The first row says "Start
+   here". Strictly by score, so "best first" is true; one on your to-do
+   carries a small label. What is done folds below. */
 
-export function impactOf(m: Move, list: Move[]): "High" | "Medium" | "Low" {
-  const rank = list.filter((x) => x.score > m.score).length / Math.max(1, list.length);
-  return rank < 0.3 ? "High" : rank < 0.7 ? "Medium" : "Low";
-}
-
-export default function GoalMoves({ moves: given, week, empty, max = 10 }: { moves: Move[]; week: string; empty: string; max?: number }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  /* accepted here: shown in Doing at once, before the page refreshes */
-  const [added, setAdded] = useState<string[]>([]);
-  const moves = given.map((m) => (added.includes(m.id) && m.status === "new" ? { ...m, status: "in_progress" as const } : m));
-
+export default function GoalMoves({ moves, empty, max = 5 }: { moves: Move[]; empty: string; max?: number }) {
+  const [all, setAll] = useState(false);
+  const open = moves
+    .filter((m) => m.status === "new" || m.status === "in_progress")
+    .sort((a, b) => b.score - a.score);
   const live = moves.filter((m) => m.status === "measuring" || m.status === "done");
-  const doing = moves.filter((m) => m.status === "in_progress" || (m.status === "new" && m.pickedWeek === week)).sort((a, b) => b.score - a.score);
-  const suggested = moves.filter((m) => m.status === "new" && m.pickedWeek !== week).sort((a, b) => b.score - a.score);
-  const shown = suggested.slice(0, max);
+  const shown = all ? open : open.slice(0, max);
+  const top = Math.max(...open.map((m) => m.score), 0);
 
-  async function accept(id: string) {
-    setBusy(id);
-    setErr(null);
-    const res = await fetch(`/api/moves/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "accept" }) }).catch(() => null);
-    setBusy(null);
-    if (!res?.ok) setErr("Couldn't add it. Try again.");
-    else {
-      setAdded((a) => [...a, id]);
-      router.refresh();
-    }
-  }
-
-  if (live.length + doing.length + suggested.length === 0) {
+  if (open.length + live.length === 0) {
     return <p className="rounded-[14px] border border-dashed border-white/[0.09] px-5 py-6 text-body-13 text-ink-secondary">{empty}</p>;
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      {err && <p className="text-[13px] text-danger">{err}</p>}
-      {doing.length > 0 && (
-        <Group title="Doing" sub="Picked for this week or accepted by you.">
-          {doing.map((m) => (
-            <Row key={m.id} m={m} list={moves} />
+    <div className="flex flex-col gap-3">
+      {open.length > 0 ? (
+        <ul className="overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.012]">
+          {shown.map((m, i) => (
+            <Row key={m.id} m={m} first={i === 0} high={m.score >= top * 0.75} />
           ))}
-        </Group>
+        </ul>
+      ) : (
+        <p className="rounded-[14px] border border-dashed border-white/[0.09] px-5 py-6 text-body-13 text-ink-secondary">{empty}</p>
       )}
-      {shown.length > 0 && (
-        <Group title="Suggested" sub={suggested.length > max ? `Best ${max} of ${suggested.length}, highest impact first. Accept one to put it on your to-do.` : "Highest impact first. Accept one to put it on your to-do."}>
-          {shown.map((m) => (
-            <Row
-              key={m.id}
-              m={m}
-              list={moves}
-              action={
-                <button type="button" onClick={() => accept(m.id)} disabled={busy !== null} className={`${BTN_QUIET} min-h-8 px-2.5`}>
-                  <CheckIcon size={12} />
-                  {busy === m.id ? "Adding…" : "Accept"}
-                </button>
-              }
-            />
-          ))}
-        </Group>
+      {open.length > max && (
+        <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className={`${BTN_QUIET} min-h-9 self-start`}>
+          {all ? "Show less" : `Show ${open.length - max} more`}
+        </button>
       )}
       {live.length > 0 && (
-        <Group title="Live" sub="Shipped. Each scan asks their questions again until the receipt lands.">
-          {live.map((m) => (
-            <Row key={m.id} m={m} list={moves} />
-          ))}
-        </Group>
+        <details className="rounded-[14px] border border-white/[0.07]">
+          <summary className={`cursor-pointer px-5 py-3 text-body-13 text-ink-secondary hover:text-ink ${FOCUS}`}>
+            Done <span className="numeric text-ink-muted">({live.length})</span>
+          </summary>
+          <ul className="border-t border-white/[0.06]">
+            {live.map((m) => (
+              <li key={m.id} className="border-t border-white/[0.06] first:border-t-0">
+                <Link href={`/app/moves/${m.id}`} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 hover:bg-white/[0.02] ${FOCUS}`}>
+                  <span className="min-w-0 flex-1 truncate text-body-13 text-ink">{m.title}</span>
+                  {m.status === "measuring" ? <LiveBadge m={m} /> : <MoveStatus m={m} />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </div>
   );
 }
 
-function Group({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <div>
-        <h2 className="text-[13px] font-[550] text-ink">{title}</h2>
-        <p className="text-[12px] text-ink-muted">{sub}</p>
-      </div>
-      <ul className="overflow-hidden rounded-[16px] border border-white/[0.07] bg-white/[0.012]">{children}</ul>
-    </section>
-  );
-}
-
-function Row({ m, list, action }: { m: Move; list: Move[]; action?: React.ReactNode }) {
-  const impact = impactOf(m, list);
-  const isLive = m.status === "measuring" || m.status === "done";
+function Row({ m, first, high }: { m: Move; first: boolean; high: boolean }) {
   const t = m.evidence.targets.length;
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/[0.06] px-4 py-3 first:border-t-0 sm:px-5">
-      <KindTag m={m} />
-      <Link href={`/app/moves/${m.id}`} className={`min-w-0 flex-1 ${FOCUS}`}>
-        <span className="block truncate text-body-13 font-[500] text-ink hover:underline">{m.title}</span>
-        <span className="block truncate text-[12px] text-ink-muted">
-          {t > 0 && `${t} ${t === 1 ? "question" : "questions"} · `}~{m.effortMin} min{m.effortMin <= QUICK_MIN ? " · quick" : ""}
-        </span>
-      </Link>
-      <Rivals rivals={m.evidence.rivals} size={16} />
-      {!isLive && <span className={`text-[12px] ${impact === "High" ? "text-[#4fd1a5]" : "text-ink-muted"}`}>{impact} impact</span>}
-      {isLive && m.status === "measuring" ? <LiveBadge m={m} /> : <MoveStatus m={m} />}
-      {action ?? (
-        <Link href={`/app/moves/${m.id}`} aria-label={`Open ${m.title}`} className={`${BTN_QUIET} min-h-8 px-2`}>
-          <ArrowRightIcon size={13} />
+    <li className={`relative flex flex-col gap-3 border-t border-white/[0.06] px-5 py-4 transition-colors first:border-t-0 hover:bg-white/[0.02] sm:flex-row sm:items-center sm:gap-5 ${first ? "bg-white/[0.02]" : ""}`}>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-2">
+          <KindTag m={m} />
+          {first && <span className="rounded-full bg-spot/15 px-2 py-px text-[11px] font-[550] text-spot">Start here</span>}
+          {m.status === "in_progress" && <span className="text-[12px] text-ink-secondary">On your to-do</span>}
+        </p>
+        <Link href={`/app/moves/${m.id}`} className={`mt-1.5 block text-body-15 font-[500] text-ink after:absolute after:inset-0 ${FOCUS}`}>
+          {m.title}
         </Link>
-      )}
+        <p className="mt-0.5 line-clamp-2 text-body-13 text-ink-muted">{m.why}</p>
+      </div>
+      <div className="flex shrink-0 items-center justify-between gap-4">
+        <span className="text-[12px] text-ink-muted sm:text-right">
+          {high && <span className="block text-[#4fd1a5]">High impact</span>}
+          <span className="numeric">
+            {t > 0 && `${t} ${t === 1 ? "question" : "questions"} · `}~{m.effortMin} min
+          </span>
+        </span>
+        <span aria-hidden className={`${first ? BTN_PRIMARY : BTN_SECONDARY} pointer-events-none min-h-9`}>
+          {m.status === "in_progress" ? "Continue" : "Start"}
+          <ArrowRightIcon size={13} />
+        </span>
+      </div>
     </li>
   );
 }

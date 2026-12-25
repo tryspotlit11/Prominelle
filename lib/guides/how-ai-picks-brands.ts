@@ -163,7 +163,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "Spotlit does steps 2 and 3 for you. It asks your buyer questions in the real ChatGPT app as a new visitor, and shows every page each answer cites. Today it tracks ChatGPT only. One answer is a sample, so read the trend over weekly scans.",
+          text: "Spotlit does steps 2 and 3 for you. It asks your buyer questions in the real ChatGPT, Google AI Mode and Gemini apps as a new visitor, and shows every page each answer cites. One answer is a sample, so read the trend over weekly scans.",
         },
       ],
     },

@@ -6,21 +6,22 @@ import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import { focusRing } from "./styles";
 
-/* "Start here" — four first steps that turn a new account into a first
+/* "Start here" — five first steps that turn a new account into a first
    win, ticked off as the person actually does them. Kept in this browser
    only (a convenience, not data): visiting a page or opening an answer
-   ticks its step; once all four are done the card can be closed for good. */
+   ticks its step; once all are done the card can be closed for good. */
 
 const KEY = "rr_start_here";
 const EVENT = "rr-start-here";
 
-type StepId = "overview" | "answer" | "sources" | "fix";
+type StepId = "overview" | "answer" | "sources" | "traffic" | "fix";
 
 const STEPS: { id: StepId; label: string; href: string; path?: string }[] = [
   { id: "overview", label: "See where you stand", href: "/app", path: "/app" },
   { id: "answer", label: "Read a real AI answer", href: "/app#latest-answers" },
   { id: "sources", label: "See where AI gets its answers", href: "/app/sources", path: "/app/sources" },
-  { id: "fix", label: "Write your first page", href: "/app/content", path: "/app/content" },
+  { id: "traffic", label: "Connect Google (optional)", href: "/app/traffic", path: "/app/traffic" },
+  { id: "fix", label: "Open your first recommendation", href: "/app/moves", path: "/app/moves" },
 ];
 
 interface State {

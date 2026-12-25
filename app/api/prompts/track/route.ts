@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (r.question.length < 8 || r.question.length > 200) return NextResponse.json({ error: "Write a question of 8 to 200 characters." }, { status: 400 });
   try {
     const { added, full, tracked } = await trackQuestions(r.client, [{ question: r.question, topic: r.topic }]);
-    if (full.length) return NextResponse.json({ error: `${tracked.used} of ${tracked.limit} questions used. Stop one in the list above to make room.` }, { status: 400 });
+    if (full.length) return NextResponse.json({ error: `${tracked.used} of ${tracked.limit} questions used for this brand. Stop one in the list above, or get more questions on Growth.` }, { status: 400 });
     if (!added.length) return NextResponse.json({ error: "You already track this question." }, { status: 400 });
     return out(tracked);
   } catch (err) {

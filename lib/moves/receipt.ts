@@ -26,7 +26,8 @@
 
 import { namesYou } from "@/lib/report-metrics";
 import type { DashboardScanSummary } from "@/lib/store";
-import { WINDOW_DAYS, type FactCheck, type FactIssue, type MoveBet, type MoveResult, type MoveTarget, type MoveType, type Verdict } from "./types";
+import { mergeAis } from "./ais";
+import { WINDOW_DAYS, type AnswerAi, type FactCheck, type FactIssue, type MoveBet, type MoveResult, type MoveTarget, type MoveType, type Verdict } from "./types";
 
 const DAY = 86_400_000;
 export const MIN_DAYS = 14;
@@ -72,14 +73,15 @@ function tally(scans: DashboardScanSummary[], targets: MoveTarget[], page?: stri
   return { named, runs, cited, scans: asked.size, namedScans: namedIn.size };
 }
 
-export function makeBet(type: MoveType, targets: MoveTarget[], history: DashboardScanSummary[], now = Date.now()): MoveBet {
-  const before = history.filter((s) => Date.parse(s.createdAt) <= now).slice(0, 3);
+export function makeBet(type: MoveType, targets: MoveTarget[], history: DashboardScanSummary[], now = Date.now(), ais?: AnswerAi[]): MoveBet {
+  const before = mergeAis(history, ais).filter((s) => Date.parse(s.createdAt) <= now).slice(0, 3);
   const { named, runs } = tally(before, targets);
   const rate = runs ? named / runs : 0;
   const bar = runs ? Math.min(1, Math.max(rate * 1.25, rate + 0.15)) : 1 / 3;
   const windowDays = WINDOW_DAYS[type];
   return {
     targets,
+    ...(ais?.length ? { ais } : {}),
     before: { named, runs },
     windowDays,
     bar: Math.round(bar * 1000) / 1000,
@@ -99,7 +101,7 @@ export interface Judgement {
 
 export function judge(bet: MoveBet, history: DashboardScanSummary[], page: string | null, now = Date.now()): Judgement {
   const start = Date.parse(bet.startedAt);
-  const after = history.filter((s) => Date.parse(s.createdAt) > start);
+  const after = mergeAis(history, bet.ais).filter((s) => Date.parse(s.createdAt) > start);
   const t = tally(after, bet.targets, page);
   const result: MoveResult = {
     after: { named: t.named, runs: t.runs },

@@ -11,12 +11,12 @@ export const guide: Guide = {
   basis: "We checked vendor pricing and documentation on December 14, 2026. Otterly's pricing page was unavailable during our latest check, so its price uses an earlier check and may have changed. Spotlit makes one of the products in this comparison. We did not test every product hands-on.",
   sections: [
     { id: "quick-answer", title: "Which OtterlyAI alternative should you choose?", blocks: [
-      { t: "p", text: "**Spotlit** suits a team focused on ChatGPT and weekly improvements. **Peec AI** suits teams that want daily tracking on three selected models. **AIclicks** offers 30 prompts and three models on Starter, while **SE Visible** offers 75 prompts on Basic. OtterlyAI itself is worth keeping on the shortlist for affordable multi-engine monitoring." },
+      { t: "p", text: "**Spotlit** suits a team that wants fixes for ChatGPT, Google AI Mode and Gemini, not only numbers. **Peec AI** suits teams that want daily tracking on three selected models. **AIclicks** offers 30 prompts and three models on Starter, while **SE Visible** offers 75 prompts on Basic. OtterlyAI itself is worth keeping on the shortlist for affordable multi-engine monitoring." },
     ] },
     { id: "comparison", title: "Prices and coverage compared", blocks: [
       { t: "table", head: ["Tool", "Monthly starting price", "Plan details"], rows: [
         ["[OtterlyAI Lite](https://otterly.ai/pricing)", "$29", "Daily tracking. Prompt allowance varies with engines and countries."],
-        ["[Spotlit Pro](/pricing)", "$29 list price", "ChatGPT, Google AI Mode and Gemini, weekly tracking and three weekly moves. Daily on Growth ($99)."],
+        ["[Spotlit Pro](/pricing)", "$29 list price", "ChatGPT, Google AI Mode and Gemini, weekly tracking and a ranked list of drafted fixes. Daily on Growth ($99)."],
         ["[Peec AI Starter](https://peec.ai/pricing)", "$95", "50 prompts, three selected models, daily, one project."],
         ["[AIclicks Starter](https://aiclicks.io/pricing)", "$59", "30 prompts, three selected models and one country per project."],
         ["[SE Visible Basic](https://visible.seranking.com/pricing/)", "$89 monthly", "75 prompts, daily, one location per project. $71/month equivalent billed annually."],
@@ -28,7 +28,7 @@ export const guide: Guide = {
     ] },
     { id: "spotlit", title: "Spotlit for ChatGPT answers and weekly improvements", blocks: [
       { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Spotlit's launch research. This is a separate example from the eight-question baseline below." },
-      { t: "p", text: "Spotlit shows real ChatGPT answers, named brands and cited sources. Pro offers weekly checks and up to three priorities, with before-and-after measurement after a change is live. Choose a multi-engine tool if your buyers also use Google AI Mode or Perplexity. [Run a free first scan](/tools/chatgpt-visibility-checker)." },
+      { t: "p", text: "Spotlit shows real ChatGPT answers, named brands and cited sources. Pro offers weekly checks and a ranked list of what to do next, with before-and-after measurement after a change is live. Choose a multi-engine tool if your buyers also use Google AI Mode or Perplexity. [Run a free first scan](/tools/chatgpt-visibility-checker)." },
       { t: "p", text: "Our own US test on December 12 asked eight SaaS buyer questions in ChatGPT. Spotlit appeared in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. This is one run per question, so treat it as a starting point. [See our method](/research#spotlit-baseline)." },
     ] },
     { id: "other-options", title: "When to consider Peec, AIclicks or SE Visible", blocks: [

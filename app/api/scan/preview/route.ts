@@ -13,10 +13,12 @@ import { getPreviousScan, getPromptSetForDomain } from "@/lib/store";
 import { getCurrentUser } from "@/lib/auth";
 import { findClient } from "@/lib/clients";
 import { scanBlockFor } from "@/lib/entitlements";
+import { MIN_NEW_BRAND_QUESTIONS, scanRoom } from "@/lib/tracking";
 import { BlockedHostError } from "@/lib/net-guard";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import {
   MAX_COMPETITORS,
+  MAX_PROMPTS,
   cleanHost,
   templatePrompts,
   type ScanFinding,
@@ -152,6 +154,7 @@ export async function POST(req: NextRequest) {
        site read or ChatGPT spend, not at the end of the flow. Signed-out
        visitors are not checked: they get a new account at sign-up. */
     const viewer = await getCurrentUser();
+    let maxQuestions = MAX_PROMPTS;
     if (viewer) {
       const known = await findClient(viewer.id, host);
       const block = await scanBlockFor(viewer.id, Boolean(known));
@@ -161,6 +164,15 @@ export async function POST(req: NextRequest) {
           { status: 402 },
         );
       }
+      /* a new brand gets the questions its plan has left */
+      const room = known ? null : await scanRoom(viewer.id, host);
+      if (room !== null && room < MIN_NEW_BRAND_QUESTIONS) {
+        return NextResponse.json(
+          { error: "All the questions in your plan are in use. Stop some in Prompts to make room for this brand.", limit: "questions", upgradeUrl: "/app/prompts" },
+          { status: 402 },
+        );
+      }
+      if (room !== null) maxQuestions = Math.min(MAX_PROMPTS, room);
     }
 
     const { fromSite: _fromSite, ...brand } = await deriveBrandInfo(host);
@@ -176,7 +188,7 @@ export async function POST(req: NextRequest) {
       /* the brand's own stored list (Competitors → Manage) first */
       const stored = viewer ? await findClient(viewer.id, host) : null;
       const competitors = stored?.competitors.length
-        ? stored.competitors.map((r) => r.name)
+        ? stored.competitors.slice(0, MAX_COMPETITORS).map((r) => r.name)
         : (previous?.competitors ?? []).slice(0, MAX_COMPETITORS);
       const storedSites = Object.fromEntries(
         (stored?.competitors ?? []).filter((r) => r.domain).map((r) => [r.name, r.domain!]),
@@ -215,10 +227,11 @@ export async function POST(req: NextRequest) {
     const market = detectMarket(host);
     const question = discoveryQuestion(brand.nounPhrase);
     /* one real ChatGPT answer; with none in time there is no finding,
-       never a guessed one. Meanwhile, the rivals people really compare the
+       never a guessed one. 25 s, not 70 (23 Dec): 0 of 5 answers came back
+       within 70 s that day, so people waited for nothing. Meanwhile, the rivals people really compare the
        brand with on Google (lib/rivals.ts) — ready long before the answer. */
     const [[answer], searched] = await Promise.all([
-      askChatGPT([{ prompt: question, country: market.country }], 70_000),
+      askChatGPT([{ prompt: question, country: market.country }], 25_000),
       rivalsFromSearch({
         brandName: brand.brandName,
         nounPhrase: brand.nounPhrase,
@@ -283,6 +296,7 @@ export async function POST(req: NextRequest) {
          the chosen language and adds a few suggestions (promptsFor unset) */
       prompts: templatePrompts(brand, competitors),
       frozen: false,
+      maxQuestions,
       finding,
     };
     return NextResponse.json(preview);

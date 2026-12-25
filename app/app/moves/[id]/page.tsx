@@ -10,9 +10,10 @@ import { outreachSender } from "@/lib/moves/outreach";
 import { getPageClicks, gscEnabled } from "@/lib/gsc";
 import { getMove } from "@/lib/moves/store";
 import { loadBrandContext } from "@/lib/moves/sync";
+import { isTalk } from "@/lib/moves/types";
 import { trackingState } from "@/lib/tracking";
 
-export const metadata: Metadata = { title: "Move" };
+export const metadata: Metadata = { title: "Recommendation" };
 export const maxDuration = 60;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,6 +26,8 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   if (!UUID_RE.test(id)) notFound();
   const move = await getMove(id, user.id);
   if (!move) notFound();
+  /* a thread to reply to opens next to the other threads */
+  if (isTalk(move) && (move.status === "new" || move.status === "in_progress")) redirect(`/app/moves?tab=talk&thread=${id}`);
   const target = move.evidence.targets[0]?.key;
   const legacyKey = target && move.key === "page:" + target ? target : undefined;
   const [client, contentId] = await Promise.all([

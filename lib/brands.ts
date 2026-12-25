@@ -106,7 +106,10 @@ const GENERIC = new Set(
    direct comparison overview summary example examples tip tips
    free cheap affordable small large enterprise new near me area
    grow growth scale lite core trial frontend backend hosting payment payments
-   chart charts database databases auth authentication deployment billing`
+   chart charts database databases auth authentication deployment billing
+   ai google mode overviews competitor competitors visibility referral traffic
+   mention mentions citation citations prompt prompts sentiment share voice
+   source sources action actions insight insights engine engines answer answers`
     .split(/\s+/)
     .filter(Boolean),
 );

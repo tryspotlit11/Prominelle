@@ -36,7 +36,8 @@ export type IconName =
   | "pen"
   | "agent"
   | "listed"
-  | "facts";
+  | "facts"
+  | "traffic";
 
 const PATHS: Record<IconName, ReactNode> = {
   pen: (
@@ -103,6 +104,12 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6Z" />
       <path d="M12 8v4.5M12 16h.01" />
+    </>
+  ),
+  traffic: (
+    <>
+      <path d="M4 4.5 10.5 20l2.3-6.7 6.7-2.3Z" />
+      <path d="M14.5 4.5h5v5" />
     </>
   ),
   answers: <path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5Z" />,

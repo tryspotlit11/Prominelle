@@ -11,11 +11,10 @@ import ContentStage from "./ContentStage";
 import Focus, { StepFooter } from "./Focus";
 import { Switch } from "./ui";
 
-/* Step 1 of 3 · Set up. RadarKit's "Customize your article", started from
-   a question the brand already tracks instead of a blank keyword: pick the
-   question; page type, tone and elements come pre-set from the data, each
-   with its reason; the 3D preview on the right shows the page taking
-   shape. Next: the pages to learn from. */
+/* New page. Pick the question; the page type comes from the data. One
+   button writes the whole page ("Write it for me", 23 Dec); the other
+   stops at the sources and the outline for people who want to choose.
+   Tone, elements and the search phrase fold under Options. */
 
 const TYPE_ICON: Record<string, string> = {
   listicle: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
@@ -27,6 +26,8 @@ const TYPE_ICON: Record<string, string> = {
 };
 
 const CARD = "rounded-[18px] border border-white/[0.07] bg-[linear-gradient(180deg,rgb(255_255_255/0.035),rgb(255_255_255/0.012))] p-5";
+/* The four that win buyer questions; the rest wait under "More types". */
+const MAIN_TYPES = new Set<string>(["guide", "listicle", "comparison", "alternatives"]);
 const LABEL = "text-[13px] font-[550] text-ink";
 
 export default function NewContent({
@@ -57,6 +58,7 @@ export default function NewContent({
   const router = useRouter();
   const first = options.find((o) => o.key === initialKey) ?? options[0] ?? null;
   const [mode, setMode] = useState(initialMode);
+  const [allTypes, setAllTypes] = useState(false);
   const [key, setKey] = useState<string | null>(first?.key ?? null);
   const [format, setFormat] = useState<ContentFormat>(initialFormat ?? first?.format ?? "listicle");
   const [tone, setTone] = useState<ContentTone>("auto");
@@ -65,10 +67,10 @@ export default function NewContent({
     const d = defaultSettings(initialFormat ?? first?.format ?? "listicle");
     return { table: d.table, prosCons: d.prosCons, faq: d.faq };
   });
-  const [advanced, setAdvanced] = useState(Boolean(initialNotes));
+  const [pickType, setPickType] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [url, setUrl] = useState(initialUrl);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"auto" | "steps" | null>(null);
   const [error, setError] = useState("");
 
   const chosen = options.find((o) => o.key === key) ?? null;
@@ -85,20 +87,13 @@ export default function NewContent({
     const d = defaultSettings(f);
     setEls({ table: d.table, prosCons: d.prosCons, faq: d.faq });
   };
-  const reset = () => {
-    if (chosen) pick(chosen);
-    setTone("auto");
-    setNotes("");
-    setKeyword("");
-  };
-
   const outOfCredits = left !== null && left <= 0;
   const urlOk = mode === "write" || /\S+\.\S+/.test(url.trim());
   const canSubmit = Boolean(key) && urlOk && !busy && !outOfCredits;
 
-  const submit = async () => {
+  const submit = async (auto: boolean) => {
     if (!canSubmit || !key) return;
-    setBusy(true);
+    setBusy(auto ? "auto" : "steps");
     setError("");
     try {
       const res = await fetch("/api/content", {
@@ -108,6 +103,7 @@ export default function NewContent({
           promptKey: key,
           moveId: key === initialKey ? initialMoveId : undefined,
           mode,
+          auto,
           format,
           keyword,
           settings: { tone, notes, ...els },
@@ -119,14 +115,13 @@ export default function NewContent({
       router.push(`/app/content/${body.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't start. Try again.");
-      setBusy(false);
+      setBusy(null);
     }
   };
 
   return (
     <Focus
       crumb={mode === "write" ? "New page" : "Improve a page"}
-      steps={{ at: 1, total: 3, label: "Set up" }}
       stage={
         <ContentStage
           scene="setup"
@@ -138,15 +133,9 @@ export default function NewContent({
       }
     >
       <div className="flex items-start gap-3.5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] border border-white/[0.08] bg-white/[0.03]" aria-hidden>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--spot)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
-          </svg>
-        </span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] leading-tight font-[600] text-ink">{mode === "write" ? "Set up your page" : "Improve a page you have"}</h1>
-          <p className="mt-1 text-body-13 text-ink-muted">Pick the question it should win. We fill the rest from ChatGPT’s real answers.</p>
+          <h1 className="text-[24px] leading-tight font-[600] text-ink">{mode === "write" ? "Write a page" : "Improve a page you have"}</h1>
+          <p className="mt-1 text-body-13 text-ink-muted">Pick the question AI should name you for. We do the rest.</p>
         </div>
         <span
           className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-[550] sm:inline-flex ${
@@ -160,7 +149,7 @@ export default function NewContent({
       <div role="radiogroup" aria-label="What to do" className="mt-6 inline-flex w-full rounded-[12px] border border-white/[0.08] bg-white/[0.02] p-1 sm:w-auto">
         {(
           [
-            ["write", "Write with AI"],
+            ["write", "New page"],
             ["optimize", "Improve a page"],
           ] as const
         ).map(([m, label]) => (
@@ -174,7 +163,6 @@ export default function NewContent({
               mode === m ? "bg-white/[0.09] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]" : "text-ink-muted hover:text-ink"
             }`}
           >
-            {m === "write" ? "✦ " : "✎ "}
             {label}
           </button>
         ))}
@@ -183,7 +171,7 @@ export default function NewContent({
       {/* the question */}
       <section className={`${CARD} mt-5`} aria-labelledby="q-label">
         <p id="q-label" className={LABEL}>
-          Question to win <span className="text-danger">*</span>
+          Question
         </p>
         <QuestionPicker options={options} value={chosen} onPick={pick} />
         {chosen && (
@@ -208,7 +196,7 @@ export default function NewContent({
       {mode === "optimize" && (
         <section className={`${CARD} mt-4`} aria-labelledby="url-label">
           <p id="url-label" className={LABEL}>
-            Your page <span className="text-danger">*</span>
+            Your page
           </p>
           <p className="mt-1 text-[12px] text-ink-muted">A page on {domain || "your site"}. It keeps its type; we fix what stops ChatGPT from using it.</p>
           <div className="mt-3 flex items-center gap-2 rounded-[12px] border border-white/[0.09] bg-white/[0.02] px-3 focus-within:border-accent/50">
@@ -226,15 +214,21 @@ export default function NewContent({
       )}
 
       {mode === "write" && (
-        <section className="mt-6" aria-labelledby="t-label">
-          <div className="flex items-baseline justify-between gap-3">
-            <p id="t-label" className={LABEL}>
-              Article type
-            </p>
-            {chosen && <p className="truncate text-[12px] text-ink-muted">Suggested: {FORMAT_LABEL[chosen.format]}</p>}
+        <section className="mt-4" aria-labelledby="t-label">
+          <div className={`${CARD} flex items-center justify-between gap-4`}>
+            <div className="min-w-0">
+              <p id="t-label" className={LABEL}>
+                Page type: {FORMAT_LABEL[format]}
+              </p>
+              {chosen && format === chosen.format && <p className="mt-1 text-[12px] text-ink-muted">{chosen.formatReason}</p>}
+            </div>
+            <button type="button" onClick={() => setPickType((v) => !v)} aria-expanded={pickType} className={`${BTN_QUIET} min-h-9 shrink-0`}>
+              {pickType ? "Close" : "Change"}
+            </button>
           </div>
+          {pickType && (<>
           <div role="radiogroup" aria-labelledby="t-label" className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {FORMATS.map((f) => {
+            {FORMATS.filter((f) => allTypes || MAIN_TYPES.has(f.id) || f.id === format || f.id === chosen?.format).map((f) => {
               const on = f.id === format;
               const suggested = chosen?.format === f.id;
               return (
@@ -267,52 +261,50 @@ export default function NewContent({
               );
             })}
           </div>
-          {chosen && <p className="mt-2.5 text-[12px] text-ink-muted">Why: {chosen.formatReason}</p>}
+          {!allTypes && (
+            <button type="button" onClick={() => setAllTypes(true)} className={`mt-2.5 cursor-pointer text-body-13 text-ink-muted hover:text-ink ${FOCUS}`}>
+              More types: LinkedIn article, FAQ, review, facts page
+            </button>
+          )}
+          </>)}
         </section>
       )}
 
-      <section className="mt-6 grid gap-5 sm:grid-cols-[14rem_1fr]">
-        <label className="flex flex-col gap-2">
-          <span className={LABEL}>Tone of voice</span>
-          <select
-            value={tone}
-            onChange={(e) => setTone(e.target.value as ContentTone)}
-            className={`h-11 w-full cursor-pointer rounded-[12px] border border-white/[0.09] bg-[#121212] px-3 text-body-13 text-ink focus:border-accent/50 focus:outline-none ${FOCUS}`}
-          >
-            {TONES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className={LABEL}>
-            Additional details <span className="font-[400] text-ink-faint">(recommended)</span>
-          </span>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            maxLength={600}
-            rows={3}
-            placeholder={`e.g. Keep ${brand} as the first pick. Mention the free trial. Be honest about price.`}
-            className="w-full resize-y rounded-[12px] border border-white/[0.09] bg-white/[0.02] px-3.5 py-2.5 text-body-13 text-ink placeholder:text-ink-faint focus:border-accent/50 focus:outline-none"
-          />
-        </label>
-      </section>
+      <label className="mt-5 flex flex-col gap-2">
+        <span className={LABEL}>
+          Anything to mention? <span className="font-[400] text-ink-faint">(optional)</span>
+        </span>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          maxLength={600}
+          rows={2}
+          placeholder={`e.g. Keep ${brand} as the first pick. Mention the free trial. Be honest about price.`}
+          className="w-full resize-y rounded-[12px] border border-white/[0.09] bg-white/[0.02] px-3.5 py-2.5 text-body-13 text-ink placeholder:text-ink-faint focus:border-accent/50 focus:outline-none"
+        />
+      </label>
 
-      <section className="mt-5 overflow-hidden rounded-[14px] border border-white/[0.08]">
-        <div className="flex items-center gap-3 bg-white/[0.02] px-4 py-3">
-          <Switch checked={advanced} onChange={setAdvanced} label="Advanced options" />
-          <span className="text-body-13 font-[550] text-ink">Advanced options</span>
-          <span className="ml-auto text-[12px] text-ink-faint">{advanced ? "On" : "Elements, search phrase"}</span>
-        </div>
-        {advanced && (
-          <div className="border-t border-white/[0.06] p-4">
-            {mode === "write" && (
+      <details className="mt-5 rounded-[14px] border border-white/[0.08]">
+        <summary className={`cursor-pointer rounded-[14px] px-4 py-3 text-body-13 text-ink-secondary hover:text-ink ${FOCUS}`}>Options: tone, sections, search phrase</summary>
+          <div className="flex flex-col gap-4 border-t border-white/[0.06] p-4">
+            <label className="flex flex-col gap-2">
+              <span className={LABEL}>Tone of voice</span>
+              <select
+                value={tone}
+                onChange={(e) => setTone(e.target.value as ContentTone)}
+                className={`h-11 w-full cursor-pointer rounded-[12px] border border-white/[0.09] bg-[#121212] px-3 text-body-13 text-ink focus:border-accent/50 focus:outline-none ${FOCUS}`}
+              >
+                {TONES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+                {mode === "write" && (
               <>
-                <p className="text-[12px] text-ink-muted">Include these elements in the article:</p>
-                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <p className="text-[12px] text-ink-muted">Include:</p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {(
                     [
                       ["table", "Add table", "M3 5h18v14H3V5Zm0 5h18M9 5v14"],
@@ -336,7 +328,7 @@ export default function NewContent({
                 </div>
               </>
             )}
-            <label className={`${mode === "write" ? "mt-4" : ""} flex flex-col gap-1.5`}>
+            <label className="flex flex-col gap-1.5">
               <span className="text-[12px] text-ink-muted">Main search phrase (optional)</span>
               <input
                 value={keyword}
@@ -347,8 +339,7 @@ export default function NewContent({
               />
             </label>
           </div>
-        )}
-      </section>
+      </details>
 
       {error && (
         <p role="alert" className="mt-4 rounded-[12px] border border-danger/30 bg-danger/[0.06] px-4 py-3 text-body-13 text-danger">
@@ -358,22 +349,24 @@ export default function NewContent({
 
       <StepFooter
         left={
-          <button type="button" onClick={reset} className={`${BTN_QUIET} -ml-3`}>
-            ↺ Reset to default
-          </button>
+          <Link href="/app/content" className={`${BTN_QUIET} -ml-3`}>
+            Back
+          </Link>
         }
       >
-        <Link href="/app/content" className={BTN_QUIET}>
-          Back to list
-        </Link>
         {outOfCredits ? (
           <Link href="/app/upgrade" className={BTN_PRIMARY}>
             Get more pages
           </Link>
         ) : (
-          <button type="button" onClick={submit} disabled={!canSubmit} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>
-            {busy ? "Starting…" : "Continue →"}
-          </button>
+          <>
+            <button type="button" title="Choose the sources and the outline yourself" onClick={() => submit(false)} disabled={!canSubmit} className={`${BTN_QUIET} disabled:cursor-not-allowed disabled:opacity-50`}>
+              {busy === "steps" ? "Starting…" : "Step by step"}
+            </button>
+            <button type="button" onClick={() => submit(true)} disabled={!canSubmit} className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-50`}>
+              {busy === "auto" ? "Starting…" : mode === "write" ? "Write it for me" : "Improve it for me"}
+            </button>
+          </>
         )}
       </StepFooter>
     </Focus>

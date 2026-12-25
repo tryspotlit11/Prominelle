@@ -4,12 +4,12 @@ export const page: DocPage = {
   slug: "tracking",
   group: "manage",
   title: "Tracking and scan history",
-  lead: "Tracking re-scans a brand about once a week with the same questions, and Scan history shows how its score moved.",
+  lead: "Tracking re-scans a brand with the same questions, every week on Pro and every day on Growth, and Scan history shows how its score moved.",
   icon: "changelog",
   updated: "2026-11-05",
   appPath: "/app/schedule",
   achieve: [
-    "Turn weekly re-scans on or off for a brand.",
+    "Turn re-scans on or off for a brand.",
     "Read the scan history and the score over time.",
     "Know what counts toward your monthly scans.",
   ],
@@ -18,11 +18,11 @@ export const page: DocPage = {
       id: "how-tracking-works",
       title: "How tracking works",
       blocks: [
-        { t: "p", text: "A tracked brand is re-scanned about 7 days after its last re-scan, with the same buying questions and market. That keeps scans comparable, so a change in the numbers is a change in the answers." },
+        { t: "p", text: "A tracked brand is re-scanned about 7 days after its last re-scan on Pro, and every day on Growth, with the same buying questions and market. That keeps scans comparable, so a change in the numbers is a change in the answers." },
         {
           t: "list",
           items: [
-            "On Pro, the first brand you scan is tracked automatically.",
+            "On a paid plan, the first brand you scan is tracked automatically.",
             "A free account gets its first scan and no re-scans.",
             "Re-scans run in a queue, so one can land a day or so late.",
             "When a re-scan finishes and there is an earlier scan to compare with, we can email you a short summary of what changed.",
@@ -48,8 +48,8 @@ export const page: DocPage = {
           t: "kv",
           rows: [
             ["Last result", "**Re-scanned**, **Re-scanned · emailed**, **Failed**, **Skipped** or **Not run yet**."],
-            ["Fair use", "Each re-scan counts as one of your 100 scans a month on Pro."],
-            ["Several brands", "Weekly tracking is on Pro (up to 5 brands). Brands are re-scanned in turn, so a busy week can take a day longer."],
+            ["Fair use", "Each re-scan counts as one of your monthly scans. Your limit is on [Plan](/app/settings/plan)."],
+            ["Several brands", "Growth tracks up to 3 brands. Brands are re-scanned in turn, so one can run a little later."],
           ],
         },
       ],
@@ -88,7 +88,7 @@ export const page: DocPage = {
           items: [
             { q: "Can I re-scan right now?", a: "Yes. Press **Run a new scan** at the top of any Visibility page and enter the same website. It asks the same locked questions and counts as one scan." },
             { q: "Does a re-scan tell me why something changed?", a: "No. It measures the same questions again. For the before-and-after of each page you publish, see [Results](/docs/fix-results)." },
-            { q: "Can I re-scan daily?", a: "Not automatically. Tracking is weekly." },
+            { q: "Can I re-scan daily?", a: "Yes, on Growth. Pro re-scans every week." },
           ],
         },
       ],

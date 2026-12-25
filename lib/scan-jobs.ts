@@ -8,6 +8,7 @@ import {
   type CollectedAnswer,
   type ViewAnswers,
 } from "@/lib/scan-engine";
+import { scanRoom } from "@/lib/tracking";
 import { triggerAnswer, readAnswerSnapshot, ENGINES, type Engine, type EngineAnswer } from "@/lib/brightdata";
 import { findClient } from "@/lib/clients";
 import { getPlanId } from "@/lib/entitlements";
@@ -104,6 +105,9 @@ function summarize(job: JobRow, finishedNow = false): JobSummary {
   };
 }
 
+/** Every question in the plan is used by the account's other brands. */
+export class QuestionLimitError extends Error {}
+
 const openSince = () => new Date(Date.now() - MAX_WAIT_MS - FINISH_LEASE_MS * 2).toISOString();
 
 /** Start a scan. A second start for the same brand while one is running
@@ -138,16 +142,25 @@ export async function startScanJob(opts: {
 
   const ctx = await prepareScan({ domain: host, setup: opts.setup, userId: opts.userId });
 
-  /* Every plan asks all three AIs in the brand's main country; Growth also
-     asks them in the brand's extra countries (one brand in one country is
-     one tracked place, lib/plans.ts). */
+  /* never ask more than the plan's question budget; the question about the
+     brand itself is extra and always stays */
+  const room = await scanRoom(opts.userId, ctx.host);
+  if (room !== null) {
+    if (room < 1) throw new QuestionLimitError("All the questions in your plan are in use. Stop some in Prompts, then scan this brand.");
+    let kept = 0;
+    ctx.promptSet = ctx.promptSet.filter((q) => q.type === "brand" || ++kept <= room);
+  }
+
+  /* Every plan asks all three AIs in the brand's main country, and in each
+     extra country the brand tracks (the question budget is checked when a
+     country is added: /api/clients/countries). */
   const main = ctx.promptSet.find((q) => q.country)?.country ?? "global";
   const [planId, client] = await Promise.all([
     getPlanId(opts.userId).catch(() => "free" as const),
     findClient(opts.userId, ctx.host).catch(() => null),
   ]);
-  const plan = getPlan(planId);
-  const extraRoom = plan.places === null ? 5 : Math.max(0, plan.places - 1);
+  /* the free scan is one country; paid plans use the brand's saved ones */
+  const extraRoom = getPlan(planId).id === "free" ? 0 : 5;
   const extraCountries = (client?.extraCountries ?? []).filter((c) => c !== main).slice(0, extraRoom);
   ctx.views = [
     ...ENGINES.filter((e) => e !== "chatgpt").map((engine) => ({ engine, country: main })),

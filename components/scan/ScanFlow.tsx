@@ -1,5 +1,6 @@
 "use client";
 
+import { AiLogoStack } from "@/components/app/AiLogo";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -31,23 +32,24 @@ import { track } from "@/lib/analytics";
 
      /scan                       Website      no domain yet
      /scan?d=…                   Reading      the site is read, a setup proposed
-     /scan?d=…&step=brand        Your brand   whose, name, what you sell, market
-     /scan?d=…&step=competitors  Competitors  logo, name, domain
-     /scan?d=…&step=prompts      Questions    suggested, switchable, add your own
+     /scan?d=…&step=brand        Check        one page: name, what you sell, market,
+                                              competitors and questions, all filled in
+       …&step=competitors        Edit         logo, name, domain (optional)
+       …&step=prompts            Edit         questions: change, remove, add (optional)
      (signed out)                Account      /auth/sign-up, then straight back
      /scan?d=…&step=run          Scan         then the dashboard
 
-   Everything is pre-filled; the only required action on each page is
-   Continue. The right half (ScanStage) builds the product from the same
+   One decision since 23 Dec: is this right? Then Start. (Brand, competitors
+   and questions were three pages in a row.) The right half (ScanStage) builds the product from the same
    setup as the person answers. */
 
 type Step = "read" | "brand" | "competitors" | "prompts" | "run";
 
 const STEP_LABEL: Record<Step, string> = {
   read: "Reading your site",
-  brand: "Your brand",
-  competitors: "Competitors",
-  prompts: "Questions",
+  brand: "Check and start",
+  competitors: "Check and start",
+  prompts: "Check and start",
   run: "Scan",
 };
 
@@ -103,8 +105,8 @@ export default function ScanFlow({ signedIn }: { signedIn: boolean }) {
     heading.current?.focus();
   }, [step]);
 
-  const order: (Step | "account")[] = ["brand", "competitors", "prompts", ...(signedIn ? [] : ["account" as const]), "run"];
-  const index = step === "read" ? 1 : order.indexOf(step) + 1;
+  const order: (Step | "account")[] = ["brand", ...(signedIn ? [] : ["account" as const]), "run"];
+  const index = step === "read" || step === "competitors" || step === "prompts" ? 1 : order.indexOf(step) + 1;
 
   const stageStep: StageStep = !domain ? "domain" : step === "read" ? "read" : step;
 
@@ -118,16 +120,12 @@ export default function ScanFlow({ signedIn }: { signedIn: boolean }) {
       ) : step === "read" ? (
         <ReadStep key={domain} domain={domain} headingRef={heading} onDone={(p) => { update(p); go("brand", "replace"); }} />
       ) : !preview ? null : step === "brand" ? (
-        <BrandStep p={preview} update={update} headingRef={heading} onNext={() => go("competitors")} />
-      ) : step === "competitors" ? (
-        <CompetitorsStep p={preview} update={update} headingRef={heading} onBack={() => go("brand")} onNext={() => go("prompts")} />
-      ) : step === "prompts" ? (
-        <PromptsStep
+        <BrandStep
           p={preview}
           update={update}
           headingRef={heading}
           signedIn={signedIn}
-          onBack={() => go("competitors")}
+          onEdit={go}
           onNext={() => {
             if (signedIn) {
               go("run");
@@ -137,8 +135,17 @@ export default function ScanFlow({ signedIn }: { signedIn: boolean }) {
             window.location.href = `/auth/sign-up?next=${encodeURIComponent(next)}`;
           }}
         />
+      ) : step === "competitors" ? (
+        <CompetitorsStep p={preview} update={update} headingRef={heading} onNext={() => go("brand")} />
+      ) : step === "prompts" ? (
+        <PromptsStep
+          p={preview}
+          update={update}
+          headingRef={heading}
+          onNext={() => go("brand")}
+        />
       ) : (
-        <RunStep key={domain} p={preview} headingRef={heading} onBack={() => go("prompts", "replace")} onElapsed={setElapsed} />
+        <RunStep key={domain} p={preview} headingRef={heading} onBack={() => go("brand", "replace")} onElapsed={setElapsed} />
       )}
     </FlowShell>
   );
@@ -246,7 +253,7 @@ function LimitCard({ message, upgradeUrl }: { message: string; upgradeUrl: strin
       <p className="text-body-15 text-ink">{message}</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href={upgradeUrl} className="btn-primary inline-flex min-h-11 items-center rounded-[12px] px-5 text-body-15 font-[500]">
-          {upgradeUrl === "/pricing" ? "See Pro" : "See your plan"}
+          {upgradeUrl === "/pricing" ? "See Pro" : upgradeUrl === "/app/prompts" ? "Open Prompts" : "See your plan"}
         </Link>
         <Link href="/app" className="btn-ghost inline-flex min-h-11 items-center rounded-[12px] px-5 text-body-15 font-[500]">
           Open your dashboard
@@ -395,7 +402,7 @@ function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: 
         {domain}
       </span>
       <div className="mt-5">
-        <Title headingRef={headingRef} sub={error ? undefined : "Up to a minute: we wait for a real ChatGPT answer. You'll check everything before the scan runs."}>
+        <Title headingRef={headingRef} sub={error ? undefined : "Under a minute. You'll check everything before the scan runs."}>
           {upgradeUrl ? "You've reached your plan's limit" : error ? "We couldn't read that site" : "Analyzing your brand"}
         </Title>
       </div>
@@ -418,23 +425,84 @@ function ReadStep({ domain, headingRef, onDone }: { domain: string; headingRef: 
   );
 }
 
-/* ── Your brand ──────────────────────────────────────────────────── */
+/* Writes the questions for this brand and market once, and again when those
+   change. Runs on the check page, so they are ready while the person reads;
+   typing waits a moment first, so a new name isn't sent letter by letter. */
+function useQuestions(p: ScanPreview, update: (p: ScanPreview) => void) {
+  const [loading, setLoading] = useState(false);
+  const [redo, setRedo] = useState(0);
+  /* how many real search phrases the questions were built from */
+  const [demand, setDemand] = useState(0);
+  const latest = useRef(p);
+  latest.current = p;
+
+  /* write questions for this brand + market once; again when those change
+     or the person taps "Start over". Questions they wrote are kept. */
+  const sig = promptSignature(p);
+  useEffect(() => {
+    const cur = latest.current;
+    if (cur.frozen || (cur.promptsFor === sig && redo === 0)) return;
+    const ctrl = new AbortController();
+    setLoading(true);
+    const ask = () => fetch("/api/scan/prompts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ domain: cur.domain, brand: cur.brand, competitors: cur.competitors, market: cur.market }),
+      signal: ctrl.signal,
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("prompts"))))
+      .then((body: { prompts: PromptItem[]; brandQuestion?: string; demandCount?: number }) => {
+        const now = latest.current;
+        const mine = now.prompts
+          .filter((x) => x.slot.startsWith("custom_") && !x.suggested && x.on)
+          .map((x) => ({ ...x, topic: OWN_TOPIC }));
+        setDemand(body.demandCount ?? 0);
+        update({ ...now, prompts: [...body.prompts, ...mine].slice(0, now.maxQuestions ?? MAX_PROMPTS), brandQuestion: body.brandQuestion, promptsFor: sig });
+      })
+      .catch((err: Error) => {
+        if (err.name === "AbortError") return;
+        update({ ...latest.current, promptsFor: sig }); /* keep the templates */
+      })
+      /* an aborted call must not end the loading state of the call that
+         replaced it */
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoading(false);
+      });
+    /* the first time and "Start over" go at once; an edit waits */
+    const wait = cur.promptsFor && cur.promptsFor !== sig ? 1200 : 0;
+    const timer = setTimeout(ask, wait);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [sig, redo, update]);
+
+  return { loading, demand, redo: () => setRedo((n) => n + 1) };
+}
+
+/* ── Check and start ──────────────────────────────────────────────────── */
 
 function BrandStep({
   p,
   update,
   headingRef,
+  signedIn,
+  onEdit,
   onNext,
 }: {
   p: ScanPreview;
   update: (p: ScanPreview) => void;
   headingRef: HeadingRef;
+  signedIn: boolean;
+  onEdit: (step: "competitors" | "prompts") => void;
   onNext: () => void;
 }) {
+  const { loading } = useQuestions(p, update);
+  const questions = selectedPrompts(p);
   /* SaaS-only (16 Dec): every scan is the person's own brand; the
      "A client / agency" choice is gone. */
   const scanFor: ScanFor = "own";
-  const ready = p.brand.brandName.trim().length >= 2 && p.brand.nounPhrase.trim().length >= 3;
+  const ready = p.brand.brandName.trim().length >= 2 && p.brand.nounPhrase.trim().length >= 3 && questions.length > 0 && !loading;
   /* "What you sell" is the person's own word for the category, so the
      category follows it. Before 9 Nov only nounPhrase changed and the
      report kept the guess from the website: a Service Zoom scan typed as
@@ -456,8 +524,8 @@ function BrandStep({
         }
       }}
     >
-      <Title headingRef={headingRef} sub="We read your site. Fix anything that's off.">
-        About your brand
+      <Title headingRef={headingRef} sub="We filled this in from your site. Change anything that's off, then start.">
+        Is this right?
       </Title>
 
       <FindingNote p={p} />
@@ -515,8 +583,71 @@ function BrandStep({
         </div>
       </div>
 
-      <Nav backHref="/scan" backLabel="Wrong site" next="Continue" disabled={!ready} />
+      <ul className="mt-6 overflow-hidden rounded-[16px] border border-white/[0.08]">
+        <SetupRow
+          label="Competitors"
+          onEdit={() => onEdit("competitors")}
+          value={
+            p.competitors.length === 0 ? (
+              "None yet. AI's answers will show who they are."
+            ) : (
+              <span className="flex flex-wrap gap-x-3 gap-y-1.5">
+                {p.competitors.slice(0, 5).map((name) => (
+                  <span key={name} className="inline-flex items-center gap-1.5">
+                    {p.domains[name] ? <Favicon domain={p.domains[name]} size={16} /> : <Favicon domain={name} letter size={16} />}
+                    {name}
+                  </span>
+                ))}
+                {p.competitors.length > 5 && <span className="text-ink-muted">+{p.competitors.length - 5} more</span>}
+              </span>
+            )
+          }
+        />
+        <SetupRow
+          label="Questions we ask AI"
+          onEdit={() => onEdit("prompts")}
+          disabled={loading}
+          editLabel={p.frozen ? "See all" : "Edit"}
+          value={
+            loading ? (
+              <span role="status" className="flex items-center gap-2">
+                <span aria-hidden className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent" />
+                Writing them from real searches, about 30 seconds
+              </span>
+            ) : questions.length === 0 ? (
+              "No questions yet. Add at least one."
+            ) : (
+              <>
+                {questions.length} {questions.length === 1 ? "question" : "questions"}, like “{questions[0].text}”
+              </>
+            )
+          }
+        />
+      </ul>
+
+      <Nav
+        backHref="/scan"
+        backLabel="Wrong site"
+        next={loading ? "Getting your questions ready…" : signedIn ? "Start" : "Continue"}
+        disabled={!ready}
+        note={signedIn ? "ChatGPT, Google AI Mode and Gemini answer every question for real. It takes a few minutes." : "Next: a free account, 10 seconds. No card."}
+      />
     </form>
+  );
+}
+
+/** One filled-in part of the setup, with its own way to change it. */
+function SetupRow({ label, value, onEdit, editLabel = "Edit", disabled = false }: { label: string; value: React.ReactNode; onEdit: () => void; editLabel?: string; disabled?: boolean }) {
+  return (
+    <li className="flex items-center justify-between gap-4 border-t border-white/[0.06] px-4 py-3.5 first:border-t-0">
+      <span className="min-w-0">
+        <span className="block text-body-15 font-[500] text-ink">{label}</span>
+        <span className="mt-1 block text-body-13 text-ink-secondary">{value}</span>
+      </span>
+      <button type="button" onClick={onEdit} disabled={disabled} aria-label={`${editLabel}: ${label}`} className="btn-ghost inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-[10px] px-4 text-body-13 font-[500]">
+        {editLabel}
+      </button>
+    </li>
   );
 }
 
@@ -554,13 +685,11 @@ function CompetitorsStep({
   p,
   update,
   headingRef,
-  onBack,
   onNext,
 }: {
   p: ScanPreview;
   update: (p: ScanPreview) => void;
   headingRef: HeadingRef;
-  onBack: () => void;
   onNext: () => void;
 }) {
   /* rows are edited as a local list (blank rows allowed while typing) and
@@ -645,7 +774,7 @@ function CompetitorsStep({
         </button>
       )}
 
-      <Nav onBack={onBack} next="Continue" />
+      <Nav next="Done" />
     </form>
   );
 }
@@ -721,60 +850,16 @@ function PromptsStep({
   p,
   update,
   headingRef,
-  signedIn,
-  onBack,
   onNext,
 }: {
   p: ScanPreview;
   update: (p: ScanPreview) => void;
   headingRef: HeadingRef;
-  signedIn: boolean;
-  onBack: () => void;
   onNext: () => void;
 }) {
-  const [loading, setLoading] = useState(false);
-  const [redo, setRedo] = useState(0);
-  /* how many real search phrases the questions were built from */
-  const [demand, setDemand] = useState(0);
-  const latest = useRef(p);
-  latest.current = p;
+  const { loading, demand, redo } = useQuestions(p, update);
   const lastRow = useRef<HTMLTextAreaElement>(null);
   const focusNew = useRef(false);
-
-  /* write questions for this brand + market once; again when those change
-     or the person taps "Start over". Questions they wrote are kept. */
-  const sig = promptSignature(p);
-  useEffect(() => {
-    const cur = latest.current;
-    if (cur.frozen || (cur.promptsFor === sig && redo === 0)) return;
-    const ctrl = new AbortController();
-    setLoading(true);
-    fetch("/api/scan/prompts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ domain: cur.domain, brand: cur.brand, competitors: cur.competitors, market: cur.market }),
-      signal: ctrl.signal,
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("prompts"))))
-      .then((body: { prompts: PromptItem[]; brandQuestion?: string; demandCount?: number }) => {
-        const now = latest.current;
-        const mine = now.prompts
-          .filter((x) => x.slot.startsWith("custom_") && !x.suggested && x.on)
-          .map((x) => ({ ...x, topic: OWN_TOPIC }));
-        setDemand(body.demandCount ?? 0);
-        update({ ...now, prompts: [...body.prompts, ...mine].slice(0, MAX_PROMPTS), brandQuestion: body.brandQuestion, promptsFor: sig });
-      })
-      .catch((err: Error) => {
-        if (err.name === "AbortError") return;
-        update({ ...latest.current, promptsFor: sig }); /* keep the templates */
-      })
-      /* an aborted call must not end the loading state of the call that
-         replaced it */
-      .finally(() => {
-        if (!ctrl.signal.aborted) setLoading(false);
-      });
-    return () => ctrl.abort();
-  }, [sig, redo, update]);
 
   /* after "Add question", put the cursor in the new row */
   useEffect(() => {
@@ -786,7 +871,8 @@ function PromptsStep({
 
   const rows = p.prompts.filter((q) => q.on);
   const chosen = selectedPrompts(p).length;
-  const full = rows.length >= MAX_PROMPTS;
+  const cap = p.maxQuestions ?? MAX_PROMPTS;
+  const full = rows.length >= cap;
   const locked = p.frozen;
 
   const setText = (slot: string, text: string) =>
@@ -884,7 +970,7 @@ function PromptsStep({
           {locked ? (
             <p className="text-body-13 text-ink-muted">Locked to your last scan, so results compare.</p>
           ) : full ? (
-            <p className="text-body-13 text-ink-muted">Up to {MAX_PROMPTS} questions.</p>
+            <p className="text-body-13 text-ink-muted">{cap < MAX_PROMPTS ? `Your plan has ${cap} questions left for this brand.` : `Up to ${cap} questions.`}</p>
           ) : (
             <button
               type="button"
@@ -898,7 +984,7 @@ function PromptsStep({
           {!locked && !loading && (
             <button
               type="button"
-              onClick={() => setRedo((n) => n + 1)}
+              onClick={redo}
               className="min-h-11 cursor-pointer rounded-md text-body-13 font-[500] text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
             >
               Start over
@@ -908,15 +994,13 @@ function PromptsStep({
       </div>
 
       <p className="mt-5 text-body-13 text-ink-muted">
-        <span className="numeric font-[550] text-ink">{chosen}</span> of {MAX_PROMPTS} questions, plus one about{" "}
+        <span className="numeric font-[550] text-ink">{chosen}</span> of {cap} questions, plus one about{" "}
         {p.brand.brandName || "your brand"}, always included.
       </p>
 
       <Nav
-        onBack={onBack}
-        next={signedIn ? "Run scan" : "Continue"}
+        next="Done"
         disabled={chosen === 0 || loading}
-        note={signedIn ? "A few minutes: ChatGPT answers every question for real. Saved to your account." : "Next: a free account, 10 seconds. No card."}
       />
     </form>
   );
@@ -1058,7 +1142,7 @@ function RunStep({
 
   return (
     <section>
-      <Title headingRef={headingRef} sub={error ? undefined : "Usually 3–8 minutes: three AIs answer every question. Keep this tab open — your dashboard opens by itself."}>
+      <Title headingRef={headingRef} sub={error ? undefined : (<><span className="mr-2 inline-flex translate-y-[3px]"><AiLogoStack size={20} /></span>Usually 3–8 minutes: ChatGPT, Google AI Mode and Gemini answer every question. Keep this tab open — your dashboard opens by itself.</>)}>
         {error?.upgradeUrl ? "You've reached your plan's limit" : error ? "The scan didn't finish" : `Scanning ${p.brand.brandName}`}
       </Title>
       {error?.upgradeUrl ? (

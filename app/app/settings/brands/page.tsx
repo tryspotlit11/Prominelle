@@ -5,6 +5,7 @@ import BrandCountries from "@/components/app/settings/BrandCountries";
 import { getPlanId } from "@/lib/entitlements";
 import { getPlan } from "@/lib/plans";
 import { getPromptSetForDomain } from "@/lib/store";
+import { trackedSet } from "@/lib/tracking";
 import { SettingsCard, SettingsRow } from "@/components/app/settings/SettingsCard";
 import { BTN_SECONDARY } from "@/components/app/features/ui";
 import { ArrowRightIcon } from "@/components/app/features/icons";
@@ -25,6 +26,7 @@ export default async function BrandSettingsPage() {
   const mains = await Promise.all(
     active.map((c) => (user ? getPromptSetForDomain(c.domain, user.id).catch(() => null) : null)),
   );
+  const counts = await Promise.all(active.map((c) => trackedSet(c).then((t) => t.used).catch(() => 0)));
   const cadence = plan.cadence === "daily" ? "day" : "7 days";
 
   return (
@@ -48,7 +50,7 @@ export default async function BrandSettingsPage() {
       <SettingsCard
         id="countries"
         title="Countries"
-        description="AI answers change by country. Each brand is checked in its main country; Growth adds more."
+        description="AI names different brands in different countries. Add a country only if you sell there: we ask the same questions there too."
       >
         <BrandCountries
           rows={active.map((c, i) => ({
@@ -57,9 +59,10 @@ export default async function BrandSettingsPage() {
             domain: c.domain,
             main: mains[i]?.find((q) => q.country)?.country ?? "global",
             extra: c.extraCountries,
+            questions: counts[i],
           }))}
-          places={plan.places}
-          canAdd={plan.id === "growth" || plan.id === "team"}
+          budget={plan.questions}
+          canAdd={plan.id !== "free"}
         />
       </SettingsCard>
 

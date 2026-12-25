@@ -2,7 +2,7 @@
 
 import BrandLogo from "@/components/app/report/BrandLogo";
 import { StatusPill, Tag, type Tone } from "@/components/app/features/ui";
-import { TYPE_LABEL, VERDICT_LABEL, awaitingListing, type Move } from "@/lib/moves/types";
+import { TYPE_LABEL, VERDICT_LABEL, awaitingListing, isTalk, type Move } from "@/lib/moves/types";
 
 /* Small pieces shared by This week and the move screen. */
 
@@ -87,7 +87,7 @@ export function daysLeft(m: Move): number | null {
 /** The move's kind in words: the SaaS kind when there is one, else the type. */
 export function KindTag({ m }: { m: Move }) {
   const k = m.evidence.kind;
-  const label = k === "wrong_fact" ? "Wrong fact" : k === "facts_page" ? "Pricing page" : k === "compare" ? "Comparison" : k === "alternatives" ? "Alternatives" : k === "cited_not_named" || k === "improve_page" ? "Your page" : k === "identity" ? "Identity" : TYPE_LABEL[m.type];
+  const label = k === "wrong_fact" ? "Wrong fact" : k === "facts_page" ? "Pricing page" : k === "compare" ? "Comparison" : k === "alternatives" ? "Alternatives" : k === "cited_not_named" || k === "improve_page" ? "Your page" : k === "identity" ? "Identity" : k === "conversation" ? (m.evidence.page?.domain.endsWith("linkedin.com") ? "LinkedIn" : "Reddit") : TYPE_LABEL[m.type];
   return <Tag>{label}</Tag>;
 }
 
@@ -101,7 +101,7 @@ const LIVE: Record<NonNullable<NonNullable<Move["check"]>["state"]>, { dot: stri
 const LISTED = { verified: "They list you", live: "Can't read their page", not_live: "Not listed yet" } as const;
 
 /** Trakkr-style live check: verified · live · not live yet. */
-export function LiveBadge({ m }: { m: Pick<Move, "check" | "type"> }) {
+export function LiveBadge({ m }: { m: Pick<Move, "check" | "type" | "evidence"> }) {
   const check = m.check;
   if (!check) return <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-muted"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white/25" />Not checked yet</span>;
   const state = check.state ?? (check.ok ? "verified" : "not_live");
@@ -109,7 +109,7 @@ export function LiveBadge({ m }: { m: Pick<Move, "check" | "type"> }) {
   return (
     <span className={`inline-flex items-center gap-1.5 text-[12px] font-[500] ${s.text}`}>
       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
-      {m.type === "cited_page" ? LISTED[state] : s.label}
+      {isTalk(m) ? (state === "verified" ? "Your reply is there" : "You posted it") : m.type === "cited_page" ? LISTED[state] : s.label}
     </span>
   );
 }

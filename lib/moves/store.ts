@@ -3,7 +3,8 @@
    brand facts (clients.facts) and the Business Hub log (hub_logs). */
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { DashboardScanSummary } from "@/lib/store";
+import { linkScanSources } from "@/lib/source-links";
+import type { DashboardScanSummary, ScanView } from "@/lib/store";
 import type { Client } from "@/lib/clients";
 import type { BrandFacts, FactCheck, Move, MoveCandidate, MoveStatus } from "./types";
 
@@ -130,10 +131,11 @@ export async function updateMove(id: string, ownerId: string, patch: MovePatch, 
 export async function listVerdicts(): Promise<{ type: Move["type"]; verdict: NonNullable<Move["verdict"]>; startedAt: string | null; measuredAt: string | null }[]> {
   const { data } = await createAdminClient()
     .from("moves")
-    .select("type, verdict, started_at, measured_at")
+    .select("type, verdict, started_at, measured_at, kind:evidence->>kind")
     .not("verdict", "is", null)
     .limit(5000);
-  return (data ?? []).map((r) => ({
+  /* replies in threads are a different job from getting listed: not mixed in */
+  return (data ?? []).filter((r) => r.kind !== "conversation").map((r) => ({
     type: r.type as Move["type"],
     verdict: r.verdict as NonNullable<Move["verdict"]>,
     startedAt: (r.started_at as string) || null,
@@ -144,7 +146,7 @@ export async function listVerdicts(): Promise<{ type: Move["type"]; verdict: Non
 /* ── Scans of one brand, for one owner (no cookies: works in the cron) ── */
 
 const SCAN_COLUMNS =
-  "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen";
+  "id, business_name, domain, category, score, broad_score, category_score, rank, total_in_category, created_at, competitors, competitor_scores, source_list, gaps, questions, delta, overall_confidence, prompt_set_frozen, views";
 
 export async function listBrandScans(ownerId: string, domain: string, limit = 24): Promise<DashboardScanSummary[]> {
   const { data } = await createAdminClient()
@@ -154,7 +156,7 @@ export async function listBrandScans(ownerId: string, domain: string, limit = 24
     .eq("domain", domain)
     .order("created_at", { ascending: false })
     .limit(limit);
-  return (data ?? []).map((row) => ({
+  return linkScanSources((data ?? []).map((row) => ({
     id: row.id,
     businessName: row.business_name,
     domain: row.domain || "",
@@ -173,7 +175,8 @@ export async function listBrandScans(ownerId: string, domain: string, limit = 24
     delta: row.delta || undefined,
     overallConfidence: row.overall_confidence ?? 0,
     promptSetFrozen: row.prompt_set_frozen ?? false,
-  }));
+    ...(Array.isArray(row.views) && row.views.length ? { views: row.views as ScanView[] } : {}),
+  })));
 }
 
 /* ── Brand facts (clients.facts) ──────────────────────────────────── */
@@ -219,6 +222,7 @@ export async function getFacts(ownerId: string, clientId: string): Promise<Brand
     pricingUrl: String(f.pricingUrl ?? ""),
     notes: String(f.notes ?? ""),
     alertScan: typeof f.alertScan === "string" ? f.alertScan : null,
+    ga: f.ga && typeof f.ga.property === "string" ? { property: f.ga.property, name: String(f.ga.name ?? "") } : null,
     check: f.check && typeof f.check === "object" && Array.isArray((f.check as FactCheck).issues) ? (f.check as FactCheck) : null,
     checkJob: f.checkJob && typeof f.checkJob === "object" && typeof (f.checkJob as { startedAt?: unknown }).startedAt === "string" ? (f.checkJob as BrandFacts["checkJob"]) : null,
   };

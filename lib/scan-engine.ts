@@ -19,7 +19,7 @@ import { runDiagnostics } from "@/lib/diagnostics";
 import type { Citation } from "@/lib/gemini";
 import { ensureClient, findClient, saveClientBrand, saveClientCompetitors, type ExtraPrompt } from "@/lib/clients";
 import { assertPublicHost } from "@/lib/net-guard";
-import { MAX_PROMPTS, MAX_TRACKED, type ScanSetup, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
+import { MAX_PROMPTS, MAX_QUESTIONS_PER_BRAND, MAX_TRACKED, type ScanSetup, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
 import type { EngineAnswer, Engine } from "@/lib/brightdata";
 import type { ScanView } from "@/lib/store";
 import { analyzeSentiment } from "@/lib/sentiment";
@@ -146,7 +146,8 @@ export async function prepareScan(opts: {
         return used.add(`custom_${n}`), `custom_${n}`;
       };
       const market = frozenSet.find((q) => q.country);
-      const room = Math.max(0, MAX_PROMPTS + 1 - frozenSet.length);
+      /* the plan's question budget is checked when a question is added (lib/tracking.ts) */
+      const room = Math.max(0, MAX_QUESTIONS_PER_BRAND + 1 - frozenSet.length);
       const added: ScanQuestion[] = extra.slice(0, room).map((p) => ({
         question: p.question,
         /* a question that names you (a wrong fact) never counts as a buying question */

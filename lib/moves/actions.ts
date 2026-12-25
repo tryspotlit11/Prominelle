@@ -15,7 +15,7 @@ import { editsWorkOrder } from "./improve";
 import { readSample, startSample } from "./sample";
 import { makeBet } from "./receipt";
 import { defaultFacts, getFacts, getMove, listBrandScans, saveFacts, updateMove, type MovePatch } from "./store";
-import { WINDOW_DAYS, awaitingListing, draftStale, needsContactLookup, pitchedAt, type Move, type MoveCheck } from "./types";
+import { WINDOW_DAYS, awaitingListing, isTalk, draftStale, needsContactLookup, pitchedAt, type Move, type MoveCheck } from "./types";
 import { verifyMove } from "./verify";
 import { trackQuestions } from "@/lib/tracking";
 
@@ -31,14 +31,14 @@ export async function openMove(id: string, ownerId: string, action: "open" | "re
   if (!m) return null;
   if (m.outreach || !["new", "in_progress"].includes(m.status)) return m;
   const source = outreachPage(m);
-  if (m.draft && action !== "rewrite" && !draftStale(m)) {
+  const { facts, brand } = await brandOf(m);
+  if (m.draft && action !== "rewrite" && !draftStale(m, facts)) {
     const email = m.draft.email;
     if (source && email && (action === "find_email" || needsContactLookup(email))) {
       return updateMove(id, ownerId, { draft: { ...m.draft, ...await resolveOutreachContact(source, email) } });
     }
     return m;
   }
-  const { facts, brand } = await brandOf(m);
   const draft = await writeDraft(m, brand, m.domain, facts);
   /* opening a move only writes its draft: "In progress" is the founder's
      choice (Accept), not a side effect of looking (self-use fix, 18 Dec) */
@@ -48,6 +48,24 @@ export async function openMove(id: string, ownerId: string, action: "open" | "re
 /** A new draft never loses the conversation the founder had about the move. */
 function keepChat(draft: NonNullable<Move["draft"]>, m: Move): NonNullable<Move["draft"]> {
   return m.draft?.chat?.length ? { ...draft, chat: m.draft.chat } : draft;
+}
+
+/** A thread reply: save the founder's own wording, or write it again from
+    the post they pasted. */
+export async function replyMove(id: string, ownerId: string, input: { text?: unknown; post?: unknown }): Promise<Move | null> {
+  const m = await getMove(id, ownerId);
+  if (!m) return null;
+  if (!isTalk(m) || !["new", "in_progress"].includes(m.status)) throw new MoveInputError("This reply can't be changed any more.");
+  const post = typeof input.post === "string" ? input.post.trim().slice(0, 4000) : m.draft?.reply?.post;
+  if (typeof input.text === "string") {
+    const text = input.text.trim().slice(0, 3000);
+    if (!text) throw new MoveInputError("Write the reply first.");
+    const base = m.draft ?? { writtenBy: "ai" as const, writtenAt: new Date().toISOString() };
+    return updateMove(id, ownerId, { draft: { ...base, reply: { text, ...(post ? { post } : {}), edited: true } } });
+  }
+  const { facts, brand } = await brandOf(m);
+  const draft = await writeDraft({ ...m, draft: { ...(m.draft ?? { writtenBy: "ai", writtenAt: "" }), reply: { text: "", ...(post ? { post } : {}) } } }, brand, m.domain, facts);
+  return updateMove(id, ownerId, { draft: keepChat(draft, m) });
 }
 
 /** Accept: put the move on your to-do list (Otterly's suggestion → to-do). */
@@ -103,9 +121,9 @@ export async function editMove(
     of time, so a move opens ready. Status is left alone (the founder still
     decides); at most `max` drafts per brand per run. */
 export async function prewriteDrafts(moves: Move[], max = 6): Promise<number> {
-  const todo = moves.filter((m) => (!m.draft || draftStale(m)) && (m.status === "new" || m.status === "in_progress")).slice(0, max);
-  if (todo.length === 0) return 0;
-  const { facts, brand } = await brandOf(todo[0]);
+  if (moves.length === 0) return 0;
+  const { facts, brand } = await brandOf(moves[0]);
+  const todo = moves.filter((m) => (!m.draft || draftStale(m, facts)) && (m.status === "new" || m.status === "in_progress")).slice(0, max);
   let n = 0;
   for (const m of todo) {
     try {
@@ -199,7 +217,7 @@ export async function startMove(
 
 /** The frozen bet: this move's questions and how often you're named today. */
 async function betFor(m: Move) {
-  return makeBet(m.type, m.evidence.targets.map((t) => ({ key: t.key, question: t.question })), await listBrandScans(m.ownerId, m.domain));
+  return makeBet(m.type, m.evidence.targets.map((t) => ({ key: t.key, question: t.question })), await listBrandScans(m.ownerId, m.domain), Date.now(), m.evidence.ais);
 }
 
 /** One look at the step, and what it means for a pitch: their page lists

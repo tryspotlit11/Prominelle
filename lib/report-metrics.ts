@@ -15,6 +15,7 @@
    with twenty weekly scans read the same way.
    ───────────────────────────────────────────────────────────────────── */
 
+import { isSiteRoot } from "./source-links";
 import { cleanBrandName, isOwnVariant, listEntryNames, marketWords } from "@/lib/brands";
 import { UNRANKED, answerPositions, classifySource, clean, type SourceKind as BaseKind } from "@/lib/verdict";
 import type { DashboardScanSummary, QuestionData } from "@/lib/store";
@@ -305,8 +306,10 @@ function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[], al
   const seen = new Set<string>();
   const sources: RunSource[] = [];
   for (const c of q.citations ?? []) {
-    if (!c?.url || seen.has(c.url)) continue;
-    seen.add(c.url);
+    /* Google AI Mode may give only the site: the title tells its pages apart */
+    const id = c?.url && isSiteRoot(c.url) ? `${c.url}|${c.title}` : c?.url;
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
     sources.push({ url: c.url, title: c.title || c.url, domain: c.domain || hostOf(c.url) });
   }
   const confusedWith = who ? confusionOf(q, sources, who.domain, who.name) : null;

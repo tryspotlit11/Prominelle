@@ -48,12 +48,12 @@ export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#0a0a0a">
 <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
-<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">SPOTLIT · THIS WEEK</p>
-<h1 style="font-size:20px;margin:0 0 20px;color:#fff">${picks.length} ${picks.length === 1 ? "move" : "moves"} to get ${esc(brand)} named by ChatGPT</h1>
+<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">SPOTLIT · WHAT TO DO NEXT</p>
+<h1 style="font-size:20px;margin:0 0 20px;color:#fff">What to do next to get ${esc(brand)} named by AI</h1>
 <ul style="padding:0;list-style:none;margin:0">${picks.map(row).join("")}</ul>
 ${receipts.length ? `<h2 style="font-size:14px;color:#fff;margin:24px 0 10px">Receipts</h2><ul style="padding-left:18px;margin:0">${receipts.map(rec).join("")}</ul>` : ""}
-<a href="${url}" style="display:inline-block;margin-top:24px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">Open this week</a>
-<p style="color:#555;font-size:12px;margin:22px 0 0">Every move comes with a ready draft. You send or publish it; we never post for you. "Earned" means ChatGPT named you clearly more often for that move's questions; we record what changed, we don't claim the move caused it.</p>
+<a href="${url}" style="display:inline-block;margin-top:24px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">Open Recommendations</a>
+<p style="color:#555;font-size:12px;margin:22px 0 0">Each one comes with a ready draft. You send or publish it; we never post for you. "Earned" means ChatGPT named you clearly more often for those questions; we record what changed, we don't claim the change caused it.</p>
 </div></body></html>`;
 }
 
@@ -87,7 +87,7 @@ function buildDropEmail(brand: string, d: NonNullable<ReturnType<typeof dropOf>>
 <p style="color:#ccc;font-size:14px;margin:0 0 16px">Named in ${d.before}% of answers in the last scan, ${d.after}% in the newest.</p>
 ${d.lost.length ? `<p style="color:#888;font-size:12px;margin:0 0 6px">Questions where you dropped out</p><ul style="padding-left:18px;margin:0;color:#ddd;font-size:13px">${d.lost.map((q) => `<li style="margin:0 0 6px">${esc(q)}</li>`).join("")}</ul>` : ""}
 <a href="${url}" style="display:inline-block;margin-top:22px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">See who replaced you</a>
-<p style="color:#555;font-size:12px;margin:22px 0 0">One scan can be noise: ChatGPT's answers vary. If the next scan is low too, This week will have moves for these questions.</p>
+<p style="color:#555;font-size:12px;margin:22px 0 0">One scan can be noise: ChatGPT's answers vary. If the next scan is low too, Recommendations will have fixes for these questions.</p>
 </div></body></html>`;
 }
 
@@ -216,7 +216,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
         await resend.emails.send({
           from: "Spotlit <hello@tryspotlit.com>",
           to,
-          subject: `${brand}: ${picks.length} ${picks.length === 1 ? "move" : "moves"} for this week`,
+          subject: `${brand}: what to do next`,
           html: buildMovesEmail(brand, picks.map(asMove), receipts.slice(0, 5).map(asMove), `${siteOrigin()}/app/moves`),
         });
         await setEmailWeek(c.id as string, week);

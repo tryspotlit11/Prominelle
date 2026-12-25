@@ -34,22 +34,26 @@ function hasBrand(text: string, brand: string, domain: string): boolean {
   return (b.length >= 3 && t.includes(b)) || t.includes(bare);
 }
 
+export function parsePage(html: string, url: string): { text: string; hosts: string[]; noindex: boolean } {
+  const $ = cheerio.load(html);
+  const noindex = /noindex/i.test($('meta[name="robots"]').attr("content") || "");
+  const hosts = new Set<string>();
+  $("a[href]").each((_, a) => {
+    try {
+      hosts.add(new URL($(a).attr("href")!, url).hostname.replace(/^www\./, "").toLowerCase());
+    } catch {
+      /* not a link we can read */
+    }
+  });
+  $("script, style, noscript").remove();
+  return { text: $("body").text().replace(/\s+/g, " "), hosts: [...hosts], noindex };
+}
+
 async function readPage(url: string): Promise<{ ok: boolean; text: string; noindex: boolean; status: number; hosts: string[] }> {
   try {
     const res = await safeFetch(url, { timeoutMs: 10_000, maxBytes: 2_000_000 });
     if (!res.ok) return { ok: false, text: "", noindex: false, status: res.status, hosts: [] };
-    const $ = cheerio.load(res.body);
-    const noindex = /noindex/i.test($('meta[name="robots"]').attr("content") || "");
-    const hosts = new Set<string>();
-    $("a[href]").each((_, a) => {
-      try {
-        hosts.add(new URL($(a).attr("href")!, url).hostname.replace(/^www\./, "").toLowerCase());
-      } catch {
-        /* not a link we can read */
-      }
-    });
-    $("script, style, noscript").remove();
-    return { ok: true, text: $("body").text().replace(/\s+/g, " "), noindex, status: res.status, hosts: [...hosts] };
+    return { ok: true, status: res.status, ...parsePage(res.body, url) };
   } catch {
     return { ok: false, text: "", noindex: false, status: 0, hosts: [] };
   }
@@ -89,6 +93,14 @@ export async function verifyMove(m: Move, brand: string): Promise<MoveCheck> {
 
   /* SaaS kinds (12 Dec) */
   const kind = m.evidence.kind;
+  if (kind === "conversation") {
+    const page = m.evidence.page;
+    const url = m.liveUrl ?? (page?.siteOnly ? null : page?.url);
+    /* Reddit doesn't let our server read threads, and we don't go around that */
+    const p = url && !/(^|\.)reddit\.com$/.test(new URL(url).hostname) ? await readPage(url) : null;
+    if (p?.ok && listsYou(p, brand, m.domain)) return done(true, `Verified: the thread names ${brand}.`);
+    return done(true, "Counted from the day you posted. This site doesn't let us read the thread, so open it now and then to see your reply is still up.", "live");
+  }
   if (kind === "facts_page") {
     const url = m.liveUrl ?? `https://${m.domain}/pricing`;
     const p = await readPage(url);

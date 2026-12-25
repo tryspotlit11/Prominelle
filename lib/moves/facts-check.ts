@@ -184,6 +184,10 @@ export async function runFactsCheck(
 
   const pages = [pricing, home.ok ? home : null, ...ownPages].filter((p): p is Page => Boolean(p));
   const pricingReadable = pricing ? PRICE_RE.test(pricing.text) || /\bfree\b/i.test(pricing.text) : null;
+  /* your own saved price, checked too: an old one ends up in every draft */
+  const amounts = (t: string) => [...new Set((t.match(/[$€£₹]\s?\d[\d.,]*\d|[$€£₹]\s?\d/g) ?? []).map((x) => x.replace(/\s/g, "").replace(/\.00$/, "")))];
+  const onPage = pricing ? amounts(pricing.text) : [];
+  const oldPrices = onPage.length ? amounts(`${facts.price}\n${facts.plans}`).filter((a) => !onPage.includes(a)) : [];
   const base: FactCheck = {
     checkedAt: new Date().toISOString(),
     answers: answers.length,
@@ -191,6 +195,7 @@ export async function runFactsCheck(
     pagesRead: pages.map((p) => p.url),
     pricingReadable,
     pricingUrl: pricing?.url ?? (facts.pricingUrl || null),
+    ...(oldPrices.length ? { oldPrices } : {}),
     issues: [],
     right: [],
   };

@@ -10,8 +10,8 @@ import { RankFragment, SourcesFragment, FixFragment, ProveFragment } from "@/com
    wall of text next to the competitors. */
 const CARDS: { title: string; line: string; href: string; cta: string; visual: ReactNode }[] = [
   {
-    title: "See who ChatGPT names.",
-    line: "See how often buyers’ questions bring up your brand or a competitor.",
+    title: "See who AI names.",
+    line: "How often ChatGPT, Google AI Mode and Gemini name you, and who they name instead.",
     href: "/product/visibility",
     cta: "Visibility",
     visual: <RankFragment verdict />,
@@ -24,15 +24,15 @@ const CARDS: { title: string; line: string; href: string; cta: string; visual: R
     visual: <SourcesFragment limit={4} verdict />,
   },
   {
-    title: "Get a shortlist of fixes.",
-    line: "Get up to three priorities per week on Pro, with drafts you can use.",
+    title: "Do the next thing.",
+    line: "One list, best first. AI writes the page, the email or the correction. You publish it.",
     href: "/product/fix",
     cta: "Fix",
     visual: <FixFragment />,
   },
   {
-    title: "Measure what changed.",
-    line: "Compare how often ChatGPT named you before and after a fix you shipped.",
+    title: "See if it worked.",
+    line: "How often AI named you before and after, on the same questions.",
     href: "/product/fix",
     cta: "Proof",
     visual: <ProveFragment />,
@@ -46,7 +46,7 @@ export default function Bento() {
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">The product</p>
           <h2 id="bento-title" className="head-fade mt-3 text-display-64">
-            Track. Improve. Measure.
+            Track it. Improve it. Prove it.
           </h2>
         </Reveal>
 

@@ -4,7 +4,7 @@ export const page: DocPage = {
   slug: "fix-results",
   group: "improve",
   title: "Measure fixes and published pages",
-  lead: "Compare how often ChatGPT names you before and after a fix. Use receipts for moves and Results for pages you publish.",
+  lead: "Compare how often ChatGPT names you before and after a fix. Everything you did is on Results.",
   icon: "check",
   updated: "2026-12-14",
   appPath: "/app/record",
@@ -18,7 +18,7 @@ export const page: DocPage = {
       id: "move-receipts",
       title: "Read a move receipt",
       blocks: [
-        { t: "p", text: "Open [This week](/app/moves), choose a move, and follow its checklist. After you ship it, use the last step to mark it live. The receipt compares repeat scans on the same questions with the baseline taken before the fix." },
+        { t: "p", text: "Open [Recommendations](/app/moves), pick a tab and start at the top. AI writes the draft when you open one. After you send or publish it, press the button under “Mark it done”. The receipt compares repeat scans on the same questions with the baseline taken before the fix." },
         { t: "p", text: "A receipt can show an improvement, a drop, no change, or too little data to tell. The result describes what happened after you shipped." },
       ],
     },

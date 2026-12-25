@@ -4,8 +4,9 @@
 import { findContact, outreachPage } from "./contact";
 import { editsWorkOrder, suggestEdits } from "./improve";
 import { identityGaps } from "./verify";
+import { writeReply } from "./reply";
 import { reviewHome } from "./rules";
-import { DRAFT_VERSION, type BrandFacts, type Move, type MoveDraft } from "./types";
+import { DRAFT_VERSION, factsKey, type BrandFacts, type Move, type MoveDraft } from "./types";
 
 const ROBOTS: Record<string, string> = {
   "ChatGPT search": "OAI-SearchBot",
@@ -35,7 +36,7 @@ function factsBlock(brand: string, f: BrandFacts): string {
     f.notes && `Other facts:\n${f.notes}`,
   ]
     .filter(Boolean)
-    .join("\n") || `${brand} (add your brand facts on This week for a sharper draft)`;
+    .join("\n") || `${brand} (add your facts under Recommendations → Fix AI's mistakes for a sharper draft)`;
 }
 
 function rivalsText(m: Move): string {
@@ -51,7 +52,7 @@ export async function resolveOutreachContact(url: string, draft: NonNullable<Mov
       ...draft,
       to,
       body: contact.name ? draft.body.replace(/^Hi there,/, `Hi ${contact.name},`) : draft.body,
-      contactHint: to ? null : contact.emailPage ? "Their email is on the page below (hidden from bots). Open it and paste the address here." : contact.contactPage ? "No public email found. Try the contact page below." : "No public email found. You can enter an address if you have one.",
+      contactHint: to ? null : contact.blocked ? "Their site blocks automated reading. Open their contact page and paste the address here." : contact.emailPage ? "Their email is on the page below (hidden from bots). Open it and paste the address here." : contact.contactPage ? "No public email found. Try the contact page below." : "No public email found. You can enter an address if you have one.",
       contactSource: contact.source ?? draft.contactSource ?? null,
       contactCheckedAt: new Date().toISOString(),
     },
@@ -85,7 +86,11 @@ function outreachDraft(url: string, subject: string, message: string, sender: st
 const FACT_CHECKS = ["Every price and plan matches your live pricing page today.", "Every feature and integration named is one you really have.", "Nothing claims to be #1 or best unless it's true and checkable."];
 
 export async function writeDraft(m: Move, brand: string, domain: string, f: BrandFacts): Promise<MoveDraft> {
-  return { ...(await compose(m, brand, domain, f)), v: DRAFT_VERSION };
+  /* a saved price that left your pricing page never goes into a draft */
+  const old = f.check?.oldPrices ?? [];
+  const has = (t: string) => old.some((p) => t.replace(/\s/g, "").includes(p));
+  const safe = old.length ? { ...f, price: has(f.price) ? "" : f.price, plans: f.plans.split("\n").filter((l) => !has(l)).join("\n") } : f;
+  return { ...(await compose(m, brand, domain, safe)), v: DRAFT_VERSION, factsKey: factsKey(f) };
 }
 
 async function compose(m: Move, brand: string, domain: string, f: BrandFacts): Promise<MoveDraft> {
@@ -95,6 +100,10 @@ async function compose(m: Move, brand: string, domain: string, f: BrandFacts): P
 
   /* ── SaaS kinds (12 Dec) ── */
   switch (m.evidence.kind) {
+    case "conversation": {
+      const r = await writeReply(m, brand, f, m.draft?.reply?.post);
+      return { reply: { text: r.text, ...(m.draft?.reply?.post ? { post: m.draft.reply.post } : {}) }, writtenBy: r.by, writtenAt: now };
+    }
     case "cited_not_named":
     case "improve_page": {
       const page = m.evidence.page!;
@@ -279,7 +288,7 @@ async function compose(m: Move, brand: string, domain: string, f: BrandFacts): P
           `- Link to it from the navigation or footer, and from one related page.\n` +
           `- No fake reviews, stats or testimonials.\n` +
           `Show me the page before publishing.`,
-        steps: ["Write it in Content (we study the pages ChatGPT reads), or give the work order to your site builder.", "Publish it on your site.", "Paste the live link and press \"I did it\"."],
+        steps: ["Press Write the page. AI studies what ChatGPT reads and writes it.", "Check it and publish it on your site.", "Paste its link below."],
         writtenBy: "template",
         writtenAt: now,
       };
@@ -339,7 +348,7 @@ async function compose(m: Move, brand: string, domain: string, f: BrandFacts): P
         steps: [
           "Open Business Hub and claim your business (verify by business email, phone, DNS record or Shopify, then an ID check).",
           "Fill in website, description, category and logo. OpenAI reviews each change.",
-          "Each week, copy the mentions and clicks numbers into the Business Hub log on This week (OpenAI keeps only 28 days).",
+          "Each week, copy the mentions and clicks numbers into the Business Hub log under Get listed (OpenAI keeps only 28 days).",
         ],
         writtenBy: "template",
         writtenAt: now,

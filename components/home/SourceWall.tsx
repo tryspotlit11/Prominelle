@@ -17,7 +17,7 @@ export default function SourceWall({ stats }: { stats: LedgerStats | null }) {
       <div className="rails px-5 pb-6 pt-16 sm:px-10 sm:pt-20">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <h2 id="source-wall-title" className="text-body-15 font-[500] text-ink">
-            Where ChatGPT looks before it recommends anyone
+            Where AI looks before it recommends anyone
           </h2>
           <Link
             href="/method"
