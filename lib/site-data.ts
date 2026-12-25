@@ -4,12 +4,12 @@
    marketing/competitors/2026-10-01-website-teardown/00-synthesis.md); keeping
    them here, once, is how ours never will.
 
-   Claim boundary (docs/PRODUCT_CONTEXT.md §6, updated 11 Oct): every scan
-   answer is collected from the real ChatGPT app (through Bright Data). Say
-   "ChatGPT" — never Perplexity, Gemini or Google AI until they are built,
-   and never "official ChatGPT data". */
+   Claim boundary (docs/PRODUCT_CONTEXT.md §6, updated 25 Dec): every scan
+   answer is collected from the real ChatGPT, Google AI Mode and Gemini apps
+   (through Bright Data). Never claim Perplexity, Claude or Copilot until
+   they are built, and never "official ChatGPT data". */
 
-import { PRICING, getPlan } from "./plans";
+import { PLAN_PRICING, getPlan } from "./plans";
 
 const FREE = getPlan("free");
 const PRO = getPlan("pro");
@@ -26,17 +26,17 @@ export const CTA = {
 /* Facts that may be printed anywhere. Update here, nowhere else. */
 export const FACTS = {
   scanTime: "a few minutes",
-  /* lib/plans.ts PRICING — launch pricing (24 Oct): one plan, founding
-     price for the first 100 customers, first scan free */
-  price: `Pro $${PRO.price}/month, $${PRICING.founding.monthly} founding price for the first ${PRICING.founding.spots}`,
+  /* lib/plans.ts PLAN_PRICING: two plans, no discount, first scan free */
+  price: `Pro $${PRO.price}/month, Growth $${PLAN_PRICING.growth.monthly}/month`,
   priceDetail: "First scan free, no card",
   fairUse: `${FREE.scansPerMonth} free scan, then ${PRO.scansPerMonth} scans a month on Pro`,
   /* lib/scan-setup.ts MAX_PROMPTS = 25 */
   questionsPerScan: "up to 25 buying questions",
-  engine: "the real ChatGPT app, collected live",
-  engineShort: "Real ChatGPT answers",
-  notMeasured: "ChatGPT is the engine Spotlit tracks today.",
-  lastReviewed: "14 December 2026",
+  /* three AIs since 21 Dec: ChatGPT, Google AI Mode, Gemini (lib/brightdata.ts ENGINES) */
+  engine: "the real ChatGPT, Google AI Mode and Gemini apps, collected live",
+  engineShort: "Real answers from ChatGPT, Google AI Mode and Gemini",
+  notMeasured: "Spotlit tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
+  lastReviewed: "25 December 2026",
 } as const;
 
 export type IconName =
@@ -64,8 +64,8 @@ export type NavItem = {
 };
 
 export const PRODUCT_NAV: NavItem[] = [
-  { label: "Visibility", href: "/product/visibility", desc: "See who ChatGPT recommends", icon: "radar" },
-  { label: "Sources", href: "/product/sources", desc: "Find the pages ChatGPT trusts", icon: "sources" },
+  { label: "Visibility", href: "/product/visibility", desc: "See who AI recommends", icon: "radar" },
+  { label: "Sources", href: "/product/sources", desc: "Find the pages AI trusts", icon: "sources" },
   { label: "Improve", href: "/product/fix", desc: "Ship fixes and measure changes", icon: "fix" },
   { label: "Site check", href: "/tools/ai-crawler-check", desc: "Check AI crawlers can reach you", icon: "check", badge: "Free" },
 ];
@@ -136,4 +136,4 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
 
 /* The one plain sentence about Spotlit for people and AI crawlers. */
 export const ENTITY_LINE =
-  "Spotlit is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT recommends, drafts fixes, and checks the same buyer questions after you ship them.";
+  "Spotlit (tryspotlit.com) is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT, Google AI Mode and Gemini recommend, writes the fixes, and checks the same buyer questions after you ship them.";

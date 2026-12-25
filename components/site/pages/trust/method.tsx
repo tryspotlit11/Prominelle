@@ -24,14 +24,14 @@ export const STEPS: Step[] = [
     body: "Questions buyers ask in your category, plus one about your brand, in your country and language. They are saved, so every re-check asks the same ones.",
   },
   {
-    title: "Ask ChatGPT",
+    title: "Ask all three AIs",
     chip: FACTS.engineShort,
-    body: "Each question goes to the real ChatGPT app, logged out, from your chosen country. Nothing is written by us.",
+    body: "Each question goes to the real ChatGPT, Google AI Mode and Gemini apps, logged out, from your chosen country. Nothing is written by us.",
   },
   {
     title: "Save the answer",
     chip: "Answer + sources",
-    body: "We keep the full answer as ChatGPT showed it, with every source it cited and every page it linked.",
+    body: "We keep the full answer as the AI showed it, with every source it cited and every page it linked.",
   },
   {
     title: "Find brands and pages",
@@ -39,14 +39,14 @@ export const STEPS: Step[] = [
     body: "We find every brand named, its place in the list, and every page cited, then check which of those pages mention you.",
   },
   {
-    title: "Re-check every week",
-    chip: "Same questions, weekly",
-    body: "Answers change from run to run, so the same questions are asked again each week. Trust the trend more than one scan.",
+    title: "Re-check on schedule",
+    chip: "Same questions",
+    body: "Answers change from run to run, so the same questions are asked again, every week on Pro and every day on Growth. Trust the trend more than one scan.",
   },
   {
     title: "Score and compare",
     chip: "0–100",
-    body: "Names and places become a visibility score, next to your competitors on the same answers. Weekly re-checks show what changed.",
+    body: "Names and places become a visibility score, next to your competitors on the same answers. Re-checks show what changed.",
   },
 ];
 
@@ -55,7 +55,7 @@ export function ScanLog() {
   const rows: [string, string][] = [
     ["Read site", `${d.brandName} · ${d.category}`],
     ["Buying questions", `${d.questions.length} questions · Global · English`],
-    ["Asked ChatGPT", `${d.questions.length} questions · live`],
+    ["Asked 3 AI apps", `${d.questions.length} questions each · live`],
     ["Answers written", `${d.questions.length} answers, ${d.sourceList.length} sites cited`],
     ["Brands and pages", `${d.competitors.length + 1} brands · ${d.gaps.length} gaps`],
     ["Next re-check", "in 7 days, same questions"],

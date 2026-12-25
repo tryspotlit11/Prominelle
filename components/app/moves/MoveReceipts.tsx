@@ -4,7 +4,7 @@ import { FOCUS, LINK } from "@/components/app/features/ui";
 import type { Move } from "@/lib/moves/types";
 import { BeforeAfter, MoveStatus } from "./parts";
 
-/* Results: the receipts of moves (This week), above the page results. */
+/* Results: the receipts of recommendations, above the page results. */
 export default function MoveReceipts({ moves }: { moves: Move[] }) {
   const list = moves
     .filter((m) => m.status === "measuring" || m.status === "done")
@@ -15,9 +15,9 @@ export default function MoveReceipts({ moves }: { moves: Move[] }) {
   return (
     <Card
       id="move-receipts"
-      title="Move receipts"
-      description={`${worked} worked so far. Each move's own questions, before vs after.`}
-      actions={<Link href="/app/moves" className={`text-body-13 ${LINK}`}>This week</Link>}
+      title="What you did"
+      description={`${worked} worked so far. The same questions, before and after.`}
+      actions={<Link href="/app/moves" className={`text-body-13 ${LINK}`}>Recommendations</Link>}
       bodyClassName="pb-2"
     >
       <ul>

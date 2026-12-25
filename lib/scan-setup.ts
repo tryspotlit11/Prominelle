@@ -18,6 +18,9 @@ export const MAX_COMPETITORS = 5;
     25 matches the entry tier of the category (Peec 25–50, RadarKit 15–50,
     Profound 50) and keeps weekly tracking inside the free 5,000 records. */
 export const MAX_PROMPTS = 25;
+/** A brand can track more than the first scan's 25 (added later from
+    Prompt research or a move), up to this; the plan's budget decides. */
+export const MAX_QUESTIONS_PER_BRAND = 100;
 
 /** The buyer topics questions are grouped into, in display order. They are
     the report's question types, so the Prompts page groups the same way. */
@@ -75,6 +78,8 @@ export interface ScanPreview {
   frozen: boolean;
   scanFor?: ScanFor;
   finding?: ScanFinding;
+  /** Questions this account can still use on a new brand (≤ MAX_PROMPTS). */
+  maxQuestions?: number;
 }
 
 export interface SetupPrompt {

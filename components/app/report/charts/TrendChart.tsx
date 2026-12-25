@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, type PointerEvent } from "react";
 import BrandLogo from "../BrandLogo";
 import { useWidth } from "./useWidth";
-import { niceMax, pct, shortDate } from "../format";
+import { niceCount, niceMax, pct, shortDate } from "../format";
 import { FOCUS } from "@/components/app/features/ui";
 
 /* Brand coverage over time — Otterly's headline chart.
@@ -29,10 +29,13 @@ export default function TrendChart({
   series: rawSeries,
   unit = "Visibility rate",
   markers = [],
+  counts = false,
 }: {
   dates: string[];
   series: TrendSeries[];
   unit?: string;
+  /** Plain numbers (visits, clicks) by day instead of percentages by scan. */
+  counts?: boolean;
   /** Moves started on these dates (Peec's timeline markers): a dashed line each. */
   markers?: { date: string; label: string }[];
 }) {
@@ -53,7 +56,10 @@ export default function TrendChart({
   const pool = mode === "me" ? series.filter((s) => s.isYou) : series;
   const visible = pool.filter((s) => !hidden.has(s.name));
 
-  const yMax = niceMax(Math.max(10, ...visible.flatMap((s) => s.values)));
+  const top = Math.max(0, ...visible.flatMap((s) => s.values));
+  const yMax = counts ? niceCount(top) : niceMax(Math.max(10, top));
+  const show = (v: number) => (counts ? v.toLocaleString("en-US") : pct(v));
+  const per = counts ? "by day" : "by scan";
   const innerW = Math.max(120, width - PAD.left - PAD.right);
   const innerH = H - PAD.top - PAD.bottom;
   const x = (i: number) =>
@@ -144,10 +150,10 @@ export default function TrendChart({
       {asTable ? (
         <div className="relative overflow-x-auto px-5 sm:px-6">
           <table className="w-full min-w-[28rem] text-left text-body-13">
-            <caption className="sr-only">{unit} by scan</caption>
+            <caption className="sr-only">{unit} {per}</caption>
             <thead>
               <tr className="text-ink-muted">
-                <th scope="col" className="py-2 pr-4 font-[500]">Brand</th>
+                <th scope="col" className="py-2 pr-4 font-[500]">{counts ? "Name" : "Brand"}</th>
                 {rawDates.map((d, i) => (
                   <th key={i} scope="col" className="py-2 pr-4 text-right font-[500]">
                     {shortDate(d)}
@@ -164,7 +170,7 @@ export default function TrendChart({
                   </th>
                   {(flat ? s.values.slice(0, 1) : s.values).map((v, i) => (
                     <td key={i} className="numeric py-2 pr-4 text-right text-ink-secondary">
-                      {pct(v)}
+                      {show(v)}
                     </td>
                   ))}
                 </tr>
@@ -178,7 +184,7 @@ export default function TrendChart({
             width={width}
             height={H}
             role="img"
-            aria-label={`${unit} by scan for ${visible.map((s) => s.name).join(", ")}. Use "Show as table" for the values.`}
+            aria-label={`${unit} ${per} for ${visible.map((s) => s.name).join(", ")}. Use "Show as table" for the values.`}
             className="block"
           >
             <defs>
@@ -198,7 +204,7 @@ export default function TrendChart({
                   stroke={t === 0 ? "rgb(255 255 255 / 0.16)" : "rgb(255 255 255 / 0.06)"}
                 />
                 <text x={PAD.left - 10} y={y(t) + 4} textAnchor="end" className="numeric fill-ink-muted text-[11px]">
-                  {Math.round(t)}%
+                  {counts ? t.toLocaleString("en-US") : `${Math.round(t)}%`}
                 </text>
               </g>
             ))}
@@ -319,7 +325,7 @@ export default function TrendChart({
                     <span className={`min-w-0 flex-1 truncate ${s.isYou ? "font-[550] text-ink" : "text-ink-secondary"}`}>
                       {s.name}
                     </span>
-                    <span className="numeric text-ink">{pct(s.values[hover] ?? 0)}</span>
+                    <span className="numeric text-ink">{show(s.values[hover] ?? 0)}</span>
                   </li>
                 ))}
               </ul>

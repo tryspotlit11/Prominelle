@@ -9,7 +9,7 @@ const MEASURED = [
 ];
 
 const NOT_MEASURED = [
-  "Perplexity, Claude, Gemini, Copilot or Grok (ChatGPT only, for now)",
+  "Perplexity, Claude, Copilot or Grok (we read ChatGPT, Google AI Mode and Gemini)",
   "Your own signed-in ChatGPT history or memory",
   "Traffic or revenue that comes from AI answers",
   "Paid placements or ads inside AI tools",

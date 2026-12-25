@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 const FAQ: FaqItem[] = [
   {
-    q: "Does Spotlit read ChatGPT or Perplexity?",
-    a: `ChatGPT, yes: every answer comes from ${FACTS.engine}. Perplexity, Gemini and Google AI are not tracked yet. The other tools on this page track several engines, and that is where they are stronger today.`,
+    q: "Which AI apps does Spotlit read?",
+    a: `ChatGPT, Google AI Mode and Gemini: every answer comes from ${FACTS.engine}. Perplexity, Claude and Copilot are not tracked yet; some tools on this page cover them.`,
     link: { href: "/method", label: "How every answer is made" },
   },
   {
@@ -55,7 +55,7 @@ export default function ComparePage() {
     <PageShell
       eyebrow="compare"
       title="Compare AI visibility tools, honestly."
-      subtitle="Spotlit is built for in-house teams that want ChatGPT tracking, weekly drafts, and before-and-after measurement. Compare that workflow with five alternatives in our October 2026 snapshot."
+      subtitle="Spotlit is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives in our October 2026 snapshot."
       actions={<DateStamp label="Last checked" date={LAST_CHECKED} />}
       wide
       closingTitle="See where you stand before you pick a tool."

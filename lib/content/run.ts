@@ -7,9 +7,13 @@
      the person picks the pages to learn from (step 2)
      analyse + outline outlining   → outline    (~20–60 s)
      write             writing     → ready      (~40–120 s)
+
+   "Write it for me" (settings.auto, 23 Dec) runs all three in a row with
+   the pre-picked pages. If a step fails, the person lands on that step.
    ───────────────────────────────────────────────────────────────────── */
 
 import type { BrandReport } from "@/lib/brand-report";
+import { getFacts } from "@/lib/moves/store";
 import type { PromptStat } from "@/lib/report-metrics";
 import type { SetupBrand } from "@/lib/scan-setup";
 import { planOutline, writeArticle } from "./ai";
@@ -17,7 +21,7 @@ import { analyzeSelected } from "./analysis";
 import { extractFaq, slugify } from "./markdown";
 import { researchPrompt } from "./research";
 import { updatePiece } from "./store";
-import { defaultSettings, type ContentPiece, type Outline } from "./types";
+import { defaultSettings, type ContentPiece, type Outline, type Research } from "./types";
 
 /* questions are already written in the brand's market language */
 export const LANGUAGE = "the same language as the QUESTION";
@@ -30,6 +34,19 @@ export const plainError = (err: unknown) => {
       ? "Something went wrong. Try again."
       : m;
 };
+
+/* Today's saved Facts, so a page never quotes an old price or plan. */
+async function withFacts(piece: ContentPiece, research: Research): Promise<Research> {
+  const f = piece.clientId ? await getFacts(piece.ownerId, piece.clientId).catch(() => null) : null;
+  if (!f) return research;
+  const lines = [
+    f.price && `Price: ${f.price}`,
+    f.plans && `Plans: ${f.plans.replace(/\n/g, "; ")}`,
+    f.freePlan && `Free plan or trial: ${f.freePlan}`,
+    f.differentiators.length > 0 && `Why people pick it: ${f.differentiators.join("; ")}`,
+  ].filter(Boolean);
+  return { ...research, brand: { ...research.brand, facts: lines.join("\n") } };
+}
 
 /* Step 1 → 2: read everything, then let the person pick the pages. */
 export async function runResearch(input: {
@@ -57,9 +74,11 @@ export async function runResearch(input: {
     const format = piece.mode === "optimize" ? found : piece.format;
     const settings =
       piece.mode === "optimize"
-        ? { ...defaultSettings(format), notes: piece.settings.notes, tone: piece.settings.tone, sourceUrl: piece.settings.sourceUrl, moveId: piece.settings.moveId }
+        ? { ...defaultSettings(format), notes: piece.settings.notes, tone: piece.settings.tone, sourceUrl: piece.settings.sourceUrl, moveId: piece.settings.moveId, auto: piece.settings.auto }
         : piece.settings;
-    await updatePiece(piece.id, piece.ownerId, { research, keyword: kw, format, settings, stage: "sources", error: null });
+    const auto = Boolean(settings.auto) && research.baselines.some((b) => b.selected);
+    const saved = await updatePiece(piece.id, piece.ownerId, { research, keyword: kw, format, settings, stage: auto ? "outlining" : "sources", error: null });
+    if (auto && saved) await runOutline(saved, { reanalyse: true, write: true });
   } catch (err) {
     console.error("[content] research failed:", err);
     await updatePiece(piece.id, piece.ownerId, { stage: "failed", error: plainError(err) }).catch(() => {});
@@ -68,7 +87,7 @@ export async function runResearch(input: {
 
 /* Step 2 → 3: learn from the picked pages, then plan the outline. Also
    "New plan" on the outline (the analysis is reused when it exists). */
-export async function runOutline(piece: ContentPiece, opts: { reanalyse: boolean }): Promise<void> {
+export async function runOutline(piece: ContentPiece, opts: { reanalyse: boolean; write?: boolean }): Promise<void> {
   try {
     if (!piece.research) throw new Error("Research is missing. Start a new piece.");
     let research = piece.research;
@@ -82,18 +101,19 @@ export async function runOutline(piece: ContentPiece, opts: { reanalyse: boolean
       keyword: piece.keyword,
       format: piece.format,
       settings: piece.settings,
-      research,
+      research: await withFacts(piece, research),
       language: LANGUAGE,
       mode: piece.mode,
     });
     /* the first plan is kept for "Reset outline" */
-    await updatePiece(piece.id, piece.ownerId, {
+    const saved = await updatePiece(piece.id, piece.ownerId, {
       outline,
       title: outline.title,
-      stage: "outline",
+      stage: opts.write ? "writing" : "outline",
       error: null,
       research: { ...research, outlineDefault: outline },
     });
+    if (opts.write && saved) await runWrite(saved, outline);
   } catch (err) {
     console.error("[content] outline failed:", err);
     await updatePiece(piece.id, piece.ownerId, {
@@ -113,7 +133,7 @@ export async function runWrite(piece: ContentPiece, outline: Outline): Promise<v
       keyword: piece.keyword,
       format: piece.format,
       settings: piece.settings,
-      research: piece.research,
+      research: await withFacts(piece, piece.research),
       language: LANGUAGE,
       outline,
       mode: piece.mode,

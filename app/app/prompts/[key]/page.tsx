@@ -98,7 +98,6 @@ export default async function PromptPage({
   const gap =
     latest?.sources.find((s) => isGap({ kind: sites[s.domain]?.kind ?? "web", mentionsYou: Boolean(sites[s.domain]?.mentionsYou) })) ?? null;
   const repeat = report.repeat[prompt.key] ?? null;
-  const tab = typeof query.tab === "string" ? query.tab : null;
 
   const summary = (
     <div className="flex flex-col gap-4">
@@ -362,7 +361,6 @@ export default async function PromptPage({
 
       <TabPanels
         label="Prompt"
-        initial={tab}
         tabs={[
           { id: "summary", label: "Summary" },
           { id: "answers", label: "Answers", count: runs.length },

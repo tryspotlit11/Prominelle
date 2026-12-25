@@ -66,7 +66,7 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "How many brands can I track?", a: "The free scan covers 1 brand, and Pro covers up to 5. Your usage shows under **Plan usage** on [Account](/docs/account). Every scan counts toward your monthly limit." },
+            { q: "How many brands can I track?", a: "The free scan covers 1 brand, Pro covers 1 and Growth covers up to 3. Your usage shows under **Plan usage** on [Account](/docs/account). Every scan counts toward your monthly limit." },
             { q: "Can I scan a competitor's site?", a: "Yes, any public website. It becomes a brand in your account and counts as one scan." },
             { q: "Why does a page show a different brand than I expected?", a: "Check the brand switcher in the sidebar. Every page follows it." },
           ],

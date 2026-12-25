@@ -27,13 +27,15 @@ interface Asked {
 
 const field = `w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-3 py-2 text-body-13 text-ink placeholder:text-ink-muted ${FOCUS}`;
 
-export default function PromptResearch({ domain, brand, pending }: { domain: string; brand: string; pending: ExtraPrompt[] }) {
+export default function PromptResearch({ domain, brand, pending, used, limit }: { domain: string; brand: string; pending: ExtraPrompt[]; used: number; limit: number }) {
   const router = useRouter();
   const [seed, setSeed] = useState("");
   const [ideas, setIdeas] = useState<PromptIdea[] | null>(null);
   const [gsc, setGsc] = useState(false);
   const [own, setOwn] = useState("");
-  const [added, setAdded] = useState<ExtraPrompt[]>(pending);
+  /* the server's list is the truth: the table above changes it too */
+  const added = pending;
+  const full = used >= limit;
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [asked, setAsked] = useState<Asked | null>(null);
@@ -62,16 +64,15 @@ export default function PromptResearch({ domain, brand, pending }: { domain: str
     }
   }
   async function track(question: string, topic?: string) {
-    const data = await call<{ added: ExtraPrompt[] }>("/api/prompts/track", { method: "POST", body: JSON.stringify({ domain, question, topic }) }, `track:${question}`);
+    const data = await call<object>("/api/prompts/track", { method: "POST", body: JSON.stringify({ domain, question, topic }) }, `track:${question}`);
     if (data) {
-      setAdded(data.added);
       if (question === own) setOwn("");
       router.refresh();
     }
   }
   async function untrack(question: string) {
-    const data = await call<{ added: ExtraPrompt[] }>("/api/prompts/track", { method: "DELETE", body: JSON.stringify({ domain, question }) }, `untrack:${question}`);
-    if (data) setAdded(data.added);
+    const data = await call<object>("/api/prompts/track", { method: "DELETE", body: JSON.stringify({ domain, question }) }, `untrack:${question}`);
+    if (data) router.refresh();
   }
   /* An answer can take a few minutes: start the ask, then check every 5 s */
   async function ask(question: string) {
@@ -120,6 +121,10 @@ export default function PromptResearch({ domain, brand, pending }: { domain: str
             {busy === "find" ? "Finding questions…" : ideas ? "Find more" : "Find questions"}
           </button>
         </form>
+        <p className="text-[12px] text-ink-muted">
+          <span className="numeric text-ink-secondary">{used} of {limit}</span> questions used.
+          {full && " Stop one in the list above to track a new one."}
+        </p>
         {err && <p className="text-[13px] text-danger">{err}</p>}
 
         {asked && (
@@ -139,7 +144,7 @@ export default function PromptResearch({ domain, brand, pending }: { domain: str
             )}
             <div className="mt-2 flex gap-2">
               {!isAdded(asked.question) && (
-                <button type="button" onClick={() => track(asked.question)} disabled={!!busy} className={`${BTN_SECONDARY} min-h-8 px-3`}>
+                <button type="button" onClick={() => track(asked.question)} disabled={!!busy || full} className={`${BTN_SECONDARY} min-h-8 px-3`}>
                   Track it
                 </button>
               )}
@@ -179,7 +184,7 @@ export default function PromptResearch({ domain, brand, pending }: { domain: str
                         Tracked
                       </span>
                     ) : (
-                      <button type="button" onClick={() => track(i.question, i.topic)} disabled={!!busy} className={`${BTN_SECONDARY} min-h-8 px-3`}>
+                      <button type="button" onClick={() => track(i.question, i.topic)} disabled={!!busy || full} className={`${BTN_SECONDARY} min-h-8 px-3`}>
                         Track
                       </button>
                     )}
@@ -200,7 +205,7 @@ export default function PromptResearch({ domain, brand, pending }: { domain: str
             <button type="button" onClick={() => ask(own.trim())} disabled={!!busy || own.trim().length < 8} className={`${BTN_QUIET} min-h-9 shrink-0`}>
               {asking === own.trim() ? "Asking ChatGPT… (1–3 min)" : "Ask once now"}
             </button>
-            <button type="button" onClick={() => track(own.trim())} disabled={!!busy || own.trim().length < 8} className={`${BTN_SECONDARY} min-h-9 shrink-0`}>
+            <button type="button" onClick={() => track(own.trim())} disabled={!!busy || full || own.trim().length < 8} className={`${BTN_SECONDARY} min-h-9 shrink-0`}>
               Track
             </button>
           </div>

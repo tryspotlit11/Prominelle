@@ -13,7 +13,19 @@ import * as cheerio from "cheerio";
 import { getSiteBlockers } from "@/lib/audit";
 import { productNames } from "@/lib/audit/summary";
 import { safeFetch } from "@/lib/net-guard";
+import { isLookalike } from "@/lib/report-metrics";
 import type { Move, MoveCheck } from "./types";
+
+/** Does their page list YOU? A link to your site settles it. The name alone
+    counts only as a whole word, and not when the page links a lookalike
+    (usespotlit.ai for Spotlit). */
+export function listsYou(page: { text: string; hosts: string[] }, brand: string, domain: string): boolean {
+  const own = domain.toLowerCase().replace(/^www\./, "");
+  if (page.text.toLowerCase().includes(own) || page.hosts.some((h) => h === own || h.endsWith(`.${own}`))) return true;
+  if (page.hosts.some((h) => isLookalike(h, own, brand))) return false;
+  const name = brand.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return name.length >= 3 && new RegExp(`(^|[^A-Za-z0-9])${name}([^A-Za-z0-9]|$)`).test(page.text);
+}
 
 function hasBrand(text: string, brand: string, domain: string): boolean {
   const t = text.toLowerCase();
@@ -22,17 +34,50 @@ function hasBrand(text: string, brand: string, domain: string): boolean {
   return (b.length >= 3 && t.includes(b)) || t.includes(bare);
 }
 
-async function readPage(url: string): Promise<{ ok: boolean; text: string; noindex: boolean; status: number }> {
+export function parsePage(html: string, url: string): { text: string; hosts: string[]; noindex: boolean } {
+  const $ = cheerio.load(html);
+  const noindex = /noindex/i.test($('meta[name="robots"]').attr("content") || "");
+  const hosts = new Set<string>();
+  $("a[href]").each((_, a) => {
+    try {
+      hosts.add(new URL($(a).attr("href")!, url).hostname.replace(/^www\./, "").toLowerCase());
+    } catch {
+      /* not a link we can read */
+    }
+  });
+  $("script, style, noscript").remove();
+  return { text: $("body").text().replace(/\s+/g, " "), hosts: [...hosts], noindex };
+}
+
+async function readPage(url: string): Promise<{ ok: boolean; text: string; noindex: boolean; status: number; hosts: string[] }> {
   try {
     const res = await safeFetch(url, { timeoutMs: 10_000, maxBytes: 2_000_000 });
-    if (!res.ok) return { ok: false, text: "", noindex: false, status: res.status };
-    const $ = cheerio.load(res.body);
-    const noindex = /noindex/i.test($('meta[name="robots"]').attr("content") || "");
-    $("script, style, noscript").remove();
-    return { ok: true, text: $("body").text().replace(/\s+/g, " "), noindex, status: res.status };
+    if (!res.ok) return { ok: false, text: "", noindex: false, status: res.status, hosts: [] };
+    return { ok: true, status: res.status, ...parsePage(res.body, url) };
   } catch {
-    return { ok: false, text: "", noindex: false, status: 0 };
+    return { ok: false, text: "", noindex: false, status: 0, hosts: [] };
   }
+}
+
+/** What your homepage still lacks to tell you apart from a namesake. An
+    unreadable homepage returns every gap, so nothing is wrongly skipped. */
+export async function identityGaps(domain: string, brand: string): Promise<{ intro: boolean; schema: boolean; profiles: boolean; footer: boolean }> {
+  const all = { intro: true, schema: true, profiles: false, footer: true };
+  const res = await safeFetch(`https://${domain}/`, { timeoutMs: 8000, maxBytes: 2_000_000 }).catch(() => null);
+  if (!res?.ok) return all;
+  const own = domain.toLowerCase().replace(/^www\./, "");
+  const $ = cheerio.load(res.body);
+  const ld = $('script[type="application/ld+json"]').toArray().map((s) => $(s).text()).join(" ");
+  const hasOrg = /"@type"\s*:\s*"(Organization|Corporation|SoftwareApplication|OnlineBusiness|LocalBusiness)"/.test(ld) && ld.toLowerCase().includes(brand.toLowerCase());
+  $("script, style, noscript").remove();
+  const footer = $("footer").text().toLowerCase();
+  const top = $("body").text().replace(/\s+/g, " ").slice(0, 2500).toLowerCase();
+  return {
+    intro: !(top.includes(own) && top.includes(brand.toLowerCase())),
+    schema: !hasOrg,
+    profiles: hasOrg && !/"sameAs"\s*:\s*\[\s*"/.test(ld),
+    footer: !footer.includes(own),
+  };
 }
 
 /* Three answers, like Trakkr's live check: "verified" (live and the change
@@ -48,6 +93,14 @@ export async function verifyMove(m: Move, brand: string): Promise<MoveCheck> {
 
   /* SaaS kinds (12 Dec) */
   const kind = m.evidence.kind;
+  if (kind === "conversation") {
+    const page = m.evidence.page;
+    const url = m.liveUrl ?? (page?.siteOnly ? null : page?.url);
+    /* Reddit doesn't let our server read threads, and we don't go around that */
+    const p = url && !/(^|\.)reddit\.com$/.test(new URL(url).hostname) ? await readPage(url) : null;
+    if (p?.ok && listsYou(p, brand, m.domain)) return done(true, `Verified: the thread names ${brand}.`);
+    return done(true, "Counted from the day you posted. This site doesn't let us read the thread, so open it now and then to see your reply is still up.", "live");
+  }
   if (kind === "facts_page") {
     const url = m.liveUrl ?? `https://${m.domain}/pricing`;
     const p = await readPage(url);
@@ -90,8 +143,8 @@ export async function verifyMove(m: Move, brand: string): Promise<MoveCheck> {
       const url = m.evidence.page?.url;
       if (!url) return done(false, "No page to check.");
       const p = await readPage(url);
-      if (!p.ok) return done(false, `Couldn't read the page (${p.status || "no answer"}). We'll try again.`, blocked(p.status) ? "live" : "not_live");
-      return hasBrand(p.text, brand, m.domain) ? done(true, `${m.evidence.page!.domain} now mentions ${brand}.`) : done(false, `${m.evidence.page!.domain} doesn't mention ${brand} yet.`);
+      if (!p.ok) return done(false, `We couldn't read the page (${p.status || "no answer"}). We'll try again tomorrow.`, blocked(p.status) || p.status === 0 ? "live" : "not_live");
+      return listsYou(p, brand, m.domain) ? done(true, `${m.evidence.page!.domain} now lists ${brand}.`) : done(false, `${m.evidence.page!.domain} doesn't list ${brand} yet.`);
     }
     case "answer_page":
     case "fix_fact":

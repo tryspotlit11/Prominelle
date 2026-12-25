@@ -35,7 +35,7 @@ export default function BusinessHubComparisonPage() {
         ["Competitors", "Yes. Who ChatGPT recommends instead of you, per question.", "Not shown, as reported."],
         ["Sources", "Every page ChatGPT read for each answer.", "Reported: a mention counts when ChatGPT references your own website. Mentions on G2 or Reddit are not shown."],
         ["Fix your details", "No. Spotlit can't edit what ChatGPT knows. It drafts pages and fixes for you to publish.", "Yes. Claim and verify your business, update its information, and add product feeds if you are a retailer."],
-        ["What to do next", "Up to three priorities a week, with a before-and-after check on the same questions.", "Not covered. OpenAI says claiming does not guarantee higher placement."],
+        ["What to do next", "A ranked list of what to do next, with a before-and-after check on the same questions.", "Not covered. OpenAI says claiming does not guarantee higher placement."],
       ]}
       theyLead={[
         { title: "It comes from ChatGPT itself.", text: "Mention counts come from OpenAI's own data, not from sample questions." },

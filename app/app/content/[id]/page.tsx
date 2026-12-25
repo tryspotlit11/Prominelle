@@ -6,6 +6,8 @@ import { loadBrandReport } from "@/lib/brand-report";
 import { promptOptions } from "@/lib/content/options";
 import { pageProof } from "@/lib/content/proof";
 import { getPiece } from "@/lib/content/store";
+import { findClient } from "@/lib/clients";
+import { trackingState } from "@/lib/tracking";
 
 export const metadata: Metadata = { title: "Content" };
 
@@ -23,5 +25,7 @@ export default async function ContentPiecePage({ params }: { params: Promise<{ i
   const same = report && report.model.you.domain === piece.domain ? report : null;
   const proof = same && piece.status === "published" && piece.settings.verifiedLiveAt ? pageProof(piece, same.history) : null;
   const sites = same && piece.stage === "researching" ? (promptOptions(same).find((o) => o.key === piece.promptKey)?.sites ?? []) : [];
-  return <Studio initial={piece} proof={proof} sites={sites} />;
+  const client = piece.status === "published" && piece.settings.verifiedLiveAt ? await findClient(user.id, piece.domain).catch(() => null) : null;
+  const tracking = client ? await trackingState(client, [{ key: piece.prompt, question: piece.prompt }]).catch(() => null) : null;
+  return <Studio initial={piece} proof={proof} sites={sites} tracking={tracking} />;
 }

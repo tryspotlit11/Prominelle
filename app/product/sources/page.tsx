@@ -8,7 +8,7 @@ import { FACTS } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "AI citation and source tracking — Spotlit",
   description:
-    "See every page ChatGPT cites when buyers ask about your category. Find the sources that mention you or your competitors and the gaps to close first.",
+    "See every page ChatGPT, Google AI Mode and Gemini cite when buyers ask about your category. Find the sources that mention you or your competitors and the gaps to close first.",
 };
 
 /* Sources — "what AI read, who's on it, where you're missing". Product
@@ -17,7 +17,7 @@ export default function SourcesPage() {
   return (
     <PageShell
       eyebrow="sources"
-      title="See which pages ChatGPT cites"
+      title="See which pages AI cites"
       subtitle="Find review pages, roundups, and docs cited in your answers. See which pages mention you and which mention your competitors."
       actions={<HeroActions />}
       visual={<HeroStage main={<AnswerFragment q={0} />} side={<SourcesFragment limit={5} />} />}
@@ -62,7 +62,7 @@ export default function SourcesPage() {
             text: "Every cited page with its link, the questions it answered, and whether it mentions you.",
             visual: <PagesTable />,
             spec: [
-              ["How we check", "The sources ChatGPT cited and linked in each answer."],
+              ["How we check", "The sources each AI cited and linked in each answer."],
               ["You get", "Every page, tagged, with no row limit and CSV export."],
             ],
           },
@@ -92,8 +92,8 @@ export default function SourcesPage() {
           },
           {
             q: "If I get on these pages, will AI name me?",
-            a: "No one can promise that. Cited pages are where AI looks first, and your weekly re-checks show whether the work moved anything.",
-            link: { href: "/product/fix", label: "See Fix & Prove" },
+            a: "No one can promise that. Cited pages are where AI looks first, and your re-checks show whether the work moved anything.",
+            link: { href: "/product/fix", label: "See Improve" },
           },
         ]}
       />

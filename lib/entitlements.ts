@@ -75,7 +75,7 @@ export async function getPlanId(userId: string): Promise<PlanId> {
     .single();
 
   const plan = data?.plan as PlanId | undefined;
-  return plan === "pro" || plan === "team" ? plan : "free";
+  return plan === "pro" || plan === "growth" || plan === "team" ? plan : "free";
 }
 
 export async function getEntitlements(userId: string): Promise<Entitlements> {
@@ -198,7 +198,7 @@ export async function scanBlockFor(
     return {
       kind: "scans",
       message: free
-        ? "You've used this month's free scan. Pro runs 100 scans a month across 5 brands."
+        ? "You've used this month's free scan. Pro checks your brand every week in ChatGPT, Google AI Mode and Gemini."
         : scan.reason,
       upgradeUrl: upgrade,
     };
@@ -210,8 +210,10 @@ export async function scanBlockFor(
       return {
         kind: "brands",
         message: free
-          ? `The free scan covers ${limit} brand, and you already have one. Pro tracks up to ${getPlan("pro").brands} brands, each re-checked weekly.`
-          : `Your plan tracks ${limit} brands. Archive one in Settings → Brands to scan another, or ask us for more.`,
+          ? `The free scan covers ${limit} brand, and you already have one. Growth tracks up to ${getPlan("growth").brands} brands, checked every day.`
+          : e.planId === "pro"
+            ? `Pro tracks ${limit} brand. Growth tracks up to ${getPlan("growth").brands}, checked every day.`
+            : `Your plan tracks ${limit} brands. Archive one in Settings → Brands to scan another.`,
         upgradeUrl: upgrade,
       };
     }

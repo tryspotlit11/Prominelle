@@ -5,8 +5,10 @@ import { siteOrigin } from "@/lib/site-url";
 
 /* Google sends the founder back here with a one-time code. */
 export async function GET(req: NextRequest) {
+  const home = req.cookies.get("gsc_for")?.value === "traffic" ? "/app/traffic" : "/app/settings/connections";
   const back = (q: string) => {
-    const res = NextResponse.redirect(`${siteOrigin()}/app/settings/connections?gsc=${q}`);
+    const res = NextResponse.redirect(`${siteOrigin()}${home}?gsc=${q}`);
+    res.cookies.delete({ name: "gsc_for", path: "/api/gsc" });
     res.cookies.delete({ name: "gsc_state", path: "/api/gsc" });
     return res;
   };

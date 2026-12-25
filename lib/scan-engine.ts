@@ -17,10 +17,11 @@ import { saveScan, getPromptSetForDomain, getPreviousScan, type QuestionData, ty
 import { computeDelta } from "@/lib/deltas";
 import { runDiagnostics } from "@/lib/diagnostics";
 import type { Citation } from "@/lib/gemini";
-import { ensureClient, findClient, saveClientBrand, saveClientCompetitors } from "@/lib/clients";
+import { ensureClient, findClient, saveClientBrand, saveClientCompetitors, type ExtraPrompt } from "@/lib/clients";
 import { assertPublicHost } from "@/lib/net-guard";
-import { MAX_PROMPTS, MAX_TRACKED, type ScanSetup, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
-import type { EngineAnswer } from "@/lib/brightdata";
+import { MAX_PROMPTS, MAX_QUESTIONS_PER_BRAND, MAX_TRACKED, type ScanSetup, type SetupBrand, type TrackedRival } from "@/lib/scan-setup";
+import type { EngineAnswer, Engine } from "@/lib/brightdata";
+import type { ScanView } from "@/lib/store";
 import { analyzeSentiment } from "@/lib/sentiment";
 import type { AnswerBlock, AnswerLink } from "@/lib/answer-blocks";
 
@@ -61,6 +62,16 @@ export interface ScanContext {
       rivals are stored on the brand (clients) once the scan is saved, so
       weekly rescans use the same ones. */
   confirmed?: { brand: SetupBrand; rivals: TrackedRival[] };
+  /** The other AIs and countries this scan also asks (21 Dec). The main
+      answers stay ChatGPT in the brand's main country. */
+  views?: { engine: Engine; country: string }[];
+}
+
+/** The answers of one extra AI or country, lined up with promptSet. */
+export interface ViewAnswers {
+  engine: Engine;
+  country: string;
+  answers: (CollectedAnswer | null)[];
 }
 
 type ScanBrand = Awaited<ReturnType<typeof deriveBrandInfo>>;
@@ -124,17 +135,24 @@ export async function prepareScan(opts: {
     const have = new Set(frozenSet.map((q) => q.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()));
     const extra = (owner?.extraPrompts ?? []).filter((p) => !have.has(p.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()));
     if (extra.length) {
+      /* A question that was stopped and tracked again keeps its old slot.
+         A new one gets a slot never used before (from the time it was
+         added): reusing a stopped question's slot would mix two histories. */
       const used = new Set<string>(frozenSet.map((q) => q.slot));
-      const slot = () => {
-        for (let i = 1; i < 200; i++) if (!used.has(`custom_${i}`)) return used.add(`custom_${i}`), `custom_${i}` as const;
-        return `custom_${used.size + 1}` as const;
+      const slot = (p: ExtraPrompt) => {
+        if (p.slot && !used.has(p.slot)) return used.add(p.slot), p.slot;
+        let n = Math.floor((Date.parse(p.addedAt) || Date.now()) / 1000);
+        while (used.has(`custom_${n}`)) n += 1;
+        return used.add(`custom_${n}`), `custom_${n}`;
       };
       const market = frozenSet.find((q) => q.country);
-      const room = Math.max(0, MAX_PROMPTS + 1 - frozenSet.length);
+      /* the plan's question budget is checked when a question is added (lib/tracking.ts) */
+      const room = Math.max(0, MAX_QUESTIONS_PER_BRAND + 1 - frozenSet.length);
       const added: ScanQuestion[] = extra.slice(0, room).map((p) => ({
         question: p.question,
-        type: "category",
-        slot: slot() as ScanQuestion["slot"],
+        /* a question that names you (a wrong fact) never counts as a buying question */
+        type: p.topic === "Your brand" ? "brand" : "category",
+        slot: slot(p) as ScanQuestion["slot"],
         intent: p.topic === "Problem" ? "natural" : "commercial",
         kind: p.topic,
         ...(market?.country ? { country: market.country, language: market.language } : {}),
@@ -198,6 +216,7 @@ export async function finishScan(
   ctx: ScanContext,
   answers: (CollectedAnswer | null)[],
   opts: { userId?: string | null; clientId?: string | null },
+  extra: ViewAnswers[] = [],
 ): Promise<{ id: string; scanData: ScanData }> {
   const { host, brand, confirmedCompetitors, promptSet, promptSetIsNew } = ctx;
 
@@ -258,7 +277,7 @@ export async function finishScan(
   /* ── 6 · Mentions + scoring ────────────────────────────────── */
   const allBrands = [brand.brandName, ...competitors];
 
-  const toQuestion = (r: Answer): QuestionData => {
+  const toQuestion = (r: Answer, engine: Engine = "chatgpt"): QuestionData => {
     const { mentioned, position } = detectMentionWithContext(
       r.text,
       brand.brandName,
@@ -276,7 +295,7 @@ export async function finishScan(
       position,
       latencyMs: r.latencyMs,
       searchQuery: r.searchQuery,
-      engine: "chatgpt",
+      engine,
       ...(r.fanOuts.length ? { fanOuts: r.fanOuts } : {}),
       ...(typeof r.searched === "boolean" ? { searched: r.searched } : {}),
       ...(r.blocks?.length ? { blocks: r.blocks } : {}),
@@ -284,8 +303,8 @@ export async function finishScan(
     };
   };
 
-  const categoryQs = categoryAnswers.map(toQuestion);
-  const brandQs = brandAnswers.map(toQuestion);
+  const categoryQs = categoryAnswers.map((a) => toQuestion(a));
+  const brandQs = brandAnswers.map((a) => toQuestion(a));
   const questions = [...categoryQs, ...brandQs];
 
   /* ── 6b · Sentiment: how the answers that name the brand talk about it.
@@ -305,6 +324,38 @@ export async function finishScan(
 
   const splitScore = calculateSplitScore(categoryQs);
   const score = splitScore.overall;
+
+  /* ── 6c · The other AIs and countries: the same questions, read the
+     same way, so every view is scored with the same formula. A view with
+     no answer at all (an AI that was down) is left out, never zero. */
+  const views: ScanView[] = [];
+  for (const v of extra) {
+    const got: Answer[] = [];
+    promptSet.forEach((q, i) => {
+      const c = v.answers[i];
+      if (!c) return;
+      got.push({
+        question: q.question,
+        text: c.answer.text,
+        citations: c.answer.citations,
+        latencyMs: c.latencyMs,
+        scanQ: q,
+        searchQuery: c.answer.searchQueries[0] ?? q.question,
+        fanOuts: c.answer.searchQueries,
+        searched: c.answer.webSearch,
+        blocks: c.answer.blocks,
+        links: c.answer.links,
+      });
+    });
+    if (got.length === 0) continue;
+    const qs = got.map((a) => toQuestion(a, v.engine));
+    views.push({
+      engine: v.engine,
+      country: v.country,
+      score: calculateSplitScore(qs.filter((q) => q.type === "category")).overall,
+      questions: qs,
+    });
+  }
 
   const competitorScores: Record<string, number> = {};
   for (const comp of competitors) {
@@ -363,6 +414,7 @@ export async function finishScan(
     repeatStats: {},
     overallConfidence: 0,
     delta,
+    ...(views.length ? { views } : {}),
   };
 
   /* ── 9 · Persist ──────────────────────────────────────────── */

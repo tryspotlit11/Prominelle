@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
     table: typeof raw.table === "boolean" ? raw.table : base.table,
     prosCons: typeof raw.prosCons === "boolean" ? raw.prosCons : base.prosCons,
     faq: typeof raw.faq === "boolean" ? raw.faq : base.faq,
+    ...(body.auto === true ? { auto: true } : {}),
   };
 
   if (typeof body.moveId === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.moveId)) {

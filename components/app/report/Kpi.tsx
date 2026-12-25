@@ -18,6 +18,7 @@ export default function Kpi({
   unit,
   change,
   changeUnit = "pts",
+  changeNote = "latest scan vs the one before",
   lowerIsBetter = false,
   spark,
   foot,
@@ -32,6 +33,8 @@ export default function Kpi({
   /** Change since the previous scan; null = nothing to compare, undefined = no change row. */
   change?: number | null;
   changeUnit?: string;
+  /** What the change compares. */
+  changeNote?: string;
   lowerIsBetter?: boolean;
   spark?: number[];
   foot?: ReactNode;
@@ -92,7 +95,7 @@ export default function Kpi({
             <span className="sr-only">{good ? "(better)" : "(worse)"} since the last scan</span>
           </span>
         )}
-        {change !== null && change !== 0 && <span className="text-ink-muted">latest scan vs the one before</span>}
+        {change !== null && change !== 0 && <span className="text-ink-muted">{changeNote}</span>}
       </div>
       )}
 

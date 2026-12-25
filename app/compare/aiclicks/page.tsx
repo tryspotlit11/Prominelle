@@ -34,11 +34,11 @@ export default function AIclicksComparisonPage() {
         ["AI engines", "ChatGPT, read from the real ChatGPT app.", "10+ platforms listed, including ChatGPT, Perplexity, Gemini, Google AI Overviews and AI Mode. Starter tracks 3 you choose, Pro 4, Business 6."],
         ["Questions tracked", `${FACTS.questionsPerScan} per scan, checked again every week on Pro.`, "Starter 30 tracked prompts, Pro 150, Business 300. Starter covers one website and one country per project."],
         ["How often", "Weekly on Pro.", "Daily."],
-        ["Help with fixes", "Up to three priorities a week, drafted for you, with a before-and-after check on the same questions once a change is live.", "Recommendations for content, sources and Reddit threads, plus 5 AI-optimized articles a month on Starter (15 on Pro)."],
+        ["Help with fixes", "A ranked list of what to do next, drafted for you, with a before-and-after check on the same questions once a change is live.", "Recommendations for content, sources and Reddit threads, plus 5 AI-optimized articles a month on Starter (15 on Pro)."],
         ["Integrations", "Export drafts to your own website or CMS.", "CMS on all plans. GA4, API and MCP from Pro."],
       ]}
       theyLead={[
-        { title: "More AI engines.", text: "AIclicks lists 10+ platforms in one dashboard. Spotlit reads ChatGPT only today, so choose AIclicks if your buyers also use Perplexity, Gemini or Google AI Mode." },
+        { title: "More AI engines.", text: "AIclicks lists 10+ platforms in one dashboard. Spotlit reads ChatGPT, Google AI Mode and Gemini, so choose AIclicks if your buyers also use Perplexity, Claude or Copilot." },
         { title: "Daily data and more prompts.", text: "Even Starter tracks 30 prompts daily. Pro and Business scale to 150 and 300 prompts with unlimited countries." },
         { title: "Content and integrations built in.", text: "Monthly AI-optimized articles, an agent, and GA4, API and MCP connections on higher plans." },
       ]}
@@ -48,13 +48,13 @@ export default function AIclicksComparisonPage() {
       ]}
       weDiffer={[
         { title: "Free scan without a card.", text: "See which competitors ChatGPT recommends for your buyer questions, and which pages it read, before you pay anything." },
-        { title: "A lower monthly price.", text: "Pro is $29/month, with a $19 founding price for the first 100 customers. AIclicks Starter is $59/month." },
+        { title: "A lower monthly price.", text: "Pro is $29/month. AIclicks Starter is $59/month." },
         { title: "Fixes with a receipt.", text: "Each weekly priority keeps the question, the cited page and the date you shipped. The next scans show whether ChatGPT's answer changed." },
       ]}
       choose={[
         "Write down 10 to 25 questions your buyers ask AI, for example \"best CRM for small SaaS teams\".",
         "Decide which AI engines and countries your buyers really use. If it is more than ChatGPT, a multi-engine tracker fits better.",
-        "Decide whether you need daily numbers or one clear fix a week. Compare prices for that exact setup.",
+        "Decide whether you need daily numbers or one clear list of fixes. Compare prices for that exact setup.",
       ]}
       related={[
         { href: "/compare/llmrefs", label: "Spotlit vs LLMrefs" },

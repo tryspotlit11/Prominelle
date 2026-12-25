@@ -23,6 +23,56 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  /* ── 25 Dec 2026 ── */
+  {
+    date: "2026-12-25",
+    title: "Google AI Mode and Gemini",
+    body: "Every scan now asks ChatGPT, Google AI Mode and Gemini. Switch between them at the top of any report.",
+    tag: "New",
+  },
+  {
+    date: "2026-12-25",
+    title: "Check any of 34 countries",
+    body: "AI names different brands in different places. Pick the countries where you sell.",
+    tag: "New",
+  },
+  {
+    date: "2026-12-25",
+    title: "Two plans: Pro and Growth",
+    body: "Pro is $29 a month, checked every week. Growth is $99 a month for up to 3 brands, checked every day.",
+    tag: "New",
+  },
+  {
+    date: "2026-12-25",
+    title: "Recommendations, in one clear list",
+    body: "Write content, get listed, join conversations and fix AI's mistakes. Best first, with the draft written for you.",
+    tag: "Improved",
+  },
+  {
+    date: "2026-12-25",
+    title: "Write it for me",
+    body: "Pick a buyer question and get a full, sourced page draft in a few minutes.",
+    tag: "New",
+  },
+  {
+    date: "2026-12-25",
+    title: "Faster setup",
+    body: "Three setup pages became one check page.",
+    tag: "Improved",
+  },
+  /* ── 18 Dec 2026 ── */
+  {
+    date: "2026-12-18",
+    title: "Ask AI",
+    body: "An assistant that knows your answers, rivals and sources. Ask what to do next, or have it write.",
+    tag: "New",
+  },
+  {
+    date: "2026-12-18",
+    title: "Send drafts to your site",
+    body: "Connect WordPress, Ghost, Webflow, Shopify or a webhook, and use Spotlit inside Claude, ChatGPT or Cursor.",
+    tag: "New",
+  },
   /* ── 1 Oct 2026 ── */
   {
     date: "2026-10-01",

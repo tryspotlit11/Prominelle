@@ -213,7 +213,7 @@ export default function OverviewReport({
 
         <div className="flex flex-col gap-4">
           {!shared && moves && moves.length > 0 ? (
-            <Card id="this-week" title="This week" hint="Moves picked from your own answers, each with a ready draft and a receipt." bodyClassName="px-5 pb-5 sm:px-6">
+            <Card id="this-week" title="Do this next" hint="Recommendations picked from your own answers, each with a ready draft and a receipt." bodyClassName="px-5 pb-5 sm:px-6">
               <ul className="flex flex-col">
                 {moves.map((m) => (
                   <li key={m.id} className="border-t border-white/[0.06] first:border-t-0">
@@ -227,7 +227,7 @@ export default function OverviewReport({
                 ))}
               </ul>
               <Link href="/app/moves" className={`mt-2 inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
-                Open this week
+                All recommendations
                 <ArrowRightIcon size={13} />
               </Link>
             </Card>

@@ -4,10 +4,10 @@
    Every tool is scoped to the key's owner. Numbers are the same as the
    app's (one model: lib/report-metrics.ts). */
 
-import { MoveInputError, startMove } from "@/lib/moves/actions";
+import { MoveInputError, openMove, startMove } from "@/lib/moves/actions";
 import { getFacts, getMove, listMoves } from "@/lib/moves/store";
-import { loadBrandContext } from "@/lib/moves/sync";
-import { GOAL_LABEL, goalOf, type Move } from "@/lib/moves/types";
+import { isoWeek, loadBrandContext } from "@/lib/moves/sync";
+import { GOAL_LABEL, awaitingListing, goalOf, type Move } from "@/lib/moves/types";
 import { listClients, type Client } from "@/lib/clients";
 
 export interface ToolDef {
@@ -15,70 +15,76 @@ export interface ToolDef {
   title: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean };
+  annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
+  /** ChatGPT reads this per tool: sign in first. */
+  securitySchemes?: { type: "oauth2"; scopes: string[] }[];
 }
+
+const READ = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
 const domainArg = { domain: { type: "string", description: "The brand's website, e.g. example.com. Optional: defaults to your first brand." } };
 
-export const TOOLS: ToolDef[] = [
-  { name: "list_brands", title: "List brands", description: "The brands (websites) you track in Spotlit.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true } },
+const DEFS: ToolDef[] = [
+  { name: "list_brands", title: "List brands", description: "The brands (websites) you track in Spotlit.", inputSchema: { type: "object", properties: {} }, annotations: READ },
   {
     name: "get_visibility",
     title: "Get AI visibility",
     description: "How often ChatGPT names the brand for its buyer questions (visibility %), average position, share of voice, the rivals named most, and the trend per scan. Real ChatGPT answers.",
     inputSchema: { type: "object", properties: { ...domainArg } },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   {
     name: "list_prompts",
     title: "List tracked questions",
     description: "Every buyer question tracked, with how many answers named the brand, its position, and who ChatGPT names instead. Use the key with get_answers.",
     inputSchema: { type: "object", properties: { ...domainArg, only_lost: { type: "boolean", description: "Only questions where the brand is named in under half the answers." } } },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   {
     name: "get_answers",
     title: "Read ChatGPT's answers",
     description: "The latest real ChatGPT answers to one tracked question, with the pages it cited.",
     inputSchema: { type: "object", properties: { ...domainArg, prompt_key: { type: "string", description: "The question key from list_prompts." } }, required: ["prompt_key"] },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   {
     name: "list_sources",
     title: "List cited sources",
     description: "The websites and pages ChatGPT cites for these questions: how often, what kind (your site, competitor, review site, list), and whether they mention the brand. Gaps = cited often, don't mention you.",
     inputSchema: { type: "object", properties: { ...domainArg, gaps_only: { type: "boolean" } } },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   {
     name: "list_moves",
     title: "List moves",
-    description: "Spotlit's moves: concrete things to do so ChatGPT names the brand more (pages to write or improve, sites to get on, wrong facts to fix), grouped by goal, best first, with status.",
+    description: "Spotlit's moves: concrete things to do so ChatGPT names the brand more (pages to write or improve, sites to get on, wrong facts to fix), best first. Start with the first one. Share each move's link.",
     inputSchema: { type: "object", properties: { ...domainArg, status: { type: "string", enum: ["open", "live", "done", "all"], description: "open (default) = not started; live = measuring." } } },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   {
     name: "get_move",
     title: "Get a move",
-    description: "One move in full: why (evidence, questions, rivals, page), and the ready draft: a fix prompt for your coding agent, an email, a snippet, or page edits. Use it to do the work in this codebase.",
+    description: "One move in full: why (questions, rivals, page) and its ready draft: a fix prompt, an email, a snippet or page edits. Writes the draft first if it's missing (up to 30 seconds). With the site's code at hand, apply the fix prompt and show the diff. An email is for the user to send themselves.",
     inputSchema: { type: "object", properties: { id: { type: "string", description: "The move id from list_moves." } }, required: ["id"] },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   {
     name: "get_facts",
     title: "Get brand facts",
     description: "The brand facts the founder confirmed (what it is, who it's for, price, plans, integrations, proof) and the last Facts check: what ChatGPT gets wrong.",
     inputSchema: { type: "object", properties: { ...domainArg } },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   {
     name: "mark_move_live",
     title: "Mark a move live",
-    description: "After the change is published: Spotlit checks it's live and starts measuring whether ChatGPT names the brand more. Same as the app's done button.",
+    description: "Only when the user says the change is published, or the email was sent: Spotlit checks it and starts measuring whether ChatGPT names the brand more.",
     inputSchema: { type: "object", properties: { id: { type: "string" }, live_url: { type: "string", description: "The published page, when the move is a page." } }, required: ["id"] },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
+
+export const TOOLS: ToolDef[] = DEFS.map((t) => ({ ...t, securitySchemes: [{ type: "oauth2", scopes: [] }] }));
 
 export class ToolError extends Error {}
 
@@ -103,11 +109,11 @@ async function contextOf(ownerId: string, domain: unknown) {
   return { client, ...ctx };
 }
 
-function moveSummary(m: Move) {
-  return { id: m.id, title: m.title, goal: GOAL_LABEL[goalOf(m)], status: m.status === "in_progress" ? "to_do" : m.status, minutes: m.effortMin, score: m.score, draft_ready: Boolean(m.draft) };
+function moveSummary(m: Move, origin: string) {
+  return { id: m.id, title: m.title, goal: GOAL_LABEL[goalOf(m)], status: m.status === "in_progress" ? "to_do" : m.status, this_week: m.pickedWeek === isoWeek(), minutes: m.effortMin, draft_ready: Boolean(m.draft), link: `${origin}/app/moves/${m.id}` };
 }
 
-export async function callTool(ownerId: string, name: string, args: Record<string, unknown>): Promise<unknown> {
+export async function callTool(ownerId: string, name: string, args: Record<string, unknown>, origin: string): Promise<unknown> {
   switch (name) {
     case "list_brands": {
       const clients = (await listClients(ownerId)).filter((c) => c.status !== "archived");
@@ -161,27 +167,37 @@ export async function callTool(ownerId: string, name: string, args: Record<strin
       const pick = moves.filter((m) =>
         status === "all" ? m.status !== "expired" : status === "live" ? m.status === "measuring" : status === "done" ? m.status === "done" : m.status === "new" || m.status === "in_progress",
       );
-      return pick.sort((a, b) => b.score - a.score).slice(0, 30).map(moveSummary);
+      const week = isoWeek();
+      const first = (m: Move) => (m.pickedWeek === week ? 1 : 0);
+      return pick.sort((a, b) => first(b) - first(a) || b.score - a.score).slice(0, 20).map((m) => moveSummary(m, origin));
     }
     case "get_move": {
-      const m = await getMove(String(args.id ?? ""), ownerId).catch(() => null);
-      if (!m) throw new ToolError("No move with that id. Use list_moves.");
+      const found = await getMove(String(args.id ?? ""), ownerId).catch(() => null);
+      if (!found) throw new ToolError("No move with that id. Use list_moves.");
+      /* the same as opening it in the app: writes a missing or old draft */
+      const m = (await openMove(found.id, ownerId).catch(() => null)) ?? found;
       return {
-        ...moveSummary(m),
+        ...moveSummary(m, origin),
         why: m.why,
-        evidence: { questions: m.evidence.targets, named_instead: m.evidence.rivals.map((r) => r.name), page: m.evidence.page ?? null, facts: m.evidence.facts, wrong_claim: m.evidence.claim ?? null },
+        evidence: { questions: m.evidence.targets.map((t) => ({ question: t.question, named: t.named, answers: t.runs })), named_instead: m.evidence.rivals.map((r) => r.name), page: m.evidence.page ? { url: m.evidence.page.url, title: m.evidence.page.title, cited: m.evidence.page.cited, sells_its_own_tool: m.evidence.page.vendor ?? null } : null, facts: m.evidence.facts, wrong_claim: m.evidence.claim ?? null },
         draft: m.draft
-          ? { fix_prompt: m.draft.workOrder ?? null, email: m.draft.email ?? null, snippet: m.draft.snippet ?? null, steps: m.draft.steps ?? [], page_edits: m.draft.edits ?? [], check_before_shipping: m.draft.checks ?? [] }
-          : "Not written yet: open the move in Spotlit once, or follow the evidence.",
+          ? {
+              fix_prompt: m.draft.workOrder ?? undefined,
+              email: m.draft.email ? { to: m.draft.email.to, subject: m.draft.email.subject, body: m.draft.email.body, note: m.draft.email.contactHint ?? undefined, their_page: m.draft.link?.url } : undefined,
+              snippet: m.draft.snippet ?? undefined,
+              steps: m.draft.steps,
+              page_edits: m.draft.edits?.map((e) => ({ where: e.where, now: e.now || undefined, text: e.text, needs_from_user: e.kind === "needs_fact" && !e.answer ? e.ask : undefined })),
+              check_before_shipping: m.draft.checks,
+            }
+          : "The draft couldn't be written right now. Use the evidence, or open the link.",
         live_url: m.liveUrl,
-        receipt: m.bet ? { before: m.bet.before, due: m.bet.dueAt.slice(0, 10), after: m.result?.after ?? null, verdict: m.verdict } : null,
-        open_in_app: `/app/moves/${m.id}`,
+        receipt: m.bet ? { before: m.bet.before, due: m.bet.dueAt.slice(0, 10), after: m.result?.after ?? null, verdict: m.verdict } : awaitingListing(m) ? { waiting: "Pitched. Measuring starts when their page lists you." } : null,
       };
     }
     case "get_facts": {
       const client = await brandOf(ownerId, args.domain);
       const f = await getFacts(ownerId, client.id);
-      if (!f) return { saved: false, note: "No facts saved yet. Add them on This week in Spotlit." };
+      if (!f) return { saved: false, note: "No facts saved yet. Add them in Spotlit: Recommendations, Fix AI's mistakes." };
       const { check, checkJob: _job, alertScan: _a, ...facts } = f;
       void _job;
       void _a;
@@ -191,7 +207,7 @@ export async function callTool(ownerId: string, name: string, args: Record<strin
       try {
         const m = await startMove(String(args.id ?? ""), ownerId, typeof args.live_url === "string" ? args.live_url : undefined);
         if (!m) throw new ToolError("No move with that id. Use list_moves.");
-        return { ...moveSummary(m), live_check: m.check?.label ?? null, measuring_until: m.bet?.dueAt.slice(0, 10) ?? null };
+        return { ...moveSummary(m, origin), live_check: m.check?.label ?? null, measuring_until: m.bet?.dueAt.slice(0, 10) ?? null, note: awaitingListing(m) ? "Waiting for their page to list you. Spotlit checks daily; measuring starts then." : undefined };
       } catch (err) {
         if (err instanceof MoveInputError) throw new ToolError(err.message);
         throw err;

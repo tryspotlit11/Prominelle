@@ -5,6 +5,7 @@ import { getGscQueries } from "@/lib/gsc";
 import { researchPrompts } from "@/lib/prompt-research";
 import { rateLimit } from "@/lib/rate-limit";
 import { listBrandScans } from "@/lib/moves/store";
+import { trackedSet } from "@/lib/tracking";
 
 /* Prompt research: buyer questions to track, with a real demand hint.
    POST { domain, seed? } → { ideas } */
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
       useCases: b?.useCases ?? [],
       problems: b?.problems ?? [],
       rivals: client.competitors.map((r) => r.name).slice(0, 6),
-      tracked: [...(latest?.questions ?? []).map((q) => q.question), ...client.extraPrompts.map((p) => p.question)],
+      tracked: (await trackedSet(client)).questions.map((q) => q.question),
       seed: typeof body?.seed === "string" ? body.seed : "",
       gscQueries: gsc.map((q) => q.query),
     });

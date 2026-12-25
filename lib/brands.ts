@@ -104,7 +104,12 @@ const GENERIC = new Set(
    businesses customer customers lead leads generation management software
    platform tool app apps campaign campaigns tracking analytics report reporting
    direct comparison overview summary example examples tip tips
-   free cheap affordable small large enterprise new near me area`
+   free cheap affordable small large enterprise new near me area
+   grow growth scale lite core trial frontend backend hosting payment payments
+   chart charts database databases auth authentication deployment billing
+   ai google mode overviews competitor competitors visibility referral traffic
+   mention mentions citation citations prompt prompts sentiment share voice
+   source sources action actions insight insights engine engines answer answers`
     .split(/\s+/)
     .filter(Boolean),
 );

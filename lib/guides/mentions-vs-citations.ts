@@ -148,7 +148,7 @@ export const guide: Guide = {
           t: "callout",
           tone: "warn",
           title: "Know what the tool actually ran",
-          text: "Spotlit asks the real ChatGPT app as a new visitor and records those answers. Today it tracks ChatGPT only, not Perplexity, Gemini or Google AI. Treat its results as what a new visitor sees, not a copy of what one person saw: a signed-in user with memory or past chats can get a different list.",
+          text: "Spotlit asks the real ChatGPT, Google AI Mode and Gemini apps as a new visitor and records those answers. It does not track Perplexity or Claude yet. Treat its results as what a new visitor sees, not a copy of what one person saw: a signed-in user with memory or past chats can get a different list.",
         },
       ],
     },

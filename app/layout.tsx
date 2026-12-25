@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 
 const TITLE = "Spotlit — AI Visibility for SaaS and Online Businesses";
 const DESCRIPTION =
-  "See who ChatGPT recommends, get drafted fixes, and measure what changes. AI visibility for SaaS, B2B products, web apps, and online businesses.";
+  "Get AI to recommend your SaaS, web app or online business. See what ChatGPT, Google AI Mode and Gemini say, fix it, and check if it worked. First scan free.";
 
 /* metadataBase makes every relative canonical / social image absolute.
    The share image comes from app/opengraph-image.tsx. */

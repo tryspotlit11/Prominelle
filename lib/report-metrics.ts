@@ -15,6 +15,7 @@
    with twenty weekly scans read the same way.
    ───────────────────────────────────────────────────────────────────── */
 
+import { isSiteRoot } from "./source-links";
 import { cleanBrandName, isOwnVariant, listEntryNames, marketWords } from "@/lib/brands";
 import { UNRANKED, answerPositions, classifySource, clean, type SourceKind as BaseKind } from "@/lib/verdict";
 import type { DashboardScanSummary, QuestionData } from "@/lib/store";
@@ -227,7 +228,7 @@ export interface Run {
   search: string;
   /** "chatgpt" = real ChatGPT app answer; "simulated" = our own engine;
       "sample" = made up for the /demo report */
-  engine: "chatgpt" | "simulated" | "sample";
+  engine: "chatgpt" | "google_ai_mode" | "gemini" | "simulated" | "sample";
   /** the answer as ChatGPT laid it out; absent on older scans */
   blocks?: AnswerBlock[];
   links?: AnswerLink[];
@@ -270,6 +271,14 @@ function confusionOf(q: QuestionData, sources: RunSource[], ownDomain: string, b
   return pointed.find((d) => isLookalike(d, own, brandName)) ?? null;
 }
 
+/** Does this answer name the scan's own brand? The same name + domain rule
+    as the report, for code that reads saved scans directly (receipts and
+    page proof): the raw `mentioned` flag is a name match only. */
+export function namesYou(scan: Pick<DashboardScanSummary, "domain" | "businessName">, q: QuestionData): boolean {
+  const sources = (q.citations ?? []).filter((c) => c?.url).map((c) => ({ url: c.url, title: c.title || c.url, domain: c.domain || hostOf(c.url) }));
+  return q.mentioned && !confusionOf(q, sources, scan.domain || "", scan.businessName || scan.domain || "");
+}
+
 function hostOf(url: string) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -297,8 +306,10 @@ function toRun(scan: DashboardScanSummary, q: QuestionData, brands: string[], al
   const seen = new Set<string>();
   const sources: RunSource[] = [];
   for (const c of q.citations ?? []) {
-    if (!c?.url || seen.has(c.url)) continue;
-    seen.add(c.url);
+    /* Google AI Mode may give only the site: the title tells its pages apart */
+    const id = c?.url && isSiteRoot(c.url) ? `${c.url}|${c.title}` : c?.url;
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
     sources.push({ url: c.url, title: c.title || c.url, domain: c.domain || hostOf(c.url) });
   }
   const confusedWith = who ? confusionOf(q, sources, who.domain, who.name) : null;

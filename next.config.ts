@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   experimental: { optimizePackageImports: ["motion", "@tiptap/react", "@floating-ui/dom"] },
   /* 12 Dec 2026 (founder): Spotlit is for B2B SaaS and app teams only;
      the agencies page is retired. */
+  /* the Allow button must never sit inside another site's frame */
+  async headers() {
+    return [{ source: "/oauth/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] }];
+  },
   async redirects() {
     return [{ source: "/agencies", destination: "/", permanent: true }];
   },

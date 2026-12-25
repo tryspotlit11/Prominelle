@@ -1,6 +1,7 @@
 import type { Citation } from "./gemini";
 import { blocksToText, isCriteriaHead, type AnswerBlock, type AnswerLink } from "./answer-blocks";
 import { parseAnswerHtml } from "./chatgpt-html";
+import { isSiteRoot } from "./source-links";
 
 /* Real answers from the ChatGPT app, collected by Bright Data's ChatGPT
    Scraper API: a real browser opens chatgpt.com, asks the question and
@@ -13,6 +14,34 @@ import { parseAnswerHtml } from "./chatgpt-html";
 
 const API = "https://api.brightdata.com/datasets/v3";
 const CHATGPT_DATASET = "gd_m7aof0k82r803d5bjm";
+
+/* ── The three AIs (21 Dec) ──────────────────────────────────────────
+   Every scan asks the same questions in three AI apps people really use.
+   Ids from Bright Data's scraper list (docs.brightdata.com/scrapers.json,
+   read 21 Dec): ChatGPT Search, Google AI Mode Search, Gemini Search.
+   All three answer the same way: one input with a url, a prompt and an
+   upper-case country, one record back with the answer and its sources. */
+export type Engine = "chatgpt" | "google_ai_mode" | "gemini";
+
+export const ENGINES: Engine[] = ["chatgpt", "google_ai_mode", "gemini"];
+
+export const ENGINE_LABEL: Record<Engine, string> = {
+  chatgpt: "ChatGPT",
+  google_ai_mode: "Google AI Mode",
+  gemini: "Gemini",
+};
+
+const DATASET: Record<Engine, string> = {
+  chatgpt: CHATGPT_DATASET,
+  google_ai_mode: "gd_mcswdt6z2elth3zqr2",
+  gemini: "gd_mbz66arm2mf9cu856y",
+};
+
+const OTHER_FIELDS = ["prompt", "index", "country", "answer_text_markdown", "answer_text", "citations", "links_attached"];
+
+export function isEngine(v: unknown): v is Engine {
+  return typeof v === "string" && (ENGINES as string[]).includes(v);
+}
 /* One question per request, all in parallel. Measured live 8 Oct: a
    9-question batch took 206 s because one retried question landed two
    minutes after the other eight (all eight were done within ~30 s), and a
@@ -44,6 +73,8 @@ export interface EngineInput {
   prompt: string;
   /** lowercase ISO-2 market code ("us"); "global" or empty = no country */
   country?: string;
+  /** ISO 639-1 answer language (Google AI Mode only); default English */
+  language?: string;
 }
 
 /** Scans need a Bright Data key: ChatGPT is the only answer source. */
@@ -64,6 +95,8 @@ function authHeaders(): Record<string, string> {
 function cleanUrl(raw: string): string {
   try {
     const u = new URL(raw);
+    /* Gemini links jump to a quote ("#:~:text=…"): the page is the same */
+    if (u.hash.startsWith("#:~:")) u.hash = "";
     for (const k of [...u.searchParams.keys()]) {
       if (k.startsWith("utm_")) u.searchParams.delete(k);
     }
@@ -164,8 +197,9 @@ export function normalizeAnswer(md: string): string {
 /* A record turns into an answer only if it carries text. Error records
    (include_errors) and empty pages come back as null so the caller can tell
    "no answer" from "answer that didn't name you". */
-export function parseRecord(rec: Rec): EngineAnswer | null {
+export function parseRecord(rec: Rec, engine: Engine = "chatgpt"): EngineAnswer | null {
   if (rec.error || rec.error_code) return null;
+  if (engine !== "chatgpt") return parseOtherRecord(rec);
   const md =
     (typeof rec.answer_text_markdown === "string" && rec.answer_text_markdown.trim()) ||
     (typeof rec.answer_text === "string" && rec.answer_text.trim()) ||
@@ -221,6 +255,93 @@ export function parseRecord(rec: Rec): EngineAnswer | null {
   };
 }
 
+/* Google wraps some links ("/url?q=…") and adds a text highlight
+   ("#:~:text=…"); left in, one page would count as several. */
+function unwrapGoogle(raw: string): string {
+  try {
+    const u = new URL(raw);
+    const inner = /(^|\.)google\./.test(u.hostname) && u.pathname === "/url" ? (u.searchParams.get("q") ?? u.searchParams.get("url")) : null;
+    const out = new URL(inner || raw);
+    if (out.hash.startsWith("#:~:")) out.hash = "";
+    return out.toString();
+  } catch {
+    return raw;
+  }
+}
+
+/* "Sponsored" alone on its line, in the languages we ask in */
+const AD_LABEL =
+  /^[ \t\u00a0*#]*(?:Sponsored(?: results?)?|Gesponsert|Anzeigen?|Sponsorisé|Patrocinado|Sponsorizzato|Gesponsord|Sponsrad|Sponset|Sponsoreret|Sponsoroitu|Sponsorowane|Sponsorlu|Bersponsor|スポンサー|스폰서|赞助|إعلان مموَّل|ممول)[ \t\u00a0*]*$/im;
+
+/* What Google's page leaves in the text (live 20 Dec): "[Highlight start]"
+   marks, source chips ("\u2060 ZDNET +1 ![icon] ZDNET +1"), links that only
+   work inside Google ("/goto?url=…") and an empty HTML page. Left in, they
+   show up in the answer and get read as brand names. */
+function cleanGoogleText(md: string): string {
+  /* AI Mode prints paid ads under the answer, below a line that only says
+     "Sponsored". An advertiser is not a brand the AI named: cut them off. */
+  const ads = md.search(AD_LABEL);
+  return (ads >= 0 ? md.slice(0, ads) : md)
+    .replace(/^.*\]\([^)\s]*\/aclk\?[^)]*\).*$/gm, "")
+    .replace(/<!DOCTYPE html>[\s\S]*?<\/html>/gi, "")
+    .replace(/(?:\*\*)?\\?\[Highlight start\\?\]/g, "")
+    .replace(/\\?\[Highlight end\\?\](?:\*\*)?/g, "")
+    .replace(/\u2060\s*([^\n]+?)(?:\s+\+\d+)?\s*!\[[^\]]*\]\([^)]*\)\s*\1(?:\s+\+\d+)?/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    /* the page drops the space before a link: "while[Attio](…)" */
+    .replace(/([A-Za-z0-9,;:])(\[[^\]\n]+\]\()/g, "$1 $2")
+    .replace(/\[([^\]\n]+)\]\((?:https?:\/\/www\.google\.[a-z.]+)?\/goto\?[^)]*\)/g, "$1")
+    .replace(/[ \u00a0]+([.,;:!?])(?=\s|$)/gm, "$1")
+    .replace(/\u2060/g, "");
+}
+
+/* Google AI Mode and Gemini: the markdown answer, rewritten into the
+   "N. Name — note" lines every reader expects, and the cited pages. Their
+   HTML is Google's own page, not ChatGPT's layout, so the answer view
+   shows the text (blocks stay ChatGPT-only). */
+function parseOtherRecord(rec: Rec): EngineAnswer | null {
+  const md =
+    (typeof rec.answer_text_markdown === "string" && rec.answer_text_markdown.trim()) ||
+    (typeof rec.answer_text === "string" && rec.answer_text.trim()) ||
+    (typeof rec.answer === "string" && rec.answer.trim()) ||
+    "";
+  const text = normalizeAnswer(cleanGoogleText(md));
+  if (!text.trim()) return null;
+  /* `cited` marks the pages the answer really used; the rest were only shown */
+  const listed = (Array.isArray(rec.citations) ? rec.citations : []) as Rec[];
+  const used = listed.filter((c) => c?.cited === true);
+  const pick = used.length ? used : listed.length ? listed : ((Array.isArray(rec.sources) ? rec.sources : Array.isArray(rec.links_attached) ? rec.links_attached : []) as Rec[]);
+  const citations = otherCitations(pick);
+  return {
+    text,
+    citations,
+    searchQueries: toQueries(rec.web_search_query ?? rec.search_queries),
+    webSearch: citations.length > 0 ? true : null,
+  };
+}
+
+/* Google often gives only the site ("https://www.reddit.com/") with the
+   page's title. Two pages of one site then share a url, so they are told
+   apart by title here; lib/source-links.ts finds the real page later. */
+function otherCitations(list: Rec[]): Citation[] {
+  const seen = new Set<string>();
+  const out: Citation[] = [];
+  for (const c of list) {
+    if (typeof c?.url !== "string") continue;
+    const url = cleanUrl(unwrapGoogle(c.url));
+    const domain = domainOf(url);
+    /* Google's own pages (a search, a map) are not sources */
+    if (!domain || /^((www|gemini|maps)\.)?google\.[a-z.]+$/.test(domain)) continue;
+    const title = typeof c.title === "string" ? c.title : "";
+    const key = isSiteRoot(url) ? `${url}|${title.toLowerCase()}` : url;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ url, title, domain });
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
 /* A deadline the caller can pull in while requests are in flight. */
 interface Clock {
   at: number;
@@ -261,7 +382,22 @@ export function searchMode(): SearchMode {
   return process.env.CHATGPT_WEB_SEARCH === "forced" ? "forced" : "natural";
 }
 
-function toInput(x: EngineInput, index: number) {
+function toInput(x: EngineInput, index: number, engine: Engine = "chatgpt") {
+  const country = x.country && x.country !== "global" ? { country: x.country.toUpperCase() } : {};
+  if (engine === "google_ai_mode") {
+    /* AI Mode is a Google search page with udm=50; hl sets the answer's
+       language (English unless the question's market says otherwise) */
+    return {
+      url: `https://www.google.com/search?udm=50&q=${encodeURIComponent(x.prompt.slice(0, 1500))}`,
+      prompt: x.prompt.slice(0, 1500),
+      ...country,
+      hl: x.language || "en",
+      index,
+    };
+  }
+  if (engine === "gemini") {
+    return { url: "https://gemini.google.com/", prompt: x.prompt.slice(0, 4096), ...country, index };
+  }
   return {
     url: "https://chatgpt.com/",
     prompt: x.prompt.slice(0, 4096),
@@ -351,19 +487,27 @@ export async function askChatGPT(
    on ChatGPT, so no request can outrun the function limit however slow an
    answer is. */
 
-/** Start one question. Returns Bright Data's snapshot id. */
+/** Start one question in ChatGPT. Returns Bright Data's snapshot id. */
 export async function triggerChatGPT(x: EngineInput): Promise<string> {
+  return triggerAnswer("chatgpt", x);
+}
+
+/** Start one question in one AI. Returns Bright Data's snapshot id. */
+export async function triggerAnswer(engine: Engine, x: EngineInput): Promise<string> {
+  /* a full Google record is 1–11 MB (the whole page's HTML): ask only for
+     the fields we read, about 10 KB */
+  const fields = engine === "chatgpt" ? "" : `&custom_output_fields=${encodeURIComponent(OTHER_FIELDS.join("|"))}`;
   const res = await fetch(
-    `${API}/trigger?dataset_id=${CHATGPT_DATASET}&include_errors=true`,
+    `${API}/trigger?dataset_id=${DATASET[engine]}&include_errors=true${fields}`,
     {
       method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({ input: [toInput(x, 0)] }),
+      body: JSON.stringify({ input: [toInput(x, 0, engine)] }),
       signal: AbortSignal.timeout(20_000),
     },
   );
   if (res.status === 401 || res.status === 403) {
-    throw new Error("Bright Data API key is invalid or has no access to the ChatGPT scraper.");
+    throw new Error(`Bright Data API key is invalid or has no access to the ${engine} scraper.`);
   }
   if (!res.ok) {
     const body = await res.text();
@@ -383,6 +527,11 @@ export type SnapshotState =
 /** One look at a question's snapshot; never waits. A network hiccup reads
     as "running", so the next check simply tries again. */
 export async function readChatGPTSnapshot(id: string): Promise<SnapshotState> {
+  return readAnswerSnapshot("chatgpt", id);
+}
+
+/** One look at a snapshot of any of the three AIs. */
+export async function readAnswerSnapshot(engine: Engine, id: string): Promise<SnapshotState> {
   const headers = authHeaders();
   try {
     const p = await fetch(`${API}/progress/${id}`, { headers, signal: AbortSignal.timeout(15_000) });
@@ -395,7 +544,7 @@ export async function readChatGPTSnapshot(id: string): Promise<SnapshotState> {
     if (!s.ok) return { state: "failed", error: `snapshot download failed (${s.status})` };
     const records = (await s.json()) as Rec[];
     const rec = Array.isArray(records) ? records[0] : undefined;
-    return { state: "ready", answer: rec ? parseRecord(rec) : null };
+    return { state: "ready", answer: rec ? parseRecord(rec, engine) : null };
   } catch {
     return { state: "running" };
   }

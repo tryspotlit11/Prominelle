@@ -45,7 +45,6 @@ export default async function SharedReportPage({ params }: Props) {
 
   const { report, collectedAt } = shared;
   const brand = report.model.you.name;
-  const { founding } = PRICING;
 
   return (
     <div className="min-h-dvh bg-bg">
@@ -89,7 +88,7 @@ export default async function SharedReportPage({ params }: Props) {
                 href="/api/billing/checkout?interval=month"
                 className="inline-flex min-h-11 items-center rounded-[12px] bg-accent px-5 text-body-15 font-[550] text-accent-ink transition-colors hover:bg-accent-hover"
               >
-                Track this every week, ${founding.monthly}/mo founding price (first {founding.spots})
+                Track this every week, ${PRICING.monthly} a month
               </a>
               <a
                 href="/scan?ref=share"
@@ -98,7 +97,7 @@ export default async function SharedReportPage({ params }: Props) {
                 Run your own free scan
               </a>
             </div>
-            <p className="text-[12px] text-ink-muted">Cancel any time. The founding price stays while you stay subscribed.</p>
+            <p className="text-[12px] text-ink-muted">Cancel any time. Full refund in the first 14 days.</p>
           </section>
         </div>
       </main>

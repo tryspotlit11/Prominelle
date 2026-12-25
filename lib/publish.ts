@@ -230,6 +230,10 @@ async function test(c: PublishConnection, secret: string): Promise<{ label: stri
       const site = await call(`${c.siteUrl}/ghost/api/admin/site/`, { headers: { "Accept-Version": "v5.0" } }, "Ghost");
       const info = (site.json?.site ?? null) as { title?: string } | null;
       if (!site.ok || !info) throw new PublishError(`No Ghost site at ${host}. Use the address you open Ghost Admin on, like yoursite.ghost.io.`);
+      const home = await safeFetch(c.siteUrl, { timeoutMs: 10_000 }).catch(() => null);
+      if (home && new URL(home.finalUrl).pathname.startsWith("/private")) {
+        throw new PublishError("Your Ghost site is private, so AI can't read it. In Ghost: Settings → General → turn off “Make this site private”, then connect again.");
+      }
       /* 2. does the key work? (posts need a valid Admin API key) */
       const r = await call(`${c.siteUrl}/ghost/api/admin/posts/?limit=1&fields=id`, { headers: { Authorization: `Ghost ${token}`, "Accept-Version": "v5.0" } }, "Ghost");
       if (!r.ok) throw authError(r.status, "Ghost");

@@ -15,7 +15,6 @@ import { listPromptFanOuts } from "@/lib/fan-outs";
 import { getFocusBrand } from "@/lib/focus-brand";
 import GoalMoves from "@/components/app/moves/GoalMoves";
 import { loadImprove } from "@/lib/moves/load";
-import { isoWeek } from "@/lib/moves/sync";
 import { goalOf } from "@/lib/moves/types";
 
 export const metadata: Metadata = { title: "Site check" };
@@ -70,7 +69,7 @@ export default async function SitePageRoute() {
       {check}
       <section className="flex flex-col gap-3">
         <h2 className="text-[15px] font-[550] text-ink">Fixes with a ready prompt</h2>
-        <GoalMoves moves={fixes} week={isoWeek()} empty="" />
+        <GoalMoves moves={fixes} empty="" />
       </section>
     </div>
   );

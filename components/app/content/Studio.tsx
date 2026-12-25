@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BTN_PRIMARY, BTN_QUIET } from "@/components/app/features/ui";
 import type { PageProof } from "@/lib/content/proof";
+import type { TrackingState } from "@/lib/tracking";
 import { FORMAT_LABEL, type ContentPiece, type Outline } from "@/lib/content/types";
 import ArticleEditor from "./ArticleEditor";
 import ContentStage from "./ContentStage";
@@ -20,7 +21,7 @@ import SourcesStep from "./SourcesStep";
      writing     → Progress
      ready       → ArticleEditor
    Slow steps run on the server; this page checks every few seconds. */
-export default function Studio({ initial, proof, sites = [] }: { initial: ContentPiece; proof: PageProof | null; sites?: string[] }) {
+export default function Studio({ initial, proof, sites = [], tracking = null }: { initial: ContentPiece; proof: PageProof | null; sites?: string[]; tracking?: TrackingState | null }) {
   const [piece, setPiece] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initial.stage !== "failed" ? initial.error : null);
@@ -71,7 +72,7 @@ export default function Studio({ initial, proof, sites = [] }: { initial: Conten
   const write = (outline: Outline) => post("write", { outline });
   const plan = (selected?: string[]) => post("outline", selected ? { selected } : {});
 
-  if (piece.stage === "ready" && piece.body) return <ArticleEditor piece={piece} setPiece={setPiece} proof={proof} />;
+  if (piece.stage === "ready" && piece.body) return <ArticleEditor piece={piece} setPiece={setPiece} proof={proof} tracking={tracking} />;
 
   const r = piece.research;
   const cited = r?.baselines.filter((b) => b.selected).map((b) => b.domain) ?? [];
@@ -96,11 +97,11 @@ export default function Studio({ initial, proof, sites = [] }: { initial: Conten
     return (
       <Focus
         crumb={crumb}
-        steps={stage === "writing" ? undefined : { at: stage === "researching" ? 2 : 3, total: 3, label: stage === "researching" ? "Sources" : "Outline" }}
+        steps={stage === "writing" || piece.settings.auto ? undefined : { at: stage === "researching" ? 2 : 3, total: 3, label: stage === "researching" ? "Sources" : "Outline" }}
         stage={<ContentStage scene={stage === "researching" ? "research" : stage === "outlining" ? "outline" : "writing"} {...stageProps} />}
       >
         {alert}
-        <Progress stage={stage} startedAt={since.current.at} />
+        <Progress stage={stage} startedAt={since.current.at} auto={Boolean(piece.settings.auto)} />
       </Focus>
     );
   }

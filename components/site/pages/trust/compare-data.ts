@@ -59,7 +59,7 @@ export const ROWS: Row[] = [
     id: "best-for",
     label: "Best for",
     cells: {
-      reachradar: { text: "SaaS, web apps, and online businesses that want weekly fixes with proof" },
+      reachradar: { text: "SaaS, web apps, and online businesses that want fixes with proof, not only charts" },
       profound: { text: "Enterprise brands and large agencies, with a sales-led setup", src: T("profound", "§1") },
       peec: { text: "In-house marketing teams and SEO/GEO agencies", src: T("peec", "§1") },
       otterly: { text: "SME and mid-market marketing teams; agencies on higher plans", src: T("otterly", "§1") },
@@ -72,7 +72,7 @@ export const ROWS: Row[] = [
     label: "Cheapest paid plan",
     hint: "Per month, billed monthly",
     cells: {
-      reachradar: { text: `${PRO_PRICE} (Pro); ${PRICING.founding.monthly} for the first ${PRICING.founding.spots}` },
+      reachradar: { text: `${PRO_PRICE} (Pro)` },
       profound: {
         text: "Agencies: $99 + $399 per client workspace. Brands: custom (Enterprise)",
         src: T("profound", "§1, §6 Pricing"),
@@ -123,7 +123,7 @@ export const ROWS: Row[] = [
     hint: "Where they are stronger today",
     cells: {
       reachradar: {
-        text: "Real ChatGPT app, collected live. ChatGPT only today",
+        text: "Real ChatGPT, Google AI Mode and Gemini apps, collected live",
         mark: "partial",
       },
       profound: {
@@ -180,7 +180,7 @@ export const ROWS: Row[] = [
    is the better pick. */
 export const CHOOSE: Record<string, string> = {
   reachradar:
-    "You want to start free with no card, see every page behind the answers, and work through a ranked fix list with before/after proof. ChatGPT alone is enough for now.",
+    "You want to start free with no card, see every page behind the answers, and work through a ranked fix list with before/after proof. ChatGPT, Google AI Mode and Gemini are the AIs you care about.",
   profound:
     "You're an enterprise brand that needs many engines, SSO and SOC 2 with a sales-led setup, or an agency that wants prospect audit workspaces.",
   peec: "You want daily tracking of the real AI engines with public prices, unlimited users, and plans for brands and for agencies.",
@@ -195,19 +195,19 @@ export const CHOOSE: Record<string, string> = {
 /* Where the paid tools are ahead today. Said plainly. */
 export const THEY_LEAD: { title: string; body: string }[] = [
   {
-    title: "More engines, every day",
-    body: "Their plans cover 3 to 9 engines, most with daily runs. We run one engine, with weekly re-checks.",
+    title: "More engines",
+    body: "Their plans cover 3 to 9 engines. We cover three, weekly on Pro and daily on Growth, and no Perplexity, Claude or Copilot yet.",
   },
   {
     title: "Bigger platforms",
-    body: "APIs, MCP servers, integrations, team features and enterprise security. We don't offer these yet.",
+    body: "Public APIs, team seats and enterprise security such as SSO. We don't offer these yet.",
   },
 ];
 
 export const WE_DIFFER: { title: string; body: string }[] = [
   {
     title: "Your result before you pay",
-    body: "Your first scan is free, with no card and no trial clock. You see where ChatGPT puts you, then decide.",
+    body: "Your first scan is free, with no card and no trial clock. You see where AI puts you, then decide.",
   },
   {
     title: "A short list of fixes",
@@ -215,6 +215,6 @@ export const WE_DIFFER: { title: string; body: string }[] = [
   },
   {
     title: "Measure on the same questions",
-    body: "After you ship a fix, a dated receipt shows whether ChatGPT named you more often on the same questions.",
+    body: "After you ship a fix, a dated receipt shows whether AI named you more often on the same questions.",
   },
 ];

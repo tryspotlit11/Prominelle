@@ -80,7 +80,7 @@ export default function BrandHeader({
         <div className="flex flex-wrap items-center gap-2">
           {actions}
           {!readOnly && (
-            <Link href="/scan" className={BTN_PRIMARY}>
+            <Link href={you.domain ? `/scan?d=${encodeURIComponent(you.domain)}` : "/scan"} className={BTN_PRIMARY}>
               <Icon name="scan" size={16} />
               Run a new scan
             </Link>
@@ -95,7 +95,8 @@ export default function BrandHeader({
       <FilterBar
         filters={model.filters}
         kinds={showKinds ? model.kindsPresent : []}
-        live={model.runs.length > 0 && model.runs.every((r) => r.engine === "chatgpt")}
+        live={model.runs.length > 0 && model.runs.every((r) => r.engine !== "simulated" && r.engine !== "sample")}
+        aiView={report.aiView}
         sample={model.runs.some((r) => r.engine === "sample")}
         summary={
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">

@@ -69,7 +69,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Which AI does Spotlit use?",
-    a: "The real ChatGPT app, asked live at the moment you scan, as a new visitor. Every answer and source in a report is what ChatGPT showed. Perplexity, Gemini and Google AI come next.",
+    a: "ChatGPT, Google AI Mode and Gemini, asked live at the moment you scan, as a new visitor. Every answer and source in a report is what the AI showed.",
   },
 ];
 
