@@ -72,7 +72,10 @@ export default function OverviewReport({
   const order = rankBy(model.brands, "coverage");
   const leader = order[0];
   const next = order.find((b) => !b.isYou) ?? null;
-  const promptsNamed = model.prompts.filter((p) => p.named > 0).length;
+  /* Buying questions only, like the answers above: a question that says your
+     name is not a win. */
+  const buying = model.prompts.filter((p) => p.kind !== "Your brand");
+  const promptsNamed = buying.filter((p) => p.named > 0).length;
 
   const tone: VerdictTone = you.mentions === 0 ? "bad" : vis.place === 1 ? "good" : vis.place <= 3 ? "mid" : "bad";
   const forCategory = category ? (
@@ -163,7 +166,7 @@ export default function OverviewReport({
           spark={tl.map((p) => p.you.mentions)}
           foot={
             <>
-              Named in <span className="text-ink-secondary">{promptsNamed} of {model.promptCount}</span> prompts
+              Named in <span className="text-ink-secondary">{promptsNamed} of {buying.length}</span> buying questions
             </>
           }
         />
