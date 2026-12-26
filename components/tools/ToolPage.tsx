@@ -4,6 +4,7 @@ import PageShell from "@/components/page/PageShell";
 import Reveal from "@/components/motion/Reveal";
 import Section, { SectionHeader } from "@/components/site/Section";
 import { type FaqItem } from "@/components/marketing/Faq";
+import { BreadcrumbSchema } from "@/components/site/Breadcrumbs";
 import OtherTools from "@/components/resources/OtherTools";
 import { CodeSample, CrawlerSample } from "@/components/resources/ToolPreview";
 import { FaqBlock, PrimaryButton } from "@/components/site/pages/existing/kit";
@@ -62,6 +63,7 @@ export default function ToolPage({
       closingId={`domain-${tool}`}
       wide
     >
+      <BreadcrumbSchema trail={[{ label: "Free tools", href: "/tools" }, { label: typeof title === "string" ? title : "Tool", href: `/tools/${tool}` }]} />
       <Section index="01" label="What you get" note="sample result">
         <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <div className="lean-3d mx-auto w-full max-w-[34rem]">{sample}</div>

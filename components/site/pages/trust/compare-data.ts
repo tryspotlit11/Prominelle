@@ -9,12 +9,14 @@ import type { MarkKind } from "./ui";
    on 1 Oct 2026; Otterly from Wayback copies, pricing captured 25 Sep 2026,
    because its live site blocks automated visits). Each cell's `src` names
    the file and section. Prices are USD per month on monthly billing unless
-   the cell says otherwise. Paraphrased, never quoted at length.
+   the cell says otherwise. Plans, prices, trials and engines were read again on
+   26 Dec 2026 from each pricing page; the other rows keep the October reading.
+   Paraphrased, never quoted at length.
 
    Prominelle facts come from lib/site-data.ts FACTS, lib/plans.ts and
    docs/PRODUCT_CONTEXT.md §5. */
 
-export const LAST_CHECKED = "1 Oct 2026";
+export const LAST_CHECKED = "26 Dec 2026";
 
 export type Cell = { text: string; mark?: MarkKind; src?: string };
 
@@ -37,7 +39,7 @@ export const PRODUCTS: Product[] = [
     name: "Otterly.AI",
     domain: "otterly.ai",
     pricingUrl: "https://otterly.ai/pricing",
-    sourceNote: "Pricing read from an archived copy dated 25 Sep 2026; its live site blocks automated visits.",
+    sourceNote: "Prices were shown in euros on our visit.",
   },
   { id: "trakkr", name: "Trakkr", domain: "trakkr.ai", pricingUrl: "https://trakkr.ai/pricing" },
   { id: "radarkit", name: "RadarKit", domain: "radarkit.ai", pricingUrl: "https://radarkit.ai/pricing" },
@@ -74,13 +76,13 @@ export const ROWS: Row[] = [
     cells: {
       reachradar: { text: `${PRO_PRICE} (Pro)` },
       profound: {
-        text: "Agencies: $99 + $399 per client workspace. Brands: custom (Enterprise)",
+        text: "No public price. Enterprise only, custom quote",
         src: T("profound", "§1, §6 Pricing"),
       },
-      peec: { text: "$95 Starter ($80 billed yearly)", src: T("peec", "§6 Pricing for brands") },
-      otterly: { text: "$29 Lite ($25 billed yearly)", src: T("otterly", "§6 Pricing") },
+      peec: { text: "$95 Starter (15% off billed yearly)", src: T("peec", "§6 Pricing for brands") },
+      otterly: { text: "€29 Lite (15% off billed yearly)", src: T("otterly", "§6 Pricing") },
       trakkr: { text: "$100 Growth ($1,000 a year)", src: T("trakkr", "§6 Pricing") },
-      radarkit: { text: "$29 Lite", src: T("radarkit", "§6 Pricing") },
+      radarkit: { text: "$29 Lite ($290 a year)", src: T("radarkit", "§6 Pricing") },
     },
   },
   {
@@ -104,15 +106,15 @@ export const ROWS: Row[] = [
     label: "Trial",
     cells: {
       reachradar: { text: "Not needed. The scan is free" },
-      profound: { text: "7 days, 50 prompts a day, 3 engines. Card terms not stated", src: T("profound", "§6 Pricing, §9") },
+      profound: { text: "None stated on its pricing page", src: T("profound", "§6 Pricing, §9") },
       peec: {
-        text: "7 days. Reviews say no card; its pricing page doesn't say",
+        text: "Free trial; its pricing page gives no length or card terms",
         src: T("peec", "§1, §9"),
       },
-      otterly: { text: "7 days, no card (14 with a demo)", mark: "yes", src: T("otterly", "§1, §9") },
-      trakkr: { text: "14 days, card required", mark: "partial", src: T("trakkr", "§1, §6") },
+      otterly: { text: "Free trial; its pricing page gives no length or card terms", src: T("otterly", "§1, §9") },
+      trakkr: { text: "14 days on Growth. No charge if you cancel in time", mark: "partial", src: T("trakkr", "§1, §6") },
       radarkit: {
-        text: "7 days on every plan. Its FAQ is unclear on payment up front",
+        text: "7 days on every plan, no payment up front",
         src: T("radarkit", "§1, §6"),
       },
     },
@@ -127,17 +129,17 @@ export const ROWS: Row[] = [
         mark: "partial",
       },
       profound: {
-        text: "Says it uses real AI-search data. 3 engines on trial, up to 9 on Enterprise",
+        text: "Says it uses real AI-search data. Up to 11 engines on Enterprise",
         mark: "yes",
         src: T("profound", "§1, §6 Pricing"),
       },
       peec: {
-        text: "Tracks named engines: pick 3 of ChatGPT, AI Mode, AI Overviews, Copilot, Gemini, Naver AI",
+        text: "Tracks 3 AI models you choose, checked daily",
         mark: "yes",
         src: T("peec", "§6 Pricing for brands"),
       },
       otterly: {
-        text: "Says it uses real web-scraped data. 4 engines on Lite, more as add-ons",
+        text: "Says it uses real web-scraped data. 4 of 12 engines on Lite",
         mark: "yes",
         src: T("otterly", "§6 Pricing, alternatives page"),
       },
@@ -152,7 +154,7 @@ export const ROWS: Row[] = [
   {
     id: "before-signup",
     label: "Value before sign-up",
-    hint: "What you see without an account",
+    hint: "What you see without an account. Checked 1 Oct 2026",
     cells: {
       reachradar: { text: "A real first finding for your site, no login", mark: "yes" },
       profound: { text: "None; its AEO report asks for details first", mark: "no", src: "00-synthesis.md §1" },
@@ -185,7 +187,7 @@ export const CHOOSE: Record<string, string> = {
     "You're an enterprise brand that needs many engines, SSO and SOC 2 with a sales-led setup, or an agency that wants prospect audit workspaces.",
   peec: "You want daily tracking of the real AI engines with public prices, unlimited users, and plans for brands and for agencies.",
   otterly:
-    "You want low-cost daily tracking of real AI engines, with prompt research and content audits, and a trial without a card.",
+    "You want low-cost daily tracking of real AI engines, with prompt research and content audits.",
   trakkr:
     "You want all 8 models in one price, ready-to-run actions and white-label client portals, and a card for the trial is fine.",
   radarkit:
@@ -196,7 +198,7 @@ export const CHOOSE: Record<string, string> = {
 export const THEY_LEAD: { title: string; body: string }[] = [
   {
     title: "More engines",
-    body: "Their plans cover 3 to 9 engines. We cover three, weekly on Pro and daily on Growth, and no Perplexity, Claude or Copilot yet.",
+    body: "Their plans cover 3 to 11 engines. We cover three, weekly on Pro and daily on Growth, and no Perplexity, Claude or Copilot yet.",
   },
   {
     title: "Bigger platforms",

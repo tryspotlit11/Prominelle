@@ -3,10 +3,11 @@ import type { Guide } from "@/lib/docs/types";
 export const guide: Guide = {
   slug: "check-if-chatgpt-recommends-your-saas",
   title: "How to check if ChatGPT recommends your SaaS",
-  excerpt: "A simple, repeatable way to see whether ChatGPT names your SaaS when buyers ask for a tool, who it names instead, and which pages it uses. With our own 0-of-8 result as the example.",
+  excerpt: "A simple, repeatable way to see whether ChatGPT names your SaaS when buyers ask for a tool, who it names instead, and which pages it uses. With our own test as the example.",
   category: "How-to",
   cover: "answer",
   published: "2026-12-16",
+  updated: "2026-12-26",
   author: { name: "Prominelle team", role: "Research & product" },
   basis: "The method is the one Prominelle uses. The example is Prominelle's own check on December 12, 2026: eight buyer questions in the real ChatGPT app from the US, one answer per question. Prominelle makes the scanning tool mentioned in this guide. You can do every step by hand in ChatGPT for free.",
   sections: [
@@ -53,7 +54,7 @@ export const guide: Guide = {
         { t: "list", items: [
           "**Were you named?** Yes or no, and in which position.",
           "**Who was named instead?** List every brand in the answer.",
-          "**Which pages did ChatGPT use?** Open the cited links. They are often review sites, \"best tools\" lists, Reddit threads or competitor pages, not your own site.",
+          "**Which pages did ChatGPT use?** Open the cited links. They are often \"best tools\" lists or competitor pages, not your own site. In our [83 saved software answers](/research/chatgpt-software-picks), most cited pages were lists, and many sat on very new sites.",
         ] },
         { t: "p", text: "A mention and a citation are different things. Read [mentions vs citations](/blog/mentions-vs-citations) if your report mixes them up." },
       ],
@@ -62,7 +63,7 @@ export const guide: Guide = {
       id: "example",
       title: "Our own example: 0 of 8",
       blocks: [
-        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Prominelle's launch research. It is a separate example from the eight-question check below." },
+        { t: "image", src: "/images/research/chatgpt-tools-answer.webp", w: 1600, h: 2647, alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Prominelle's launch research. It is a separate example from the eight-question check below." },
         { t: "p", text: "On December 12, 2026, we ran this check on ourselves, when our name was still Spotlit. We asked eight AI visibility buyer questions in the real ChatGPT app from the US, such as \"Best AI visibility tool for B2B SaaS\" and \"Best Profound alternative for a SaaS\". ChatGPT named us in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. [See the baseline](/research#prominelle-baseline)." },
         { t: "p", text: "Want to see this check for other SaaS categories? Our [ChatGPT Shortlists](/shortlists) publish the real answers to questions like \"best CRM for startups\" and \"best help desk software for a SaaS startup\", with every brand named and the pages ChatGPT cited." },
         { t: "p", text: "This was one answer per question in one market, so it is a starting point, not a score. It still told us what to do: publish pages that answer the exact comparison questions buyers ask, like [Peec AI alternatives](/blog/peec-alternatives) and [Prominelle vs Profound](/compare/profound), and then repeat the same eight questions." },

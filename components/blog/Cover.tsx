@@ -16,12 +16,12 @@ export default function Cover({
   className?: string;
 }) {
   const covers: Record<string, { image: string; title: string; label: string; note?: string }> = {
-    "check-if-chatgpt-recommends-your-saas": { image: "chatgpt-shortlist.png", title: "Does ChatGPT recommend your SaaS?", label: "A repeatable check", note: "Real ChatGPT answer · launch research" },
-    "otterly-ai-alternatives": { image: "sources.png", title: "OtterlyAI alternatives", label: "Compare AI visibility tools" },
-    "peec-alternatives": { image: "prompts.png", title: "Peec AI alternatives", label: "Compare plans and coverage" },
-    "how-ai-picks-brands": { image: "answers.png", title: "How AI picks brands", label: "Inside a real AI answer" },
-    "mentions-vs-citations": { image: "ranking.png", title: "Mentions and citations", label: "Understand your visibility" },
-    "get-on-the-pages-ai-cites": { image: "opportunities.png", title: "Get on the pages AI cites", label: "Find your next opportunity" },
+    "check-if-chatgpt-recommends-your-saas": { image: "chatgpt-shortlist.webp", title: "Does ChatGPT recommend your SaaS?", label: "A repeatable check", note: "Real ChatGPT answer · launch research" },
+    "otterly-ai-alternatives": { image: "sources.webp", title: "OtterlyAI alternatives", label: "Compare AI visibility tools" },
+    "peec-alternatives": { image: "prompts.webp", title: "Peec AI alternatives", label: "Compare plans and coverage" },
+    "how-ai-picks-brands": { image: "answers.webp", title: "How AI picks brands", label: "Inside a real AI answer" },
+    "mentions-vs-citations": { image: "ranking.webp", title: "Mentions and citations", label: "Understand your visibility" },
+    "get-on-the-pages-ai-cites": { image: "opportunities.webp", title: "Get on the pages AI cites", label: "Find your next opportunity" },
   };
   const cover = slug ? covers[slug] : undefined;
   if (cover) {

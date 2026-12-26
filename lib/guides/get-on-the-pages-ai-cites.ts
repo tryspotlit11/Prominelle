@@ -8,10 +8,10 @@ export const guide: Guide = {
   category: "How-to",
   cover: "fix",
   published: "2026-10-01",
-  updated: "2026-12-14",
+  updated: "2026-12-26",
   author: { name: "Prominelle team", role: "Research & product" },
   basis:
-    "Based on how Prominelle's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
+    "Based on how Prominelle's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-255) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
   sections: [
     {
       id: "before-you-start",
@@ -19,7 +19,7 @@ export const guide: Guide = {
       blocks: [
         {
           t: "p",
-          text: "AI answers can cite review sites, roundups, directories and brand pages. For your buyer questions, check which sources appear and whether they describe your product accurately. [How AI search uses sources](/blog/how-ai-picks-brands).",
+          text: "AI answers can cite review sites, roundups, directories and brand pages. In [83 ChatGPT answers about software](/research/chatgpt-software-picks), \"best tools\" lists made up most of the cited pages. For your buyer questions, check which sources appear and whether they describe your product accurately. [How AI search uses sources](/blog/how-ai-picks-brands).",
         },
         {
           t: "p",
@@ -29,7 +29,7 @@ export const guide: Guide = {
           t: "callout",
           tone: "warn",
           title: "The ground rules",
-          text: "No fake reviews, no sock-puppet accounts, no paid posts dressed up as opinions. If you work for the brand or for an agency the brand pays, say so. The FTC's [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) says a connection readers wouldn't expect should be disclosed clearly. Spam also tends to get removed, and it can damage the brand on the very pages you're trying to win.",
+          text: "No fake reviews, no sock-puppet accounts, no paid posts dressed up as opinions. If you work for the brand or for an agency the brand pays, say so. The FTC's [endorsement guidance](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-255) says a connection readers wouldn't expect should be disclosed clearly. Spam also tends to get removed, and it can damage the brand on the very pages you're trying to win.",
         },
       ],
     },
@@ -38,7 +38,7 @@ export const guide: Guide = {
       title: "Step 1: find the pages AI reads and sort them",
       time: "about 1–2 hours",
       blocks: [
-        { t: "image", src: "/images/blog/sources.png", alt: "An earlier Prominelle scan listing cited sites and source gaps", caption: "A historical Prominelle scan showing source sites and gaps. Check each page before deciding whether it is relevant to your business." },
+        { t: "image", src: "/images/blog/sources.webp", w: 1600, h: 1168, alt: "An earlier Prominelle scan listing cited sites and source gaps", caption: "A historical Prominelle scan showing source sites and gaps. Check each page before deciding whether it is relevant to your business." },
         {
           t: "steps",
           items: [

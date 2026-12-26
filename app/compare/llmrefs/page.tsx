@@ -17,12 +17,13 @@ export const metadata: Metadata = {
 export default function LLMrefsComparisonPage() {
   return (
     <HeadToHead
+      path="/compare/llmrefs"
       title={TITLE}
       them="LLMrefs"
-      updated="2026-12-16"
-      intro="Pick Prominelle if you want to see the exact buyer questions ChatGPT answers about your category, then get a short weekly list of fixes and check whether they worked. Pick LLMrefs if you want keyword-based tracking across many AI engines, unlimited projects and API access in one plan."
+      updated="2026-12-26"
+      intro="Pick Prominelle if you want to see the exact buyer questions AI answers about your category, then get a short list of fixes and check whether they worked. Pick LLMrefs if you want keyword-based tracking across many AI engines, unlimited projects and API access in one plan."
       checked={{
-        note: "Prices and plan details checked December 16, 2026.",
+        note: "Prices and plan details checked December 26, 2026.",
         links: [
           { href: "/pricing", label: "Prominelle pricing" },
           { href: LLMREFS_PRICING, label: "LLMrefs pricing" },
@@ -33,9 +34,9 @@ export default function LLMrefsComparisonPage() {
         ["Price", `${FACTS.price}.`, "One \"All in One\" plan at $79/month, marked \"Limited time only\" on its pricing page."],
         ["Free first look", `${FACTS.priceDetail}.`, "7-day free trial. The site also offers a free account with no credit card."],
         ["How you set it up", "You pick the buyer questions. Prominelle suggests them from your website, and you can edit them.", "You add keywords. LLMrefs turns them into prompts and fan-out queries for you."],
-        ["AI engines", "ChatGPT, read from the real ChatGPT app.", "ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity, Claude, Grok, Copilot, Meta AI and DeepSeek, with no extra fee."],
-        ["Volume", `${FACTS.questionsPerScan} per scan.`, "500 tracked prompts on the plan, unlimited projects and team members."],
-        ["How often", "Weekly on Pro.", "Its pricing page lists weekly reports. Its features page says prompt sets run daily."],
+        ["AI engines", "ChatGPT, Google AI Mode and Gemini, read from the real apps.", "ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity, Claude, Grok, Copilot, Meta AI and DeepSeek, with no extra fee."],
+        ["Volume", `25 buyer questions on Pro, 50 on Growth.`, "500 tracked prompts on the plan, unlimited projects and team members."],
+        ["How often", "Every week on Pro, every day on Growth ($99 a month).", "Its pricing page lists weekly reports. Its features page says prompt sets run daily."],
         ["Help with fixes", "A ranked list of what to do next, drafted for you, with a before-and-after check on the same questions.", "Citation and source data, content gap insights and free AI SEO tools. CSV export and API."],
       ]}
       theyLead={[
@@ -48,13 +49,13 @@ export default function LLMrefsComparisonPage() {
         { href: LLMREFS_HOME, label: "Engines and method (FAQ)" },
       ]}
       weDiffer={[
-        { title: "Real buyer questions, not keywords.", text: "You see the exact question, ChatGPT's full answer, who it recommended and every page it read." },
+        { title: "Real buyer questions, not keywords.", text: "You see the exact question, the full answer, who it recommended and every page it read." },
         { title: "A lower monthly price.", text: "Pro is $29/month. LLMrefs lists $79/month." },
         { title: "Fixes with a receipt.", text: "Each weekly priority keeps the question, the cited page and the date you shipped, so later scans show whether the answer changed." },
       ]}
       choose={[
         "Decide if you think in keywords (SEO team) or in buyer questions (founder or product marketer).",
-        "List the AI engines your buyers use. If it is more than ChatGPT, a multi-engine tracker fits better.",
+        "List the AI engines your buyers use. If you need Perplexity, Claude, Grok or Copilot, LLMrefs fits better.",
         "Decide if you need a large dataset or one clear list of fixes, then compare the price for that setup.",
       ]}
       related={[

@@ -86,11 +86,31 @@ export async function createCheckout(
   return checkout.url;
 }
 
-/** The Polar customer portal (cancel, change card, invoices). */
+function errorStatus(err: unknown): number | undefined {
+  const e = err as { statusCode?: number; status?: number } | null;
+  return e?.statusCode ?? e?.status;
+}
+
+/** Does this user already pay for a plan? Asked fresh from Polar, not from
+    profiles.plan. Someone who does must change that subscription (in the
+    portal), never open a checkout for a second one. An outage throws: no
+    checkout is safer than charging twice. */
+export async function hasActiveSubscription(userId: string): Promise<boolean> {
+  try {
+    const state = await polar().customers.getStateExternal(userId);
+    return state.active_subscriptions.length > 0;
+  } catch (err) {
+    if (errorStatus(err) === 404) return false; /* never bought anything */
+    throw err;
+  }
+}
+
+/** The Polar customer portal (change plan, cancel, change card, invoices). */
 export async function createPortalUrl(userId: string): Promise<string> {
   const session = await polar().customerSessions.create({
     external_customer_id: userId,
-    return_url: `${siteUrl()}/app/settings/plan`,
+    /* billing=updated makes the plan page re-read the plan from Polar */
+    return_url: `${siteUrl()}/app/settings/plan?billing=updated`,
   });
   return session.customer_portal_url;
 }
@@ -116,10 +136,9 @@ export async function syncPlanFromPolar(userId: string): Promise<PlanId> {
         ? "pro"
         : "free";
   } catch (err) {
-    const status = (err as { statusCode?: number; status?: number })?.statusCode ?? (err as { status?: number })?.status;
     /* 404: no Polar customer yet → free. Anything else is an outage:
        leave the plan as it is rather than downgrade a paying user. */
-    if (status !== 404) throw err;
+    if (errorStatus(err) !== 404) throw err;
   }
 
   const { error } = await createAdminClient().from("profiles").update({ plan }).eq("id", userId);

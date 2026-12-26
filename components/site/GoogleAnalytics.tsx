@@ -51,7 +51,7 @@ export default function GoogleAnalytics() {
   return (
     <>
       <Script id="ga-init" strategy="afterInteractive">{INIT}</Script>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="lazyOnload" />
     </>
   );
 }
