@@ -1,0 +1,495 @@
+{
+  "slug": "best-merchant-of-record-for-saas",
+  "question": "What is the best merchant of record for SaaS?",
+  "runs": [
+    {
+      "run": 1,
+      "snapshot": "sd_my3vaghxpx5uasozh",
+      "at": "2026-12-26T03:39:54.865Z",
+      "country": "US",
+      "webSearch": false,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle"
+        },
+        {
+          "url": "https://stripe.com/",
+          "title": "Stripe"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Cleverbridge"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://www.boltapp.com/blog/best-merchant-of-record-providers-software-digital-goods",
+          "title": "Best Merchant of Record Providers for Software (2026)"
+        },
+        {
+          "url": "https://www.slash.com/blog/top-merchant-of-record-services",
+          "title": "Top 6 Best Merchant of Record Services in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/best-merchant-of-record-services/",
+          "title": "Best Merchant of Record Services 2026: 8 Tools Compared"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle"
+        },
+        {
+          "url": "https://stripe.com/",
+          "title": "Stripe"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Cleverbridge"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://www.boltapp.com/blog/best-merchant-of-record-providers-software-digital-goods",
+          "title": "Best Merchant of Record Providers for Software (2026)"
+        },
+        {
+          "url": "https://www.slash.com/blog/top-merchant-of-record-services",
+          "title": "Top 6 Best Merchant of Record Services in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/best-merchant-of-record-services/",
+          "title": "Best Merchant of Record Services 2026: 8 Tools Compared"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "answer": "My recommendation is Paddle for most SaaS businesses. It has one of the strongest combinations of subscription billing, international tax compliance, payment processing, and operational maturity.\n\nHowever, the best choice depends on whether you're building an early-stage SaaS, a high-growth B2B SaaS, or an enterprise product.\n\nBest merchant of record platforms for SaaS (2026)\n-------------------------------------------------\n\n1\\. Paddle\n\nBest overall\n\n*   Pricing: 5% + $0.50 per transaction (standard plan).\n    \n*   Global VAT, GST and sales tax handling.\n    \n*   Subscription management, dunning and invoicing.\n    \n*   Strong SaaS-focused infrastructure.\n    \n\nWebsite: [Paddle](https://www.paddle.com/?utm_source=chatgpt.com)  \\[1\\]\n\n2\\. Stripe Managed Payments\n\nBest for Stripe ecosystem\n\n*   Adds merchant-of-record capabilities to Stripe.\n    \n*   Attractive if you already use Stripe.\n    \n*   Standard Stripe processing fees also apply.\n    \n\nWebsite: [Stripe](https://stripe.com/?utm_source=chatgpt.com)  \\[2\\]\n\n3\\. FastSpring\n\nBest for established SaaS\n\n*   Mature software and subscription commerce.\n    \n*   International payments and tax compliance.\n    \n*   Custom negotiated pricing.\n    \n\nWebsite: [FastSpring](https://fastspring.com/?utm_source=chatgpt.com)  \\[3\\]\n\n4\\. Creem\n\nBest for developer-focused SaaS\n\n*   Developer-oriented integration.\n    \n*   Competitive published pricing.\n    \n*   Interesting alternative to Paddle.\n    \n\nWebsite: [Creem](https://www.creem.io/?utm_source=chatgpt.com)  \\[4\\]\n\n5\\. Cleverbridge\n\nBest for enterprise B2B\n\n*   Enterprise-grade subscription commerce.\n    \n*   B2B invoicing and procurement workflows.\n    \n*   Global tax and payment infrastructure.\n    \n\nWebsite: [Cleverbridge](https://www.cleverbridge.com/?utm_source=chatgpt.com)  \\[5\\]\n\nThese comparisons are based on available 2026 provider information.\n\n\\[6, 7, 8\\]\n\nPricing comparison\n------------------\n\n| Provider | Published pricing |\n| --- | --- |\n| Paddle | 5% + $0.50 |\n| Stripe Managed Payments | 3.5% + standard Stripe fees |\n| Creem | 3.9% + $0.40 |\n| FastSpring | Custom |\n| Cleverbridge | Custom |\n\n\\[6, 9, 10\\]\n\nOne important consideration: don't choose exclusively based on transaction fees. Subscription recovery, failed payment handling, chargebacks, international payment acceptance, and B2B invoicing can make a much bigger difference.\n\nMy recommendation by business type\n----------------------------------\n\n| Your SaaS business | My pick |\n| --- | --- |\n| Early-stage SaaS / startup | Paddle |\n| Indie developer SaaS | Creem |\n| B2B SaaS | Paddle |\n| Enterprise SaaS | Cleverbridge or FastSpring |\n| Existing Stripe infrastructure | Stripe Managed Payments |\n| High-volume SaaS | Negotiate with Paddle or FastSpring |\n\nOne important note: Lemon Squeezy is no longer accepting new sellers as of November 2026, and is scheduled to stop processing payments in March 2027. I wouldn't choose it for a new SaaS.\n\n\\[11, 12\\]\n\nLet me narrow this down to the best option for your SaaS\n--------------------------------------------------------\n\nThere are three things that would materially change my recommendation.\n\nI can then give you a much more specific recommendation, including which provider I'd actually choose and why."
+    },
+    {
+      "run": 2,
+      "snapshot": "sd_my3vfrg72h96h75cwz",
+      "at": "2026-12-26T03:41:48.089Z",
+      "country": "US",
+      "webSearch": false,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle"
+        },
+        {
+          "url": "https://dodopayments.com/",
+          "title": "Dodo Payments"
+        },
+        {
+          "url": "https://stripe.com/managed-payments",
+          "title": "Stripe Managed Payments"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://www.boltapp.com/blog/best-merchant-of-record-providers-software-digital-goods",
+          "title": "Best Merchant of Record Providers for Software (2026)"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://www.slash.com/blog/top-merchant-of-record-services",
+          "title": "Top 6 Best Merchant of Record Services in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/best-merchant-of-record-services/",
+          "title": "Best Merchant of Record Services 2026: 8 Tools Compared"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle"
+        },
+        {
+          "url": "https://dodopayments.com/",
+          "title": "Dodo Payments"
+        },
+        {
+          "url": "https://stripe.com/managed-payments",
+          "title": "Stripe Managed Payments"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://www.boltapp.com/blog/best-merchant-of-record-providers-software-digital-goods",
+          "title": "Best Merchant of Record Providers for Software (2026)"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://www.slash.com/blog/top-merchant-of-record-services",
+          "title": "Top 6 Best Merchant of Record Services in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/best-merchant-of-record-services/",
+          "title": "Best Merchant of Record Services 2026: 8 Tools Compared"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "answer": "Best merchant of record for SaaS in 2026\n========================================\n\nMy overall recommendation is [Paddle](https://www.paddle.com/?utm_source=chatgpt.com)  \\[1\\] for most SaaS businesses selling subscriptions internationally.\n\nPaddle offers one of the most complete SaaS-focused Merchant of Record (MoR) solutions: payment processing, subscription management, global sales tax and VAT compliance, fraud prevention, chargebacks, and customer payment support.\n\nHowever, the best choice depends on your business model, transaction volume, pricing, and whether you sell B2B or B2C.\n\nTop 5 Merchant of Record providers\n----------------------------------\n\n1\\. [Paddle](https://www.paddle.com/?utm_source=chatgpt.com)  \\[1\\]\n\nBest overall\n\n*   Pricing: 5% + $0.50 per transaction.\n    \n*   Strong subscription management, dunning, tax compliance and global payments.\n    \n*   Good for B2B and B2C SaaS.\n    \n*   Established SaaS-focused infrastructure.\n    \n\nBest for: SaaS businesses wanting a mature, all-in-one solution.\n\n2\\. [Dodo Payments](https://dodopayments.com/?utm_source=chatgpt.com)  \\[2\\]\n\nBest for competitive pricing\n\n*   Published domestic US pricing: 4% + $0.40.\n    \n*   Developer-oriented APIs.\n    \n*   Global tax compliance and subscription support.\n    \n*   Additional fees can apply to international transactions and other payment methods.\n    \n\nBest for: Startups and developer-led SaaS companies looking to optimize transaction costs.\n\n3\\. [Stripe Managed Payments](https://stripe.com/managed-payments?utm_source=chatgpt.com)  \\[3\\]\n\nBest Stripe ecosystem\n\n*   Adds a 3.5% Managed Payments fee on top of standard Stripe processing.\n    \n*   Strong Stripe ecosystem and developer tooling.\n    \n*   Useful if you're already using Stripe.\n    \n*   Check product eligibility and geographic coverage.\n    \n\nBest for: Companies already built around Stripe that want MoR capabilities.\n\n4\\. [FastSpring](https://fastspring.com/?utm_source=chatgpt.com)  \\[4\\]\n\n*   Custom negotiated pricing.\n    \n*   Global payments, tax handling and subscription management.\n    \n*   Established software and digital goods experience.\n    \n*   More sales-led onboarding.\n    \n\nBest for: Established SaaS companies and software businesses with international sales.\n\n5\\. [Creem](https://www.creem.io/?utm_source=chatgpt.com)  \\[5\\]\n\n*   Published pricing around 3.9% + $0.40.\n    \n*   Developer-first checkout and payment infrastructure.\n    \n*   Attractive for smaller software businesses.\n    \n\nBest for: Indie hackers and early-stage SaaS founders.\n\nPricing and feature comparisons are based on available 2026 provider information; confirm your actual quote, eligibility and surcharges before committing.\n\n\\[6, 7, 8\\]\n\nQuick comparison\n----------------\n\n| Provider | Pricing headline | Main strength |\n| --- | --- | --- |\n| Paddle | 5% + $0.50 | Complete SaaS billing |\n| Dodo Payments | 4% + $0.40 | Competitive pricing |\n| Stripe Managed Payments | +3.5% plus Stripe fees | Stripe integration |\n| FastSpring | Custom | Established software sales |\n| Creem | 3.9% + $0.40 | Developer experience |\n\n\\[6, 7, 9\\]\n\nOne important warning: I would not start a new business on Lemon Squeezy. Recent December 2026 reporting says it has stopped accepting new sellers and plans to stop processing payments in March 2027.\n\n\\[10, 11\\]\n\nMy recommendation by business type\n----------------------------------\n\n*   B2C SaaS: Paddle.\n    \n*   B2B SaaS: Paddle or FastSpring.\n    \n*   AI SaaS: Compare Paddle, Dodo and Creem.\n    \n*   Indie SaaS / bootstrapped startup: Dodo or Creem.\n    \n*   High-volume SaaS: Negotiate custom pricing with Paddle or FastSpring.\n    \n\nLet me narrow it down\n---------------------\n\nThere are four things that would materially change my recommendation:\n\nI can then give you a more precise recommendation, including which provider will likely leave you with the most revenue after fees."
+    },
+    {
+      "run": 3,
+      "snapshot": "sd_my3vfkr618mcghqwg6",
+      "at": "2026-12-26T03:42:21.766Z",
+      "country": "US",
+      "webSearch": false,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle website"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem website"
+        },
+        {
+          "url": "https://stripe.com/",
+          "title": "Stripe website"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring website"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Cleverbridge website"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://www.creem.io/blog/best-merchant-of-record-for-saas",
+          "title": "9 Best Merchant of Record Platforms for SaaS"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle website"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem website"
+        },
+        {
+          "url": "https://stripe.com/",
+          "title": "Stripe website"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring website"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Cleverbridge website"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://www.creem.io/blog/best-merchant-of-record-for-saas",
+          "title": "9 Best Merchant of Record Platforms for SaaS"
+        }
+      ],
+      "answer": "Best merchant of record for SaaS in 2026\n========================================\n\nMy overall recommendation is Paddle for most SaaS companies.\n\nPaddle is particularly strong if you sell subscription software internationally and want one provider to handle payments, sales tax, VAT, GST, subscription billing, fraud, and chargebacks.\n\nHowever, the best choice depends on whether you're building an indie SaaS, B2B SaaS, AI SaaS, or a larger enterprise product.\n\nTop merchant of record providers\n--------------------------------\n\n1\\. Paddle\n\nBest overall\n\n*   Pricing: 5% + $0.50 per transaction.\n    \n*   Strong subscription management and failed-payment recovery.\n    \n*   Global tax compliance and payment processing.\n    \n*   Good for B2B and B2C SaaS.\n    \n\nBest for established SaaS businesses and startups wanting an all-in-one solution.\n\n[Paddle website](https://www.paddle.com/?utm_source=chatgpt.com)  \\[1\\]\n\n2\\. Creem\n\nBest for lower fees\n\n*   Published pricing: 3.9% + $0.40.\n    \n*   Developer-oriented checkout and APIs.\n    \n*   Targets SaaS and AI products.\n    \n*   Attractive for self-service subscriptions.\n    \n\nWorth considering for startups looking to minimize transaction costs.\n\n[Creem website](https://www.creem.io/?utm_source=chatgpt.com)  \\[2\\]\n\n3\\. Stripe Managed Payments\n\n*   Adds 3.5% to standard Stripe processing fees.\n    \n*   Attractive if you're already using Stripe.\n    \n*   Familiar Stripe developer ecosystem.\n    \n*   Global tax handling for eligible markets.\n    \n\nBest for SaaS businesses already invested in Stripe infrastructure.\n\n[Stripe website](https://stripe.com/?utm_source=chatgpt.com)  \\[3\\]\n\n4\\. FastSpring\n\n*   Custom negotiated pricing.\n    \n*   Global payments and tax compliance.\n    \n*   Strong software and subscription commerce experience.\n    \n*   Supports more complex checkout requirements.\n    \n\nBest for mid-market SaaS and established software businesses.\n\n[FastSpring website](https://fastspring.com/?utm_source=chatgpt.com)  \\[4\\]\n\n5\\. Cleverbridge\n\n*   Custom enterprise pricing.\n    \n*   B2B invoicing and renewal management.\n    \n*   Global tax and payment compliance.\n    \n*   Strong enterprise commerce capabilities.\n    \n\nBest for enterprise SaaS and complex B2B sales.\n\n[Cleverbridge website](https://www.cleverbridge.com/?utm_source=chatgpt.com)  \\[5\\]\n\nThese comparisons reflect published pricing and provider positioning; negotiated rates and eligibility can differ.\n\n\\[6, 7, 8\\]\n\nPricing comparison\n------------------\n\n| Provider | Published pricing | Best fit |\n| --- | --- | --- |\n| Paddle | 5% + $0.50 | General SaaS |\n| Creem | 3.9% + $0.40 | Indie and AI SaaS |\n| Stripe Managed Payments | 3.5% extra + Stripe fees | Existing Stripe users |\n| FastSpring | Custom | Mid-market |\n| Cleverbridge | Custom | Enterprise |\n\n\\[6, 8, 7\\]\n\nFor perspective, on a $100 transaction:\n\n*   Paddle: $5.50\n    \n*   Creem: $4.30\n    \n*   Stripe Managed Payments: approximately $6.70 for a standard domestic card transaction, based on the cited pricing comparison.\n    \n\nMy recommendation\n-----------------\n\nI'd narrow the decision to three:\n\n*   Paddle: If reliability, subscription management, and an established SaaS billing ecosystem matter most.\n    \n*   Creem: If minimizing fees and having developer-friendly infrastructure are priorities.\n    \n*   Stripe Managed Payments: If you already use Stripe and want to minimize architectural changes.\n    \n\nOne important consideration: don't compare only transaction fees. Evaluate payout schedules, refunds, chargebacks, subscription migration, API flexibility, tax coverage, and B2B invoicing.\n\nLet me narrow this down for your SaaS\n-------------------------------------\n\nOne question: What kind of SaaS are you building?\n\nI can then give you a more decisive recommendation, including which provider will likely cost you the least as you scale."
+    },
+    {
+      "run": 4,
+      "snapshot": "sd_my3vfkbcto6rmqf8h",
+      "at": "2026-12-26T03:43:58.158Z",
+      "country": "US",
+      "webSearch": false,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.paddle.com/pricing",
+          "title": "Pricing"
+        },
+        {
+          "url": "https://stripe.com/managed-payments",
+          "title": "Website"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://polar.sh/",
+          "title": "Website"
+        },
+        {
+          "url": "https://polar.sh/pricing",
+          "title": "Pricing"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://www.paddle.com/pricing",
+          "title": "Pricing"
+        },
+        {
+          "url": "https://stripe.com/managed-payments",
+          "title": "Website"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://polar.sh/",
+          "title": "Website"
+        },
+        {
+          "url": "https://polar.sh/pricing",
+          "title": "Pricing"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Website"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "answer": "For most SaaS businesses, Paddle is my top recommendation for Merchant of Record (MoR) in 2026.\n\nHowever, the best choice depends on whether you're building B2B SaaS, B2C SaaS, developer tools, or an AI SaaS product.\n\nA Merchant of Record handles the legal sale, payment processing, sales tax, VAT/GST collection and remittance, and typically refunds and chargebacks on your behalf.\n\nBest Merchant of Record providers\n---------------------------------\n\nBest overall\n\n1\\. Paddle\n\nPricing: 5% + $0.50 per transaction (published standard rate).\n\n*   Excellent subscription billing.\n    \n*   Global tax compliance.\n    \n*   Failed-payment recovery.\n    \n*   Subscription analytics.\n    \n*   Good APIs and developer tools.\n    \n\nBest for SaaS businesses selling internationally.\n\n[Website](https://www.paddle.com/?utm_source=chatgpt.com)  \\[1\\] · [Pricing](https://www.paddle.com/pricing?utm_source=chatgpt.com)  \\[2\\]\n\n2\\. Stripe Managed Payments\n\nPricing: Additional 3.5% on top of standard Stripe processing fees.\n\n*   Attractive if you're already using Stripe.\n    \n*   Familiar Stripe APIs and ecosystem.\n    \n*   Global tax handling in supported markets.\n    \n*   Less disruptive for existing Stripe businesses.\n    \n\nBest for SaaS companies already built around Stripe.\n\n[Website](https://stripe.com/managed-payments?utm_source=chatgpt.com)  \\[3\\]\n\n3\\. FastSpring\n\nPricing: Custom quote.\n\n*   Established software payment provider.\n    \n*   International payment methods.\n    \n*   Subscription management.\n    \n*   B2B invoicing capabilities.\n    \n\nBest for established SaaS and software companies with international sales.\n\n[Website](https://fastspring.com/?utm_source=chatgpt.com)  \\[4\\]\n\n4\\. Polar\n\nPricing: Starts at 5% + $0.50; lower rates on paid plans.\n\n*   Developer-friendly APIs.\n    \n*   Built for modern software businesses.\n    \n*   Subscription and usage-based billing.\n    \n*   Attractive for indie SaaS and developer tools.\n    \n\nBest for developer-focused SaaS and AI products.\n\n[Website](https://polar.sh/?utm_source=chatgpt.com)  \\[5\\] · [Pricing](https://polar.sh/pricing?utm_source=chatgpt.com)  \\[6\\]\n\n5\\. Cleverbridge\n\nPricing: Custom quote.\n\n*   Enterprise-grade global commerce.\n    \n*   B2B invoicing and quoting.\n    \n*   Renewal management.\n    \n*   International tax compliance.\n    \n\nBest for larger B2B SaaS companies.\n\n[Website](https://www.cleverbridge.com/?utm_source=chatgpt.com)  \\[7\\]\n\nThese comparisons reflect published 2026 information; actual fees and eligibility depend on your business.\n\n\\[8, 9, 10\\]\n\nMy comparison\n-------------\n\n| Provider | Best use case | Pricing |\n| --- | --- | --- |\n| Paddle | General SaaS | 5% + $0.50 |\n| Stripe Managed Payments | Stripe-based SaaS | 3.5% + Stripe fees |\n| FastSpring | Established software | Custom |\n| Polar | Developer/AI SaaS | From 5% + $0.50 |\n| Cleverbridge | Enterprise B2B | Custom |\n\nOne important note: Lemon Squeezy is not a good choice for a new business because it closed new seller signups in November 2026 and plans to stop processing payments in March 2027.\n\n\\[11, 8\\]\n\nWhat I would choose\n-------------------\n\n*   Early-stage SaaS: Paddle.\n    \n*   AI SaaS / developer tools: Polar or Paddle.\n    \n*   B2B SaaS with enterprise customers: FastSpring or Cleverbridge.\n    \n*   Already using Stripe: Stripe Managed Payments.\n    \n\nLet me narrow it down to the best one for your SaaS\n---------------------------------------------------\n\nThere are three things that can significantly change my recommendation.\n\nI can then give you a much more targeted recommendation, including which provider will cost you the least in fees and which offers the best long-term infrastructure."
+    },
+    {
+      "run": 5,
+      "snapshot": "sd_my3vagi22ahexzb5aq",
+      "at": "2026-12-26T03:42:36.861Z",
+      "country": "US",
+      "webSearch": false,
+      "searches": [],
+      "citations": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Cleverbridge"
+        },
+        {
+          "url": "https://dodopayments.com/",
+          "title": "Dodo Payments"
+        },
+        {
+          "url": "https://stripe.com/",
+          "title": "Stripe"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://www.boltapp.com/blog/best-merchant-of-record-providers-software-digital-goods",
+          "title": "Best Merchant of Record Providers for Software (2026)"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "searchSources": [
+        {
+          "url": "https://www.paddle.com/",
+          "title": "Paddle"
+        },
+        {
+          "url": "https://fastspring.com/",
+          "title": "FastSpring"
+        },
+        {
+          "url": "https://www.creem.io/",
+          "title": "Creem"
+        },
+        {
+          "url": "https://www.cleverbridge.com/",
+          "title": "Cleverbridge"
+        },
+        {
+          "url": "https://dodopayments.com/",
+          "title": "Dodo Payments"
+        },
+        {
+          "url": "https://stripe.com/",
+          "title": "Stripe"
+        },
+        {
+          "url": "https://fintechblues.com/best-merchant-of-record-platforms-b2b-saas/",
+          "title": "Best Merchant of Record for SaaS: 10 Platforms Compared"
+        },
+        {
+          "url": "https://www.boltapp.com/blog/best-merchant-of-record-providers-software-digital-goods",
+          "title": "Best Merchant of Record Providers for Software (2026)"
+        },
+        {
+          "url": "https://grow.cleverbridge.com/blog/top-merchant-of-record-providers-2026",
+          "title": "Top MoR Providers of 2026 | Buyer's Guide"
+        },
+        {
+          "url": "https://freemius.com/blog/best-merchant-of-record-software-developers/",
+          "title": "8 best merchant of record platforms for software in 2026"
+        },
+        {
+          "url": "https://apoform.com/guides/software/top-merchant-of-record-services/",
+          "title": "9 Top Merchant of Record Services in 2026 Compared"
+        }
+      ],
+      "answer": "For most SaaS companies, Paddle is my top recommendation for Merchant of Record (MoR) in 2026.\n\nHowever, the best choice depends on whether you're building a small self-serve SaaS, a growing subscription business, or an enterprise B2B SaaS.\n\nA Merchant of Record takes legal responsibility for the transaction, including payment processing, sales tax, VAT/GST collection and remittance, refunds, and certain compliance obligations.\n\nBest Merchant of Record platforms for SaaS\n------------------------------------------\n\n1\\. Paddle\n\nBest overall\n\nPricing: 5% + $0.50 per transaction.\n\nBest for SaaS subscriptions, international customers, tax compliance, and subscription recovery.\n\n*   Strong subscription management.\n    \n*   Global tax handling.\n    \n*   Fraud and chargeback management.\n    \n*   Failed payment recovery.\n    \n\nWebsite: [Paddle](https://www.paddle.com/?utm_source=chatgpt.com)  \\[1\\]\n\n2\\. FastSpring\n\nBest for established SaaS\n\nPricing: Custom quote.\n\n*   Mature global payments infrastructure.\n    \n*   Subscription management.\n    \n*   International tax compliance.\n    \n*   Flexible checkout options.\n    \n\nWebsite: [FastSpring](https://fastspring.com/?utm_source=chatgpt.com)  \\[2\\]\n\n3\\. Creem\n\nBest for developer-focused SaaS\n\nPricing: Published rate around 3.9% + $0.40.\n\n*   Developer-friendly integration.\n    \n*   Subscription payments.\n    \n*   Global tax handling.\n    \n*   Attractive published pricing.\n    \n\nWebsite: [Creem](https://www.creem.io/?utm_source=chatgpt.com)  \\[3\\]\n\n4\\. Cleverbridge\n\nBest for enterprise B2B SaaS\n\nPricing: Custom quote.\n\n*   Enterprise billing.\n    \n*   B2B invoicing and purchasing workflows.\n    \n*   Global tax compliance.\n    \n*   Complex subscription and renewal management.\n    \n\nWebsite: [Cleverbridge](https://www.cleverbridge.com/?utm_source=chatgpt.com)  \\[4\\]\n\n5\\. Dodo Payments\n\nPricing: Starting around 4% + $0.40, with additional fees depending on payment type.\n\n*   API-first approach.\n    \n*   Global payment support.\n    \n*   Tax compliance.\n    \n*   Subscription billing.\n    \n\nWebsite: [Dodo Payments](https://dodopayments.com/?utm_source=chatgpt.com)  \\[5\\]\n\n6\\. Stripe Managed Payments\n\nPricing: Additional 3.5% on top of standard Stripe processing fees.\n\n*   Attractive if already using Stripe.\n    \n*   Existing Stripe ecosystem.\n    \n*   Tax and compliance management.\n    \n*   Checkout and payment infrastructure.\n    \n\nWebsite: [Stripe](https://stripe.com/?utm_source=chatgpt.com)  \\[6\\]\n\nPricing is indicative of publicly reported standard rates as of December 2026. Actual fees, eligibility, and surcharges should be confirmed with each provider.\n\n\\[7, 8, 9, 10\\]\n\nSide-by-side comparison\n-----------------------\n\n| Provider | Best use case | Pricing |\n| --- | --- | --- |\n| Paddle | General SaaS | 5% + $0.50 |\n| FastSpring | Established SaaS | Custom |\n| Creem | Developer SaaS | ~3.9% + $0.40 |\n| Cleverbridge | Enterprise B2B | Custom |\n| Dodo Payments | API-first SaaS | ~4% + $0.40 |\n| Stripe Managed Payments | Existing Stripe users | Additional 3.5% |\n\nOne important note: Lemon Squeezy is no longer accepting new sellers as of November 2026 and is scheduled to stop processing payments in March 2027, so I wouldn't choose it for a new SaaS.\n\n\\[11, 7\\]\n\nMy recommendation\n-----------------\n\nI'd narrow the decision to:\n\n*   Paddle: If you want a mature, comprehensive SaaS billing and tax solution.\n    \n*   Creem: If minimizing transaction fees and having a developer-friendly platform are priorities.\n    \n*   FastSpring: If you're an established software business with substantial international sales.\n    \n*   Cleverbridge: If you sell primarily to enterprise customers.\n    \n\nLet me narrow this down to the best one for your SaaS\n-----------------------------------------------------\n\nThere are three questions that would materially change my recommendation.\n\nI can then give you a much more targeted recommendation, including which provider will likely leave you with the highest net revenue after fees."
+    }
+  ]
+}

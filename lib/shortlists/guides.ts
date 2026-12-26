@@ -29,6 +29,18 @@ export interface Versus {
   forB: string;
 }
 
+/** Facts we checked ourselves on the companies' own pages. Shown apart from
+    ChatGPT's words, with the date and a link for every row. */
+export interface CheckedFacts {
+  /** the anchor on the page */
+  id: string;
+  title: string;
+  /** ISO date we read the pages */
+  checked: string;
+  text: string;
+  rows: { label: string; value: string; url: string }[];
+}
+
 export interface Guide {
   /** page H1 and the start of the title tag */
   h1: string;
@@ -42,6 +54,7 @@ export interface Guide {
   picks: Pick[];
   vs: Versus[];
   faq: { q: string; a: string }[];
+  facts?: CheckedFacts[];
 }
 
 export const GUIDES: Record<string, Guide> = {
@@ -599,6 +612,73 @@ export const GUIDES: Record<string, Guide> = {
     faq: [
       { q: "What is the best ecommerce platform for beginners?", a: "ChatGPT picked Wix for beginners because of its drag-and-drop builder, and Shopify as the best overall choice for most small businesses." },
       { q: "Is WooCommerce free?", a: "The core plugin is free, but ChatGPT pointed out that hosting, maintenance and extensions cost extra." },
+    ],
+  },
+
+  "best-merchant-of-record-for-saas": {
+    h1: "Best merchant of record for SaaS",
+    group: "Run the business",
+    lede: "The merchant of record companies ChatGPT recommends to SaaS founders, what they charge, and which one fits you.",
+    keywords: "mor payments sales tax vat gst checkout lemon squeezy alternatives paddle alternatives fastspring alternatives stripe polar.sh creem dodo digital products",
+    tools: {
+      Paddle: ["paddle.com", "Most SaaS businesses selling subscriptions worldwide"],
+      "Stripe Managed Payments": ["stripe.com", "SaaS companies already built around Stripe"],
+      FastSpring: ["fastspring.com", "Established software companies with international sales"],
+      Creem: ["creem.io", "Indie and early-stage founders who want lower fees"],
+      Cleverbridge: ["cleverbridge.com", "Enterprise B2B SaaS with invoicing and renewals"],
+      "Dodo Payments": ["dodopayments.com", "Startups and developer-led SaaS watching transaction costs"],
+      Polar: ["polar.sh", "Developer tools and AI products"],
+    },
+    picks: [
+      { need: "Early-stage SaaS", brand: "Paddle", run: 4, quote: "Early-stage SaaS: Paddle" },
+      { need: "Indie developer", brand: "Creem", run: 1, quote: "Indie developer SaaS | Creem" },
+      { need: "Already using Stripe", brand: "Stripe Managed Payments", run: 4, quote: "Already using Stripe: Stripe Managed Payments" },
+      { need: "Lower published fees, developer-led", brand: "Dodo Payments", run: 2, quote: "Startups and developer-led SaaS companies looking to optimize transaction costs" },
+      { need: "Developer tools or AI product", brand: "Polar", run: 4, quote: "AI SaaS / developer tools: Polar or Paddle" },
+      { need: "Established, large international sales", brand: "FastSpring", run: 5, quote: "If you're an established software business with substantial international sales" },
+      { need: "Enterprise customers", brand: "Cleverbridge", run: 5, quote: "If you sell primarily to enterprise customers" },
+    ],
+    vs: [
+      { a: "Paddle", b: "Stripe Managed Payments", forA: "You want one mature service for subscriptions, tax and failed-payment recovery.", forB: "You already use Stripe and want to change as little as possible." },
+      { a: "Paddle", b: "FastSpring", forA: "You are an early-stage or general SaaS and want a published price.", forB: "You are an established software company and are fine with a custom quote." },
+      { a: "Paddle", b: "Creem", forA: "An established billing system matters more than the lowest fee.", forB: "You want lower fees and a developer-friendly setup." },
+      { a: "Polar", b: "Paddle", forA: "You build developer tools or an AI product.", forB: "You run a general SaaS and sell internationally." },
+      { a: "Dodo Payments", b: "Paddle", forA: "You are a startup trying to keep transaction costs down.", forB: "You want the more established, all-in-one service." },
+    ],
+    faq: [
+      { q: "Is Stripe a merchant of record?", a: "Standard Stripe is not, but Stripe Managed Payments is. ChatGPT said it adds merchant of record features to Stripe for 3.5% on top of the normal Stripe fees, in supported markets." },
+      { q: "What does a merchant of record do?", a: "It is the legal seller to your customer. It takes the payment, collects and pays sales tax, VAT and GST, and usually handles refunds and chargebacks for you." },
+      { q: "What is the best merchant of record for an AI SaaS?", a: "ChatGPT did not settle on one. One answer said Polar or Paddle, and another said to compare Paddle, Dodo Payments and Creem." },
+    ],
+    facts: [
+      {
+        id: "fees",
+        title: "Merchant of record fees compared",
+        checked: "2026-12-26",
+        text: "Standard prices for one sale. Ask about extra fees for foreign cards, subscriptions and payouts before you choose.",
+        rows: [
+          { label: "Paddle", value: "5% + 50¢", url: "https://www.paddle.com/pricing" },
+          { label: "Stripe Managed Payments", value: "3.5%, plus the normal Stripe fees", url: "https://stripe.com/managed-payments" },
+          { label: "Creem", value: "3.9% + 40¢", url: "https://www.creem.io/pricing" },
+          { label: "Dodo Payments", value: "4% + 40¢ for US cards; international +1.5%, subscriptions +0.5%", url: "https://dodopayments.com/pricing" },
+          { label: "Polar", value: "5% + 50¢ on the free plan; non-US cards +1.5%", url: "https://polar.sh/resources/pricing" },
+          { label: "FastSpring", value: "Custom quote", url: "https://fastspring.com/pricing/" },
+          { label: "Cleverbridge", value: "Custom quote", url: "https://www.cleverbridge.com/" },
+        ],
+      },
+      {
+        id: "lemon-squeezy-alternatives",
+        title: "Lemon Squeezy alternatives",
+        checked: "2026-12-26",
+        text: "Lemon Squeezy is closing, so do not start a new SaaS on it. Four of the five ChatGPT answers warned about this too. If you sell there today, compare the tools on this page and check that yours supports your country.",
+        rows: [
+          { label: "New sign-ups", value: "Closed since November 16, 2026", url: "https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy" },
+          { label: "Payments stop", value: "March 31, 2027, renewals included", url: "https://docs.lemonsqueezy.com/migration" },
+          { label: "Start moving by", value: "Mid-January 2027, says Lemon Squeezy", url: "https://docs.lemonsqueezy.com/migration" },
+          { label: "Your subscriptions", value: "Most card subscriptions can move. PayPal ones cannot, so those customers must subscribe again", url: "https://docs.lemonsqueezy.com/migration" },
+          { label: "Where it sends you", value: "Stripe Managed Payments, if your country is supported", url: "https://docs.lemonsqueezy.com/migration" },
+        ],
+      },
     ],
   },
 };
