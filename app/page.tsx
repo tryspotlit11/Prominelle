@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/chrome/Navbar";
 import Footer from "@/components/chrome/Footer";
 import HomeHero from "@/components/home/HomeHero";
@@ -16,6 +17,10 @@ import { getLedgerStats } from "@/lib/store";
 /* Ledger stats are read on the server so the Supabase client stays out of
    the browser bundle. Recomputed at most every 10 minutes. */
 export const revalidate = 600;
+
+/* Spelled out on purpose: the layout's "./" can resolve to "/index" when
+   this page is rebuilt in the background (seen live on 26 Dec 2026). */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /* Homepage v3 (30 Nov 2026), from a six-competitor design study (Profound,
    Peec, Trakkr, Otterly, RadarKit, Outrank; notes in

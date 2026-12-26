@@ -43,7 +43,7 @@ export default function BlogPage() {
                 <p className="index-label">
                   <b>[Blog]</b>
                 </p>
-                <h1 className="head-fade mt-5 max-w-[16ch] text-display-64">Thinking clearly about AI visibility.</h1>
+                <h1 className="head-fade mt-5 max-w-[18ch] text-display-64">AI visibility guides for SaaS teams.</h1>
                 <p className="mt-6 max-w-[52ch] text-body-17 leading-[1.7] text-ink-secondary">
                   How AI decides which brands to recommend, and what to do about it. Short, honest and sourced,
                   for SaaS teams, web apps and online businesses.

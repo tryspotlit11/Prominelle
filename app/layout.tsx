@@ -44,6 +44,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "./" },
   title: TITLE,
   description: DESCRIPTION,
+  /* let Google show long text and large images from our pages */
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   openGraph: { type: "website", siteName: "Prominelle", title: TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };

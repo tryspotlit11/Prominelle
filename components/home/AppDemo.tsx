@@ -25,6 +25,7 @@ export default function AppDemo() {
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
   const [near, setNear] = useState(false);
+  const [idle, setIdle] = useState(false);
   const [ready, setReady] = useState(false);
   const [live, setLive] = useState(false);
 
@@ -55,6 +56,22 @@ export default function AppDemo() {
     };
   }, []);
 
+  /* The sample is a whole second page. It waits until the homepage itself has
+     loaded and the browser has a free moment, so typing in the scan box
+     never competes with it. */
+  useEffect(() => {
+    let id = 0;
+    const later = () => {
+      id = window.setTimeout(() => setIdle(true), 600);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("load", later);
+    };
+  }, []);
+
   /* Phones get the app's own phone layout at full size; anything wider gets
      the desktop app, scaled down like a window seen across a desk. */
   const phone = width > 0 && width < 640;
@@ -75,7 +92,7 @@ export default function AppDemo() {
           {/* the app */}
           <div ref={stage} className="relative overflow-hidden bg-bg" style={{ height: width ? vh * k : undefined, aspectRatio: width ? undefined : `${DESK_W} / ${DESK_H}` }}>
             <Skeleton hidden={ready} />
-            {near && width > 0 && (
+            {near && idle && width > 0 && (
               <iframe
                 key={phone ? "phone" : "desk"}
                 src="/demo"

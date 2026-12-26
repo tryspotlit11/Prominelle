@@ -169,4 +169,13 @@ export const CHECKED: Record<string, { runs: Record<number, string[]>; note?: st
       5: ["Shopify", "Wix", "Squarespace", "WooCommerce", "Square Online"],
     },
   },
+  "best-merchant-of-record-for-saas": {
+    runs: {
+      1: ["Paddle", "Stripe Managed Payments", "FastSpring", "Creem", "Cleverbridge"],
+      2: ["Paddle", "Dodo Payments", "Stripe Managed Payments", "FastSpring", "Creem"],
+      3: ["Paddle", "Creem", "Stripe Managed Payments", "FastSpring", "Cleverbridge"],
+      4: ["Paddle", "Stripe Managed Payments", "FastSpring", "Polar", "Cleverbridge"],
+      5: ["Paddle", "FastSpring", "Creem", "Cleverbridge", "Dodo Payments", "Stripe Managed Payments"],
+    },
+  },
 };

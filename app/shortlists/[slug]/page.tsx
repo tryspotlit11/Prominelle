@@ -114,6 +114,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
     ["fit", "Which one fits you"],
     ["tools", "All tools"],
     ["compare", "Compare"],
+    ...(g.facts ?? []).map((f) => [f.id, f.title]),
     ["faq", "Questions"],
     ["answers", "Full answers"],
   ];
@@ -241,6 +242,23 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
               ))}
             </div>
           </Block>
+
+          {g.facts?.map((f) => (
+            <Block key={f.id} id={f.id} title={f.title} sub={f.text}>
+              <dl>
+                {f.rows.map((r) => (
+                  <div key={r.label} className="grid gap-1 border-t border-white/[0.07] py-4 sm:grid-cols-[34%_1fr_auto] sm:gap-6">
+                    <dt className="text-body-15 font-[500] text-ink">{r.label}</dt>
+                    <dd className="text-body-15 text-ink-secondary">{r.value}</dd>
+                    <dd className="text-body-13 text-ink-muted">
+                      <a href={r.url} rel="nofollow noopener" target="_blank" aria-label={`Source for ${r.label}`} className={`inline-flex min-h-6 items-center ${link}`}>Source</a>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-body-13 text-ink-muted">Checked by Prominelle on the companies’ own pages, <time dateTime={f.checked}>{longDate(f.checked)}</time>. This part is not from ChatGPT.</p>
+            </Block>
+          ))}
 
           <Block id="faq" title="Questions people ask">
             <div className="max-w-3xl"><Faq items={g.faq} schema /></div>

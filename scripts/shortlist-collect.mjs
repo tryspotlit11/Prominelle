@@ -10,7 +10,7 @@
    Run:  node scripts/shortlist-collect.mjs 2026-12-15T23:30:00Z [maxMinutes]
    Cost: none (reads records that already exist). */
 
-import { API, DATASET, headers, sleep, QUESTIONS, load, save, toRun, nextRun } from "./shortlist-lib.mjs";
+import { connect, API, DATASET, headers, sleep, QUESTIONS, load, save, toRun, nextRun } from "./shortlist-lib.mjs";
 
 const [since, maxMin = "30"] = process.argv.slice(2);
 if (!since) throw new Error("Pass the start time, e.g. 2026-12-15T23:30:00Z");
@@ -21,7 +21,7 @@ const known = new Set([...files.values()].flatMap((d) => d.runs.map((r) => r.sna
 const dead = new Set();
 
 async function list() {
-  const res = await fetch(`${API}/snapshots?dataset_id=${DATASET}&limit=200`, { headers });
+  const res = await connect(`${API}/snapshots?dataset_id=${DATASET}&limit=200`, { headers });
   if (!res.ok) throw new Error(`snapshots ${res.status}`);
   return (await res.json()).filter((s) => s.created >= since);
 }
@@ -29,7 +29,7 @@ async function list() {
 for (;;) {
   const snaps = await list();
   for (const s of snaps.filter((s) => s.status === "ready" && !known.has(s.id) && !dead.has(s.id))) {
-    const res = await fetch(`${API}/snapshot/${s.id}?format=json`, { headers });
+    const res = await connect(`${API}/snapshot/${s.id}?format=json`, { headers });
     if (res.status === 202) continue;
     const recs = await res.json();
     const rec = Array.isArray(recs) ? recs[0] : null;

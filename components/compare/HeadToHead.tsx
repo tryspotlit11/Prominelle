@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Footer from "@/components/chrome/Footer";
 import Navbar from "@/components/chrome/Navbar";
+import Breadcrumbs from "@/components/site/Breadcrumbs";
 import { CTA } from "@/lib/site-data";
 
 /* One Prominelle-vs-X page, in the same layout as /compare/profound:
@@ -46,6 +47,7 @@ function Points({ id, title, points, sources }: { id: string; title: string; poi
 }
 
 export default function HeadToHead({
+  path,
   title,
   intro,
   updated,
@@ -58,6 +60,8 @@ export default function HeadToHead({
   choose,
   related,
 }: {
+  /** "/compare/aiclicks" */
+  path: string;
   title: string;
   intro: string;
   /** ISO date the facts were checked */
@@ -72,11 +76,12 @@ export default function HeadToHead({
   choose: string[];
   related: SourceLink[];
 }) {
-  const month = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const month = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   return (
     <>
       <Navbar />
       <main id="main" className="mx-auto max-w-5xl px-5 pb-20 pt-32 sm:px-6 sm:pt-40">
+        <Breadcrumbs trail={[{ label: "Compare", href: "/compare" }, { label: title, href: path }]} className="mb-5" />
         <header className="max-w-3xl">
           <h1 className="text-display-64">{title}</h1>
           <p className="mt-5 text-body-17 leading-relaxed text-ink-secondary">{intro}</p>

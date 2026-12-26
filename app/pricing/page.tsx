@@ -15,8 +15,8 @@ const PRO = getPlan("pro");
 const GROWTH = getPlan("growth");
 
 export const metadata: Metadata = {
-  title: "Pricing — Prominelle",
-  description: `Pro $${PLAN_PRICING.pro.monthly} a month: ${PRO.questions} buyer questions, checked every week. Growth $${PLAN_PRICING.growth.monthly} a month: ${GROWTH.questions} questions across ${GROWTH.brands} brands, checked every day. Both check ChatGPT, Google AI Mode and Gemini and tell you what to fix next, with the draft written. Your first scan is free.`,
+  title: `Prominelle pricing: AI visibility tracking from $${PLAN_PRICING.pro.monthly} a month`,
+  description: `Pro $${PLAN_PRICING.pro.monthly}: ${PRO.questions} buyer questions, checked weekly. Growth $${PLAN_PRICING.growth.monthly}: ${GROWTH.questions} questions, ${GROWTH.brands} brands, checked daily. Both cover ChatGPT, Google AI Mode and Gemini. First scan free.`,
 };
 
 /* Two plans (founder, 21 Dec; numbers and page rebuilt 23 Dec). The page
