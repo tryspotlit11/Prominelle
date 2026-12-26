@@ -39,7 +39,7 @@ export const page: DocPage = {
         {
           t: "kv",
           rows: [
-            ["Settings", "Click **Settings** at the foot of the sidebar, or your name and then **Settings**."],
+            ["Settings", "Click your name at the foot of the sidebar, then **Settings**."],
             ["Sign out", "Same menu, **Sign out**."],
             ["Plan usage", "In [Settings → Plan & usage](/app/settings/plan)."],
           ],

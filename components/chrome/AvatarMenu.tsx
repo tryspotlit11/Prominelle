@@ -74,7 +74,7 @@ export default function AvatarMenu({
               Dashboard
             </Link>
             <Link
-              href="/app/reports"
+              href="/app/settings/history"
               onClick={() => setOpen(false)}
               className="bg-surface px-4 py-3 text-body-13 text-ink-secondary transition-colors hover:bg-surface-alt hover:text-ink"
             >

@@ -34,7 +34,7 @@ export default function AccountMenu({
   const displayName = fullName?.trim() || null;
   const letter = (displayName || email).charAt(0).toUpperCase();
   const onAccountPages =
-    pathname.startsWith("/app/settings") || pathname.startsWith("/app/upgrade");
+    pathname.startsWith("/app/settings") || pathname.startsWith("/app/clients") || pathname.startsWith("/app/upgrade");
 
   const follow = () => {
     menu.close(false);

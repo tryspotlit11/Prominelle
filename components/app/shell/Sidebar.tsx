@@ -114,7 +114,7 @@ export default function Sidebar({
       const labelId = `${uid}-${bottom ? "b" : "t"}-${gi}`;
       const listId = `${labelId}-list`;
       /* Top groups (Visibility, Improve) fold on a click of their heading;
-         Manage at the foot always stays open. */
+         Tracking at the foot has no heading. */
       const foldable = !bottom && !compact && Boolean(group.label);
       const isClosed = foldable && closed.has(group.label!);
       const holdsCurrent = group.items.some((i) => i.href === current);

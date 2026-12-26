@@ -38,7 +38,7 @@ export const page: DocPage = {
         {
           t: "steps",
           items: [
-            { title: "Open Tracking", body: "Go to [Tracking](/app/schedule) under **Manage** in the sidebar." },
+            { title: "Open Tracking", body: "Go to [Tracking](/app/schedule) at the foot of the sidebar." },
             { title: "Flip the switch", body: "In **Your brands**, use the **Weekly re-scan** switch on the brand's row." },
             { title: "Check the dates", body: "**Last re-scan** and **Next re-scan** show when it ran and when it's due." },
           ],
@@ -58,7 +58,7 @@ export const page: DocPage = {
       id: "scan-history",
       title: "Scan history",
       blocks: [
-        { t: "p", text: "[Scan history](/app/reports) lists every saved scan of the brand, newest first, with **Visibility score**, **Change**, **Rank** and **Named in**. **Open report** opens that scan's full report." },
+        { t: "p", text: "[Scan history](/app/settings/history), under **Settings**, lists every saved scan of the brand, newest first, with **Visibility score**, **Change**, **Rank** and **Named in**. **Open report** opens that scan's full report." },
         {
           t: "kv",
           rows: [

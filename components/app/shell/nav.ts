@@ -8,7 +8,9 @@ import type { IconName } from "./icons";
        Competitors · Fan-outs), the RadarKit/Peec core
      · Improve: what to do and whether it worked, site checks included
        (one "do" group instead of two)
-     · Manage: housekeeping, pinned to the foot of the sidebar */
+     · Tracking alone, pinned to the foot of the sidebar (founder, 26 Dec:
+       the list felt crowded). Settings and Sign out are in the account
+       menu below it; Scan history and Brands open from Settings */
 
 export interface NavItem {
   href: string;
@@ -19,7 +21,7 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  /** null = no heading (Overview sits alone at the top). */
+  /** null = no heading (Tracking sits alone at the foot). */
   label: string | null;
   /** Pinned to the foot of the sidebar (housekeeping, like Peec and Profound settings). */
   bottom?: boolean;
@@ -50,13 +52,10 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Manage",
+    label: null,
     bottom: true,
     items: [
       { href: "/app/schedule", label: "Tracking", icon: "monitoring" },
-      { href: "/app/reports", label: "Scan history", icon: "visibility" },
-      { href: "/app/clients", label: "Brands", icon: "brands" },
-      { href: "/app/settings", label: "Settings", icon: "settings" },
     ],
   },
 ];

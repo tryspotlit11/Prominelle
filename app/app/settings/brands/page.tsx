@@ -31,6 +31,29 @@ export default async function BrandSettingsPage() {
 
   return (
     <>
+      <SettingsCard id="brands" title="Brands">
+        <SettingsRow
+          title="Manage brands"
+          description="View, add, or delete tracked brands."
+          control={
+            <Link href="/app/clients" className={`${BTN_SECONDARY} min-h-9 text-body-13`}>
+              Open
+              <ArrowRightIcon size={13} />
+            </Link>
+          }
+        />
+        <SettingsRow
+          title="Check history"
+          description="Every weekly check and whether it ran."
+          control={
+            <Link href="/app/schedule" className={`${BTN_SECONDARY} min-h-9 text-body-13`}>
+              Open
+              <ArrowRightIcon size={13} />
+            </Link>
+          }
+        />
+      </SettingsCard>
+
       <SettingsCard
         id="weekly"
         title={plan.cadence === "daily" ? "Daily check and email" : "Weekly check and email"}
@@ -63,29 +86,6 @@ export default async function BrandSettingsPage() {
           }))}
           budget={plan.questions}
           canAdd={plan.id !== "free"}
-        />
-      </SettingsCard>
-
-      <SettingsCard id="brands" title="Brands">
-        <SettingsRow
-          title="Manage brands"
-          description="View, add, or delete tracked brands."
-          control={
-            <Link href="/app/clients" className={`${BTN_SECONDARY} min-h-9 text-body-13`}>
-              Open
-              <ArrowRightIcon size={13} />
-            </Link>
-          }
-        />
-        <SettingsRow
-          title="Check history"
-          description="Every weekly check and whether it ran."
-          control={
-            <Link href="/app/schedule" className={`${BTN_SECONDARY} min-h-9 text-body-13`}>
-              Open
-              <ArrowRightIcon size={13} />
-            </Link>
-          }
         />
       </SettingsCard>
     </>
