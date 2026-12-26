@@ -5,7 +5,7 @@ import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/app/features/ui";
 import { ArrowRightIcon } from "@/components/app/features/icons";
 import { getCurrentUser } from "@/lib/auth";
 import { agentMessagesUsed } from "@/lib/ai-usage";
-import { getEntitlements, type Quota } from "@/lib/entitlements";
+import { getEntitlements, getPlanId, type Quota } from "@/lib/entitlements";
 import { questionBudget } from "@/lib/tracking";
 import { getPlan } from "@/lib/plans";
 import { PLAN_COPY, type PlanCopy } from "@/lib/plan-copy";
@@ -38,6 +38,15 @@ export default async function PlanSettingsPage({
     } catch (err) {
       console.error("[billing] sync after checkout failed:", err);
       notice = { tone: "warn", text: "Payment received. Your plan updates in a minute — refresh this page." };
+    }
+  } else if (billing === "updated" && billingEnabled()) {
+    /* back from the Polar portal: the plan may have changed there. The
+       internal Founder plan is set by hand, so Polar must not overwrite it. */
+    try {
+      if ((await getPlanId(user.id)) !== "team") await syncPlanFromPolar(user.id);
+    } catch (err) {
+      console.error("[billing] sync after portal failed:", err);
+      notice = { tone: "warn", text: "Couldn't refresh your plan. Reload this page in a minute." };
     }
   } else if (billing === "off") {
     notice = { tone: "warn", text: "Payments aren't switched on yet." };
@@ -135,10 +144,11 @@ function PlanOffers({ plans, yearly, upgrade }: { plans: PlanCopy[]; yearly: boo
               ))}
             </ul>
             <div className="mt-auto flex flex-wrap gap-2">
+              {/* already paying: the checkout route opens the Polar portal, where month or year is picked too */}
               <a href={`/api/billing/checkout?plan=${p.id}&interval=month`} className={`${BTN_PRIMARY} min-h-9 text-body-13`}>
                 {upgrade ? `Upgrade to ${p.name}` : p.cta}
               </a>
-              {yearly && (
+              {yearly && !upgrade && (
                 <a href={`/api/billing/checkout?plan=${p.id}&interval=year`} className={`${BTN_SECONDARY} min-h-9 text-body-13`}>
                   Yearly · 2 months free
                 </a>
@@ -147,7 +157,7 @@ function PlanOffers({ plans, yearly, upgrade }: { plans: PlanCopy[]; yearly: boo
           </div>
         ))}
       </div>
-      <p className="px-5 pb-5 text-body-13 text-ink-muted sm:px-6">Secure checkout by Polar · Cancel any time · 14-day refund</p>
+      <p className="px-5 pb-5 text-body-13 text-ink-muted sm:px-6">{upgrade ? "Opens your billing page on Polar. Change your plan there: it replaces Pro, so you never pay for both." : "Secure checkout by Polar · Cancel any time · 14-day refund"}</p>
     </SettingsCard>
   );
 }

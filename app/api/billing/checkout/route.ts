@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { billingEnabled, createCheckout, growthEnabled } from "@/lib/billing";
+import { billingEnabled, createCheckout, createPortalUrl, growthEnabled, hasActiveSubscription } from "@/lib/billing";
 
 /* "Get Pro" → a Polar checkout for the signed-in user. Built here on the
    server, so the customer id is always the caller's own (a checkout link
    with ids in the URL could be edited to pay for someone else).
    ?interval=year picks the yearly plan. Signed-out visitors sign in first
-   and come straight back here, so the click still ends at the checkout. */
+   and come straight back here, so the click still ends at the checkout.
+   Someone already paying goes to the Polar portal instead: there the same
+   subscription changes plan, so they never pay for Pro and Growth at once. */
 export async function GET(req: NextRequest) {
   const interval = req.nextUrl.searchParams.get("interval") === "year" ? "year" : "month";
   const plan = req.nextUrl.searchParams.get("plan") === "growth" ? "growth" : "pro";
@@ -22,6 +24,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(back, 303);
   }
   try {
+    if (await hasActiveSubscription(user.id)) {
+      return NextResponse.redirect(await createPortalUrl(user.id), 303);
+    }
     const url = await createCheckout({ id: user.id, email: user.email }, plan, interval);
     return NextResponse.redirect(url, 303);
   } catch (err) {
