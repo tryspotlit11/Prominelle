@@ -9,7 +9,6 @@ export const guide: Guide = {
   cover: "fix",
   published: "2026-10-01",
   updated: "2026-12-26",
-  updated: "2026-12-14",
   author: { name: "Prominelle team", role: "Research & product" },
   basis:
     "Based on how Prominelle's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-255) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
