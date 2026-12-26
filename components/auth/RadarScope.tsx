@@ -1,5 +1,5 @@
 import Favicon from "@/components/home/Favicon";
-import SpotlitMark from "@/components/chrome/SpotlitMark";
+import ProminelleMark from "@/components/chrome/ProminelleMark";
 
 /* The auth page's one visual: a radar scope doing the product's job.
    The visitor's own site sits at the centre; a beam sweeps round, and the
@@ -67,7 +67,7 @@ export default function RadarScope({ domain }: { domain?: string | null }) {
         {domain ? (
           <Favicon domain={domain} size={30} />
         ) : (
-          <SpotlitMark className="h-7 w-7 text-ink" />
+          <ProminelleMark className="h-7 w-7 text-ink" />
         )}
       </div>
     </div>

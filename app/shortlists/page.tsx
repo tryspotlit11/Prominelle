@@ -30,7 +30,7 @@ export default function ShortlistsHub() {
             publish who it names, how often, and which pages it read to decide.
           </p>
           <p className="mt-5 text-body-13 text-ink-muted">
-            Latest answers {date}. United States, logged out. A person checks every answer. Spotlit makes an AI visibility tool.
+            Latest answers {date}. United States, logged out. A person checks every answer. Prominelle makes an AI visibility tool.
           </p>
         </header>
 

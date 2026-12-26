@@ -11,7 +11,7 @@ import { BeforeAfter, MoveStatus } from "./parts";
 
 /* Join conversations (23 Dec): Reddit and LinkedIn threads AI reads for
    the questions you lose. Threads on the left; the open one on the right
-   with a ready reply. You post it yourself, as yourself: Spotlit never
+   with a ready reply. You post it yourself, as yourself: Prominelle never
    posts, and every reply says who you are. */
 
 const siteOf = (m: Move) => (m.evidence.page?.domain.endsWith("linkedin.com") ? "LinkedIn" : "Reddit");

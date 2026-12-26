@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   const form = new URLSearchParams(await req.text().catch(() => ""));
   if (form.get("grant_type") !== "authorization_code") return no("unsupported_grant_type", "Use authorization_code.");
   const resource = form.get("resource");
-  if (resource && !ownResource(resource, requestOrigin(req.headers))) return no("invalid_target", "That is not the Spotlit MCP address.");
+  if (resource && !ownResource(resource, requestOrigin(req.headers))) return no("invalid_target", "That is not the Prominelle MCP address.");
   const code = form.get("code") ?? "";
   if (!codeMatches(code, { clientId: form.get("client_id") ?? "", redirect: form.get("redirect_uri"), verifier: form.get("code_verifier") ?? "" }))
     return no("invalid_grant", "This sign-in expired or doesn't match. Connect again.");

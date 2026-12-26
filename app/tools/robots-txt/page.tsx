@@ -4,7 +4,7 @@ import ToolRunner from "@/components/tools/ToolRunner";
 import { SCAN_CTA_BODY } from "@/components/resources/copy";
 
 export const metadata: Metadata = {
-  title: "robots.txt generator for AI crawlers — Spotlit",
+  title: "robots.txt generator for AI crawlers — Prominelle",
   description:
     "Free tool: find which AI crawlers your robots.txt blocks, such as GPTBot, ClaudeBot and PerplexityBot, and get the exact Allow rules to add. Built from your live file. No signup.",
 };

@@ -88,7 +88,7 @@ export default function Publishing({ initial, kinds }: { initial: PublishConnect
               Cancel
             </button>
           </div>
-          <p className="text-[11.5px] text-ink-muted">Stored encrypted on our server, never shown again. Spotlit only creates drafts; it never publishes or deletes.</p>
+          <p className="text-[11.5px] text-ink-muted">Stored encrypted on our server, never shown again. Prominelle only creates drafts; it never publishes or deletes.</p>
         </div>
       )}
     </div>

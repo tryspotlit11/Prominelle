@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import Favicon from "@/components/home/Favicon";
 import HeroGlobe from "@/components/home/HeroGlobe";
 import RadarScope from "@/components/auth/RadarScope";
-import SpotlitMark from "@/components/chrome/SpotlitMark";
+import ProminelleMark from "@/components/chrome/ProminelleMark";
 import { loadPreview } from "@/lib/scan-storage";
 import { countryOf, languageOf } from "@/lib/markets";
 import { questionCount, selectedPrompts, type ScanPreview } from "@/lib/scan-setup";
 
 /* The right half of the scan flow: the product assembling itself from the
    visitor's answers — Otterly fills a dashboard skeleton, Trakkr floats a
-   card that changes per step. Ours sits on Spotlit's own ground: a
+   card that changes per step. Ours sits on Prominelle's own ground: a
    halftone field, the 3D planet on the horizon, and one scene per step,
    each built only from their data or plainly empty until the scan runs.
 
@@ -133,7 +133,7 @@ function Workspace({ p }: { p: ScanPreview }) {
           <span className="h-2 w-2 rounded-full bg-white/[0.12]" />
           <span className="h-2 w-2 rounded-full bg-white/[0.12]" />
         </span>
-        <span className="ml-2 text-[11px] text-ink-faint">tryspotlit.com/app</span>
+        <span className="ml-2 text-[11px] text-ink-faint">prominelle.com/app</span>
       </div>
       <div className="grid grid-cols-[8.5rem_1fr]">
         <div className="border-r border-white/[0.06] p-3">
@@ -241,7 +241,7 @@ function Questions({ p }: { p: ScanPreview }) {
   return (
     <div className="flex flex-col items-center">
       <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#141414] px-3.5 py-2 text-body-13 text-ink shadow-[0_0_40px_-8px_rgb(255_255_255/0.5)]">
-        <SpotlitMark className="h-4 w-4 text-ink" />
+        <ProminelleMark className="h-4 w-4 text-ink" />
         Asking ChatGPT
       </span>
       {/* the questions fanning out */}

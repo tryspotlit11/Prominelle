@@ -2,7 +2,7 @@ import type { SourceKind } from "@/lib/report-metrics";
 
 /* Chart colours for the brand report.
 
-   Slot 1 is the Spotlit gold and "you" is always slot 1; no one else is ever
+   Slot 1 is the Prominelle gold and "you" is always slot 1; no one else is ever
    gold. The other five are muted (silver, clay, steel, sage, mauve) so they
    sit back beside it. Checked on the app's dark surface (#101010): every
    colour is ≥ 6:1 against it, and the closest pair is ΔE 28 in normal vision

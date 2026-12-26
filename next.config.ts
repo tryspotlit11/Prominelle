@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   /* Pull only the used icons/helpers out of these instead of whole packages. */
   experimental: { optimizePackageImports: ["motion", "@tiptap/react", "@floating-ui/dom"] },
-  /* 12 Dec 2026 (founder): Spotlit is for B2B SaaS and app teams only;
+  /* 12 Dec 2026 (founder): Prominelle is for B2B SaaS and app teams only;
      the agencies page is retired. */
   /* the Allow button must never sit inside another site's frame */
   async headers() {

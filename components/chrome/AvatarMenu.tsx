@@ -58,7 +58,7 @@ export default function AvatarMenu({
         <div className="absolute right-0 top-12 z-50 w-60 overflow-hidden border border-hairline-strong bg-surface-raised shadow-panel">
           <div className="border-b border-hairline px-4 py-3">
             <p className="text-body-13 font-[550] text-ink">
-              {name || "Spotlit account"}
+              {name || "Prominelle account"}
             </p>
             <p className="mt-1 break-all text-body-13 text-ink-muted">
               {email || "Signed in"}

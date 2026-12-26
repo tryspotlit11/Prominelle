@@ -147,7 +147,7 @@ export async function brandAgentReply(ownerId: string, history: AgentTurn[]): Pr
     .slice(-12)
     .map((t) => `${t.role === "user" ? "FOUNDER" : "YOU"}: ${t.text.slice(0, 3000)}`)
     .join("\n\n");
-  const prompt = `You are Spotlit's AI for the founder of ${c.meta.brand}. Your one job: help ${c.meta.brand} get named in ChatGPT and AI answers, and grow in Google, using the tracking data below. You know this data; never ask the founder to paste it.
+  const prompt = `You are Prominelle's AI for the founder of ${c.meta.brand}. Your one job: help ${c.meta.brand} get named in ChatGPT and AI answers, and grow in Google, using the tracking data below. You know this data; never ask the founder to paste it.
 
 WHAT WORKS (use this to prioritise; it is from 2025–26 research)
 1. Get listed: ChatGPT names brands it has already seen on other sites. Pitch the cited pages that skip the brand (offer something useful; never buy links).

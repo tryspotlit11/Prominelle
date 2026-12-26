@@ -39,7 +39,7 @@ export default function RealAnswers() {
             </h2>
           </div>
           <p className="max-w-[42ch] text-body-17 text-ink-secondary lg:justify-self-end lg:pb-2">
-            Every number in Spotlit comes from an answer you can open and read.{" "}
+            Every number in Prominelle comes from an answer you can open and read.{" "}
             <Link href="/method" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">
               How we check
             </Link>

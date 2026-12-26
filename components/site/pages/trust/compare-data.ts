@@ -11,7 +11,7 @@ import type { MarkKind } from "./ui";
    the file and section. Prices are USD per month on monthly billing unless
    the cell says otherwise. Paraphrased, never quoted at length.
 
-   Spotlit facts come from lib/site-data.ts FACTS, lib/plans.ts and
+   Prominelle facts come from lib/site-data.ts FACTS, lib/plans.ts and
    docs/PRODUCT_CONTEXT.md §5. */
 
 export const LAST_CHECKED = "1 Oct 2026";
@@ -29,7 +29,7 @@ export type Product = {
 };
 
 export const PRODUCTS: Product[] = [
-  { id: "reachradar", name: "Spotlit", domain: "reachradar", us: true },
+  { id: "reachradar", name: "Prominelle", domain: "reachradar", us: true },
   { id: "profound", name: "Profound", domain: "tryprofound.com", pricingUrl: "https://www.tryprofound.com/pricing" },
   { id: "peec", name: "Peec AI", domain: "peec.ai", pricingUrl: "https://peec.ai/pricing" },
   {

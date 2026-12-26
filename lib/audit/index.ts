@@ -220,7 +220,7 @@ export async function executeSiteAudit(
     const { ok, body: html } = await safeFetch(homepageUrl, {
       timeoutMs: 10_000,
       maxBytes: 2_000_000,
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)", Accept: "text/html" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Prominelle/1.0)", Accept: "text/html" },
     });
 
     const pageStructure = ok ? parseHtml(html) : parseHtml("");
@@ -252,7 +252,7 @@ export async function executeSiteAudit(
         const { ok: pageOk, body: pageHtml } = await safeFetch(page.url, {
           timeoutMs: 10_000,
           maxBytes: 1_000_000,
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)", Accept: "text/html" },
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; Prominelle/1.0)", Accept: "text/html" },
         });
 
         const pgStruct = pageOk ? parseHtml(pageHtml) : parseHtml("");

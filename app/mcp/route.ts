@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { GET as noStream } from "@/app/api/mcp/route";
 import { requestOrigin } from "@/lib/request-origin";
 
-/* The short address people paste: tryspotlit.com/mcp. A person who opens it
+/* The short address people paste: prominelle.com/mcp. A person who opens it
    in a browser lands on the connect steps instead of an error. */
 export { POST, DELETE, OPTIONS } from "@/app/api/mcp/route";
 export const maxDuration = 60;

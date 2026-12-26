@@ -4,7 +4,7 @@ import ScanFlow from "@/components/scan/ScanFlow";
 import { getCurrentClaims } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Free AI visibility scan — Spotlit",
+  title: "Free AI visibility scan — Prominelle",
   /* a per-visitor flow page: nothing here for search engines */
   robots: { index: false, follow: true },
 };

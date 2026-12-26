@@ -89,7 +89,7 @@ function extractBodyText(html: string, limit = 6000): string {
 }
 
 const FETCH_HEADERS = {
-  "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0; +https://reachradar.app)",
+  "User-Agent": "Mozilla/5.0 (compatible; Prominelle/1.0; +https://prominelle.com)",
   Accept: "text/html,application/xhtml+xml",
 };
 

@@ -9,9 +9,9 @@ import { readingMinutes, SUPPORT_EMAIL } from "@/lib/docs/meta";
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Spotlit Docs — scan, track, and improve AI visibility",
+  title: "Prominelle Docs — scan, track, and improve AI visibility",
   description:
-    "How to use Spotlit: run your first scan, read your visibility, find the pages AI trusts, and fix the gaps. Plain English, step by step.",
+    "How to use Prominelle: run your first scan, read your visibility, find the pages AI trusts, and fix the gaps. Plain English, step by step.",
 };
 
 const GROUP_DESC: Record<string, string> = {
@@ -39,7 +39,7 @@ export default function DocsHome() {
         <section className="grid items-center gap-10 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
           <div>
             <p className="eyebrow">Documentation</p>
-            <h1 className="mt-3 text-display-48 text-ink">Spotlit docs</h1>
+            <h1 className="mt-3 text-display-48 text-ink">Prominelle docs</h1>
             <p className="mt-4 max-w-[52ch] text-body-17 leading-[1.7] text-ink-secondary">
               Run your first scan, understand the answers and sources, and measure what changes after a fix.
             </p>
@@ -143,7 +143,7 @@ export default function DocsHome() {
             <p className="mt-4 text-body-17 font-[550] text-ink">Read the blog</p>
             <p className="mt-1 text-body-15 text-ink-muted">Plain explainers on how AI picks brands and what to do about it.</p>
           </Link>
-          <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Question about Spotlit")}`} className="group rounded-2xl border border-white/[0.07] p-6 transition-colors hover:border-white/[0.14]">
+          <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Question about Prominelle")}`} className="group rounded-2xl border border-white/[0.07] p-6 transition-colors hover:border-white/[0.14]">
             <SiteIcon name="agency" size={20} className="text-accent" />
             <p className="mt-4 text-body-17 font-[550] text-ink">Ask a person</p>
             <p className="mt-1 text-body-15 text-ink-muted">Email {SUPPORT_EMAIL}. A real person reads every message.</p>

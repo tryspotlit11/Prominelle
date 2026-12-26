@@ -4,7 +4,7 @@ export const page: DocPage = {
   slug: "glossary",
   group: "reference",
   title: "Glossary",
-  lead: "Every term you'll meet in Spotlit, in one plain sentence each.",
+  lead: "Every term you'll meet in Prominelle, in one plain sentence each.",
   icon: "docs",
   updated: "2026-11-05",
   achieve: [

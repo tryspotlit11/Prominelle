@@ -9,7 +9,7 @@ import { MetricCard, PointsTable, ScanLog, StepList } from "@/components/site/pa
 import { Arrow, DateStamp, HeroActions, TickList } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "How Spotlit measures AI visibility",
+  title: "How Prominelle measures AI visibility",
   description:
     "The scan pipeline step by step, how the visibility score and every metric are counted, what we measure and what we don't, and the known limits. Dated.",
 };
@@ -78,7 +78,7 @@ export default function MethodPage() {
     <PageShell
       eyebrow="method"
       title="How we measure AI visibility."
-      subtitle="Spotlit asks buyer questions in the real ChatGPT, Google AI Mode and Gemini apps, saves each answer and its citations, and counts brand mentions. Here's how to read the results."
+      subtitle="Prominelle asks buyer questions in the real ChatGPT, Google AI Mode and Gemini apps, saves each answer and its citations, and counts brand mentions. Here's how to read the results."
       actions={<HeroActions />}
       visual={<ScanLog />}
       wide
@@ -243,7 +243,7 @@ export default function MethodPage() {
             {[
               { href: "/changelog", label: "Changelog" },
               { href: "/compare", label: "Compare tools" },
-              { href: "/ai-facts", label: "Spotlit facts" },
+              { href: "/ai-facts", label: "Prominelle facts" },
             ].map((l) => (
               <li key={l.href}>
                 <Link

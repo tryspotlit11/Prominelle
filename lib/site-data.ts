@@ -35,7 +35,7 @@ export const FACTS = {
   /* three AIs since 21 Dec: ChatGPT, Google AI Mode, Gemini (lib/brightdata.ts ENGINES) */
   engine: "the real ChatGPT, Google AI Mode and Gemini apps, collected live",
   engineShort: "Real answers from ChatGPT, Google AI Mode and Gemini",
-  notMeasured: "Spotlit tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
+  notMeasured: "Prominelle tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
   lastReviewed: "25 December 2026",
 } as const;
 
@@ -74,7 +74,7 @@ export const RESOURCES_NAV: NavItem[] = [
   { label: "Free tools", href: "/tools", desc: "Four checks, no signup", icon: "tools", badge: "Free" },
   { label: "Research", href: "/research", desc: "What our data shows, with limits", icon: "research" },
   { label: "Blog", href: "/blog", desc: "Research and how-tos on AI visibility", icon: "guide" },
-  { label: "Docs", href: "/docs", desc: "How to use Spotlit", icon: "docs" },
+  { label: "Docs", href: "/docs", desc: "How to use Prominelle", icon: "docs" },
   { label: "Method", href: "/method", desc: "How every answer is made", icon: "method" },
   { label: "Compare", href: "/compare", desc: "Honest side-by-side with rivals", icon: "compare" },
   { label: "Changelog", href: "/changelog", desc: "What we shipped, dated", icon: "changelog" },
@@ -114,10 +114,10 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "ChatGPT Shortlists", href: "/shortlists" },
       { label: "Method", href: "/method" },
       { label: "Compare", href: "/compare" },
-      { label: "Spotlit vs Profound", href: "/compare/profound" },
-      { label: "Spotlit vs AIclicks", href: "/compare/aiclicks" },
-      { label: "Spotlit vs LLMrefs", href: "/compare/llmrefs" },
-      { label: "Business Hub vs Spotlit", href: "/compare/chatgpt-business-hub" },
+      { label: "Prominelle vs Profound", href: "/compare/profound" },
+      { label: "Prominelle vs AIclicks", href: "/compare/aiclicks" },
+      { label: "Prominelle vs LLMrefs", href: "/compare/llmrefs" },
+      { label: "Business Hub vs Prominelle", href: "/compare/chatgpt-business-hub" },
       { label: "Changelog", href: "/changelog" },
     ],
   },
@@ -134,6 +134,6 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
   },
 ];
 
-/* The one plain sentence about Spotlit for people and AI crawlers. */
+/* The one plain sentence about Prominelle for people and AI crawlers. */
 export const ENTITY_LINE =
-  "Spotlit (tryspotlit.com) is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT, Google AI Mode and Gemini recommend, writes the fixes, and checks the same buyer questions after you ship them.";
+  "Prominelle (prominelle.com) is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT, Google AI Mode and Gemini recommend, writes the fixes, and checks the same buyer questions after you ship them.";

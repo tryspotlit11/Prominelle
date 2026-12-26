@@ -6,7 +6,7 @@ import { ChangesMini, NamedListMini, QuestionTable, RunsMini, ScoreMini, Visibil
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "AI visibility tracking — Spotlit",
+  title: "AI visibility tracking — Prominelle",
   description:
     "See who ChatGPT, Google AI Mode and Gemini recommend for your buyers' questions, where your brand stands against competitors, and what changes. First scan free.",
 };
@@ -79,8 +79,8 @@ export default function VisibilityPage() {
         ]}
         faq={[
           {
-            q: "Which AI apps does Spotlit read?",
-            a: `Spotlit asks your questions in ${FACTS.engine}, then reads who it names and which pages it cites. ${FACTS.notMeasured}`,
+            q: "Which AI apps does Prominelle read?",
+            a: `Prominelle asks your questions in ${FACTS.engine}, then reads who it names and which pages it cites. ${FACTS.notMeasured}`,
           },
           {
             q: "What is the visibility score?",

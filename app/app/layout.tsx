@@ -6,11 +6,11 @@ import { getCurrentProfile } from "@/lib/auth";
 import { listClientsShared } from "@/lib/clients";
 import { getFocusBrand } from "@/lib/focus-brand";
 
-/* Every app page gets a distinct tab title ("Overview · Spotlit") once
+/* Every app page gets a distinct tab title ("Overview · Prominelle") once
    it exports its own metadata title; pages without one fall back to the
    plain product name instead of the marketing headline. */
 export const metadata: Metadata = {
-  title: { default: "Spotlit", template: "%s · Spotlit" },
+  title: { default: "Prominelle", template: "%s · Prominelle" },
 };
 
 export default async function AppLayout({

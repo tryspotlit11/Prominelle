@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Wordmark from "@/components/chrome/Wordmark";
-import SpotlitMark from "@/components/chrome/SpotlitMark";
+import ProminelleMark from "@/components/chrome/ProminelleMark";
 import ClientSwitcher, { type ClientOption } from "@/components/app/ClientSwitcher";
 import AccountMenu from "./AccountMenu";
 import StartHere from "./StartHere";
@@ -178,8 +178,8 @@ export default function Sidebar({
     <div className="flex h-full min-h-0 flex-col">
       {compact ? (
         <div className="flex shrink-0 flex-col items-center gap-1 pb-2 pt-4">
-          <Link href="/app" aria-label="Spotlit overview" className={`inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink ${focusRing}`}>
-            <SpotlitMark className="h-6 w-6" />
+          <Link href="/app" aria-label="Prominelle overview" className={`inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink ${focusRing}`}>
+            <ProminelleMark className="h-6 w-6" />
           </Link>
           {toggle}
         </div>

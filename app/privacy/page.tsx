@@ -9,12 +9,12 @@ import {
 } from "@/components/resources/Legal";
 
 export const metadata: Metadata = {
-  title: "Privacy policy — Spotlit",
+  title: "Privacy policy — Prominelle",
   description:
-    "What Spotlit collects, who it goes to, how long it is kept, and how to get it deleted — in plain language.",
+    "What Prominelle collects, who it goes to, how long it is kept, and how to get it deleted — in plain language.",
 };
 
-const EMAIL = "hello@tryspotlit.com";
+const EMAIL = "hello@prominelle.com";
 
 function Mailto({ children }: { children: React.ReactNode }) {
   return (

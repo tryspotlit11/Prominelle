@@ -17,7 +17,7 @@ import type { AiView } from "@/lib/brand-report";
 import { countryOf } from "@/lib/markets";
 
 /* Otterly's filter row — date range · tags · engines · country — mapped to
-   what a Spotlit report can honestly slice by: which scans (range) and
+   what a Prominelle report can honestly slice by: which scans (range) and
    which kind of question (type). The engine is shown, not offered: there
    is one, and a dropdown with one option would be theatre.
 
@@ -133,7 +133,7 @@ export default function FilterBar({
               ? "This sample uses a made-up brand and made-up answers, to show what a report looks like. Your own scans show real ChatGPT answers."
               : live
               ? "Every answer here was collected from the real ChatGPT app at scan time, logged out, from the market you chose — the answer a buyer sees."
-              : "Scans saved before 11 Oct were answered by Spotlit's own model from a live web search, not by ChatGPT. Newer scans are real ChatGPT answers."
+              : "Scans saved before 11 Oct were answered by Prominelle's own model from a live web search, not by ChatGPT. Newer scans are real ChatGPT answers."
           }
         />
       </span>

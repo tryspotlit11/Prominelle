@@ -149,7 +149,7 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
             rows={1}
             maxLength={2000}
             placeholder="Ask anything, or say what to write"
-            aria-label="Ask Spotlit AI"
+            aria-label="Ask Prominelle AI"
             className={`max-h-40 min-h-11 flex-1 resize-none rounded-[12px] border border-white/[0.1] bg-white/[0.03] px-3.5 py-2.5 text-body-13 text-ink placeholder:text-ink-muted ${FOCUS}`}
           />
           <button type="submit" disabled={busy || !text.trim()} className={`${BTN_PRIMARY} min-h-11 disabled:opacity-50`}>

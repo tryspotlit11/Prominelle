@@ -7,7 +7,7 @@ import { BuiltPlanned, LoopStrip, PortfolioBoard, ScheduleBoard, ShareBoard } fr
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "AI visibility tool for agencies — Spotlit",
+  title: "AI visibility tool for agencies — Prominelle",
   description:
     "Scan prospects before the call, track every client's AI visibility weekly, export the data and show before-and-after results. First scan free.",
 };
@@ -121,10 +121,10 @@ export default function AgenciesPage() {
             },
             {
               q: "Is it white-label?",
-              a: "Not yet. White-label reports are planned. Today, reports show the Spotlit name.",
+              a: "Not yet. White-label reports are planned. Today, reports show the Prominelle name.",
             },
             {
-              q: "Does Spotlit read ChatGPT for my clients?",
+              q: "Does Prominelle read ChatGPT for my clients?",
               a: `Yes. Every answer comes from ${FACTS.engine}, asked as a new visitor. ${FACTS.notMeasured} Tell clients the same; it keeps your reporting honest.`,
             },
           ]}

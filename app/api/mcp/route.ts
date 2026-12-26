@@ -5,9 +5,9 @@ import { CORS, preflight } from "@/lib/mcp/oauth";
 import { rateLimit } from "@/lib/rate-limit";
 import { requestOrigin } from "@/lib/request-origin";
 
-/* ── Spotlit MCP server (18 Dec, step 7) ─────────────────────────────
+/* ── Prominelle MCP server (18 Dec, step 7) ─────────────────────────────
    Streamable HTTP, stateless, JSON responses (no SSE stream). People use
-   the short address /mcp. Auth: the app opens Spotlit in the browser and
+   the short address /mcp. Auth: the app opens Prominelle in the browser and
    the person presses Allow (lib/mcp/oauth.ts), or a personal key from
    Settings → Connections is sent as "Authorization: Bearer sl_…".
    Spec: https://modelcontextprotocol.io/specification/2025-06-18 */
@@ -16,7 +16,7 @@ export const maxDuration = 60;
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const INSTRUCTIONS =
-  "Spotlit tracks whether ChatGPT names a brand for its buyers' questions, using real ChatGPT answers. " +
+  "Prominelle tracks whether ChatGPT names a brand for its buyers' questions, using real ChatGPT answers. " +
   "For 'what should I do?', call list_moves, then get_move on the first one; get_visibility is for 'how am I doing?'. If the site's code is open here, apply the fix prompt and show the diff. Call mark_move_live only after the user says it is published or sent. " +
   "Answer in plain, short words for a busy founder: what to do, why, and the link. " +
   "Never invent facts about the brand: use get_facts.";
@@ -35,7 +35,7 @@ async function handle(owner: string, msg: Rpc, origin: string): Promise<object |
       return ok(msg.id, {
         protocolVersion: VERSIONS.includes(asked) ? asked : "2025-06-18",
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "spotlit", title: "Spotlit", version: "1.0.0" },
+        serverInfo: { name: "prominelle", title: "Prominelle", version: "1.0.0" },
         instructions: INSTRUCTIONS,
       });
     }
@@ -53,7 +53,7 @@ async function handle(owner: string, msg: Rpc, origin: string): Promise<object |
       } catch (err) {
         if (err instanceof ToolError) return ok(msg.id, { content: [{ type: "text", text: err.message }], isError: true });
         console.error("[mcp]", name, err);
-        return ok(msg.id, { content: [{ type: "text", text: "Spotlit couldn't do that right now. Try again." }], isError: true });
+        return ok(msg.id, { content: [{ type: "text", text: "Prominelle couldn't do that right now. Try again." }], isError: true });
       }
     }
     default:
@@ -65,7 +65,7 @@ async function handle(owner: string, msg: Rpc, origin: string): Promise<object |
 function unauthorized(req: NextRequest, sent: boolean) {
   /* tells the AI app where to sign in */
   const meta = `${requestOrigin(req.headers)}/.well-known/oauth-protected-resource${req.nextUrl.pathname === "/api/mcp" ? "/api/mcp" : "/mcp"}`;
-  return NextResponse.json(fail(null, -32001, sent ? "This Spotlit connection was removed. Sign in again." : "Sign in to Spotlit to connect."), {
+  return NextResponse.json(fail(null, -32001, sent ? "This Prominelle connection was removed. Sign in again." : "Sign in to Prominelle to connect."), {
     status: 401,
     headers: { ...CORS, "WWW-Authenticate": `Bearer ${sent ? 'error="invalid_token", ' : ""}resource_metadata="${meta}"` },
   });
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     /* our database, not their key: never make them sign in again for it */
     console.error("[mcp] key check", err);
-    return NextResponse.json(fail(null, -32000, "Spotlit is busy. Try again."), { status: 503, headers: CORS });
+    return NextResponse.json(fail(null, -32000, "Prominelle is busy. Try again."), { status: 503, headers: CORS });
   }
   if (!owner) return unauthorized(req, Boolean(key));
   if (!rateLimit(`mcp:${owner}`, 120, 60_000).ok) return NextResponse.json(fail(null, -32000, "Too many requests. Wait a minute."), { status: 429 });

@@ -3,7 +3,7 @@ import { Icon } from "@/components/app/shell/icons";
 import { btnPrimary, textLink } from "@/components/app/shell/styles";
 
 const STEPS = [
-  "Enter the brand's website. Spotlit finds its category and competitors.",
+  "Enter the brand's website. Prominelle finds its category and competitors.",
   "We ask ChatGPT your buyers' real questions and save its answers.",
   "See whether the answers name the brand, which sites they cite, and what to fix first.",
 ];

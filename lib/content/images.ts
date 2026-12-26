@@ -78,7 +78,7 @@ async function searchPexels(q: string): Promise<PhotoResult[]> {
 async function searchOpenverse(q: string): Promise<PhotoResult[]> {
   const params = new URLSearchParams({ q, page_size: "18", license_type: "commercial", mature: "false", category: "photograph" });
   const res = await fetch(`https://api.openverse.org/v1/images/?${params}`, {
-    headers: { "User-Agent": "Spotlit/1.0 (content images)" },
+    headers: { "User-Agent": "Prominelle/1.0 (content images)" },
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(res.status === 429 ? "Photo search is busy. Try again in a minute." : "Photo search is unavailable right now.");
@@ -108,7 +108,7 @@ async function fetchImage(url: string): Promise<{ bytes: ArrayBuffer; type: stri
     const u = new URL(current);
     if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("Unsupported image address.");
     await assertPublicHost(u.hostname);
-    const res = await fetch(current, { redirect: "manual", signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "Mozilla/5.0 Spotlit/1.0" } });
+    const res = await fetch(current, { redirect: "manual", signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "Mozilla/5.0 Prominelle/1.0" } });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       current = new URL(res.headers.get("location")!, current).toString();
       continue;

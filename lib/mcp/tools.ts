@@ -1,5 +1,5 @@
-/* ── Spotlit MCP tools (18 Dec, step 7) ───────────────────────────────
-   What the founder's own AI can do with their Spotlit data. Read-mostly:
+/* ── Prominelle MCP tools (18 Dec, step 7) ───────────────────────────────
+   What the founder's own AI can do with their Prominelle data. Read-mostly:
    the one write is "mark a move live" (the same as the app's button).
    Every tool is scoped to the key's owner. Numbers are the same as the
    app's (one model: lib/report-metrics.ts). */
@@ -25,7 +25,7 @@ const READ = { readOnlyHint: true, destructiveHint: false, openWorldHint: false 
 const domainArg = { domain: { type: "string", description: "The brand's website, e.g. example.com. Optional: defaults to your first brand." } };
 
 const DEFS: ToolDef[] = [
-  { name: "list_brands", title: "List brands", description: "The brands (websites) you track in Spotlit.", inputSchema: { type: "object", properties: {} }, annotations: READ },
+  { name: "list_brands", title: "List brands", description: "The brands (websites) you track in Prominelle.", inputSchema: { type: "object", properties: {} }, annotations: READ },
   {
     name: "get_visibility",
     title: "Get AI visibility",
@@ -57,7 +57,7 @@ const DEFS: ToolDef[] = [
   {
     name: "list_moves",
     title: "List moves",
-    description: "Spotlit's moves: concrete things to do so ChatGPT names the brand more (pages to write or improve, sites to get on, wrong facts to fix), best first. Start with the first one. Share each move's link.",
+    description: "Prominelle's moves: concrete things to do so ChatGPT names the brand more (pages to write or improve, sites to get on, wrong facts to fix), best first. Start with the first one. Share each move's link.",
     inputSchema: { type: "object", properties: { ...domainArg, status: { type: "string", enum: ["open", "live", "done", "all"], description: "open (default) = not started; live = measuring." } } },
     annotations: READ,
   },
@@ -78,7 +78,7 @@ const DEFS: ToolDef[] = [
   {
     name: "mark_move_live",
     title: "Mark a move live",
-    description: "Only when the user says the change is published, or the email was sent: Spotlit checks it and starts measuring whether ChatGPT names the brand more.",
+    description: "Only when the user says the change is published, or the email was sent: Prominelle checks it and starts measuring whether ChatGPT names the brand more.",
     inputSchema: { type: "object", properties: { id: { type: "string" }, live_url: { type: "string", description: "The published page, when the move is a page." } }, required: ["id"] },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
@@ -92,7 +92,7 @@ const pct = (n: number) => Math.round(n);
 
 async function brandOf(ownerId: string, domain: unknown): Promise<Client> {
   const clients = (await listClients(ownerId)).filter((c) => c.status !== "archived");
-  if (!clients.length) throw new ToolError("No brands yet. Scan a site in Spotlit first.");
+  if (!clients.length) throw new ToolError("No brands yet. Scan a site in Prominelle first.");
   if (typeof domain === "string" && domain.trim()) {
     const d = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
     const c = clients.find((x) => x.domain.toLowerCase().replace(/^www\./, "") === d);
@@ -197,7 +197,7 @@ export async function callTool(ownerId: string, name: string, args: Record<strin
     case "get_facts": {
       const client = await brandOf(ownerId, args.domain);
       const f = await getFacts(ownerId, client.id);
-      if (!f) return { saved: false, note: "No facts saved yet. Add them in Spotlit: Recommendations, Fix AI's mistakes." };
+      if (!f) return { saved: false, note: "No facts saved yet. Add them in Prominelle: Recommendations, Fix AI's mistakes." };
       const { check, checkJob: _job, alertScan: _a, ...facts } = f;
       void _job;
       void _a;
@@ -207,7 +207,7 @@ export async function callTool(ownerId: string, name: string, args: Record<strin
       try {
         const m = await startMove(String(args.id ?? ""), ownerId, typeof args.live_url === "string" ? args.live_url : undefined);
         if (!m) throw new ToolError("No move with that id. Use list_moves.");
-        return { ...moveSummary(m, origin), live_check: m.check?.label ?? null, measuring_until: m.bet?.dueAt.slice(0, 10) ?? null, note: awaitingListing(m) ? "Waiting for their page to list you. Spotlit checks daily; measuring starts then." : undefined };
+        return { ...moveSummary(m, origin), live_check: m.check?.label ?? null, measuring_until: m.bet?.dueAt.slice(0, 10) ?? null, note: awaitingListing(m) ? "Waiting for their page to list you. Prominelle checks daily; measuring starts then." : undefined };
       } catch (err) {
         if (err instanceof MoveInputError) throw new ToolError(err.message);
         throw err;

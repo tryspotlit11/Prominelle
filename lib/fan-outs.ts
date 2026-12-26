@@ -85,7 +85,7 @@ export async function loadSitePages(siteId: string, domain: string): Promise<{ u
       const { ok, body } = await safeFetch(url, {
         timeoutMs: 8000,
         maxBytes: 1_000_000,
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)", Accept: "text/html" },
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; Prominelle/1.0)", Accept: "text/html" },
       });
       if (ok) pages.push({ url, structure: parseHtml(body) });
     } catch {

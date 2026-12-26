@@ -35,23 +35,23 @@ interface Setup {
   /** What to copy: the address, or the commands. */
   text: string;
   copyLabel: string;
-  /** Opens the app with Spotlit filled in. */
+  /** Opens the app with Prominelle filled in. */
   install?: string;
 }
 
 function setups(url: string): Setup[] {
-  const allow = "Spotlit opens in your browser. Press Allow.";
+  const allow = "Prominelle opens in your browser. Press Allow.";
   return [
-    { id: "chatgpt", label: "ChatGPT", text: url, copyLabel: "Copy address", steps: ["Open chatgpt.com/plugins, press + and choose Add custom MCP server.", "Name it Spotlit, paste the address and choose OAuth.", allow] },
+    { id: "chatgpt", label: "ChatGPT", text: url, copyLabel: "Copy address", steps: ["Open chatgpt.com/plugins, press + and choose Add custom MCP server.", "Name it Prominelle, paste the address and choose OAuth.", allow] },
     { id: "claude", label: "Claude", text: url, copyLabel: "Copy address", steps: ["Open claude.ai/customize/connectors, press Add and choose Add custom connector.", "Paste the address and press Add, then Connect.", allow] },
-    { id: "claude-code", label: "Claude Code", text: `claude mcp add --transport http --scope user spotlit ${url}\nclaude mcp login spotlit`, copyLabel: "Copy commands", steps: ["Run these two lines in your terminal.", allow] },
-    { id: "codex", label: "Codex", text: `codex mcp add spotlit --url ${url}`, copyLabel: "Copy command", steps: ["Run this line in your terminal.", allow] },
-    { id: "cursor", label: "Cursor", text: JSON.stringify({ mcpServers: { spotlit: { url } } }, null, 2), copyLabel: "Copy config", steps: ["Paste this into ~/.cursor/mcp.json, then open Spotlit in Cursor's MCP settings to sign in.", allow] },
-    { id: "vscode", label: "VS Code", text: JSON.stringify({ servers: { spotlit: { type: "http", url } } }, null, 2), copyLabel: "Copy config", install: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "spotlit", type: "http", url }))}`, steps: ["Press Add to VS Code and confirm. Or paste this into .vscode/mcp.json.", allow] },
+    { id: "claude-code", label: "Claude Code", text: `claude mcp add --transport http --scope user prominelle ${url}\nclaude mcp login prominelle`, copyLabel: "Copy commands", steps: ["Run these two lines in your terminal.", allow] },
+    { id: "codex", label: "Codex", text: `codex mcp add prominelle --url ${url}`, copyLabel: "Copy command", steps: ["Run this line in your terminal.", allow] },
+    { id: "cursor", label: "Cursor", text: JSON.stringify({ mcpServers: { prominelle: { url } } }, null, 2), copyLabel: "Copy config", steps: ["Paste this into ~/.cursor/mcp.json, then open Prominelle in Cursor's MCP settings to sign in.", allow] },
+    { id: "vscode", label: "VS Code", text: JSON.stringify({ servers: { prominelle: { type: "http", url } } }, null, 2), copyLabel: "Copy config", install: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "prominelle", type: "http", url }))}`, steps: ["Press Add to VS Code and confirm. Or paste this into .vscode/mcp.json.", allow] },
   ];
 }
 
-const TRY = "Use Spotlit: what should I do first this week to get named by ChatGPT?";
+const TRY = "Use Prominelle: what should I do first this week to get named by ChatGPT?";
 
 export function AiKeys({ initial, url }: { initial: ApiKey[]; url: string }) {
   const [keys, setKeys] = useState(initial);

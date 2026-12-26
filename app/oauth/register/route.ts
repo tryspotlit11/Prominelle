@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   if (!uris.length || uris.length > 10 || !uris.every(validRedirect))
     return NextResponse.json({ error: "invalid_redirect_uri", error_description: "Send 1 to 10 redirect_uris: https, or http on localhost." }, { status: 400, headers: CORS });
   const raw = typeof body?.client_name === "string" ? body.client_name : "";
-  const name = raw.replace(/[\p{C}<>]/gu, "").replace(/\s*\(spotlit\)$/i, "").replace(/\s+/g, " ").trim().slice(0, 40) || "Your AI";
+  const name = raw.replace(/[\p{C}<>]/gu, "").replace(/\s*\((?:spotlit|prominelle)\)$/i, "").replace(/\s+/g, " ").trim().slice(0, 40) || "Your AI";
   return NextResponse.json(
     {
       client_id: sealClient({ name, redirects: uris }),

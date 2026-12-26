@@ -37,7 +37,7 @@ export default function BuiltFor() {
             Made for businesses that sell online.
           </h2>
           <p className="mx-auto mt-4 max-w-[44ch] text-body-17 text-ink-secondary">
-            Your next customer is asking AI what to choose. Spotlit works on the exact questions they ask.
+            Your next customer is asking AI what to choose. Prominelle works on the exact questions they ask.
           </p>
         </Reveal>
 

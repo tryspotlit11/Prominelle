@@ -105,7 +105,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
           </p>
           <p className="mt-5 text-body-13 text-ink-muted">
             Answers collected <time dateTime={s.updated}>{collected(s)}</time> · United States · logged out · ChatGPT chose
-            when to search the web. Spotlit (tryspotlit.com) makes an AI visibility tool. {s.note}
+            when to search the web. Prominelle (prominelle.com) makes an AI visibility tool. {s.note}
           </p>
         </header>
 
@@ -199,7 +199,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
             <li>
               <strong className="text-ink">Check your own brand.</strong> Ask the questions your buyers ask several times, and see who is
               named instead of you. <Link href="/blog/check-if-chatgpt-recommends-your-saas" className={link}>Here is how to do it by hand</Link>,
-              or let Spotlit run it for you.
+              or let Prominelle run it for you.
             </li>
           </ol>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -215,7 +215,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
         {s.faq && (
           <section aria-labelledby="questions" className="mt-12 max-w-3xl sm:mt-16">
             <h2 id="questions" className="text-title-24 text-ink">Choosing one</h2>
-            <p className="mt-2 text-body-13 text-ink-muted">Our view, not ChatGPT’s. Spotlit is our product.</p>
+            <p className="mt-2 text-body-13 text-ink-muted">Our view, not ChatGPT’s. Prominelle is our product.</p>
             <dl className="mt-5 space-y-5">
               {s.faq.map((f) => (
                 <div key={f.q}>
@@ -246,14 +246,14 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
         <section aria-labelledby="method" className="mt-12 max-w-3xl sm:mt-16">
           <h2 id="method" className="text-title-24 text-ink">How we collected this</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-body-15 text-ink-secondary">
-            <li>The same question, asked {n} times, each in a new chat in the real ChatGPT app, through the collector Spotlit scans use.</li>
+            <li>The same question, asked {n} times, each in a new chat in the real ChatGPT app, through the collector Prominelle scans use.</li>
             <li>United States, logged out, no custom instructions. ChatGPT decided on its own whether to search the web.</li>
             <li>A person read every answer and listed the products it offered as options for this question. Tools named only as an integration, a source or for a different job were not counted.</li>
             <li>{n} answers is a small sample. Logged-in users, other countries and other wordings can get different lists.</li>
             <li>We plan to ask again each month and show what changed.</li>
           </ul>
           <p className="mt-4 text-body-13 text-ink-muted">
-            More: <Link href="/method" className={link}>Spotlit’s method</Link> · <Link href="/research" className={link}>our own baseline</Link>
+            More: <Link href="/method" className={link}>Prominelle’s method</Link> · <Link href="/research" className={link}>our own baseline</Link>
           </p>
         </section>
 

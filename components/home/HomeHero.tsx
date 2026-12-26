@@ -54,7 +54,7 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
 
         <Reveal load delay={140} className="mt-[var(--hero-s2)]">
           <p className="mx-auto max-w-[52ch] text-body-17 leading-[var(--hero-lh)] text-ink-secondary">
-            Spotlit (tryspotlit.com) shows what ChatGPT, Google AI Mode and Gemini tell your buyers, writes the fixes, and checks if they worked.
+            Prominelle (prominelle.com) shows what ChatGPT, Google AI Mode and Gemini tell your buyers, writes the fixes, and checks if they worked.
           </p>
         </Reveal>
 
@@ -89,7 +89,7 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
         <Reveal className="cv-auto relative z-10 mx-auto max-w-6xl px-3 sm:px-6">
           <AppDemo />
           <p className="mt-5 text-center text-body-13 text-ink-faint">
-            The real Spotlit dashboard · sample data for a fictional brand.
+            The real Prominelle dashboard · sample data for a fictional brand.
           </p>
         </Reveal>
       </div>

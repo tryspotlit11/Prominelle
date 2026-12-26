@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /* The promise, with the buyer in it (founder, 25 Dec: the title must say at
-   a glance that Spotlit is made for SaaS, web apps and online businesses).
+   a glance that Prominelle is made for SaaS, web apps and online businesses).
 
    Line two walks through who it is for and settles on the last one. It is
    CSS only (globals.css .hero-who), runs once and stops, and the words are

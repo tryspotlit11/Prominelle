@@ -4,7 +4,7 @@ import Favicon from "@/components/home/Favicon";
 import HeroGlobe from "@/components/home/HeroGlobe";
 import { FORMAT_LABEL, type ContentFormat } from "@/lib/content/types";
 
-/* The right half of Content's setup and progress screens, on Spotlit's own
+/* The right half of Content's setup and progress screens, on Prominelle's own
    ground (the scan flow's halftone field and 3D planet). One scene per
    moment, built from the person's real data:
 

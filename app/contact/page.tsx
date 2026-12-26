@@ -9,12 +9,12 @@ import { MailIcon } from "@/components/marketing/icons";
 import { FaqBlock } from "@/components/site/pages/existing/kit";
 
 export const metadata: Metadata = {
-  title: "Contact — Spotlit",
+  title: "Contact — Prominelle",
   description:
-    "Email the Spotlit team for support, data requests or partnerships. One inbox, answered by the person who builds the product, usually within 1–2 business days.",
+    "Email the Prominelle team for support, data requests or partnerships. One inbox, answered by the person who builds the product, usually within 1–2 business days.",
 };
 
-const EMAIL = "hello@tryspotlit.com";
+const EMAIL = "hello@prominelle.com";
 const mailto = (subject: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
 
 /* One inbox, three subject lines. Pretending to have separate departments
@@ -25,7 +25,7 @@ const ROUTES: ContactRoute[] = [
     id: "support",
     title: "Support and bugs",
     body: "Something broken or unclear?",
-    subject: "Support — Spotlit",
+    subject: "Support — Prominelle",
     cta: "Email support",
     hint: "Include the domain you scanned and roughly when. It's the fastest way to a real answer.",
   },
@@ -33,7 +33,7 @@ const ROUTES: ContactRoute[] = [
     id: "data",
     title: "Privacy and data",
     body: "Deletion, export or any GDPR request.",
-    subject: "Data request — Spotlit",
+    subject: "Data request — Prominelle",
     cta: "Send a data request",
     hint: "Tell us what you'd like deleted or exported. We handle these before feature work.",
   },
@@ -41,7 +41,7 @@ const ROUTES: ContactRoute[] = [
     id: "partner",
     title: "Press and partnerships",
     body: "Integrations, collaborations or media.",
-    subject: "Partnership — Spotlit",
+    subject: "Partnership — Prominelle",
     cta: "Start a conversation",
     hint: "Integrations, collaborations or media enquiries. A few lines on what you have in mind is plenty.",
   },
@@ -68,7 +68,7 @@ const FAQ: FaqItem[] = [
     a: "Yes. Your scans are only shown inside your own signed-in dashboard. There are no public report links.",
   },
   {
-    q: "Which AI does Spotlit use?",
+    q: "Which AI does Prominelle use?",
     a: "ChatGPT, Google AI Mode and Gemini, asked live at the moment you scan, as a new visitor. Every answer and source in a report is what the AI showed.",
   },
 ];
@@ -82,7 +82,7 @@ export default function ContactPage() {
       actions={
         <>
           <a
-            href={mailto("Hello — Spotlit")}
+            href={mailto("Hello — Prominelle")}
             className="btn-primary group inline-flex min-h-11 items-center gap-2 rounded-[10px] px-5 text-body-15 font-[500]"
           >
             <MailIcon size={16} />

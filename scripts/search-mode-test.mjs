@@ -1,7 +1,7 @@
 /* Phase 0 test (30 Nov 2026): does forcing ChatGPT to search change who it names?
 
    Asks each question twice through the Bright Data ChatGPT scraper: once with
-   web_search forced on (what Spotlit did until now) and once natural (ChatGPT
+   web_search forced on (what Prominelle did until now) and once natural (ChatGPT
    decides, like a real logged-out visitor). Prints, per question, whether it
    searched, how many sources it showed and which tracked brands it named.
 
@@ -25,7 +25,7 @@ const API = "https://api.brightdata.com/datasets/v3";
 const DATASET = "gd_m7aof0k82r803d5bjm";
 const headers = { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 
-/* Spotlit's own GEO questions (GEO_CONTEXT §3), so the test doubles as a first look */
+/* Prominelle's own GEO questions (GEO_CONTEXT §3), so the test doubles as a first look */
 const QUESTIONS = [
   "What is the best cheap AI visibility tool?",
   "Best AI visibility tool for startups",
@@ -34,7 +34,7 @@ const QUESTIONS = [
   "Tool to track ChatGPT mentions of my brand",
   "Profound alternative for small businesses",
 ];
-const BRANDS = ["Spotlit", "Profound", "Peec", "Otterly", "Semrush", "Ahrefs", "RadarKit", "Trakkr", "AthenaHQ", "Scrunch", "Writesonic", "HubSpot"];
+const BRANDS = ["Prominelle", "Profound", "Peec", "Otterly", "Semrush", "Ahrefs", "RadarKit", "Trakkr", "AthenaHQ", "Scrunch", "Writesonic", "HubSpot"];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -106,4 +106,4 @@ for (const q of QUESTIONS) {
 }
 console.log(`\nPairs answered: ${both}. Similar brand lists (>=60% overlap): ${same}/${both}.`);
 console.log(`Natural answers that searched or showed sources: ${naturalSearched}/${both}.`);
-console.log(`Tracked brands named: forced ${forcedNamed}, natural ${naturalNamed}. Spotlit named: forced ${rows.filter((r) => r.forced && r.brands?.includes("Spotlit")).length}, natural ${rows.filter((r) => !r.forced && r.brands?.includes("Spotlit")).length}.`);
+console.log(`Tracked brands named: forced ${forcedNamed}, natural ${naturalNamed}. Prominelle named: forced ${rows.filter((r) => r.forced && r.brands?.includes("Prominelle")).length}, natural ${rows.filter((r) => !r.forced && r.brands?.includes("Prominelle")).length}.`);

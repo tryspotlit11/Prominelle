@@ -6,7 +6,7 @@
      node scripts/indexnow.mjs                 # every URL in the live sitemap
      node scripts/indexnow.mjs /blog/x /compare/y   # only these paths
 */
-const HOST = "tryspotlit.com";
+const HOST = "prominelle.com";
 const ORIGIN = `https://${HOST}`;
 const KEY = "e9c56e90f0a0baac91e472d727a34746";
 

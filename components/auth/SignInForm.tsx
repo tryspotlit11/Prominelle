@@ -95,7 +95,7 @@ export default function SignInForm({
       </form>
 
       <p className="mt-6 border-t border-white/[0.06] pt-5 text-center text-body-13 text-ink-muted">
-        New to Spotlit?{" "}
+        New to Prominelle?{" "}
         {/* accounts are created inside the scan flow; mid-flow, keep the
             visitor on it, otherwise start them at the domain box */}
         <Link

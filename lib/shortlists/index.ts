@@ -1,5 +1,5 @@
 /* ChatGPT Shortlists: one public page per SaaS buyer question, built from
-   real ChatGPT answers (Bright Data scraper, same as Spotlit scans: US,
+   real ChatGPT answers (Bright Data scraper, same as Prominelle scans: US,
    logged out, ChatGPT decides whether to search).
 
    - questions.json: the questions (slug, category, question).
@@ -76,7 +76,7 @@ export interface Shortlist {
   brands: BrandCount[];
   domains: DomainCount[];
   searches: string[];
-  /** a short disclosure for pages where Spotlit is in the category */
+  /** a short disclosure for pages where Prominelle is in the category */
   note?: string;
   /** Buyer questions answered by us, labelled as ours, apart from ChatGPT's data. */
   faq?: { q: string; a: string }[];

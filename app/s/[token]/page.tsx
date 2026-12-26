@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     robots,
     alternates: { canonical: null },
-    openGraph: { type: "article", siteName: "Spotlit", title, description },
+    openGraph: { type: "article", siteName: "Prominelle", title, description },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -78,7 +78,7 @@ export default async function SharedReportPage({ params }: Props) {
                 See this for {brand} every week
               </h2>
               <p className="max-w-[60ch] text-body-15 text-ink-secondary">
-                These are real ChatGPT answers from {formatDate(collectedAt)}. Spotlit asks the same questions every week, shows who ChatGPT names
+                These are real ChatGPT answers from {formatDate(collectedAt)}. Prominelle asks the same questions every week, shows who ChatGPT names
                 and the pages it reads, and tells you which page to write or which site to get listed on next.
               </p>
             </div>

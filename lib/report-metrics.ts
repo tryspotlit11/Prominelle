@@ -5,7 +5,7 @@
 
    The data model mirrors Otterly's, mapped honestly onto ours:
 
-     Otterly                      Spotlit
+     Otterly                      Prominelle
      prompt × engine × day   →    question × scan   (one "run")
      date range filter       →    scans inside the range
      tags filter             →    question type (Discovery, Use case, …)

@@ -48,7 +48,7 @@ export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#0a0a0a">
 <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
-<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">SPOTLIT · WHAT TO DO NEXT</p>
+<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">PROMINELLE · WHAT TO DO NEXT</p>
 <h1 style="font-size:20px;margin:0 0 20px;color:#fff">What to do next to get ${esc(brand)} named by AI</h1>
 <ul style="padding:0;list-style:none;margin:0">${picks.map(row).join("")}</ul>
 ${receipts.length ? `<h2 style="font-size:14px;color:#fff;margin:24px 0 10px">Receipts</h2><ul style="padding-left:18px;margin:0">${receipts.map(rec).join("")}</ul>` : ""}
@@ -82,7 +82,7 @@ function buildDropEmail(brand: string, d: NonNullable<ReturnType<typeof dropOf>>
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#0a0a0a">
 <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
-<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">SPOTLIT · DROP ALERT</p>
+<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">PROMINELLE · DROP ALERT</p>
 <h1 style="font-size:20px;margin:0 0 12px;color:#fff">ChatGPT names ${esc(brand)} less this week</h1>
 <p style="color:#ccc;font-size:14px;margin:0 0 16px">Named in ${d.before}% of answers in the last scan, ${d.after}% in the newest.</p>
 ${d.lost.length ? `<p style="color:#888;font-size:12px;margin:0 0 6px">Questions where you dropped out</p><ul style="padding-left:18px;margin:0;color:#ddd;font-size:13px">${d.lost.map((q) => `<li style="margin:0 0 6px">${esc(q)}</li>`).join("")}</ul>` : ""}
@@ -148,7 +148,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
           try {
             resend ??= new Resend(process.env.RESEND_API_KEY);
             await resend.emails.send({
-              from: "Spotlit <hello@tryspotlit.com>",
+              from: "Prominelle <hello@prominelle.com>",
               to,
               subject: `${brand}: ChatGPT names you less (${drop.before}% → ${drop.after}%)`,
               html: buildDropEmail(brand, drop, `${siteOrigin()}/app/prompts`),
@@ -214,7 +214,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
       try {
         resend ??= new Resend(process.env.RESEND_API_KEY);
         await resend.emails.send({
-          from: "Spotlit <hello@tryspotlit.com>",
+          from: "Prominelle <hello@prominelle.com>",
           to,
           subject: `${brand}: what to do next`,
           html: buildMovesEmail(brand, picks.map(asMove), receipts.slice(0, 5).map(asMove), `${siteOrigin()}/app/moves`),

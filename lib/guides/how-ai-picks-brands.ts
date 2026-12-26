@@ -10,15 +10,15 @@ export const guide: Guide = {
   featured: true,
   published: "2026-10-01",
   updated: "2026-12-14",
-  author: { name: "Spotlit team", role: "Research & product" },
+  author: { name: "Prominelle team", role: "Research & product" },
   basis:
-    "Based on the real ChatGPT answers Spotlit's scans collect and on public documentation from [Google](https://developers.google.com/search/docs/appearance/ai-features) and [OpenAI](https://developers.openai.com/api/docs/bots). We don't see inside other companies' systems, so we describe the general pattern, not their exact rules.",
+    "Based on the real ChatGPT answers Prominelle's scans collect and on public documentation from [Google](https://developers.google.com/search/docs/appearance/ai-features) and [OpenAI](https://developers.openai.com/api/docs/bots). We don't see inside other companies' systems, so we describe the general pattern, not their exact rules.",
   sections: [
     {
       id: "the-short-version",
       title: "The short version",
       blocks: [
-        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "A ChatGPT response comparing AI visibility tools", caption: "A ChatGPT answer captured for Spotlit's launch research. One answer is a snapshot and results can change." },
+        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "A ChatGPT response comparing AI visibility tools", caption: "A ChatGPT answer captured for Prominelle's launch research. One answer is a snapshot and results can change." },
         {
           t: "p",
           text: "When someone asks an AI search tool for the best email marketing software, it may search the web and use relevant pages to support its answer. Here's a simplified way to think about the process.",
@@ -163,7 +163,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "Spotlit does steps 2 and 3 for you. It asks your buyer questions in the real ChatGPT, Google AI Mode and Gemini apps as a new visitor, and shows every page each answer cites. One answer is a sample, so read the trend over weekly scans.",
+          text: "Prominelle does steps 2 and 3 for you. It asks your buyer questions in the real ChatGPT, Google AI Mode and Gemini apps as a new visitor, and shows every page each answer cites. One answer is a sample, so read the trend over weekly scans.",
         },
       ],
     },

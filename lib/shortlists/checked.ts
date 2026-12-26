@@ -16,11 +16,11 @@ export const CHECKED: Record<string, { runs: Record<number, string[]>; note?: st
     faq: [
       {
         q: "What should good AI visibility reporting show a SaaS team?",
-        a: "Which buyer questions name you, who is named instead, and the exact pages behind each answer. Spotlit saves every answer with its sources, and compares the same questions before and after each fix.",
+        a: "Which buyer questions name you, who is named instead, and the exact pages behind each answer. Prominelle saves every answer with its sources, and compares the same questions before and after each fix.",
       },
       {
         q: "Which AI visibility tracker suits a bootstrapped SaaS?",
-        a: `One with a price you can keep paying and fixes you can ship without an SEO team. Spotlit's first scan is free. Pro is $${PRICING.monthly} a month and tracks ChatGPT, Google AI Mode and Gemini. If you need Perplexity, Claude or Copilot today, look at the other tools on this page.`,
+        a: `One with a price you can keep paying and fixes you can ship without an SEO team. Prominelle's first scan is free. Pro is $${PRICING.monthly} a month and tracks ChatGPT, Google AI Mode and Gemini. If you need Perplexity, Claude or Copilot today, look at the other tools on this page.`,
       },
     ],
     runs: {

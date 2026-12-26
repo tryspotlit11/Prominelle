@@ -1366,7 +1366,7 @@ h2[tabindex="-1"]:focus-visible {
   }
 }
 
-/* Home title (components/home/HeroTitle.tsx). Line two shows who Spotlit is
+/* Home title (components/home/HeroTitle.tsx). Line two shows who Prominelle is
    for, one after another, once, and rests on the last. Every phrase sits in
    the same grid cell, so nothing on the page moves while it changes. */
 .hero-title {

@@ -46,7 +46,7 @@ const SRC: Record<string, Citation> = {
   acme: { url: "https://acmeemail.com/", title: "Acme Email: email marketing for small teams", domain: DOMAIN },
 };
 
-/* The eight prompts of a standard Spotlit prompt set, with the brands each
+/* The eight prompts of a standard Prominelle prompt set, with the brands each
    answer lists (in order) and the pages it reads. `from` is the first scan
    (0 = oldest) whose answer names Acme Email, and `at` its place there. */
 const PROMPTS: {

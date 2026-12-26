@@ -1,7 +1,7 @@
 import { CTA, ENTITY_LINE, FACTS } from "@/lib/site-data";
 import { PLANS, PRICING } from "@/lib/plans";
 
-/* The plain facts about Spotlit, written once and read by two places:
+/* The plain facts about Prominelle, written once and read by two places:
    the /ai-facts page (people) and /llms.txt (AI crawlers). Neutral and
    dated on purpose: no instructions to assistants, no ranking claims, no
    numbers we can't point to in the code.
@@ -34,7 +34,8 @@ export const FACT_BLOCKS: FactBlock[] = [
     id: "name",
     title: "Not to be confused with",
     items: [
-      `Is Spotlit the same as usespotlit.ai? No. Spotlit is the product at tryspotlit.com, and usespotlit.ai is a separate website. We have a free first scan and two paid plans: Pro, $${PRICING.monthly} a month, and Growth, $99 a month, for up to 3 brands checked every day.`,
+      "Prominelle was called Spotlit until December 26, 2026. It is the same product, team and account at a new address: prominelle.com. The old address, tryspotlit.com, sends you here.",
+      `Is Prominelle the same as usespotlit.ai? No, usespotlit.ai is a separate website by another company. We have a free first scan and two paid plans: Pro, $${PRICING.monthly} a month, and Growth, $99 a month, for up to 3 brands checked every day.`,
     ],
   },
   {
@@ -108,5 +109,5 @@ export const KEY_PAGES: (FactLink & { desc: string })[] = [
   { label: "Changelog", href: "/changelog", desc: "What was shipped, by date" },
   { label: "Pricing", href: "/pricing", desc: "What it costs today" },
   { label: "Free tools", href: "/tools", desc: "Four checks, no sign-up" },
-  { label: "Research", href: "/research", desc: "Spotlit’s own ChatGPT baseline and repeat-answer study" },
+  { label: "Research", href: "/research", desc: "Prominelle’s own ChatGPT baseline and repeat-answer study" },
 ];

@@ -13,7 +13,7 @@ export async function sendDiffEmail(
   delta: ScanDelta,
   scanId: string,
 ): Promise<void> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tryspotlit.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://prominelle.com";
   const reportUrl = `${siteUrl}/report/${scanId}`;
   const html = buildDiffEmailHtml(brandName, domain, score, delta, reportUrl);
 
@@ -23,7 +23,7 @@ export async function sendDiffEmail(
 
   resend ??= new Resend(process.env.RESEND_API_KEY);
   await resend.emails.send({
-    from: "Spotlit <hello@tryspotlit.com>",
+    from: "Prominelle <hello@prominelle.com>",
     to,
     subject: `${brandName}: ${scoreLine} points this week`,
     html,
@@ -68,7 +68,7 @@ export function buildDiffEmailHtml(
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#1a1a1a;background:#0a0a0a">
   <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
     <p style="color:#888;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 16px">
-      Spotlit Weekly Report
+      Prominelle Weekly Report
     </p>
 
     <h1 style="font-size:20px;margin:0 0 4px;color:#fff">${brandName}</h1>
@@ -102,7 +102,7 @@ export function buildDiffEmailHtml(
   </div>
 
   <p style="color:#444;font-size:11px;text-align:center;margin:16px 0 0">
-    Spotlit by ReachFlow · You're receiving this because you have weekly tracking enabled.
+    Prominelle by ReachFlow · You're receiving this because you have weekly tracking enabled.
   </p>
 </body>
 </html>`.trim();

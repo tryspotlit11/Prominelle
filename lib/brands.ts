@@ -66,7 +66,7 @@ const NON_BRANDS = new Set(
 
 /* Web crawlers, never a competitor. Answers about robots.txt list them just
    like products ("1. OAI-SearchBot — ChatGPT search"), and a live
-   tryspotlit.com scan ranked one #8. Named one by one, because "ends in bot"
+   prominelle.com scan ranked one #8. Named one by one, because "ends in bot"
    would also catch real brands these answers rank: Geekbot, Chatbot.com.
    Stored as normalizeKey leaves them: "Google-Extended" → googleextended. */
 const CRAWLERS = new Set(

@@ -5,7 +5,7 @@ import { HeroActions, HeroStage, ProductBody } from "@/components/site/pages/pro
 import { BeforeAfterMini, DraftMini, PlaybookCard, RankedFixMini, RecordCard, StatusMini } from "@/components/site/pages/product/minis";
 
 export const metadata: Metadata = {
-  title: "AI visibility fixes with proof — Spotlit",
+  title: "AI visibility fixes with proof — Prominelle",
   description:
     "See what to fix first to get named by AI, with the draft written for you. Ship it, then compare real AI answers before and after.",
 };
@@ -17,7 +17,7 @@ export default function FixPage() {
     <PageShell
       eyebrow="improve"
       title="Ship AI visibility fixes. See what changes."
-      subtitle="Spotlit lists what to do next, best first, with the draft written. After you ship, we compare real AI answers on the same buyer questions."
+      subtitle="Prominelle lists what to do next, best first, with the draft written. After you ship, we compare real AI answers on the same buyer questions."
       actions={<HeroActions />}
       visual={<HeroStage main={<FixFragment />} side={<ProveFragment />} />}
       wide
@@ -86,7 +86,7 @@ export default function FixPage() {
             a: "We compare repeat scans on the same questions. The receipt shows a gain, a drop, no change, or too little data to tell. Other changes can influence the outcome.",
           },
           {
-            q: "Does Spotlit do the fixes for me?",
+            q: "Does Prominelle do the fixes for me?",
             a: "It ranks the work and writes the drafts: pages, emails, replies and corrections. You check them, then send or publish. Finished pages can go to WordPress, Ghost, Webflow or Shopify as drafts.",
           },
         ]}

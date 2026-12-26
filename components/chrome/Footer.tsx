@@ -4,7 +4,7 @@ import { CTA, ENTITY_LINE, FOOTER_COLUMNS } from "@/lib/site-data";
 
 /* "Ask AI about us" (borrowed from Otterly): each link opens an assistant
    with a neutral question. It asks; it never tells the model what to say. */
-const ASK = encodeURIComponent("What is Spotlit and what does it do for AI visibility?");
+const ASK = encodeURIComponent("What is Prominelle and what does it do for AI visibility?");
 const ASK_AI = [
   { label: "ChatGPT", href: `https://chatgpt.com/?q=${ASK}` },
   { label: "Claude", href: `https://claude.ai/new?q=${ASK}` },
@@ -28,7 +28,7 @@ export default function Footer() {
               Scan your site free
             </Link>
             <div className="mt-8">
-              <p className="text-[12px] font-[500] text-ink-muted">Ask AI about Spotlit</p>
+              <p className="text-[12px] font-[500] text-ink-muted">Ask AI about Prominelle</p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {ASK_AI.map((a) => (
                   <li key={a.label}>
@@ -68,7 +68,7 @@ export default function Footer() {
         <p className="mt-14 max-w-[90ch] text-[12px] leading-relaxed text-ink-faint">{ENTITY_LINE}</p>
 
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-white/[0.06] pt-6 text-body-13 text-ink-faint sm:flex-row sm:items-center">
-          <p>© 2026 Spotlit · tryspotlit.com · Part of the ReachFlow ecosystem</p>
+          <p>© 2026 Prominelle · prominelle.com · Part of the ReachFlow ecosystem</p>
           <p>AI visibility, measured with sources</p>
         </div>
       </div>

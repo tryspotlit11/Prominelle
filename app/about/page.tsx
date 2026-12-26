@@ -25,9 +25,9 @@ import { getLedgerStats } from "@/lib/store";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "About — Spotlit",
+  title: "About — Prominelle",
   description:
-    "Spotlit helps SaaS, B2B products, web apps, and online businesses get recommended by AI. See who it names, what it cites, and what to fix.",
+    "Prominelle helps SaaS, B2B products, web apps, and online businesses get recommended by AI. See who it names, what it cites, and what to fix.",
 };
 
 /* Claim boundary (PRODUCT_CONTEXT §6): since 11 Oct every scan answer comes
@@ -101,7 +101,7 @@ export default async function AboutPage() {
     <PageShell
       eyebrow="about"
       title="We help online businesses get recommended by AI."
-      subtitle="Spotlit (tryspotlit.com) shows who ChatGPT, Google AI Mode and Gemini name when buyers ask what to choose, which pages shape the answer, and what you can fix."
+      subtitle="Prominelle (prominelle.com) shows who ChatGPT, Google AI Mode and Gemini name when buyers ask what to choose, which pages shape the answer, and what you can fix."
       actions={<HeroActions />}
       visual={<FounderNote />}
       closingId="domain-about"
@@ -265,7 +265,7 @@ export default async function AboutPage() {
 
         <Reveal delay={160} className="mt-12 border-t border-white/[0.06] pt-10">
           <p className="max-w-[64ch] text-body-17 text-ink-secondary">
-            <span className="font-[500] text-ink">Part of ReachFlow.</span> Spotlit is the first product in
+            <span className="font-[500] text-ink">Part of ReachFlow.</span> Prominelle is the first product in
             ReachFlow, a family of tools we&apos;re building around one idea: when buyers ask AI, being cited by the
             right sources matters more than publishing more on your own site.
           </p>

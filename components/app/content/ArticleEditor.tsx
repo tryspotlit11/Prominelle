@@ -476,7 +476,7 @@ export default function ArticleEditor({ piece, setPiece, proof, tracking }: { pi
               tracking={tracking}
               busy={busy}
               onCopyPage={copyRich}
-              onCopyPrBrief={piece.domain === "tryspotlit.com" && piece.mode === "write" ? () => void copyText(
+              onCopyPrBrief={(piece.domain === "prominelle.com" || piece.domain === "tryspotlit.com") && piece.mode === "write" ? () => void copyText(
                 "Create a reviewed GitHub pull request in tryspotlit11/Spotlit for the draft below. Use the existing lib/guides and /blog pattern, verify vendor facts and prices, and return the expected public URL.\n\n" + mdFile(),
                 "GitHub PR brief",
               ) : undefined}

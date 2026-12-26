@@ -1,5 +1,5 @@
 /* ── Your pages, from your sitemap (18 Dec, step 4) ───────────────────
-   The Site check crawls a sample (Spotlit's had 10 pages), so "improve a
+   The Site check crawls a sample (Prominelle's had 10 pages), so "improve a
    page you already have" missed most pages. The sitemap lists them all.
    One fetch per domain every 6 hours (in-memory), 4 s timeout, a sitemap
    index followed one level (first 3 child sitemaps). Never throws. */

@@ -17,7 +17,7 @@ const PROBLEM: Record<string, string> = {
   failed: "That didn't work. Try again.",
 };
 
-/* One question, one button: may this AI read my Spotlit? Opened by the AI
+/* One question, one button: may this AI read my Prominelle? Opened by the AI
    app itself. Signed-out people sign in first and come straight back. */
 export default async function AuthorizePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
@@ -42,7 +42,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
 
   return (
     <Frame>
-      <h1 className="text-title-24 text-ink [overflow-wrap:anywhere]">Connect {ask.client.name} to Spotlit?</h1>
+      <h1 className="text-title-24 text-ink [overflow-wrap:anywhere]">Connect {ask.client.name} to Prominelle?</h1>
       <p className="mt-2 text-body-13 text-ink-muted [overflow-wrap:anywhere]">Signed in as {user.email}</p>
       <ul className="mt-6 flex flex-col gap-3 text-body-15 text-ink-secondary">
         {["Read your brands, ChatGPT answers, sources, moves and facts", "Mark a move as live when you ask it to"].map((x) => (

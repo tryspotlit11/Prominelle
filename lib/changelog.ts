@@ -23,6 +23,13 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  /* ── 26 Dec 2026 ── */
+  {
+    date: "2026-12-26",
+    title: "Spotlit is now Prominelle",
+    body: "New name, new address: prominelle.com. Your account, brands, reports and plan stay the same. Sign in once more on the new address.",
+    tag: "New",
+  },
   /* ── 25 Dec 2026 ── */
   {
     date: "2026-12-25",
@@ -70,7 +77,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-18",
     title: "Send drafts to your site",
-    body: "Connect WordPress, Ghost, Webflow, Shopify or a webhook, and use Spotlit inside Claude, ChatGPT or Cursor.",
+    body: "Connect WordPress, Ghost, Webflow, Shopify or a webhook, and use Prominelle inside Claude, ChatGPT or Cursor.",
     tag: "New",
   },
   /* ── 1 Oct 2026 ── */
@@ -245,7 +252,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-08-21",
     title: "About page",
-    body: "Who Spotlit is for and how it works.",
+    body: "Who Prominelle is for and how it works.",
     tag: "New",
   },
 

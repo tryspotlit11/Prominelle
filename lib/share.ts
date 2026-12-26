@@ -1,6 +1,6 @@
 /* ── Share links: one scan's report, public and read-only ────────────────
    Bet P2 (9 Nov 2026). The owner presses "Share report" on the Overview and
-   gets tryspotlit.com/s/<token>. Anyone with the link sees that scan's
+   gets prominelle.com/s/<token>. Anyone with the link sees that scan's
    report (no login, not indexed); turning it off deletes the row, so the
    link dies at once. Table: public.report_shares (migration 024).
 

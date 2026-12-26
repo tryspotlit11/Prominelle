@@ -6,7 +6,7 @@ import { loadSharedReport, shareHeadline } from "@/lib/share";
    Only this scan's real numbers: the headline from shareHeadline, the
    date the answers were collected, and the top brands ChatGPT named.
    Same look as the site card (app/opengraph-image.tsx). */
-export const alt = "What ChatGPT says about this brand: a Spotlit report";
+export const alt = "What ChatGPT says about this brand: a Prominelle report";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function ShareImage({ params }: { params: Promise<{ token: 
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 30 }}>
-            <div style={{ display: "flex", color: "#ecd08c" }}>Spotlit</div>
+            <div style={{ display: "flex", color: "#ecd08c" }}>Prominelle</div>
             <div style={{ display: "flex", color: "#9a9a9a", fontSize: 26 }}>ChatGPT · real answers</div>
           </div>
           {body}
@@ -44,7 +44,7 @@ export default async function ShareImage({ params }: { params: Promise<{ token: 
     return frame(
       <div style={{ display: "flex", flexDirection: "column", gap: 24, marginBottom: 40 }}>
         <div style={{ display: "flex", fontSize: 72, fontWeight: 600, letterSpacing: -2 }}>Does ChatGPT recommend you?</div>
-        <div style={{ display: "flex", fontSize: 32, color: "#9a9a9a" }}>Free AI visibility scan at tryspotlit.com</div>
+        <div style={{ display: "flex", fontSize: 32, color: "#9a9a9a" }}>Free AI visibility scan at prominelle.com</div>
       </div>,
     );
   }

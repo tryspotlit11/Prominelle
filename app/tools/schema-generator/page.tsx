@@ -4,7 +4,7 @@ import ToolRunner from "@/components/tools/ToolRunner";
 import { SCAN_CTA_BODY } from "@/components/resources/copy";
 
 export const metadata: Metadata = {
-  title: "Organization schema generator (JSON-LD) — Spotlit",
+  title: "Organization schema generator (JSON-LD) — Prominelle",
   description:
     "Free tool: generate valid Organization JSON-LD from your homepage, so search engines and AI systems can read who you are. Copy it into your <head>. No signup.",
 };

@@ -19,7 +19,7 @@ const GSC_NOTE: Record<string, string> = {
 };
 
 /* Settings → Connections (18 Dec, steps 7 and 10):
-   · Your AI: one address for the Spotlit MCP; the AI app opens Spotlit and the
+   · Your AI: one address for the Prominelle MCP; the AI app opens Prominelle and the
      person presses Allow. It can read your visibility, moves and facts, and do
      a move in your codebase.
    · Google Search Console: Google clicks to a page before and after a
@@ -41,7 +41,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         </SettingsRow>
       </SettingsCard>
 
-      <SettingsCard id="ai" title="Your AI" description="Use Spotlit inside ChatGPT, Claude, Codex or Cursor. Ask what to fix, and let it do the work in your code. Nothing is sent or published.">
+      <SettingsCard id="ai" title="Your AI" description="Use Prominelle inside ChatGPT, Claude, Codex or Cursor. Ask what to fix, and let it do the work in your code. Nothing is sent or published.">
         <SettingsRow title="Connect your AI" description="About a minute. No key to copy.">
           <AiKeys initial={keys} url={mcpUrl} />
         </SettingsRow>

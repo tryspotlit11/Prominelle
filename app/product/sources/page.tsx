@@ -6,7 +6,7 @@ import { CitedPagesMini, GapScoreMini, PagesTable, SourceMovesMini, TaggedSitesM
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "AI citation and source tracking — Spotlit",
+  title: "AI citation and source tracking — Prominelle",
   description:
     "See every page ChatGPT, Google AI Mode and Gemini cite when buyers ask about your category. Find the sources that mention you or your competitors and the gaps to close first.",
 };

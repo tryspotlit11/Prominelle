@@ -1,4 +1,4 @@
-/* ── Fix Library: what actually worked, across every Spotlit brand ─────
+/* ── Fix Library: what actually worked, across every Prominelle brand ─────
    Every verdict is kept. Per move type: how many were measured, how many
    worked, and the median days to a "worked". Shown on This week (only
    with enough verdicts to mean something) and used to re-rank moves:

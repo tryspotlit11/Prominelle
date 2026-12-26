@@ -13,7 +13,7 @@ import { Arrow, FaqBlock, GhostButton, PrimaryButton } from "@/components/site/p
 import { CTA, FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Free AI visibility tools — Spotlit",
+  title: "Free AI visibility tools — Prominelle",
   description:
     "Four free tools for AI visibility: check AI crawler access, fix robots.txt rules, and generate llms.txt and Organization schema. No signup, results in seconds.",
 };

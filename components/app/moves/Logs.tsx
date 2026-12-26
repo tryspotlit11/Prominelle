@@ -16,7 +16,7 @@ const INPUT = `w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] 
 export function LibraryCard({ rows, min }: { rows: LibraryRow[]; min: number }) {
   const shown = rows.filter((r) => r.measured > 0);
   return (
-    <Card id="library" title="What earned across Spotlit" hint="The Fix Library: every move's verdict, across all brands, anonymous. It re-ranks future moves as verdicts come in." bodyClassName="px-5 pb-5 sm:px-6">
+    <Card id="library" title="What earned across Prominelle" hint="The Fix Library: every move's verdict, across all brands, anonymous. It re-ranks future moves as verdicts come in." bodyClassName="px-5 pb-5 sm:px-6">
       {shown.length === 0 ? (
         <p className="mt-2 text-body-13 text-ink-secondary">No verdicts yet. The first receipts land a few weeks after the first moves go live; this card then shows which kinds of moves actually got brands named.</p>
       ) : (

@@ -5,7 +5,7 @@ export const page: DocPage = {
   slug: "faq",
   group: "reference",
   title: "FAQ",
-  lead: "Short answers to the questions people ask most about Spotlit.",
+  lead: "Short answers to the questions people ask most about Prominelle.",
   icon: "guide",
   updated: "2026-12-14",
   achieve: [
@@ -36,9 +36,9 @@ export const page: DocPage = {
           t: "qa",
           items: [
             { q: "Why did my numbers change when I did nothing?", a: "Answers vary, other sites change, and rivals act too. Look at the trend over several scans." },
-            { q: "Does being named mean I'll get traffic?", a: "Not necessarily. A mention, a citation, a visit and a lead are different things. Spotlit measures mentions and citations only." },
+            { q: "Does being named mean I'll get traffic?", a: "Not necessarily. A mention, a citation, a visit and a lead are different things. Prominelle measures mentions and citations only." },
             { q: "Will llms.txt or schema get me into AI answers?", a: "Studies haven't shown that either one, on its own, gets a brand named more often. Getting onto the sites AI already cites is usually stronger. See [Sources](/docs/sources)." },
-            { q: "Can Spotlit prove my page worked?", a: "It records, for every page you publish, how often AI named you before and after. It doesn't claim what caused it. See [Results](/docs/fix-results)." },
+            { q: "Can Prominelle prove my page worked?", a: "It records, for every page you publish, how often AI named you before and after. It doesn't claim what caused it. See [Results](/docs/fix-results)." },
           ],
         },
       ],

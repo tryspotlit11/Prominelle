@@ -4,7 +4,7 @@ import * as m from "motion/react-m";
 import Favicon from "@/components/home/Favicon";
 import { DEMO_SCAN } from "@/lib/demo-data";
 
-/* The whole argument for Spotlit in one picture: a question goes in, a
+/* The whole argument for Prominelle in one picture: a question goes in, a
    short list of other people's pages is read, and the answer names whoever
    those pages named. Built from the fictional sample brand's first question
    (lib/demo-data.ts) so every name matches the other fragments. It draws itself

@@ -1,4 +1,4 @@
-/* Creates (or finds) Spotlit's Polar products, then
+/* Creates (or finds) Prominelle's Polar products, then
    prints the env lines lib/billing.ts reads. Safe to run again: everything
    it creates is tagged with metadata.spotlit and reused on the next run.
 
@@ -53,7 +53,7 @@ async function ensureProduct(tag, interval, usd, name, preferId, description) {
   const found =
     products.find((p) => p.metadata?.spotlit === tag) ??
     products.find((p) => p.id === preferId && matches(p)) ??
-    products.find((p) => matches(p) && /spotlit/i.test(p.name));
+    products.find((p) => matches(p) && /spotlit|prominelle/i.test(p.name));
   if (found) {
     console.log(`= product ${tag}: reusing "${found.name}" (${found.id})`);
     return found.id;
@@ -71,13 +71,13 @@ async function ensureProduct(tag, interval, usd, name, preferId, description) {
   return created.id;
 }
 
-const monthly = await ensureProduct("pro-month", "month", PRICING.monthly, "Spotlit Pro", vars.POLAR_PRO_PRODUCT_ID);
-const yearly = await ensureProduct("pro-year", "year", PRICING.yearly, "Spotlit Pro (yearly)", vars.POLAR_PRO_YEARLY_PRODUCT_ID);
+const monthly = await ensureProduct("pro-month", "month", PRICING.monthly, "Prominelle Pro", vars.POLAR_PRO_PRODUCT_ID);
+const yearly = await ensureProduct("pro-year", "year", PRICING.yearly, "Prominelle Pro (yearly)", vars.POLAR_PRO_YEARLY_PRODUCT_ID);
 
 const growthDesc =
   "50 buyer questions across 3 brands, checked every day in ChatGPT, Google AI Mode and Gemini, with the AI agent, weekly fixes and 15 AI-written articles a month.";
-const gMonthly = await ensureProduct("growth-month", "month", GROWTH.monthly, "Spotlit Growth", vars.POLAR_GROWTH_PRODUCT_ID, growthDesc);
-const gYearly = await ensureProduct("growth-year", "year", GROWTH.yearly, "Spotlit Growth (yearly)", vars.POLAR_GROWTH_YEARLY_PRODUCT_ID, growthDesc);
+const gMonthly = await ensureProduct("growth-month", "month", GROWTH.monthly, "Prominelle Growth", vars.POLAR_GROWTH_PRODUCT_ID, growthDesc);
+const gYearly = await ensureProduct("growth-year", "year", GROWTH.yearly, "Prominelle Growth (yearly)", vars.POLAR_GROWTH_YEARLY_PRODUCT_ID, growthDesc);
 
 console.log(`
 Put these in ${environment === "production" ? "Vercel (Production)" : file}:

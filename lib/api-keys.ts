@@ -1,4 +1,4 @@
-/* ── Personal API keys for the Spotlit MCP (18 Dec, step 7) ──────────
+/* ── Personal API keys for the Prominelle MCP (18 Dec, step 7) ──────────
    A key lets the founder's own AI (Claude Code, Cursor, VS Code,
    Windsurf) read their tracking data and moves. Only a SHA-256 hash is
    stored; the key is shown once. Revoked keys stop at once. */

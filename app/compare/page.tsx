@@ -10,9 +10,9 @@ import { LAST_CHECKED, PRODUCTS, THEY_LEAD, WE_DIFFER } from "@/components/site/
 import { DateStamp, Mark } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "Compare AI visibility tools — Spotlit vs Profound, Peec, Otterly, Trakkr, RadarKit",
+  title: "Compare AI visibility tools — Prominelle vs Profound, Peec, Otterly, Trakkr, RadarKit",
   description:
-    "Compare Spotlit with Profound, Peec, Otterly, Trakkr, and RadarKit on AI tracking and help with fixes. Competitor snapshot from October 2026.",
+    "Compare Prominelle with Profound, Peec, Otterly, Trakkr, and RadarKit on AI tracking and help with fixes. Competitor snapshot from October 2026.",
 };
 
 /* Fair by rule (website v2 plan, 00-synthesis.md §5): every competitor fact
@@ -21,12 +21,12 @@ export const metadata: Metadata = {
 
 const FAQ: FaqItem[] = [
   {
-    q: "Which AI apps does Spotlit read?",
+    q: "Which AI apps does Prominelle read?",
     a: `ChatGPT, Google AI Mode and Gemini: every answer comes from ${FACTS.engine}. Perplexity, Claude and Copilot are not tracked yet; some tools on this page cover them.`,
     link: { href: "/method", label: "How every answer is made" },
   },
   {
-    q: "Is Spotlit free?",
+    q: "Is Prominelle free?",
     a: `Your first scan is free, with no card. Weekly tracking is on Pro: ${FACTS.price}.`,
     link: { href: "/pricing", label: "See pricing" },
   },
@@ -55,7 +55,7 @@ export default function ComparePage() {
     <PageShell
       eyebrow="compare"
       title="Compare AI visibility tools, honestly."
-      subtitle="Spotlit is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives in our October 2026 snapshot."
+      subtitle="Prominelle is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives in our October 2026 snapshot."
       actions={<DateStamp label="Last checked" date={LAST_CHECKED} />}
       wide
       closingTitle="See where you stand before you pick a tool."
@@ -77,10 +77,10 @@ export default function ComparePage() {
         <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-body-13">
           <span className="text-ink-muted">December 2026 head-to-heads:</span>
           {[
-            { href: "/compare/profound", label: "Spotlit vs Profound" },
-            { href: "/compare/aiclicks", label: "Spotlit vs AIclicks" },
-            { href: "/compare/llmrefs", label: "Spotlit vs LLMrefs" },
-            { href: "/compare/chatgpt-business-hub", label: "ChatGPT Business Hub vs Spotlit" },
+            { href: "/compare/profound", label: "Prominelle vs Profound" },
+            { href: "/compare/aiclicks", label: "Prominelle vs AIclicks" },
+            { href: "/compare/llmrefs", label: "Prominelle vs LLMrefs" },
+            { href: "/compare/chatgpt-business-hub", label: "ChatGPT Business Hub vs Prominelle" },
           ].map((l) => (
             <Link key={l.href} href={l.href} className="text-accent underline underline-offset-4 hover:text-accent-hover">
               {l.label}
@@ -104,7 +104,7 @@ export default function ComparePage() {
         <SectionHeader title="Where they lead. Where we differ." sub="The short version, without spin." />
         <div className="mt-12 grid gap-4 lg:grid-cols-2">
           <TradeCard title="Where the paid tools are ahead" tone="them" items={THEY_LEAD} />
-          <TradeCard title="Where Spotlit is different" tone="us" items={WE_DIFFER} />
+          <TradeCard title="Where Prominelle is different" tone="us" items={WE_DIFFER} />
         </div>
       </Section>
 

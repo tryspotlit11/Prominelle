@@ -3,7 +3,7 @@
 import Favicon from "@/components/home/Favicon";
 
 /* The real mark of each AI app, taken from the app's own site icon (the
-   same way every brand logo in Spotlit is shown). Google AI Mode lives on
+   same way every brand logo in Prominelle is shown). Google AI Mode lives on
    google.com, so its mark is Google's; the label next to it names the mode.
    One place for this, so the report, the answer modal, the scan screen and
    the pricing page always show the same three logos. */

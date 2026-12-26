@@ -4,7 +4,7 @@ export const page: DocPage = {
   slug: "core-concepts",
   group: "start",
   title: "Core concepts",
-  lead: "The few ideas behind every number in Spotlit, in plain words.",
+  lead: "The few ideas behind every number in Prominelle, in plain words.",
   icon: "method",
   updated: "2026-12-14",
   achieve: [
@@ -17,7 +17,7 @@ export const page: DocPage = {
       id: "how-a-scan-works",
       title: "How a scan works",
       blocks: [
-        { t: "p", text: "A scan asks ChatGPT, Google AI Mode and Gemini the questions your buyers ask, then reads every answer. For each question, Spotlit asks the real apps as a new visitor, and we check which brands the answer names and which pages it used." },
+        { t: "p", text: "A scan asks ChatGPT, Google AI Mode and Gemini the questions your buyers ask, then reads every answer. For each question, Prominelle asks the real apps as a new visitor, and we check which brands the answer names and which pages it used." },
         {
           t: "steps",
           items: [
@@ -50,10 +50,10 @@ export const page: DocPage = {
       id: "four-different-things",
       title: "Mention, citation, visit and lead are different",
       blocks: [
-        { t: "p", text: "Being named in an AI answer is not the same as being linked, and neither is a visit or a sale. Spotlit measures the first two only." },
+        { t: "p", text: "Being named in an AI answer is not the same as being linked, and neither is a visit or a sale. Prominelle measures the first two only." },
         {
           t: "table",
-          head: ["Term", "What it means", "Does Spotlit measure it?"],
+          head: ["Term", "What it means", "Does Prominelle measure it?"],
           rows: [
             ["Mention", "The answer names your brand.", "Yes"],
             ["Citation", "The answer used a page as a source.", "Yes"],

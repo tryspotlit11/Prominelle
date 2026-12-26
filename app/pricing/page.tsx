@@ -15,7 +15,7 @@ const PRO = getPlan("pro");
 const GROWTH = getPlan("growth");
 
 export const metadata: Metadata = {
-  title: "Pricing — Spotlit",
+  title: "Pricing — Prominelle",
   description: `Pro $${PLAN_PRICING.pro.monthly} a month: ${PRO.questions} buyer questions, checked every week. Growth $${PLAN_PRICING.growth.monthly} a month: ${GROWTH.questions} questions across ${GROWTH.brands} brands, checked every day. Both check ChatGPT, Google AI Mode and Gemini and tell you what to fix next, with the draft written. Your first scan is free.`,
 };
 
@@ -86,7 +86,7 @@ export default function PricingPage() {
               A way to get named.
             </>
           }
-          aside="A number alone changes nothing. Spotlit gives you the next thing to do, then checks if it helped."
+          aside="A number alone changes nothing. Prominelle gives you the next thing to do, then checks if it helped."
         />
         <Reveal className="mt-10">
           <WhatYouGet />

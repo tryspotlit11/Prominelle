@@ -16,7 +16,7 @@ import TrackingNote from "./TrackingNote";
    founder: the "three big moves" hero and this week's picks went; one list
    is easier to use). Each row opens one task with a finished draft.
    What you shipped and what it did is on Results.
-   Drafts only: Spotlit never sends, publishes or posts. */
+   Drafts only: Prominelle never sends, publishes or posts. */
 
 export interface MovesViewProps {
   brand: string;
@@ -352,7 +352,7 @@ export function FactsCard({ domain, initial, saved }: { domain: string; initial:
         <span className="text-body-13 text-ink-secondary group-open:hidden">Edit</span>
       </summary>
       <div className="flex flex-col gap-3 px-5 pb-5 sm:px-6">
-        {field("what", "What you sell, in one sentence", "Spotlit shows who ChatGPT recommends instead of you.", 240)}
+        {field("what", "What you sell, in one sentence", "Prominelle shows who ChatGPT recommends instead of you.", 240)}
         {field("who", "Who it's for", "B2B SaaS teams without an SEO agency")}
         <div className="grid gap-3 sm:grid-cols-2">
           {field("price", "Starting price", "$49/month", 80)}

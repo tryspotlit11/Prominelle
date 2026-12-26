@@ -1,4 +1,4 @@
-/* ── "Connect with your browser" for the Spotlit MCP (20 Dec) ─────────
+/* ── "Connect with your browser" for the Prominelle MCP (20 Dec) ─────────
    OAuth 2.1 so ChatGPT, the Claude app, Claude Code, Codex, Cursor and
    VS Code connect with one URL and one Allow button, no key to copy.
    ChatGPT cannot send a key at all, so this is its only way in.
@@ -114,7 +114,7 @@ export type AuthorizeRequest =
 export function readAuthorize(q: (k: string) => string | null, issuer: string): AuthorizeRequest {
   const clientId = q("client_id") ?? "";
   const client = readClient(clientId);
-  if (!client) return { ok: false, message: "This app isn't registered with Spotlit. Remove Spotlit from the app, then add it again." };
+  if (!client) return { ok: false, message: "This app isn't registered with Prominelle. Remove Prominelle from the app, then add it again." };
   const redirect = q("redirect_uri") ?? (client.redirects.length === 1 ? client.redirects[0] : "");
   if (!redirectAllowed(client, redirect)) return { ok: false, message: "The return address doesn't match the app that asked. Nothing was connected." };
   const state = q("state");
@@ -123,7 +123,7 @@ export function readAuthorize(q: (k: string) => string | null, issuer: string): 
   const challenge = q("code_challenge") ?? "";
   if (q("code_challenge_method") !== "S256" || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return bad("invalid_request", "PKCE with S256 is required.");
   const resource = q("resource");
-  if (resource && !ownResource(resource, issuer)) return bad("invalid_target", "That is not the Spotlit MCP address.");
+  if (resource && !ownResource(resource, issuer)) return bad("invalid_target", "That is not the Prominelle MCP address.");
   return { ok: true, clientId, client, redirect, challenge, state };
 }
 

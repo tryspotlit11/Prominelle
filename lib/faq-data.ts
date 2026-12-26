@@ -21,10 +21,10 @@ export const FAQ_DATA = [
   },
   {
     q: "Which AI do you track?",
-    a: "Spotlit tracks ChatGPT, Google AI Mode and Gemini. All three are in every plan. Perplexity, Claude and Copilot are not tracked yet.",
+    a: "Prominelle tracks ChatGPT, Google AI Mode and Gemini. All three are in every plan. Perplexity, Claude and Copilot are not tracked yet.",
   },
   {
-    q: "Who is Spotlit for?",
+    q: "Who is Prominelle for?",
     a: "Founders and in-house marketers at SaaS companies, B2B product businesses, web apps, and online businesses. We track the questions their buyers ask and draft fixes based on the answers.",
   },
   {
@@ -33,6 +33,6 @@ export const FAQ_DATA = [
   },
   {
     q: "What do I do after the scan?",
-    a: "Open Recommendations and start at the top. Each one has a draft ready. When you ship it, Spotlit compares answers to the same questions and records what changed.",
+    a: "Open Recommendations and start at the top. Each one has a draft ready. When you ship it, Prominelle compares answers to the same questions and records what changed.",
   },
 ];

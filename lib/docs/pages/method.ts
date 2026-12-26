@@ -4,7 +4,7 @@ export const page: DocPage = {
   slug: "method",
   group: "reference",
   title: "How answers are made",
-  lead: "Exactly how Spotlit produces and reads AI answers, and what that means for how you use the numbers.",
+  lead: "Exactly how Prominelle produces and reads AI answers, and what that means for how you use the numbers.",
   icon: "method",
   updated: "2026-11-05",
   achieve: [

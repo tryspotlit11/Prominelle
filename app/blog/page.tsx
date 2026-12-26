@@ -10,7 +10,7 @@ import SiteIcon from "@/components/site/SiteIcon";
 import { GUIDES } from "@/lib/guides";
 
 export const metadata: Metadata = {
-  title: "AI visibility guides for SaaS teams and founders · Spotlit",
+  title: "AI visibility guides for SaaS teams and founders · Prominelle",
   description:
     "Research and how-tos on AI visibility: how AI picks which brands to recommend, what a visibility report really measures, and how to get listed on the pages AI cites.",
   alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } },

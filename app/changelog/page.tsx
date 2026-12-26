@@ -7,9 +7,9 @@ import { CHANGELOG, changelogByDate, formatChangeDate, type ChangeTag } from "@/
 import { DateStamp, HeroActions } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "Changelog — what Spotlit shipped, dated",
+  title: "Changelog — what Prominelle shipped, dated",
   description:
-    "Every Spotlit release, newest first: new features, improvements and fixes, each dated. Only what exists in the product.",
+    "Every Prominelle release, newest first: new features, improvements and fixes, each dated. Only what exists in the product.",
 };
 
 const TAG_STYLE: Record<ChangeTag, string> = {
