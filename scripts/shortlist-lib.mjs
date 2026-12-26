@@ -18,6 +18,17 @@ export const API = "https://api.brightdata.com/datasets/v3";
 export const DATASET = "gd_m7aof0k82r803d5bjm";
 export const headers = { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** fetch that tries again when the connection was never made, so nothing is sent (or paid) twice */
+export async function connect(url, opts, tries = 6) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fetch(url, opts);
+    } catch (e) {
+      if (i >= tries || e.cause?.code !== "UND_ERR_CONNECT_TIMEOUT") throw e;
+      await sleep(3000);
+    }
+  }
+}
 export const QUESTIONS = JSON.parse(readFileSync(new URL("../lib/shortlists/questions.json", import.meta.url), "utf8"));
 
 const OUT = new URL("../lib/shortlists/runs/", import.meta.url);

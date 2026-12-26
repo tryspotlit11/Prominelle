@@ -32,6 +32,7 @@ import aiSupport from "./runs/best-ai-customer-support-software.json";
 import aiWebsite from "./runs/best-ai-website-builder.json";
 import projects from "./runs/best-project-management-software-for-small-teams.json";
 import ecommerce from "./runs/best-ecommerce-platform-for-small-business.json";
+import merchant from "./runs/best-merchant-of-record-for-saas.json";
 
 type Page = { url: string; title: string };
 type RawRun = {
@@ -49,7 +50,7 @@ type RawFile = { slug: string; question: string; runs: RawRun[] };
 
 const RAW: RawFile[] = [
   aiVisibility, crm, helpDesk, analytics, email, billing, onboarding, feedback, affiliate, seo,
-  aiCoding, aiNotes, aiSupport, aiWebsite, projects, ecommerce,
+  aiCoding, aiNotes, aiSupport, aiWebsite, projects, ecommerce, merchant,
 ] as RawFile[];
 
 export interface ShortlistRun {

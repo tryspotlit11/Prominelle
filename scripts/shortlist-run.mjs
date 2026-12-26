@@ -14,14 +14,14 @@
    are picked up by scripts/shortlist-collect.mjs at no extra cost.
    Cost: 1 Bright Data record per answer. Needs BRIGHTDATA_API_KEY in .env.local. */
 
-import { API, DATASET, headers, sleep, QUESTIONS, load, save, toRun, nextRun } from "./shortlist-lib.mjs";
+import { connect, API, DATASET, headers, sleep, QUESTIONS, load, save, toRun, nextRun } from "./shortlist-lib.mjs";
 
 const [filter = "", runsArg = "3"] = process.argv.slice(2);
 const RUNS = Number(runsArg) || 3;
 
 async function trigger(prompt) {
   const input = [{ url: "https://chatgpt.com/", prompt, country: "US", index: 0 }];
-  const res = await fetch(`${API}/trigger?dataset_id=${DATASET}&include_errors=true`, {
+  const res = await connect(`${API}/trigger?dataset_id=${DATASET}&include_errors=true`, {
     method: "POST",
     headers,
     body: JSON.stringify({ input }),
@@ -33,12 +33,12 @@ async function trigger(prompt) {
 async function read(id) {
   for (let i = 0; i < 120; i++) {
     await sleep(10_000);
-    const p = await fetch(`${API}/progress/${id}`, { headers });
+    const p = await connect(`${API}/progress/${id}`, { headers });
     if (!p.ok) continue;
     const { status } = await p.json();
     if (status === "failed" || status === "canceled") return null;
     if (status !== "ready") continue;
-    const s = await fetch(`${API}/snapshot/${id}?format=json`, { headers });
+    const s = await connect(`${API}/snapshot/${id}?format=json`, { headers });
     if (s.status === 202) continue;
     const recs = await s.json();
     return Array.isArray(recs) ? recs[0] : null;
