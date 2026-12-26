@@ -35,7 +35,7 @@ ${brand.about}
 CONFIRMED FACTS (the only facts you may state about the brand):
 ${brand.facts || "none saved: do not state any price, number or feature"}
 
-TRUTH: ${brand.name} is NOT in today's AI answers to these questions. Never say or imply that it is popular, recommended, mentioned by AI or one of the brands named above. Never invent something the writer did, saw, tested, recorded or measured ("I spent last week…"); put [your example here] instead.
+TRUTH: ${brand.name} is NOT in today's AI answers to these questions. Never say or imply that it is popular, recommended, mentioned by AI or one of the brands named above. Never invent something the writer did, saw, tested, recorded or measured ("I spent last week…"); leave it out. If their own story would help, use [your example here] at most once, as a whole sentence on its own line, never inside another sentence.
 
 RULES: one person records this alone at a desk: "Show" is only their own screen (their product, a browser, an AI answer) or their face to camera. No actors, studio, b-roll or invented dashboards.
 Never invent a number, price, quote, customer, result or feature. Where a personal detail is needed, leave [your example here]. Do not claim the brand is the best. Do not say anything negative about another brand.
