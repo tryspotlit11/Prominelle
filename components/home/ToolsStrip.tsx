@@ -8,7 +8,7 @@ import { CrawlerFragment } from "@/components/site/fragments";
 const TOOLS = [
   { href: "/tools/ai-crawler-check", t: "AI crawler check", d: "Can GPTBot, ClaudeBot and others reach your site?" },
   { href: "/tools/robots-txt", t: "robots.txt check", d: "Find rules that block AI crawlers by accident." },
-  { href: "/tools/llms-txt", t: "llms.txt generator", d: "Write a plain summary of your site for AI." },
+  { href: "/tools/llms-txt", t: "llms.txt checker", d: "Check your llms.txt and draft a new one." },
   { href: "/tools/schema-generator", t: "Schema generator", d: "Structured data that describes your brand clearly." },
 ];
 

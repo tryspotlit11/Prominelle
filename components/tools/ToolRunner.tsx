@@ -21,6 +21,15 @@ interface GeneratorResult {
   brandName: string;
   artefact: Artefact;
   derivedFromSite: boolean;
+  /** llms.txt only: what the site already serves at /llms.txt */
+  existing?: {
+    found: boolean;
+    status: number;
+    hasTitle: boolean;
+    hasSummary: boolean;
+    linkCount: number;
+    bytes: number;
+  };
 }
 
 type Result = CrawlerResult | GeneratorResult;
@@ -399,6 +408,46 @@ function nextStep(kind: string, domain: string): React.ReactNode {
   return null;
 }
 
+/* The live-file check shown above an llms.txt draft. */
+function LlmsTxtCheckList({ domain, check }: { domain: string; check: NonNullable<GeneratorResult["existing"]> }) {
+  const rows: { ok: boolean; label: string }[] = check.found
+    ? [
+        { ok: true, label: `Found at ${domain}/llms.txt (${check.bytes.toLocaleString()} characters)` },
+        { ok: check.hasTitle, label: check.hasTitle ? "Has a # title line" : "No # title line with your name" },
+        { ok: check.hasSummary, label: check.hasSummary ? "Has a > one-line summary" : "No > summary line" },
+        {
+          ok: check.linkCount > 0,
+          label: check.linkCount > 0 ? `Lists ${check.linkCount} page link${check.linkCount === 1 ? "" : "s"}` : "Lists no [page](url) links",
+        },
+      ]
+    : [
+        {
+          ok: false,
+          label: check.status
+            ? `No llms.txt at ${domain}/llms.txt (it returned ${check.status === 200 ? "an HTML page" : check.status})`
+            : `No llms.txt could be read at ${domain}/llms.txt`,
+        },
+      ];
+  return (
+    <div className="rounded-[14px] border border-white/[0.08] bg-white/[0.025] px-4 py-3">
+      <p className="text-body-13 font-[550] text-ink">Your current llms.txt</p>
+      <ul className="mt-2 grid gap-1.5">
+        {rows.map((r) => (
+          <li key={r.label} className="flex items-start gap-2.5 text-body-15 text-ink-secondary">
+            <span className={`mt-[5px] shrink-0 ${r.ok ? "text-accent" : "text-ink-muted"}`}>
+              {r.ok ? <Check size={11} /> : <Cross size={11} />}
+            </span>
+            <span>{r.label}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-body-13 text-ink-muted">
+        {check.found ? "Below is a fresh draft from your homepage, to compare or replace it." : "Below is a draft you can publish."}
+      </p>
+    </div>
+  );
+}
+
 function GeneratorReport({ result }: { result: GeneratorResult }) {
   const step = nextStep(result.artefact.type, result.domain);
 
@@ -415,6 +464,8 @@ function GeneratorReport({ result }: { result: GeneratorResult }) {
           {result.domain}
         </span>
       </div>
+
+      {result.existing && <LlmsTxtCheckList domain={result.domain} check={result.existing} />}
 
       {!result.derivedFromSite && (
         <p className="flex gap-3 rounded-[14px] border border-white/[0.08] bg-white/[0.025] px-4 py-3 text-body-15 text-ink-secondary">

@@ -38,10 +38,10 @@ export const TOOLS: ToolMeta[] = [
   {
     id: "llms-txt",
     href: "/tools/llms-txt",
-    name: "llms.txt generator",
-    line: "Draft a plain-text summary of your site for AI models.",
+    name: "llms.txt checker",
+    line: "Check your llms.txt, then draft a better one for AI models.",
     category: "Describe",
-    verb: "Generate llms.txt",
+    verb: "Check llms.txt",
   },
   {
     id: "schema-generator",

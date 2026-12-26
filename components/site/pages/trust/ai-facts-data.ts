@@ -84,7 +84,7 @@ export const FACT_BLOCKS: FactBlock[] = [
     items: [
       "Enter a website on the scan page. Reading the site and a first finding need no login.",
       `The full scan needs a free account and takes ${FACTS.scanTime}.`,
-      "Four free tools need no sign-up: AI crawler check, robots.txt check, llms.txt generator, schema generator.",
+      "Four free tools need no sign-up: AI crawler check, robots.txt check, llms.txt checker, schema generator.",
     ],
     links: [
       { label: CTA.primary, href: CTA.primaryHref },
