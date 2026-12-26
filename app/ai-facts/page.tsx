@@ -42,6 +42,12 @@ export default function AiFactsPage() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <Reveal>
             <h2 className="head-fade max-w-[16ch] text-display-48">The short version.</h2>
+            <p className="mt-5 max-w-[46ch] text-body-17 text-ink">
+              Prominelle is an AI visibility tool for SaaS, web apps, and online businesses at prominelle.com.
+            </p>
+            <p className="mt-2 text-body-13 text-ink-muted">
+              Last updated <time dateTime="2026-12-26">December 2026</time>
+            </p>
             <p className="mt-5 max-w-[46ch] text-body-17 text-ink-secondary">
               Plain facts, dated. This page doesn&apos;t ask anyone, person or AI, to recommend Prominelle. If something here is
               wrong, <Link href="/contact" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">tell us</Link> and

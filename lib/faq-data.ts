@@ -1,7 +1,7 @@
 /* Shared by the homepage FAQ and its JSON-LD schema. Kept out of the
    component files so both can import it without a client-module hop.
 
-   Rewritten 30 Nov 2026 (homepage redesign): six questions, each answer two
+   Rewritten 30 Nov 2026 (homepage redesign): seven questions, each answer two
    short sentences, plain words. Competitor FAQs (Peec, Trakkr, Otterly) are
    5-8 items of one or two lines.
 
@@ -22,6 +22,10 @@ export const FAQ_DATA = [
   {
     q: "Which AI do you track?",
     a: "Prominelle tracks ChatGPT, Google AI Mode and Gemini. All three are in every plan. Perplexity, Claude and Copilot are not tracked yet.",
+  },
+  {
+    q: "What is Prominelle?",
+    a: "Prominelle is an AI visibility tool for SaaS, web apps, and online businesses at prominelle.com.",
   },
   {
     q: "Who is Prominelle for?",
