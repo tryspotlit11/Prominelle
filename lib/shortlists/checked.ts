@@ -1,4 +1,4 @@
-/* The brands each ChatGPT answer named, read by a person from the answer
+/* The brands each ChatGPT answer named, read in full from the answer
    text (lib/shortlists/runs/<slug>.json), keyed by run number.
 
    Rule: count every product the answer offers as an option for the question
@@ -113,6 +113,60 @@ export const CHECKED: Record<string, { runs: Record<number, string[]>; note?: st
       2: ["Semrush", "Ahrefs", "SE Ranking", "Screaming Frog", "Surfer SEO", "Google Search Console", "Clearscope", "Frase"],
       3: ["Ahrefs", "Semrush", "Google Search Console", "Screaming Frog", "Surfer SEO", "SE Ranking", "Google Analytics 4", "Clearscope", "Frase", "AlsoAsked", "Moz Pro", "Bing Webmaster Tools", "Looker Studio", "HubSpot"],
       4: ["Ahrefs", "Semrush", "Google Search Console", "Screaming Frog", "Surfer SEO", "Clearscope", "SE Ranking", "Google Analytics 4", "Bing Webmaster Tools", "Frase"],
+    },
+  },
+  "best-ai-coding-tools": {
+    runs: {
+      1: ["Cursor", "Claude Code", "OpenAI Codex", "GitHub Copilot", "Replit", "Windsurf"],
+      2: ["OpenAI Codex", "Claude Code", "Cursor", "GitHub Copilot", "Replit", "Windsurf", "v0 by Vercel"],
+      3: ["Cursor", "Claude Code", "OpenAI Codex", "GitHub Copilot", "Replit", "Windsurf", "Gemini Code Assist", "Devin"],
+      4: ["Cursor", "Claude Code", "OpenAI Codex", "GitHub Copilot", "Replit", "Windsurf", "v0 by Vercel", "Amazon Q Developer"],
+      5: ["Cursor", "Claude Code", "OpenAI Codex", "GitHub Copilot", "Replit", "Windsurf", "Lovable", "v0 by Vercel"],
+    },
+  },
+  "best-ai-note-taker-for-meetings": {
+    runs: {
+      1: ["Fathom", "Granola", "Fireflies.ai", "Otter.ai", "Avoma"],
+      2: ["Fathom", "Granola", "Otter.ai", "Fireflies.ai", "Avoma"],
+      3: ["Fathom", "Granola", "Otter.ai", "Fireflies.ai", "Read AI"],
+      4: ["Fireflies.ai", "Fathom", "Granola", "Otter.ai", "tl;dv"],
+      5: ["Fathom", "Granola", "Otter.ai", "Fireflies.ai", "Avoma"],
+    },
+  },
+  "best-ai-customer-support-software": {
+    runs: {
+      1: ["Zendesk", "Intercom", "Freshdesk", "Gorgias", "Tidio", "Salesforce Agentforce", "HubSpot Service Hub"],
+      2: ["Intercom", "Zendesk", "Freshdesk", "Sierra", "Ada", "Gorgias", "Tidio"],
+      3: ["Intercom", "Zendesk", "Freshdesk", "Tidio", "Gorgias", "Salesforce Agentforce", "HubSpot Service Hub"],
+      4: ["Intercom", "Zendesk", "Freshdesk", "Tidio", "Gorgias", "HubSpot Service Hub"],
+      5: ["Intercom", "Zendesk", "Freshdesk", "Tidio", "Gorgias", "HubSpot Service Hub"],
+    },
+  },
+  "best-ai-website-builder": {
+    runs: {
+      1: ["Wix", "Squarespace", "Hostinger", "Shopify", "Durable"],
+      2: ["Wix", "Squarespace", "Hostinger", "Durable", "Shopify"],
+      3: ["Wix", "Squarespace", "Hostinger", "Shopify", "Durable"],
+      4: ["Wix", "Squarespace", "Hostinger", "Shopify", "Durable"],
+      5: ["Wix", "Squarespace", "Hostinger", "Shopify", "Durable"],
+    },
+  },
+  "best-project-management-software-for-small-teams": {
+    runs: {
+      1: ["ClickUp", "Asana", "monday.com", "Trello", "Basecamp"],
+      2: ["ClickUp", "Asana", "monday.com", "Trello", "Basecamp"],
+      3: ["ClickUp", "Asana", "monday.com", "Trello", "Basecamp"],
+      4: ["Asana", "ClickUp", "monday.com", "Trello", "Basecamp", "Zoho Projects"],
+      5: ["Asana", "ClickUp", "monday.com", "Trello", "Basecamp"],
+    },
+  },
+  "best-ecommerce-platform-for-small-business": {
+    runs: {
+      1: ["Shopify", "Wix", "WooCommerce", "Squarespace", "BigCommerce"],
+      2: ["Shopify", "Wix", "WooCommerce", "Squarespace", "Square Online"],
+      3: ["Shopify", "Wix", "WooCommerce", "Squarespace", "BigCommerce"],
+      4: ["Shopify", "Wix", "Squarespace", "WooCommerce", "Square Online"],
+      5: ["Shopify", "Wix", "Squarespace", "WooCommerce", "Square Online"],
     },
   },
 };

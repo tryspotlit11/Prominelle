@@ -72,6 +72,7 @@ export const PRODUCT_NAV: NavItem[] = [
 
 export const RESOURCES_NAV: NavItem[] = [
   { label: "Free tools", href: "/tools", desc: "Four checks, no signup", icon: "tools", badge: "Free" },
+  { label: "ChatGPT Shortlists", href: "/shortlists", desc: "See which tools ChatGPT recommends", icon: "report" },
   { label: "Research", href: "/research", desc: "What our data shows, with limits", icon: "research" },
   { label: "Blog", href: "/blog", desc: "Research and how-tos on AI visibility", icon: "guide" },
   { label: "Docs", href: "/docs", desc: "How to use Prominelle", icon: "docs" },
