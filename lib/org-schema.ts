@@ -26,6 +26,8 @@ export function siteSchema(base: string) {
         "@id": orgId(base),
         name: "Prominelle",
         alternateName: ["Prominelle AI visibility", "Spotlit"],
+        disambiguatingDescription:
+          "Prominelle (prominelle.com), called Spotlit until December 2026. Not related to Prominara (prominara.com) or usespotlit.ai, which are separate companies.",
         url: `${base}/`,
         logo: `${base}/apple-icon.png`,
         description: ENTITY_LINE,

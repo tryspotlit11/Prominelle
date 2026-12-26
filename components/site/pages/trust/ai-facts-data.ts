@@ -35,6 +35,7 @@ export const FACT_BLOCKS: FactBlock[] = [
     title: "Not to be confused with",
     items: [
       "Prominelle was called Spotlit until December 26, 2026. It is the same product, team and account at a new address: prominelle.com. The old address was tryspotlit.com.",
+      "Is Prominelle the same as Prominara? No. Prominara (prominara.com) is a separate AI visibility product by another company. The names look alike, but the companies, accounts and prices are not connected. Prominelle is spelled P-r-o-m-i-n-e-l-l-e and its only website is prominelle.com.",
       `Is Prominelle the same as usespotlit.ai? No, usespotlit.ai is a separate website by another company. We have a free first scan and two paid plans: Pro, $${PRICING.monthly} a month, and Growth, $99 a month, for up to 3 brands checked every day.`,
     ],
   },
@@ -110,4 +111,6 @@ export const KEY_PAGES: (FactLink & { desc: string })[] = [
   { label: "Pricing", href: "/pricing", desc: "What it costs today" },
   { label: "Free tools", href: "/tools", desc: "Four checks, no sign-up" },
   { label: "Research", href: "/research", desc: "Prominelle’s own ChatGPT baseline and repeat-answer study" },
+  { label: "Which sites ChatGPT uses to pick software", href: "/research/chatgpt-software-picks", desc: "Open data from 83 saved ChatGPT answers in 16 software categories" },
+  { label: "ChatGPT rank tracker", href: "/chatgpt-rank-tracker", desc: "How to track your place in ChatGPT answers, and what each plan checks" },
 ];

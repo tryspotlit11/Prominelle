@@ -67,7 +67,7 @@ export const guide: Guide = {
       id: "citations",
       title: "Citations: being the source",
       blocks: [
-        { t: "image", src: "/images/blog/sources.png", alt: "Prominelle's historical scan showing cited websites and their categories", caption: "An earlier Prominelle scan showing cited sites. Results depend on the questions and date of the scan." },
+        { t: "image", src: "/images/blog/sources.webp", w: 1600, h: 1168, alt: "Prominelle's historical scan showing cited websites and their categories", caption: "An earlier Prominelle scan showing cited sites. Results depend on the questions and date of the scan." },
         {
           t: "p",
           text: "A citation means one of your pages is in the list of sources the answer was built from. It's a different thing from a mention, and the two don't always come together:",

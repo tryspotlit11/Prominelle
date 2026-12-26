@@ -19,13 +19,14 @@ import {
   UsersIcon,
 } from "@/components/marketing/icons";
 import { CheckMark, HeroActions, PlannedMark, TextLink } from "@/components/site/pages/existing/kit";
+import Link from "next/link";
 import { CTA, FACTS } from "@/lib/site-data";
 import { getLedgerStats } from "@/lib/store";
 
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "About — Prominelle",
+  title: "About Prominelle, the AI visibility tool at prominelle.com",
   description:
     "Prominelle helps SaaS, B2B products, web apps, and online businesses get recommended by AI. See who it names, what it cites, and what to fix.",
 };
@@ -262,6 +263,22 @@ export default async function AboutPage() {
             </div>
           </Reveal>
         )}
+
+        <Reveal delay={150} className="mt-12 border-t border-white/[0.06] pt-10">
+          <h3 className="text-title-24 text-ink">Check our work</h3>
+          <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
+            {[
+              ["/method", "How every answer is collected and counted"],
+              ["/research/chatgpt-software-picks", "Which sites ChatGPT uses to recommend software"],
+              ["/compare", "How we compare with other AI visibility tools"],
+              ["/ai-facts", "Plain facts, and the names we are not related to"],
+            ].map(([href, label]) => (
+              <li key={href} className="border-b border-white/[0.07]">
+                <Link href={href} className="flex min-h-14 items-center text-body-15 text-ink-secondary transition-colors hover:text-ink">{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
 
         <Reveal delay={160} className="mt-12 border-t border-white/[0.06] pt-10">
           <p className="max-w-[64ch] text-body-17 text-ink-secondary">

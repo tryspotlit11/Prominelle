@@ -7,15 +7,16 @@ export const guide: Guide = {
   category: "Research",
   cover: "sources",
   published: "2026-12-14",
+  updated: "2026-12-26",
   author: { name: "Prominelle team", role: "Research & product" },
-  basis: "We checked vendor pricing and documentation on December 14, 2026. Otterly's pricing page was unavailable during our latest check, so its price uses an earlier check and may have changed. Prominelle makes one of the products in this comparison. We did not test every product hands-on.",
+  basis: "We checked every pricing page again on December 26, 2026. Otterly showed its prices in euros on our visit, so your price may differ. Prominelle makes one of the products in this comparison. We did not test every product hands-on.",
   sections: [
     { id: "quick-answer", title: "Which OtterlyAI alternative should you choose?", blocks: [
       { t: "p", text: "**Prominelle** suits a team that wants fixes for ChatGPT, Google AI Mode and Gemini, not only numbers. **Peec AI** suits teams that want daily tracking on three selected models. **AIclicks** offers 30 prompts and three models on Starter, while **SE Visible** offers 75 prompts on Basic. OtterlyAI itself is worth keeping on the shortlist for affordable multi-engine monitoring." },
     ] },
     { id: "comparison", title: "Prices and coverage compared", blocks: [
       { t: "table", head: ["Tool", "Monthly starting price", "Plan details"], rows: [
-        ["[OtterlyAI Lite](https://otterly.ai/pricing)", "$29", "Daily tracking. Prompt allowance varies with engines and countries."],
+        ["[OtterlyAI Lite](https://otterly.ai/pricing)", "€29", "Daily tracking. Prompt allowance varies with engines and countries."],
         ["[Prominelle Pro](/pricing)", "$29 list price", "ChatGPT, Google AI Mode and Gemini, weekly tracking and a ranked list of drafted fixes. Daily on Growth ($99)."],
         ["[Peec AI Starter](https://peec.ai/pricing)", "$95", "50 prompts, three selected models, daily, one project."],
         ["[AIclicks Starter](https://aiclicks.io/pricing)", "$59", "30 prompts, three selected models and one country per project."],
@@ -26,9 +27,9 @@ export const guide: Guide = {
     { id: "otterly", title: "When OtterlyAI is a good fit", blocks: [
       { t: "p", text: "OtterlyAI Lite is a practical choice for a small set of prompts across multiple AI engines. Its [allowance guide](https://help.otterly.ai/amount-searchprompts) lists 21 prompts with three one-credit engines or 16 with four. More expensive engines and additional countries change the allowance." },
     ] },
-    { id: "prominelle", title: "Prominelle for ChatGPT answers and weekly improvements", blocks: [
-      { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Prominelle's launch research. This is a separate example from the eight-question baseline below." },
-      { t: "p", text: "Prominelle shows real ChatGPT answers, named brands and cited sources. Pro offers weekly checks and a ranked list of what to do next, with before-and-after measurement after a change is live. Choose a multi-engine tool if your buyers also use Google AI Mode or Perplexity. [Run a free first scan](/tools/chatgpt-visibility-checker)." },
+    { id: "prominelle", title: "Prominelle for real answers and weekly improvements", blocks: [
+      { t: "image", src: "/images/research/chatgpt-tools-answer.webp", w: 1600, h: 2647, alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Prominelle's launch research. This is a separate example from the eight-question baseline below." },
+      { t: "p", text: "Prominelle shows real answers from ChatGPT, Google AI Mode and Gemini, with the brands they name and the pages they cite. Pro offers weekly checks and a ranked list of what to do next, with before-and-after measurement after a change is live. Choose another tool if your buyers also use Perplexity, Claude or Copilot. [Run a free first scan](/tools/chatgpt-visibility-checker)." },
       { t: "p", text: "Our own US test on December 12 asked eight SaaS buyer questions in ChatGPT. We, then called Spotlit, appeared in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. This is one run per question, so treat it as a starting point. [See our method](/research#prominelle-baseline)." },
     ] },
     { id: "other-options", title: "When to consider Peec, AIclicks or SE Visible", blocks: [

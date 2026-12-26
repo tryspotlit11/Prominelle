@@ -12,7 +12,7 @@ import { DateStamp, Mark } from "@/components/site/pages/trust/ui";
 export const metadata: Metadata = {
   title: "Compare AI visibility tools — Prominelle vs Profound, Peec, Otterly, Trakkr, RadarKit",
   description:
-    "Compare Prominelle with Profound, Peec, Otterly, Trakkr, and RadarKit on AI tracking and help with fixes. Competitor snapshot from October 2026.",
+    "Compare Prominelle with Profound, Peec, Otterly, Trakkr, and RadarKit on AI tracking and help with fixes. Prices checked December 26, 2026.",
 };
 
 /* Fair by rule (website v2 plan, 00-synthesis.md §5): every competitor fact
@@ -32,7 +32,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Where do these facts come from?",
-    a: `From each tool's public website, read on ${LAST_CHECKED}. We didn't sign up for paid plans or talk to their sales teams. Otterly's pricing comes from an archived copy dated 25 Sep 2026, because its live site blocks automated visits. Prices change, so check their pricing pages before you buy.`,
+    a: `From each tool's public website, read on ${LAST_CHECKED}. We didn't sign up for paid plans or talk to their sales teams. The “Value before sign-up” row is from 1 October 2026. Prices change, so check their pricing pages before you buy.`,
   },
   {
     q: "Something here is wrong. What do I do?",
@@ -43,7 +43,7 @@ const FAQ: FaqItem[] = [
 
 const HOW: string[] = [
   "Public pages only: pricing, product and FAQ pages. No sign-ups, no sales calls.",
-  "Prices in US dollars per month, billed monthly, unless a cell says otherwise.",
+  "Prices per month, billed monthly, in the currency each page showed us.",
   "Their marketing claims are reported as claims (“says it uses…”), not checked by us.",
   "Wording is ours. We don't copy their pages.",
 ];
@@ -55,7 +55,7 @@ export default function ComparePage() {
     <PageShell
       eyebrow="compare"
       title="Compare AI visibility tools, honestly."
-      subtitle="Prominelle is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives in our October 2026 snapshot."
+      subtitle="Prominelle is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives. Prices were checked on December 26, 2026."
       actions={<DateStamp label="Last checked" date={LAST_CHECKED} />}
       wide
       closingTitle="See where you stand before you pick a tool."

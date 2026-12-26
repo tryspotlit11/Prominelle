@@ -138,6 +138,14 @@ export default function ShortlistsHub() {
             </dl>
           </Block>
 
+          <p className="mt-8 text-body-17 text-ink-secondary">
+            Where do these picks come from?{" "}
+            <Link href="/research/chatgpt-software-picks" className="text-accent underline underline-offset-4 hover:text-accent-hover">
+              See which sites ChatGPT used
+            </Link>
+            , with the data to download.
+          </p>
+
           <Block id="faq" title="Questions people ask">
             <div className="max-w-3xl"><Faq items={FAQ} schema /></div>
           </Block>
