@@ -6,7 +6,7 @@ import { pct } from "../format";
 import { FOCUS } from "@/components/app/features/ui";
 import type { QuestionKind } from "@/lib/report-metrics";
 
-/* The Visibility radar — Spotlit's own chart.
+/* The Visibility radar — Prominelle's own chart.
 
    Each spoke is one kind of buyer question (Discovery, Use case,
    Comparison…); the further out a brand's shape reaches on a spoke, the

@@ -21,7 +21,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <>
-      <SettingsCard id="profile" title="Profile" description="How you appear in Spotlit.">
+      <SettingsCard id="profile" title="Profile" description="How you appear in Prominelle.">
         <SettingsRow title="Your name">
           <NameForm initial={name && name !== user?.email ? name : ""} />
         </SettingsRow>

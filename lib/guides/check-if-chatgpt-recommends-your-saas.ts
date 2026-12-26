@@ -7,8 +7,8 @@ export const guide: Guide = {
   category: "How-to",
   cover: "answer",
   published: "2026-12-16",
-  author: { name: "Spotlit team", role: "Research & product" },
-  basis: "The method is the one Spotlit uses. The example is Spotlit's own check on December 12, 2026: eight buyer questions in the real ChatGPT app from the US, one answer per question. Spotlit makes the scanning tool mentioned in this guide. You can do every step by hand in ChatGPT for free.",
+  author: { name: "Prominelle team", role: "Research & product" },
+  basis: "The method is the one Prominelle uses. The example is Prominelle's own check on December 12, 2026: eight buyer questions in the real ChatGPT app from the US, one answer per question. Prominelle makes the scanning tool mentioned in this guide. You can do every step by hand in ChatGPT for free.",
   sections: [
     {
       id: "short-answer",
@@ -62,10 +62,10 @@ export const guide: Guide = {
       id: "example",
       title: "Our own example: 0 of 8",
       blocks: [
-        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Spotlit's launch research. It is a separate example from the eight-question check below." },
-        { t: "p", text: "On December 12, 2026, we ran this check on Spotlit itself. We asked eight AI visibility buyer questions in the real ChatGPT app from the US, such as \"Best AI visibility tool for B2B SaaS\" and \"Best Profound alternative for a SaaS\". ChatGPT named Spotlit in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. [See the baseline](/research#spotlit-baseline)." },
+        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Prominelle's launch research. It is a separate example from the eight-question check below." },
+        { t: "p", text: "On December 12, 2026, we ran this check on ourselves, when our name was still Spotlit. We asked eight AI visibility buyer questions in the real ChatGPT app from the US, such as \"Best AI visibility tool for B2B SaaS\" and \"Best Profound alternative for a SaaS\". ChatGPT named us in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. [See the baseline](/research#prominelle-baseline)." },
         { t: "p", text: "Want to see this check for other SaaS categories? Our [ChatGPT Shortlists](/shortlists) publish the real answers to questions like \"best CRM for startups\" and \"best help desk software for a SaaS startup\", with every brand named and the pages ChatGPT cited." },
-        { t: "p", text: "This was one answer per question in one market, so it is a starting point, not a score. It still told us what to do: publish pages that answer the exact comparison questions buyers ask, like [Peec AI alternatives](/blog/peec-alternatives) and [Spotlit vs Profound](/compare/profound), and then repeat the same eight questions." },
+        { t: "p", text: "This was one answer per question in one market, so it is a starting point, not a score. It still told us what to do: publish pages that answer the exact comparison questions buyers ask, like [Peec AI alternatives](/blog/peec-alternatives) and [Prominelle vs Profound](/compare/profound), and then repeat the same eight questions." },
       ],
     },
     {
@@ -89,7 +89,7 @@ export const guide: Guide = {
           { q: "Why does ChatGPT give a different answer every time?", a: "Answers are generated fresh, and ChatGPT may search the web differently each time. That is why you ask each question several times and look at the pattern. Read [how AI picks brands](/blog/how-ai-picks-brands)." },
           { q: "Does asking about my own brand count?", a: "It shows what ChatGPT knows about you, but buyers who don't know you will never ask it. Track category, alternative and comparison questions instead." },
           { q: "How often should I check?", a: "Weekly is enough for most SaaS teams. Use the same questions and setup each time so the results can be compared." },
-          { q: "Can I do this for free?", a: "Yes, by hand in ChatGPT. Spotlit's first scan is also free with no card: it asks the real ChatGPT app your buyer questions and shows every named brand and cited page. [Try the free checker](/tools/chatgpt-visibility-checker)." },
+          { q: "Can I do this for free?", a: "Yes, by hand in ChatGPT. Prominelle's first scan is also free with no card: it asks the real ChatGPT app your buyer questions and shows every named brand and cited page. [Try the free checker](/tools/chatgpt-visibility-checker)." },
         ] },
       ],
     },

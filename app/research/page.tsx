@@ -11,9 +11,9 @@ import MethodFlow from "@/components/research/MethodFlow";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "ChatGPT visibility research and Spotlit baseline — Spotlit",
+  title: "ChatGPT visibility research and our own baseline — Prominelle",
   description:
-    "See Spotlit's baseline on eight real ChatGPT buyer questions and our earlier study of how brand mentions vary across repeated answers.",
+    "See Prominelle's baseline on eight real ChatGPT buyer questions and our earlier study of how brand mentions vary across repeated answers.",
 };
 
 /* ── presentation helpers ──────────────────────────────────────────────
@@ -64,7 +64,7 @@ function summarise(data: ResearchAggregate) {
 const LIMITS: { title: string; body: React.ReactNode }[] = [
   {
     title: "Sample size.",
-    body: "This data comes from our scan database, not a controlled study. The domains are self-selected (they ran a Spotlit scan), not randomly sampled from the internet. The distribution may not represent all domains or all categories.",
+    body: "This data comes from our scan database, not a controlled study. The domains are self-selected (they ran a Prominelle scan), not randomly sampled from the internet. The distribution may not represent all domains or all categories.",
   },
   {
     title: "Pipeline-specific.",
@@ -84,7 +84,7 @@ const LIMITS: { title: string; body: React.ReactNode }[] = [
   },
   {
     title: "Temporal.",
-    body: "All data is from scans saved before 11 October 2026, when Spotlit moved to real ChatGPT answers. AI model behaviour changes over time, so this snapshot may not hold.",
+    body: "All data is from scans saved before 11 October 2026, when Prominelle moved to real ChatGPT answers. AI model behaviour changes over time, so this snapshot may not hold.",
   },
   {
     title: "No causal claims.",
@@ -183,7 +183,7 @@ export default async function ResearchPage() {
   /* section numbers follow what is actually on the page */
   const n = (k: number) => String(data ? k + 1 : k - 1).padStart(2, "0");
   const contents = [
-    { href: "#spotlit-baseline", label: "Spotlit baseline" },
+    { href: "#prominelle-baseline", label: "Prominelle baseline" },
     ...(data && s
       ? [
           { href: "#findings", label: "What we found" },
@@ -199,7 +199,7 @@ export default async function ResearchPage() {
     <PageShell
       eyebrow="Original research"
       title="What changes across AI answers?"
-      subtitle="See Spotlit’s own ChatGPT baseline and our earlier research on how often brand mentions change across repeated answers."
+      subtitle="See our own ChatGPT baseline and our earlier research on how often brand mentions change across repeated answers."
       actions={
         <>
           {refreshed && (
@@ -246,7 +246,7 @@ export default async function ResearchPage() {
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 11v5M12 7.5v.5" />
                 </svg>
-                <span>An early, small sample from Spotlit scans saved before 11 October, from our earlier pipeline. It is not ChatGPT data. Read it as a direction, not a benchmark.</span>
+                <span>An early, small sample from Prominelle scans saved before 11 October, from our earlier pipeline. It is not ChatGPT data. Read it as a direction, not a benchmark.</span>
               </p>
             ) : null}
             <nav aria-label="On this page">
@@ -272,13 +272,13 @@ export default async function ResearchPage() {
       closingId="domain-research"
       wide
     >
-      <Section id="spotlit-baseline" index="01" label="Spotlit on Spotlit" note="12 December 2026">
+      <Section id="prominelle-baseline" index="01" label="Our own check" note="12 December 2026">
         <SectionHeader
-          title="ChatGPT named Spotlit in 0 of 8 answers."
-          sub="We asked eight AI visibility buyer questions in the real ChatGPT app from the US, in natural search mode. The set included ‘Best AI visibility tool for B2B SaaS’ and ‘Best Profound alternative for a SaaS’."
+          title="ChatGPT named us in 0 of 8 answers."
+          sub="We were called Spotlit when we ran this. We asked eight AI visibility buyer questions in the real ChatGPT app from the US, in natural search mode. The set included ‘Best AI visibility tool for B2B SaaS’ and ‘Best Profound alternative for a SaaS’."
         />
         <p className="mt-5 max-w-prose text-body-15 text-ink-secondary">
-          This is one baseline for one market and question set. To measure progress, we can repeat those questions after each change and record how often ChatGPT names Spotlit.
+          This is one baseline for one market and question set. To measure progress, we can repeat those questions after each change and record how often ChatGPT names us.
         </p>
         <p className="mt-3 max-w-prose text-body-15 text-ink-secondary">
           Want the same check for your brand?{" "}
@@ -323,7 +323,7 @@ export default async function ResearchPage() {
                 }
                 source={
                   <>
-                    Spotlit scan database — {data.totalRuns} runs across{" "}
+                    Prominelle scan database — {data.totalRuns} runs across{" "}
                     {data.totalDomains} domains, {monthYear}. Position spread
                     computed from min/max position across {s.runLabel}-run
                     repeat sets, same pipeline.
@@ -466,7 +466,7 @@ export default async function ResearchPage() {
           </ul>
           <p className="mt-5 text-body-13 text-ink-muted">
             {refreshed ? <>Data generated {refreshed}</> : "Data generation date unavailable"}{" "}
-            · Spotlit by ReachFlow
+            · Prominelle by ReachFlow
           </p>
         </Reveal>
       </Section>

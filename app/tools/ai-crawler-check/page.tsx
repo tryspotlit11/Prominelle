@@ -4,7 +4,7 @@ import ToolRunner from "@/components/tools/ToolRunner";
 import { SCAN_CTA_BODY } from "@/components/resources/copy";
 
 export const metadata: Metadata = {
-  title: "AI crawler check: can AI bots reach your site? — Spotlit",
+  title: "AI crawler check: can AI bots reach your site? — Prominelle",
   description:
     "Free check: see whether GPTBot, ClaudeBot, PerplexityBot and other AI crawlers can reach your site, and get the robots.txt fix if they can't. No signup.",
 };

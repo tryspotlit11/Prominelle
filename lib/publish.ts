@@ -53,7 +53,7 @@ export const PUBLISH_KINDS: { id: PublishKind; label: string; site: string; secr
     label: "Webhook (Zapier, Make, n8n…)",
     site: "Webhook URL (https://…)",
     secret: "Signing secret (optional)",
-    help: "Spotlit POSTs the article as JSON (title, slug, html, markdown, description). Use it with Zapier, Make or n8n to reach Notion, Framer, HubSpot, Contentful or any CMS.",
+    help: "Prominelle POSTs the article as JSON (title, slug, html, markdown, description). Use it with Zapier, Make or n8n to reach Notion, Framer, HubSpot, Contentful or any CMS.",
   },
 ];
 
@@ -85,6 +85,8 @@ export interface SentDraft {
 
 export class PublishError extends Error {}
 
+/* The "spotlit-publish:" prefix is part of the encryption key. The product was
+   renamed on 26 Dec 2026; never change this text or saved secrets stop opening. */
 /* ── secrets at rest ──────────────────────────────────── */
 function key(): Buffer {
   const base = process.env.PUBLISH_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -230,6 +232,10 @@ async function test(c: PublishConnection, secret: string): Promise<{ label: stri
       const site = await call(`${c.siteUrl}/ghost/api/admin/site/`, { headers: { "Accept-Version": "v5.0" } }, "Ghost");
       const info = (site.json?.site ?? null) as { title?: string } | null;
       if (!site.ok || !info) throw new PublishError(`No Ghost site at ${host}. Use the address you open Ghost Admin on, like yoursite.ghost.io.`);
+      const home = await safeFetch(c.siteUrl, { timeoutMs: 10_000 }).catch(() => null);
+      if (home && new URL(home.finalUrl).pathname.startsWith("/private")) {
+        throw new PublishError("Your Ghost site is private, so AI can't read it. In Ghost: Settings → General → turn off “Make this site private”, then connect again.");
+      }
       /* 2. does the key work? (posts need a valid Admin API key) */
       const r = await call(`${c.siteUrl}/ghost/api/admin/posts/?limit=1&fields=id`, { headers: { Authorization: `Ghost ${token}`, "Accept-Version": "v5.0" } }, "Ghost");
       if (!r.ok) throw authError(r.status, "Ghost");
@@ -252,7 +258,7 @@ async function test(c: PublishConnection, secret: string): Promise<{ label: stri
       return { label: `Shopify · ${blogs[0].title}`, config: { blogId: String(blogs[0].id) } };
     }
     case "webhook": {
-      const body = JSON.stringify({ event: "spotlit.test", sentAt: new Date().toISOString() });
+      const body = JSON.stringify({ event: "prominelle.test", sentAt: new Date().toISOString() });
       const r = await call(c.siteUrl, { method: "POST", headers: webhookHeaders(body, secret), body }, "the webhook");
       if (!r.ok) throw new PublishError(`The webhook answered with HTTP ${r.status}. Check the URL.`);
       return { label: `Webhook · ${host}`, config: {} };
@@ -262,7 +268,11 @@ async function test(c: PublishConnection, secret: string): Promise<{ label: stri
 
 function webhookHeaders(body: string, secret: string): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json" };
-  if (secret) h["X-Spotlit-Signature"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+  if (secret) {
+    const sig = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+    h["X-Prominelle-Signature"] = sig;
+    h["X-Spotlit-Signature"] = sig; // the old name (before 26 Dec 2026), for webhooks already set up
+  }
   return h;
 }
 

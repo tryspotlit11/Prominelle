@@ -8,6 +8,7 @@
    and now, so progress shows even before the named-rate verdict. */
 
 import type { ReportModel, Run } from "@/lib/report-metrics";
+import { matchesTarget } from "./receipt";
 import type { Move } from "./types";
 
 export type Stage = "missing" | "named" | "recommended" | "cited";
@@ -47,8 +48,8 @@ export function ladderFor(m: Move, model: ReportModel): LadderRow[] {
   const ownHost = (model.you.domain ?? m.domain).replace(/^www\./, "");
   const you = model.you.name;
   const since = m.startedAt ?? m.bet?.startedAt ?? null;
-  return m.evidence.targets.slice(0, 6).map((t) => {
-    const runs = model.runs.filter((r) => r.key === t.key).sort((a, b) => b.date.localeCompare(a.date));
+  return m.evidence.targets.slice(0, 12).map((t) => {
+    const runs = model.runs.filter((r) => matchesTarget({ slot: r.key, question: r.question }, t)).sort((a, b) => b.date.localeCompare(a.date));
     const newest = (list: Run[]) => (list[0] ? list.filter((r) => r.scanId === list[0].scanId) : []);
     if (!since) {
       const now = newest(runs);

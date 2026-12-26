@@ -6,7 +6,7 @@ import { pct } from "../format";
 import { FOCUS } from "@/components/app/features/ui";
 import { rankBy, type BrandStat } from "@/lib/report-metrics";
 
-/* The AI Radar — Spotlit's signature view.
+/* The AI Radar — Prominelle's signature view.
 
    The centre of the scope is the AI answer itself. Every brand is a blip:
    the more often AI names it, the closer it sits to the centre; the bigger

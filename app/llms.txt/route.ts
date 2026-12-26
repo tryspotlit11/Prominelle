@@ -16,7 +16,7 @@ function build(): string {
   const [what, ...rest] = FACT_BLOCKS;
   const out: string[] = [];
 
-  out.push("# Spotlit", "");
+  out.push("# Prominelle", "");
   out.push(`> ${what.items[0]}`, "");
   out.push(`Last reviewed: ${FACTS.lastReviewed}`, "");
   for (const line of what.items.slice(1)) out.push(line);
@@ -34,7 +34,7 @@ function build(): string {
 
   out.push("## Pages", "");
   for (const p of KEY_PAGES) out.push(`- [${p.label}](${url(p.href)}): ${p.desc}`);
-  out.push(`- [Spotlit facts](${url("/ai-facts")}): This information as a web page`);
+  out.push(`- [Prominelle facts](${url("/ai-facts")}): This information as a web page`);
   out.push("");
 
   return out.join("\n");

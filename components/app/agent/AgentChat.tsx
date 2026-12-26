@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, SparkIcon } from "@/components/app/features/icons";
-import { BTN_PRIMARY, BTN_QUIET, FOCUS } from "@/components/app/features/ui";
+import type { AgentStarter } from "@/lib/moves/brand-agent";
+import { ArrowRightIcon, CheckIcon, SparkIcon } from "@/components/app/features/icons";
+import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS } from "@/components/app/features/ui";
 
 /* Ask AI (Improve, 18 Dec). One chat that already knows the brand's
    tracking data. Starters come from that data; replies link to the move
    or page where the work is done; anything written has a Copy button.
    The conversation stays in this browser (localStorage, per brand). */
 
+const FOLLOW_UPS = ["Make it shorter", "Explain it more simply", "What else should I do?"];
+
 type Turn = { role: "user" | "assistant"; text: string };
 
-export default function AgentChat({ brand, domain, starters }: { brand: string; domain: string; starters: string[] }) {
+export default function AgentChat({ brand, domain, starters, left: leftAtLoad }: { brand: string; domain: string; starters: AgentStarter[]; /** agent messages left this month; null = no limit */ left: number | null }) {
+  const [left, setLeft] = useState(leftAtLoad);
   const store = `spotlit-agent:${domain}`;
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -44,21 +48,23 @@ export default function AgentChat({ brand, domain, starters }: { brand: string; 
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [turns, store]);
 
-  async function ask(q: string) {
+  async function ask(q: string, before = turns) {
     const question = q.trim();
     if (!question || busy) return;
-    const next: Turn[] = [...turns, { role: "user", text: question }];
+    const next: Turn[] = [...before, { role: "user", text: question }];
     setTurns(next);
     setText("");
     setBusy(true);
     setErr(null);
     const res = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) }).catch(() => null);
-    const data = (res ? await res.json().catch(() => ({})) : {}) as { reply?: string; error?: string };
+    const data = (res ? await res.json().catch(() => ({})) : {}) as { reply?: string; error?: string; left?: number | null };
     setBusy(false);
+    if (res?.status === 402) setLeft(0);
     if (!res?.ok || !data.reply) {
       setErr(data.error ?? "The AI didn't answer. Try again.");
       return;
     }
+    if (typeof data.left === "number") setLeft(data.left);
     setTurns([...next, { role: "assistant", text: data.reply }]);
     box.current?.focus();
   }
@@ -72,13 +78,14 @@ export default function AgentChat({ brand, domain, starters }: { brand: string; 
               <SparkIcon size={18} />
             </span>
             <div className="flex flex-col gap-1.5">
-              <h2 className="text-[20px] font-[550] tracking-[-0.01em] text-ink">What should {brand} do to get named?</h2>
-              <p className="text-body-13 text-ink-secondary">I already know your ChatGPT answers, the questions you lose, the pages ChatGPT reads, your moves and your facts. Ask, or let me write the post, email or page.</p>
+              <h2 className="text-[20px] font-[550] tracking-[-0.01em] text-ink">How can I help {brand}?</h2>
+              <p className="text-body-13 text-ink-secondary">I&apos;ve read your AI answers, rivals and pages. Pick one, or type your own.</p>
             </div>
             <div className="grid w-full gap-2 sm:grid-cols-2">
               {starters.map((s) => (
-                <button key={s} type="button" onClick={() => ask(s)} className={`rounded-[14px] border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-left text-body-13 text-ink transition-colors hover:border-white/[0.18] hover:bg-white/[0.04] ${FOCUS}`}>
-                  {s}
+                <button key={s.title} type="button" onClick={() => ask(s.ask)} className={`flex cursor-pointer flex-col gap-1 rounded-[14px] border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 text-left transition-colors hover:border-white/[0.18] hover:bg-white/[0.04] ${FOCUS}`}>
+                  <span className="text-body-13 font-[550] text-ink">{s.title}</span>
+                  <span className="line-clamp-2 text-[12px] leading-5 text-ink-muted">{s.detail}</span>
                 </button>
               ))}
             </div>
@@ -98,6 +105,21 @@ export default function AgentChat({ brand, domain, starters }: { brand: string; 
               <li className="flex items-center gap-2 text-[12.5px] text-ink-muted" role="status">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ffd68c]" />
                 Reading your data…
+              </li>
+            )}
+            {/* a question that never got its answer (page closed, error) */}
+            {!busy && turns[turns.length - 1]?.role === "user" && (
+              <li className="flex justify-end">
+                <button type="button" onClick={() => ask(turns[turns.length - 1].text, turns.slice(0, -1))} className={`${BTN_QUIET} min-h-8 px-2 text-[12px]`}>Try again</button>
+              </li>
+            )}
+            {!busy && turns[turns.length - 1]?.role === "assistant" && left !== 0 && (
+              <li className="flex flex-wrap gap-1.5">
+                {FOLLOW_UPS.map((f) => (
+                  <button key={f} type="button" onClick={() => ask(f)} className={`min-h-8 cursor-pointer rounded-full border border-white/[0.1] px-3 text-[12px] text-ink-secondary transition-colors hover:border-white/[0.2] hover:text-ink ${FOCUS}`}>
+                    {f}
+                  </button>
+                ))}
               </li>
             )}
           </ol>
@@ -126,8 +148,8 @@ export default function AgentChat({ brand, domain, starters }: { brand: string; 
             }}
             rows={1}
             maxLength={2000}
-            placeholder={`Ask about ${brand}, or say "write a LinkedIn post about…"`}
-            aria-label="Ask Spotlit AI"
+            placeholder="Ask anything, or say what to write"
+            aria-label="Ask Prominelle AI"
             className={`max-h-40 min-h-11 flex-1 resize-none rounded-[12px] border border-white/[0.1] bg-white/[0.03] px-3.5 py-2.5 text-body-13 text-ink placeholder:text-ink-muted ${FOCUS}`}
           />
           <button type="submit" disabled={busy || !text.trim()} className={`${BTN_PRIMARY} min-h-11 disabled:opacity-50`}>
@@ -135,7 +157,17 @@ export default function AgentChat({ brand, domain, starters }: { brand: string; 
           </button>
         </div>
         <div className="mx-auto mt-1.5 flex max-w-[760px] items-center justify-between text-[11.5px] text-ink-muted">
-          <span>Drafts only: you send, post and publish. It uses only your saved facts.</span>
+          <span>
+            Drafts only: you send, post and publish.
+            {left !== null && (
+              <>
+                {" "}
+                <Link href="/app/settings/plan" className="underline-offset-2 hover:text-ink hover:underline">
+                  <span className="numeric">{left}</span> {left === 1 ? "message" : "messages"} left this month
+                </Link>
+              </>
+            )}
+          </span>
           {turns.length > 0 && (
             <button type="button" onClick={() => { setTurns([]); setErr(null); }} className={`${BTN_QUIET} min-h-7 px-2 text-[11.5px]`}>
               New chat
@@ -149,16 +181,27 @@ export default function AgentChat({ brand, domain, starters }: { brand: string; 
 
 /* ── a small, safe Markdown renderer (no HTML from the model) ── */
 
+/** The answer's last line, "Next: [label](/app/…)", becomes a button. */
+const NEXT = /\n*\s*(?:\*\*)?Next:?(?:\*\*)?:?\s*\[([^\]]+)\]\((\/app\/[^)\s]+)\)\.?\s*$/i;
+
 function Answer({ text }: { text: string }) {
+  const next = NEXT.exec(text);
+  const body = next ? text.slice(0, next.index).trim() : text;
   const [copied, setCopied] = useState(false);
   return (
     <div className="group flex w-full max-w-[92%] flex-col gap-2">
-      <div className="flex flex-col gap-2.5 text-body-13 leading-6 text-ink-secondary">{blocks(text)}</div>
+      <div className="flex flex-col gap-2.5 text-body-13 leading-6 text-ink-secondary">{blocks(body)}</div>
+      {next && (
+        <Link href={next[2]} className={`${BTN_SECONDARY} min-h-9 self-start`}>
+          {next[1]}
+          <ArrowRightIcon size={13} />
+        </Link>
+      )}
       <button
         type="button"
         onClick={async () => {
           try {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(body);
             setCopied(true);
             setTimeout(() => setCopied(false), 1600);
           } catch {
@@ -240,7 +283,7 @@ function blocks(md: string): ReactNode[] {
 function inline(s: string): ReactNode[] {
   const parts: ReactNode[] = [];
   /* bold first, so a link inside **…** still becomes a link */
-  const re = /\*\*((?:(?!\*\*).)+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`/g;
+  const re = /\*\*((?:(?!\*\*).)+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`|(?<![\w*])\*([^*\s][^*\n]*)\*(?![\w*])/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let k = 0;
@@ -264,6 +307,7 @@ function inline(s: string): ReactNode[] {
       } else parts.push(<Fragment key={k++}>{m[2]}</Fragment>);
     }
     else if (m[4] !== undefined) parts.push(<code key={k++} className="rounded bg-white/[0.06] px-1 font-mono text-[12px]">{m[4]}</code>);
+    else if (m[5] !== undefined) parts.push(<em key={k++}>{m[5]}</em>);
     last = m.index + m[0].length;
   }
   if (last < s.length) parts.push(<Fragment key={k++}>{s.slice(last)}</Fragment>);

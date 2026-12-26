@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "article", siteName: "Spotlit", title, description, url: path },
+    openGraph: { type: "article", siteName: "Prominelle", title, description, url: path },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -244,6 +244,20 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
 
           <Block id="faq" title="Questions people ask">
             <div className="max-w-3xl"><Faq items={g.faq} schema /></div>
+            {s.faq && (
+              <div className="mt-10 max-w-3xl">
+                <h3 className="text-title-20 text-ink">Choosing one</h3>
+                <p className="mt-2 text-body-13 text-ink-muted">Our view, not ChatGPT’s. Prominelle is our product.</p>
+                <dl className="mt-5 space-y-5">
+                  {s.faq.map((f) => (
+                    <div key={f.q}>
+                      <dt className="text-body-15 font-[550] text-ink">{f.q}</dt>
+                      <dd className="mt-1.5 text-body-15 text-ink-secondary">{f.a}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </Block>
 
           <Block
@@ -296,7 +310,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
                 offered as an option, once per answer. {n} answers is a small sample, and yours may differ.{" "}
                 <Link href="/method" className={link}>Read the full method</Link>.
               </p>
-              <p>These are ChatGPT’s suggestions, not our reviews. No brand pays to be listed. Spotlit makes an AI visibility tool. {s.note}</p>
+              <p>These are ChatGPT’s suggestions, not our reviews. No brand pays to be listed. Prominelle (prominelle.com) makes an AI visibility tool. {s.note}</p>
             </div>
           </Block>
 

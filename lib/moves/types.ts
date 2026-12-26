@@ -6,6 +6,17 @@
    Plan: marketing/competitors/2026-11-30-optimization-agents/00-plan.md
    ───────────────────────────────────────────────────────────────────── */
 
+/** The AI apps every scan asks (same ids as lib/brightdata.ts). */
+export type AnswerAi = "chatgpt" | "google_ai_mode" | "gemini";
+
+export const AI_NAME: Record<AnswerAi, string> = { chatgpt: "ChatGPT", google_ai_mode: "Google AI Mode", gemini: "Gemini" };
+
+/** "ChatGPT", "ChatGPT and Gemini", "ChatGPT, Google AI Mode and Gemini". */
+export function aiNames(ais: AnswerAi[] | undefined): string {
+  const n = (ais?.length ? ais : (["chatgpt"] as AnswerAi[])).map((a) => AI_NAME[a]);
+  return n.length === 1 ? n[0] : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
+}
+
 export type MoveType = "unblock" | "cited_page" | "answer_page" | "fix_fact" | "reviews" | "hub";
 
 export type MoveStatus = "new" | "in_progress" | "measuring" | "done" | "dismissed" | "expired";
@@ -19,8 +30,9 @@ export type Verdict = "worked" | "not_yet" | "coincided_drop" | "couldnt_measure
       cited_not_named  answer_page: ChatGPT read your page but named a rival
       wrong_fact       fix_fact: a claim that contradicts your facts
       identity         fix_fact: ChatGPT uses your name but means another company (18 Dec)
-      improve_page     answer_page: a page you already have matches the lost question; improve it before writing a new one (18 Dec) */
-export type MoveKind = "facts_page" | "compare" | "alternatives" | "cited_not_named" | "wrong_fact" | "identity" | "improve_page";
+      improve_page     answer_page: a page you already have matches the lost question; improve it before writing a new one (18 Dec)
+      conversation     cited_page: a Reddit or LinkedIn thread AI reads; you reply there yourself (23 Dec) */
+export type MoveKind = "conversation" | "facts_page" | "compare" | "alternatives" | "cited_not_named" | "wrong_fact" | "identity" | "improve_page";
 
 /** One suggested change to an existing page (Peec's blue / orange cards).
       rewrite     ready: replace `now` with `text` (one click to accept)
@@ -42,7 +54,7 @@ export interface PageEdit {
 }
 
 /** Where a move sits in the Monday plan. */
-export type MoveGoal = "reach" | "own" | "elsewhere" | "facts";
+export type MoveGoal = "reach" | "own" | "elsewhere" | "talk" | "facts";
 
 /** One tracked question a move targets. */
 export interface MoveTarget {
@@ -51,12 +63,27 @@ export interface MoveTarget {
 }
 
 export interface MoveEvidence {
+  /** The AIs this move is about: whose answers it comes from and is measured in (absent = ChatGPT). */
+  ais?: AnswerAi[];
   /** The questions this move is for, with how often you're named today. */
   targets: (MoveTarget & { named: number; runs: number; searched: boolean })[];
   /** Brands ChatGPT names there instead of you (logo domains when known). */
   rivals: { name: string; domain: string | null }[];
   /** The page or site this move is about, when there is one. */
-  page?: { url: string; title: string; domain: string; cited: number; kind: string };
+  page?: {
+    url: string;
+    title: string;
+    domain: string;
+    cited: number;
+    kind: string;
+    /** cited_page: who wrote the list, when it features their own product (null = looked, neutral). */
+    vendor?: string | null;
+    /** Read once with the owner: the page already names you. */
+    listsYou?: boolean;
+    vendorCheckedAt?: string;
+    /** Only the site is known, not the page (Google AI Mode): the title finds it. */
+    siteOnly?: boolean;
+  };
   /** Plain facts for the "Why" step, one per line. */
   facts: string[];
   /** Phrases AI repeats (fix_fact). */
@@ -69,12 +96,16 @@ export interface MoveEvidence {
   kind?: MoveKind;
   /** The wrong claim (wrong_fact). */
   claim?: FactIssue;
+  /** identity: wrong facts that belong to the other company, fixed by the same move. */
+  alsoWrong?: FactIssue[];
   /** The rival a compare / alternatives page is about. */
   rival?: string;
 }
 
 /** What the agent wrote. Every field is optional: each type uses some. */
 export interface MoveDraft {
+  /** conversation: the reply to post by hand, and the post it answers (pasted by the founder). */
+  reply?: { text: string; post?: string; edited?: boolean };
   email?: { to: string | null; subject: string; body: string; contactHint: string | null; contactSource?: string | null; contactCheckedAt?: string };
   /** One copy-ready prompt for Claude, ChatGPT, Cursor, Lovable or v0. */
   workOrder?: string;
@@ -96,6 +127,29 @@ export interface MoveDraft {
   chat?: { role: "user" | "assistant"; text: string; at: string }[];
   writtenBy: "ai" | "template";
   writtenAt: string;
+  /** The brand facts it was written from (factsKey): other facts now = write it again. */
+  factsKey?: string;
+  /** The draft writer's version (DRAFT_VERSION) when this was written. */
+  v?: number;
+}
+
+/** Raise this when the draft writer gets better: drafts nobody has worked
+    on are then written again, so the best move never ships an old draft. */
+export const DRAFT_VERSION = 6;
+
+/** What a draft states about the brand. A new price or plan changes it. */
+export function factsKey(f: BrandFacts): string {
+  const text = [f.what, f.who, f.price, f.plans, f.freePlan, f.integrations, f.security, f.differentiators.join("|"), f.proof, f.sender, (f.check?.oldPrices ?? []).join("|")].join("\n");
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/** An older draft the founder hasn't touched (page edits accepted or answered count as touched). */
+export function draftStale(m: Pick<Move, "draft" | "status" | "outreach">, facts?: BrandFacts | null): boolean {
+  if (!m.draft || m.outreach || (m.status !== "new" && m.status !== "in_progress")) return false;
+  if (m.draft.reply?.edited || m.draft.edits?.some((e) => e.accepted || e.answer)) return false;
+  return (m.draft.v ?? 1) < DRAFT_VERSION || Boolean(facts && m.draft.factsKey && m.draft.factsKey !== factsKey(facts));
 }
 
 export function needsContactLookup(email: NonNullable<MoveDraft["email"]>, now = Date.now()): boolean {
@@ -104,6 +158,8 @@ export function needsContactLookup(email: NonNullable<MoveDraft["email"]>, now =
 
 /** Frozen when the founder presses Start. */
 export interface MoveBet {
+  /** Whose answers are counted (absent = ChatGPT). */
+  ais?: AnswerAi[];
   targets: MoveTarget[];
   /** Answers naming you over the last 3 scans before the start. */
   before: { named: number; runs: number };
@@ -122,6 +178,8 @@ export interface MoveCheck {
   state?: "verified" | "live" | "not_live";
   label: string;
   checkedAt: string;
+  /** cited_page: when the founder sent the pitch by hand. */
+  pitchedAt?: string;
   /** "Ask ChatGPT now": each target question asked 3 times (18 Dec). */
   samples?: { key: string; question: string; named: number; runs: number; citedPage: number; at: string }[];
   /** "Ask now" in progress: one Bright Data snapshot per ask. */
@@ -134,6 +192,8 @@ export interface MoveResult {
   /** Answers since the start that cited the move's page. */
   citedPage: number;
   measuredAt: string;
+  /** wrong_fact only: what the newest Facts check found (null = not checked since). */
+  fact?: "right" | "wrong" | null;
 }
 
 export interface Move {
@@ -164,6 +224,17 @@ export interface Move {
   measuredAt: string | null;
 }
 
+/* A pitch changes nothing until the other site lists you (20 Dec). So a
+   cited_page move goes: pitched (measuring, no bet) → the page names you →
+   the bet freezes and the 42 days start. */
+export function awaitingListing(m: Pick<Move, "type" | "status" | "bet">): boolean {
+  return m.type === "cited_page" && m.status === "measuring" && !m.bet;
+}
+
+export function pitchedAt(m: Pick<Move, "outreach" | "check">): string | null {
+  return m.outreach?.sentAt ?? m.check?.pitchedAt ?? null;
+}
+
 /** A candidate from the rules, before it is stored. */
 export interface MoveCandidate {
   key: string;
@@ -176,6 +247,8 @@ export interface MoveCandidate {
 }
 
 export interface BrandFacts {
+  /** This website's Google Analytics property (AI traffic). Server-only. */
+  ga?: { property: string; name: string } | null;
   /** One sentence: what you sell. */
   what: string;
   /** Who it is for. */
@@ -241,9 +314,13 @@ export interface FactCheck {
   pricingReadable: boolean | null;
   pricingUrl: string | null;
   issues: FactIssue[];
+  /** The questions whose answers were read, and when ChatGPT gave them. */
+  asked?: { question: string; at: string }[];
   /** Facts ChatGPT got right (short), to show it's not all bad. */
   right: string[];
   error?: string;
+  /** Prices in your saved facts that aren't on your pricing page today. */
+  oldPrices?: string[];
   /** Does ChatGPT know which company you are? */
   identity?: { ok: boolean; says: string } | null;
 }
@@ -253,7 +330,10 @@ export interface FactCheck {
 /** A move is a quick win when it takes 20 minutes or less. */
 export const QUICK_MIN = 20;
 
+export const isTalk = (m: { evidence: { kind?: MoveKind } }): boolean => m.evidence.kind === "conversation";
+
 export const KIND_NAME: Record<MoveKind, string> = {
+  conversation: "Join a conversation AI reads",
   facts_page: "Make your pricing readable by AI",
   compare: "Write an honest comparison page",
   alternatives: "Write an alternatives page",
@@ -267,14 +347,16 @@ export const KIND_NAME: Record<MoveKind, string> = {
 export function goalOf(m: { type: MoveType; evidence: { kind?: MoveKind } }): MoveGoal {
   if (m.type === "unblock") return "reach";
   if (m.type === "fix_fact") return "facts";
+  if (m.evidence.kind === "conversation") return "talk";
   if (m.type === "cited_page" || m.type === "reviews" || m.type === "hub") return "elsewhere";
   return m.evidence.kind === "facts_page" ? "facts" : "own";
 }
 
 export const GOAL_LABEL: Record<MoveGoal, string> = {
   reach: "Let AI read your site",
-  own: "Improve your own pages",
-  elsewhere: "Get named on other sites",
+  own: "Write content",
+  elsewhere: "Get listed on other sites",
+  talk: "Join conversations",
   facts: "Fix what AI gets wrong",
 };
 
@@ -317,8 +399,11 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 };
 
 /** How each move is measured, said before it ships. */
-export function howMeasured(type: MoveType): string {
-  return `Counts how many real ChatGPT answers to this move's questions name you, for ${WINDOW_DAYS[type]} days after you mark it live. "Earned" needs at least 25% more answers naming you and 15 points up, on 2+ answers.`;
+export function howMeasured(m: Pick<Move, "type" | "evidence">): string {
+  if (m.evidence.kind === "wrong_fact") return "We ask ChatGPT this question again. “Earned” = it now gets the fact right.";
+  if (isTalk(m)) return `“Earned” = AI names you clearly more often within ${WINDOW_DAYS.cited_page} days, in at least 2 different scans.`;
+  if (m.type === "cited_page") return `The ${WINDOW_DAYS.cited_page} days start when their page names you. “Earned” = ${aiNames(m.evidence.ais)} then names you clearly more often, in at least 2 different scans.`;
+  return `“Earned” = ${aiNames(m.evidence.ais)} names you clearly more often within ${WINDOW_DAYS[m.type]} days, in at least 2 different scans. One lucky answer never counts.`;
 }
 
 export const DISMISS_REASONS = ["Already done", "Not relevant to us", "Too much work", "Don't trust this site"] as const;

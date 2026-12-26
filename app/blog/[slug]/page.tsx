@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = getGuide(slug);
   if (!p) return {};
   return {
-    title: `${p.title} · Spotlit Blog`,
+    title: `${p.title} · Prominelle Blog`,
     description: p.excerpt,
     alternates: { canonical: `/blog/${p.slug}` },
     openGraph: { type: "article", title: p.title, description: p.excerpt, publishedTime: p.published },
@@ -55,8 +55,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     description: p.excerpt,
     datePublished: p.published,
     dateModified: p.updated ?? p.published,
-    author: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Spotlit" },
-    publisher: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Spotlit" },
+    author: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Prominelle" },
+    publisher: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Prominelle" },
     mainEntityOfPage: `${siteOrigin()}/blog/${p.slug}`,
   };
 
@@ -122,7 +122,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <div className="mt-8 flex gap-4 rounded-2xl border border-white/[0.07] p-5 sm:p-6">
                 <Author post={p} large />
                 <p className="hidden max-w-[40ch] border-l border-white/[0.07] pl-4 text-body-13 leading-[1.6] text-ink-muted sm:block">
-                  We build Spotlit and write these from how our own scans work, with every outside fact linked
+                  We build Prominelle and write these from how our own scans work, with every outside fact linked
                   to its source.
                 </p>
               </div>

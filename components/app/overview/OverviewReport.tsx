@@ -72,7 +72,10 @@ export default function OverviewReport({
   const order = rankBy(model.brands, "coverage");
   const leader = order[0];
   const next = order.find((b) => !b.isYou) ?? null;
-  const promptsNamed = model.prompts.filter((p) => p.named > 0).length;
+  /* Buying questions only, like the answers above: a question that says your
+     name is not a win. */
+  const buying = model.prompts.filter((p) => p.kind !== "Your brand");
+  const promptsNamed = buying.filter((p) => p.named > 0).length;
 
   const tone: VerdictTone = you.mentions === 0 ? "bad" : vis.place === 1 ? "good" : vis.place <= 3 ? "mid" : "bad";
   const forCategory = category ? (
@@ -163,7 +166,7 @@ export default function OverviewReport({
           spark={tl.map((p) => p.you.mentions)}
           foot={
             <>
-              Named in <span className="text-ink-secondary">{promptsNamed} of {model.promptCount}</span> prompts
+              Named in <span className="text-ink-secondary">{promptsNamed} of {buying.length}</span> buying questions
             </>
           }
         />
@@ -213,7 +216,7 @@ export default function OverviewReport({
 
         <div className="flex flex-col gap-4">
           {!shared && moves && moves.length > 0 ? (
-            <Card id="this-week" title="This week" hint="Moves picked from your own answers, each with a ready draft and a receipt." bodyClassName="px-5 pb-5 sm:px-6">
+            <Card id="this-week" title="Do this next" hint="Recommendations picked from your own answers, each with a ready draft and a receipt." bodyClassName="px-5 pb-5 sm:px-6">
               <ul className="flex flex-col">
                 {moves.map((m) => (
                   <li key={m.id} className="border-t border-white/[0.06] first:border-t-0">
@@ -227,7 +230,7 @@ export default function OverviewReport({
                 ))}
               </ul>
               <Link href="/app/moves" className={`mt-2 inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
-                Open this week
+                All recommendations
                 <ArrowRightIcon size={13} />
               </Link>
             </Card>

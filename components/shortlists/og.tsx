@@ -19,7 +19,7 @@ export function shortlistCard(title: string, lines: string[], foot: string) {
           color: "#fff",
         }}
       >
-        <div style={{ display: "flex", fontSize: 32, color: "#ecd08c" }}>Spotlit</div>
+        <div style={{ display: "flex", fontSize: 32, color: "#ecd08c" }}>Prominelle</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 72, fontWeight: 600, lineHeight: 1.08, letterSpacing: -2 }}>{title}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 40 }}>

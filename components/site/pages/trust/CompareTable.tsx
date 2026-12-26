@@ -7,7 +7,7 @@ import { CHOOSE, LAST_CHECKED, PRODUCTS, ROWS, type Cell, type Product } from ".
    · lg and up: one semantic table, header row sticky under the site bar
      (no overflow wrapper, so sticky works against the page scroll).
    · below lg: one stacked card per product, same rows, same order.
-   Spotlit's column is tinted, never ranked. */
+   Prominelle's column is tinted, never ranked. */
 
 export function ProductMark({ p, size = 20 }: { p: Product; size?: number }) {
   if (p.us) {
@@ -46,7 +46,7 @@ export default function CompareTable() {
       <div className="hidden lg:block">
         <table className="w-full table-fixed border-separate border-spacing-0 text-left text-[13px] leading-[1.5]">
           <caption className="sr-only">
-            Spotlit compared with Profound, Peec AI, Otterly.AI, Trakkr and RadarKit. Competitor facts from their public pages,
+            Prominelle compared with Profound, Peec AI, Otterly.AI, Trakkr and RadarKit. Competitor facts from their public pages,
             last checked {LAST_CHECKED}.
           </caption>
           <colgroup>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import PageHeader from "@/components/app/PageHeader";
 import Card from "@/components/app/report/Card";
 import { ScoreRing, StagePill } from "@/components/app/content/shared";
-import { BTN_PRIMARY, BTN_SECONDARY, EmptyState, Tag, formatDate } from "@/components/app/features/ui";
+import { BTN_PRIMARY, BTN_SECONDARY, EmptyState, LINK, formatDate } from "@/components/app/features/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { loadBrandReport } from "@/lib/brand-report";
 import Favicon from "@/components/home/Favicon";
@@ -13,24 +13,22 @@ import { pageProof } from "@/lib/content/proof";
 import { listPieces } from "@/lib/content/store";
 import { FORMAT_LABEL } from "@/lib/content/types";
 import { getEntitlements } from "@/lib/entitlements";
-import GoalMoves from "@/components/app/moves/GoalMoves";
+import { contentHref, isPageEdit } from "@/lib/moves/links";
 import { loadImprove } from "@/lib/moves/load";
-import { isoWeek } from "@/lib/moves/sync";
 import { goalOf } from "@/lib/moves/types";
 
 export const metadata: Metadata = { title: "Content" };
 
-/* Improve · Content — pages written to win one tracked question each.
-   Two things on one screen: the questions most worth a page right now
-   (ChatGPT names rivals there, not you), and your pages with how ready
-   they are for AI and, once published, whether ChatGPT now names you. */
+/* Improve · Content — two lists (23 Dec): what to write next (one list,
+   made of the page recommendations, filled up with the tracked questions
+   where AI names others), then your pages with where each one stands. */
 export default async function ContentPage() {
   const [report, user] = await Promise.all([loadBrandReport(), getCurrentUser()]);
 
   if (!report || !user) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Content" description="Pages written to win the questions ChatGPT answers about your category." />
+        <PageHeader title="Content" description="AI writes the page. You check it and publish." />
         <EmptyState
           title="Run a scan first"
           action={
@@ -47,79 +45,79 @@ export default async function ContentPage() {
 
   const domain = report.model.you.domain ?? "";
   const [pieces, ent, improve] = await Promise.all([listPieces(user.id, domain || undefined), getEntitlements(user.id), loadImprove().catch(() => null)]);
-  const pageMoves = (improve?.moves ?? []).filter((m) => goalOf(m) === "own" && m.status !== "dismissed" && m.status !== "expired");
   const covered = new Set(pieces.map((p) => p.promptKey));
-  const ideas = pickIdeas(promptOptions(report).filter((o) => !covered.has(o.key)), 4);
+  const started = new Set(pieces.map((p) => p.settings.moveId).filter(Boolean));
+  const options = promptOptions(report);
+  const open = (improve?.moves ?? [])
+    .filter((m) => goalOf(m) === "own" && (m.status === "new" || m.status === "in_progress") && !started.has(m.id))
+    .filter((m) => isPageEdit(m) || !covered.has(m.evidence.targets[0]?.key ?? ""))
+    .sort((a, b) => b.score - a.score);
+  const inMoves = new Set(open.map((m) => m.evidence.targets[0]?.key));
+  const next: { id: string; title: string; why: string; button: string; href: string; rivals: { name: string; domain?: string | null }[] }[] = [
+    ...open.map((m) => ({
+      id: m.id,
+      title: m.title,
+      why: m.why,
+      button: isPageEdit(m) ? "Improve" : "Write",
+      href: isPageEdit(m) ? `/app/moves/${m.id}` : (contentHref(m) ?? `/app/moves/${m.id}`),
+      rivals: m.evidence.rivals,
+    })),
+    ...pickIdeas(options.filter((o) => !covered.has(o.key) && !inMoves.has(o.key)), 4).map((o) => ({
+      id: o.key,
+      title: `Write a page for “${o.question}”`,
+      why: o.why,
+      button: "Write",
+      href: `/app/content/new?prompt=${encodeURIComponent(o.key)}`,
+      rivals: o.rivals,
+    })),
+  ].slice(0, 4);
   const left = ent.content.remaining;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Content"
-        description="Answer pages, page refreshes and LinkedIn articles, written from ChatGPT's real answers to win one question each. Send one to your site as a draft, publish it, and every scan shows whether ChatGPT starts naming you."
+        description="Pages that answer the questions where AI names others. AI writes them, you check and publish."
         actions={
           <>
             <Link href="/app/content/new?mode=optimize" className={BTN_SECONDARY}>
               Improve a page
             </Link>
-            <Link href="/app/content/new" className={BTN_PRIMARY}>
+            <Link href="/app/content/new" className={next.length > 0 ? BTN_SECONDARY : BTN_PRIMARY}>
               New page
             </Link>
           </>
         }
       />
 
-      {pageMoves.length > 0 && (
-        <section aria-label="Page moves" className="flex flex-col gap-3">
-          <div>
-            <h2 className="text-[15px] font-[550] text-ink">Page moves from your answers</h2>
-            <p className="text-body-13 text-ink-muted">Improve a page ChatGPT already reads, or write the answer page it is missing. Each one opens with the evidence and a ready draft.</p>
+      {next.length > 0 && (
+        <section aria-labelledby="next-title" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="next-title" className="text-[15px] font-[550] text-ink">Write next</h2>
+            {open.length > next.length && <Link href="/app/moves?tab=content" className={`text-body-13 ${LINK}`}>See all {open.length}</Link>}
           </div>
-          <GoalMoves moves={pageMoves} week={isoWeek()} empty="" max={6} />
-        </section>
-      )}
-
-      {ideas.length > 0 && (
-        <Card
-          id="ideas"
-          title="Write for these questions first"
-          hint="Your tracked questions where a page helps most: ChatGPT names rivals but not you, or names you only sometimes."
-          description="Where a page helps most, based on your latest answers."
-        >
-          <ul className="flex flex-col pb-2">
-            {ideas.map((o) => (
-              <li key={o.key} className="flex flex-col gap-3 border-t border-white/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+          <ul className="overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.012]">
+            {next.map((n, i) => (
+              <li key={n.id} className={`flex flex-col gap-3 border-t border-white/[0.06] px-5 py-4 first:border-t-0 sm:flex-row sm:items-center sm:gap-5 ${i === 0 ? "bg-white/[0.02]" : ""}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-body-15 text-ink">
-                    {o.question}
-                    {o.rivals.some((r) => r.domain) && (
-                      <span className="hidden shrink-0 items-center -space-x-1 sm:inline-flex" title={`ChatGPT names ${o.rivals.map((r) => r.name).join(", ")}`}>
-                        {o.rivals
-                          .filter((r) => r.domain)
-                          .slice(0, 4)
-                          .map((r) => (
-                            <span key={r.name} className="rounded-[5px] ring-2 ring-bg">
-                              <Favicon domain={r.domain!} size={16} />
-                            </span>
-                          ))}
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink-muted">
-                    <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${o.namedNow ? "bg-accent" : "bg-danger"}`} />
-                    {o.why}
-                  </p>
+                  {i === 0 && <span className="mb-1.5 inline-block rounded-full bg-spot/15 px-2 py-px text-[11px] font-[550] text-spot">Start here</span>}
+                  <p className="text-body-15 font-[500] text-ink">{n.title}</p>
+                  <p className="mt-0.5 line-clamp-2 text-body-13 text-ink-muted">{n.why}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Tag>{FORMAT_LABEL[o.format]}</Tag>
-                  <Link href={`/app/content/new?prompt=${encodeURIComponent(o.key)}`} className={BTN_SECONDARY}>
-                    Write
-                  </Link>
+                <div className="flex shrink-0 items-center justify-between gap-4">
+                  <span className="flex items-center -space-x-1" title={`AI names ${n.rivals.map((r) => r.name).join(", ")}`}>
+                    {n.rivals.filter((r) => r.domain).slice(0, 3).map((r) => (
+                      <span key={r.name} className="rounded-[5px] ring-2 ring-bg">
+                        <Favicon domain={r.domain!} size={16} />
+                      </span>
+                    ))}
+                  </span>
+                  <Link href={n.href} aria-label={`${n.button}: ${n.title}`} className={i === 0 ? BTN_PRIMARY : BTN_SECONDARY}>{n.button}</Link>
                 </div>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       )}
 
       <Card
@@ -132,11 +130,7 @@ export default async function ContentPage() {
       >
         {pieces.length === 0 ? (
           <div className="px-5 pb-6 pt-2 text-body-13 text-ink-muted sm:px-6">
-            No pages yet. Pick a question above, or start a{" "}
-            <Link href="/app/content/new" className="text-accent hover:underline">
-              new page
-            </Link>
-            .
+            No pages yet. Start with the first one above.
           </div>
         ) : (
           <ul className="flex flex-col pb-2">
@@ -148,7 +142,6 @@ export default async function ContentPage() {
               const proof = p.status === "published" && p.settings.verifiedLiveAt ? pageProof(p, report.history) : null;
               /* the page's first image is its card; else its type on our ground */
               const cover = p.body?.match(/!\[[^\]]*\]\((https:\/\/[^)\s]+)/)?.[1] ?? null;
-              const learned = [...new Set((p.research?.baselines ?? []).filter((b) => b.selected).map((b) => b.domain))].slice(0, 4);
               return (
                 <li key={p.id} className="border-t border-white/[0.06]">
                   <Link
@@ -174,22 +167,12 @@ export default async function ContentPage() {
                         <span className="block truncate text-body-15 font-[500] text-ink">{p.title || p.prompt}</span>
                         <span className="mt-1 flex min-w-0 items-center gap-2 text-[12px] text-ink-muted">
                           <span className="truncate">
-                            {p.mode === "optimize" ? "Improving a page · " : ""}Wins “{p.prompt}”
+                            {p.mode === "optimize" ? "Improved page" : FORMAT_LABEL[p.format]} · “{p.prompt}”
                           </span>
-                          {learned.length > 0 && (
-                            <span className="hidden shrink-0 items-center -space-x-1 md:inline-flex" title={`Learned from ${learned.join(", ")}`}>
-                              {learned.map((d) => (
-                                <span key={d} className="rounded-[5px] ring-2 ring-bg">
-                                  <Favicon domain={d} size={14} />
-                                </span>
-                              ))}
-                            </span>
-                          )}
                         </span>
                       </span>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-3 sm:gap-4">
-                      <Tag>{FORMAT_LABEL[p.format]}</Tag>
                       <StagePill piece={p} />
                       <span className="w-40 text-[12px] text-ink-muted">
                         {proof

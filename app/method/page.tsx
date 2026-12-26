@@ -9,7 +9,7 @@ import { MetricCard, PointsTable, ScanLog, StepList } from "@/components/site/pa
 import { Arrow, DateStamp, HeroActions, TickList } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "How Spotlit measures ChatGPT visibility",
+  title: "How Prominelle measures AI visibility",
   description:
     "The scan pipeline step by step, how the visibility score and every metric are counted, what we measure and what we don't, and the known limits. Dated.",
 };
@@ -34,8 +34,8 @@ const MEASURED = [
 ];
 
 const NOT_MEASURED = [
-  "Perplexity, Claude, Gemini or Google AI Overviews (ChatGPT only, for now)",
-  "Your own signed-in ChatGPT, with its history and memory",
+  "Perplexity, Claude or Copilot (we read ChatGPT, Google AI Mode and Gemini)",
+  "Your own signed-in AI account, with its history and memory",
   "Real people's chats, or how often people ask a question",
   "Traffic, leads or revenue that came from AI",
 ];
@@ -44,16 +44,16 @@ const LIMITS: { title: string; body: string; means: string }[] = [
   {
     title: "Answers change from run to run",
     body: "Ask the same question twice and the list can change. Places move more than names do.",
-    means: "Read one scan as a snapshot. Trust the trend over several weekly scans more than any single number.",
+    means: "Read one scan as a snapshot. Trust the trend over several scans more than any single number.",
   },
   {
-    title: "One engine, logged out",
+    title: "Three AI apps, logged out",
     body: `Answers come from ${FACTS.engine}, as a new visitor with no history. A signed-in user with memory or past chats can see a different list.`,
-    means: "Read it as what ChatGPT tells a new buyer. Perplexity, Gemini and Google AI are not tracked yet.",
+    means: "Read it as what each AI tells a new buyer. Perplexity, Claude and Copilot are not tracked yet.",
   },
   {
-    title: "Country means where ChatGPT is asked from",
-    body: "Choosing a country asks ChatGPT from that country, in your language.",
+    title: "Country means where the AI is asked from",
+    body: "Choosing a country asks the AI apps from that country, in your language.",
     means: "It is one country-level reading, not a city-level or per-user one.",
   },
   {
@@ -77,8 +77,8 @@ export default function MethodPage() {
   return (
     <PageShell
       eyebrow="method"
-      title="How we measure ChatGPT visibility."
-      subtitle="Spotlit asks buyer questions in the real ChatGPT app, saves each answer and its citations, and counts brand mentions. Here's how to read the results."
+      title="How we measure AI visibility."
+      subtitle="Prominelle asks buyer questions in the real ChatGPT, Google AI Mode and Gemini apps, saves each answer and its citations, and counts brand mentions. Here's how to read the results."
       actions={<HeroActions />}
       visual={<ScanLog />}
       wide
@@ -88,7 +88,7 @@ export default function MethodPage() {
       <Section id="pipeline" index="01" label="The pipeline" note="seven steps, every scan" flush>
         <div className="grid gap-14 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <div>
-            <SectionHeader title="From your homepage to a score." sub="The same steps run on every scan and every weekly re-check." />
+            <SectionHeader title="From your homepage to a score." sub="The same steps run on every scan and every re-check." />
             <div className="mt-12">
               <StepList />
             </div>
@@ -100,7 +100,7 @@ export default function MethodPage() {
             <AnswerFragment q={2} />
             <SourcesFragment limit={4} className="mt-12" />
             <p className="mt-4 text-body-13 text-ink-muted">
-              Each answer is saved in full, with every page ChatGPT cited, and checked for your name.
+              Each answer is saved in full, with every page the AI cited, and checked for your name.
             </p>
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function MethodPage() {
             {[
               { href: "/changelog", label: "Changelog" },
               { href: "/compare", label: "Compare tools" },
-              { href: "/ai-facts", label: "Spotlit facts" },
+              { href: "/ai-facts", label: "Prominelle facts" },
             ].map((l) => (
               <li key={l.href}>
                 <Link

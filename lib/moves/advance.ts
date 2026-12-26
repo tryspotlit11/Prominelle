@@ -19,13 +19,12 @@ import { Resend } from "resend";
 import { listClients, type Client } from "@/lib/clients";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteOrigin } from "@/lib/site-url";
-import { prewriteDrafts } from "./actions";
+import { applyCheck, prewriteDrafts } from "./actions";
 import { runFactsCheck } from "./facts-check";
 import { isoWeek, loadBrandContext, syncMoves } from "./sync";
-import { getFacts, listOpenMoves, saveFacts, setEmailWeek, updateMove } from "./store";
-import { QUICK_MIN, TYPE_LABEL, VERDICT_LABEL, type Move } from "./types";
+import { getFacts, listOpenMoves, saveFacts, setEmailWeek } from "./store";
+import { QUICK_MIN, TYPE_LABEL, VERDICT_LABEL, awaitingListing, type Move } from "./types";
 import type { ReportModel } from "@/lib/report-metrics";
-import { verifyMove } from "./verify";
 
 const MAX_SYNC = 15;
 const MAX_CHECKS = 20;
@@ -45,16 +44,16 @@ export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], 
   const row = (m: Move) =>
     `<li style="margin:0 0 14px"><span style="color:#888;font-size:11px">${esc(TYPE_LABEL[m.type])} · ~${m.effortMin} min</span><br><span style="color:#fff;font-size:15px">${esc(m.title)}</span><br><span style="color:#999;font-size:13px">${esc(m.why)}</span></li>`;
   const rec = (m: Move) =>
-    `<li style="margin:0 0 8px;color:#ccc;font-size:13px">${esc(m.title)}: <b style="color:${m.verdict === "worked" ? "#4fd1a5" : "#ddd"}">${esc(m.verdict ? VERDICT_LABEL[m.verdict] : "Measuring")}</b>${m.result ? ` (named in ${m.result.after.named} of ${m.result.after.runs} answers since, ${m.result.before.named} of ${m.result.before.runs} before)` : ""}</li>`;
+    `<li style="margin:0 0 8px;color:#ccc;font-size:13px">${esc(m.title)}: <b style="color:${m.verdict === "worked" ? "#4fd1a5" : "#ddd"}">${esc(m.verdict ? (m.type === "cited_page" && !m.bet ? "Not listed" : VERDICT_LABEL[m.verdict]) : awaitingListing(m) ? "Pitched, not listed yet" : "Measuring")}</b>${m.result && m.result.fact === undefined ? ` (named in ${m.result.after.named} of ${m.result.after.runs} answers since, ${m.result.before.named} of ${m.result.before.runs} before)` : ""}</li>`;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#0a0a0a">
 <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
-<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">SPOTLIT · THIS WEEK</p>
-<h1 style="font-size:20px;margin:0 0 20px;color:#fff">${picks.length} ${picks.length === 1 ? "move" : "moves"} to get ${esc(brand)} named by ChatGPT</h1>
+<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">PROMINELLE · WHAT TO DO NEXT</p>
+<h1 style="font-size:20px;margin:0 0 20px;color:#fff">What to do next to get ${esc(brand)} named by AI</h1>
 <ul style="padding:0;list-style:none;margin:0">${picks.map(row).join("")}</ul>
 ${receipts.length ? `<h2 style="font-size:14px;color:#fff;margin:24px 0 10px">Receipts</h2><ul style="padding-left:18px;margin:0">${receipts.map(rec).join("")}</ul>` : ""}
-<a href="${url}" style="display:inline-block;margin-top:24px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">Open this week</a>
-<p style="color:#555;font-size:12px;margin:22px 0 0">Every move comes with a ready draft. You send or publish it; we never post for you. "Earned" means ChatGPT named you clearly more often for that move's questions; we record what changed, we don't claim the move caused it.</p>
+<a href="${url}" style="display:inline-block;margin-top:24px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">Open Recommendations</a>
+<p style="color:#555;font-size:12px;margin:22px 0 0">Each one comes with a ready draft. You send or publish it; we never post for you. "Earned" means ChatGPT named you clearly more often for those questions; we record what changed, we don't claim the change caused it.</p>
 </div></body></html>`;
 }
 
@@ -83,12 +82,12 @@ function buildDropEmail(brand: string, d: NonNullable<ReturnType<typeof dropOf>>
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#0a0a0a">
 <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
-<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">SPOTLIT · DROP ALERT</p>
+<p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">PROMINELLE · DROP ALERT</p>
 <h1 style="font-size:20px;margin:0 0 12px;color:#fff">ChatGPT names ${esc(brand)} less this week</h1>
 <p style="color:#ccc;font-size:14px;margin:0 0 16px">Named in ${d.before}% of answers in the last scan, ${d.after}% in the newest.</p>
 ${d.lost.length ? `<p style="color:#888;font-size:12px;margin:0 0 6px">Questions where you dropped out</p><ul style="padding-left:18px;margin:0;color:#ddd;font-size:13px">${d.lost.map((q) => `<li style="margin:0 0 6px">${esc(q)}</li>`).join("")}</ul>` : ""}
 <a href="${url}" style="display:inline-block;margin-top:22px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">See who replaced you</a>
-<p style="color:#555;font-size:12px;margin:22px 0 0">One scan can be noise: ChatGPT's answers vary. If the next scan is low too, This week will have moves for these questions.</p>
+<p style="color:#555;font-size:12px;margin:22px 0 0">One scan can be noise: ChatGPT's answers vary. If the next scan is low too, Recommendations will have fixes for these questions.</p>
 </div></body></html>`;
 }
 
@@ -149,7 +148,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
           try {
             resend ??= new Resend(process.env.RESEND_API_KEY);
             await resend.emails.send({
-              from: "Spotlit <hello@tryspotlit.com>",
+              from: "Prominelle <hello@prominelle.com>",
               to,
               subject: `${brand}: ChatGPT names you less (${drop.before}% → ${drop.after}%)`,
               html: buildDropEmail(brand, drop, `${siteOrigin()}/app/prompts`),
@@ -175,7 +174,7 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
     try {
       const client = (await clientsOf(m.ownerId)).find((c) => c.domain === m.domain);
       const brand = client?.brand?.brandName || client?.brandName || client?.displayName || m.domain;
-      await updateMove(m.id, m.ownerId, { check_result: { ...(await verifyMove(m, brand)), ...(m.check?.samples ? { samples: m.check.samples } : {}), ...(m.check?.sampleJob ? { sampleJob: m.check.sampleJob } : {}) } });
+      await applyCheck(m, brand);
       checked += 1;
     } catch (err) {
       console.error(`[moves] check ${m.id}:`, err);
@@ -209,15 +208,15 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
       const to = await emailOf(c.owner_id as string);
       if (!to) continue;
       const asMove = (r: Record<string, unknown>) =>
-        ({ type: r.type, title: r.title, why: r.why, effortMin: r.effort_min, verdict: r.verdict, result: r.result }) as unknown as Move;
+        ({ type: r.type, status: r.status, bet: r.bet, title: r.title, why: r.why, effortMin: r.effort_min, verdict: r.verdict, result: r.result }) as unknown as Move;
       const receipts = all.filter((r) => r.status === "measuring" || (r.status === "done" && r.measured_at && now - Date.parse(String(r.measured_at)) < 8 * DAY));
       const brand = (c.brand_name as string) || (c.display_name as string) || (c.domain as string);
       try {
         resend ??= new Resend(process.env.RESEND_API_KEY);
         await resend.emails.send({
-          from: "Spotlit <hello@tryspotlit.com>",
+          from: "Prominelle <hello@prominelle.com>",
           to,
-          subject: `${brand}: ${picks.length} ${picks.length === 1 ? "move" : "moves"} for this week`,
+          subject: `${brand}: what to do next`,
           html: buildMovesEmail(brand, picks.map(asMove), receipts.slice(0, 5).map(asMove), `${siteOrigin()}/app/moves`),
         });
         await setEmailWeek(c.id as string, week);

@@ -79,7 +79,7 @@ export default function AppDemo() {
               <iframe
                 key={phone ? "phone" : "desk"}
                 src="/demo"
-                title="Spotlit sample dashboard: the Overview of a fictional brand"
+                title="Prominelle sample dashboard: the Overview of a fictional brand"
                 tabIndex={live ? 0 : -1}
                 onLoad={() => setReady(true)}
                 className={`absolute left-0 top-0 origin-top-left border-0 bg-bg transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}

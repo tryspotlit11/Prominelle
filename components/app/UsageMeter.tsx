@@ -24,7 +24,7 @@ function Row({
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-2.5">
-      <span className="w-16 shrink-0 text-body-13 text-ink-secondary">{label}</span>
+      <span className="w-28 shrink-0 text-body-13 text-ink-secondary">{label}</span>
 
       <span className="numeric min-w-[5.5rem] shrink-0 text-body-13 text-ink">
         {unlimited ? (
@@ -69,10 +69,13 @@ function Row({
 
 export default function UsageMeter({
   entitlements,
+  extra = [],
   className = "",
   heading,
 }: {
   entitlements: Entitlements;
+  /** more rows above the standard ones: questions, agent messages */
+  extra?: { label: string; quota: Quota; href: string }[];
   className?: string;
   /** Renders the title as an h2 (for pages that need it in the outline). */
   heading?: string;
@@ -99,13 +102,16 @@ export default function UsageMeter({
       </div>
 
       <div className="mt-2 divide-y divide-white/[0.06]">
+        {extra.map((r) => (
+          <Row key={r.label} label={r.label} quota={r.quota} upgradeHref={r.href} />
+        ))}
         <Row
           label="Scans"
           quota={entitlements.scans}
           upgradeHref="/app/upgrade?feature=basic_report"
         />
         <Row
-          label="Pages"
+          label="Articles"
           quota={entitlements.content}
           upgradeHref="/app/settings/plan"
         />

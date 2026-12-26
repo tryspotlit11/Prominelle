@@ -11,7 +11,7 @@ export default async function ForgotPasswordPage({ searchParams }: Props) {
   return (
     <AuthShell
       variant="centered"
-      footnote="The link opens back inside Spotlit. If it expires, you can ask for another."
+      footnote="The link opens back inside Prominelle. If it expires, you can ask for another."
     >
       <ForgotPasswordForm next={next} />
     </AuthShell>

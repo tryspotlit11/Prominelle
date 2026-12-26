@@ -9,9 +9,9 @@ export const guide: Guide = {
   cover: "rank",
   published: "2026-10-01",
   updated: "2026-12-14",
-  author: { name: "Spotlit team", role: "Research & product" },
+  author: { name: "Prominelle team", role: "Research & product" },
   basis:
-    "Based on how Spotlit's scan records answers (the real ChatGPT app, one live answer per question) and on the repeat-run data on our [research page](/research), which comes from self-selected scans in our earlier search-and-answer pipeline and has the limits listed there. We use no outside statistics in this article.",
+    "Based on how Prominelle's scan records answers (the real ChatGPT app, one live answer per question) and on the repeat-run data on our [research page](/research), which comes from self-selected scans in our earlier search-and-answer pipeline and has the limits listed there. We use no outside statistics in this article.",
   sections: [
     {
       id: "four-different-things",
@@ -23,7 +23,7 @@ export const guide: Guide = {
         },
         {
           t: "table",
-          head: ["Event", "What it means", "Where you see it", "Does Spotlit measure it?"],
+          head: ["Event", "What it means", "Where you see it", "Does Prominelle measure it?"],
           rows: [
             ["**Mention**", "The answer names your brand", "In the answer text", "Yes, in real ChatGPT answers"],
             ["**Citation**", "The answer links to one of your pages as a source", "In the source list", "Yes, in real ChatGPT answers"],
@@ -53,7 +53,7 @@ export const guide: Guide = {
           t: "list",
           items: [
             "**Context.** Note where and how the brand is described. The order can vary across runs.",
-            "**Branded vs unbranded questions.** If the question already contains your name (“Is Acme Email any good?”), you'll almost always be mentioned. That says nothing about discovery. Spotlit leaves the branded question out of the visibility score for this reason.",
+            "**Branded vs unbranded questions.** If the question already contains your name (“Is Acme Email any good?”), you'll almost always be mentioned. That says nothing about discovery. Prominelle leaves the branded question out of the visibility score for this reason.",
           ],
         },
         {
@@ -67,7 +67,7 @@ export const guide: Guide = {
       id: "citations",
       title: "Citations: being the source",
       blocks: [
-        { t: "image", src: "/images/blog/sources.png", alt: "Spotlit's historical scan showing cited websites and their categories", caption: "An earlier Spotlit scan showing cited sites. Results depend on the questions and date of the scan." },
+        { t: "image", src: "/images/blog/sources.png", alt: "Prominelle's historical scan showing cited websites and their categories", caption: "An earlier Prominelle scan showing cited sites. Results depend on the questions and date of the scan." },
         {
           t: "p",
           text: "A citation means one of your pages is in the list of sources the answer was built from. It's a different thing from a mention, and the two don't always come together:",
@@ -103,7 +103,7 @@ export const guide: Guide = {
         },
         {
           t: "p",
-          text: "We checked this in our earlier search-and-answer pipeline, before Spotlit moved to real ChatGPT answers. On our [research page](/research) we asked the same buyer questions several times and recorded whether each brand was named and in what position. When we wrote this guide, a brand's **position** moved between runs more often than **whether it was named at all**. The page shows the numbers and their limits: the scans are self-selected, the repeat counts are small, and it measures that pipeline, not ChatGPT or every AI tool.",
+          text: "We checked this in our earlier search-and-answer pipeline, before Prominelle moved to real ChatGPT answers. On our [research page](/research) we asked the same buyer questions several times and recorded whether each brand was named and in what position. When we wrote this guide, a brand's **position** moved between runs more often than **whether it was named at all**. The page shows the numbers and their limits: the scans are self-selected, the repeat counts are small, and it measures that pipeline, not ChatGPT or every AI tool.",
         },
         {
           t: "list",
@@ -148,7 +148,7 @@ export const guide: Guide = {
           t: "callout",
           tone: "warn",
           title: "Know what the tool actually ran",
-          text: "Spotlit asks the real ChatGPT app as a new visitor and records those answers. Today it tracks ChatGPT only, not Perplexity, Gemini or Google AI. Treat its results as what a new visitor sees, not a copy of what one person saw: a signed-in user with memory or past chats can get a different list.",
+          text: "Prominelle asks the real ChatGPT, Google AI Mode and Gemini apps as a new visitor and records those answers. It does not track Perplexity or Claude yet. Treat its results as what a new visitor sees, not a copy of what one person saw: a signed-in user with memory or past chats can get a different list.",
         },
       ],
     },

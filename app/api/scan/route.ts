@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { getCurrentUser } from "@/lib/auth";
 import { EngineUnavailableError } from "@/lib/scan-engine";
-import { startScanJob, ScanBusyError } from "@/lib/scan-jobs";
+import { startScanJob, QuestionLimitError, ScanBusyError } from "@/lib/scan-jobs";
 import { liveEngineEnabled } from "@/lib/brightdata";
 import { getEntitlements, scanBlockFor } from "@/lib/entitlements";
 import { BlockedHostError } from "@/lib/net-guard";
@@ -81,6 +81,9 @@ export async function POST(req: NextRequest) {
     }
     if (err instanceof ScanBusyError) {
       return NextResponse.json({ error: err.message }, { status: 409 });
+    }
+    if (err instanceof QuestionLimitError) {
+      return NextResponse.json({ error: err.message, limit: "questions", upgradeUrl: "/app/prompts" }, { status: 402 });
     }
     if (err instanceof EngineUnavailableError) {
       return NextResponse.json({ error: err.message }, { status: 503 });

@@ -1366,6 +1366,55 @@ h2[tabindex="-1"]:focus-visible {
   }
 }
 
+/* Home title (components/home/HeroTitle.tsx). Line two shows who Prominelle is
+   for, one after another, once, and rests on the last. Every phrase sits in
+   the same grid cell, so nothing on the page moves while it changes. */
+.hero-title {
+  font-size: clamp(2.125rem, 1.2rem + 3.4vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  font-weight: 500;
+}
+.hero-who {
+  display: grid;
+  justify-items: center;
+  color: var(--spot);
+}
+.hero-who > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  animation: hero-who 2.1s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 2s);
+}
+.hero-who > span::before {
+  content: attr(data-t);
+}
+.hero-who > span:first-child {
+  animation-name: hero-who-first;
+}
+.hero-who > span:last-child {
+  animation-name: hero-who-last;
+  animation-duration: 0.6s;
+}
+@keyframes hero-who {
+  0% { opacity: 0; transform: translate3d(0, 0.28em, 0); }
+  16%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate3d(0, -0.22em, 0); }
+}
+@keyframes hero-who-first {
+  0%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate3d(0, -0.22em, 0); }
+}
+@keyframes hero-who-last {
+  0% { opacity: 0; transform: translate3d(0, 0.28em, 0); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-who > span { animation: none !important; }
+  .hero-who > span:last-child { opacity: 1; }
+}
+
 /* Home hero on short desktop screens. The hero is laid out for a tall monitor
    (the planet's horizon and the top of the product window sit around 80% of
    the viewport). On a laptop the same spacing pushes both below the fold, so

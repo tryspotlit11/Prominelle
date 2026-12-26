@@ -5,34 +5,34 @@
    short sentences, plain words. Competitor FAQs (Peec, Trakkr, Otterly) are
    5-8 items of one or two lines.
 
-   Claim boundary (docs/PRODUCT_CONTEXT.md §6): every scan answer comes from
-   the real ChatGPT app. Never claim Perplexity, Gemini or Google AI until
-   they are built. */
-import { PRICING } from "./plans";
+   Claim boundary (docs/PRODUCT_CONTEXT.md §6): scan answers come from the
+   real ChatGPT, Google AI Mode and Gemini apps. Never claim Perplexity,
+   Claude or Copilot until they are built. */
+import { PLAN_PRICING, PRICING } from "./plans";
 
 export const FAQ_DATA = [
   {
     q: "Is the scan free?",
-    a: `Yes. Your first full scan is free, with no card. Weekly tracking is on Pro, $${PRICING.founding.monthly} a month at the founding price.`,
+    a: `Yes. Your first full scan is free, with no card. Pro, $${PRICING.monthly} a month, checks your questions every week. Growth, $${PLAN_PRICING.growth.monthly}, checks every day.`,
   },
   {
-    q: "Is this what ChatGPT really says?",
-    a: "Yes. We ask your questions in the real ChatGPT app, as a new visitor, and save every answer and every page it cited. Your own signed-in ChatGPT can differ a little, because it remembers your chats.",
+    q: "Are these real AI answers?",
+    a: "Yes. We ask your questions in the real ChatGPT, Google AI Mode and Gemini apps, as a new visitor, and save every answer and every page it cited. Your own signed-in account can differ a little, because it remembers your chats.",
   },
   {
     q: "Which AI do you track?",
-    a: "Spotlit tracks ChatGPT. Each report includes the saved answers and source links for your buyer questions.",
+    a: "Prominelle tracks ChatGPT, Google AI Mode and Gemini. All three are in every plan. Perplexity, Claude and Copilot are not tracked yet.",
   },
   {
-    q: "Who is Spotlit for?",
+    q: "Who is Prominelle for?",
     a: "Founders and in-house marketers at SaaS companies, B2B product businesses, web apps, and online businesses. We track the questions their buyers ask and draft fixes based on the answers.",
   },
   {
     q: "My product is new. Will I show up?",
-    a: "If ChatGPT leaves you out, the report shows who it names and which sources it cites. That gives you specific gaps to work on.",
+    a: "If AI leaves you out, the report shows who it names and which sources it cites. That gives you specific gaps to work on.",
   },
   {
     q: "What do I do after the scan?",
-    a: "Open This week for prioritized fixes and drafts. When you ship a fix, Spotlit compares answers to the same questions and records what changed. Pro gets up to three picks each week.",
+    a: "Open Recommendations and start at the top. Each one has a draft ready. When you ship it, Prominelle compares answers to the same questions and records what changed.",
   },
 ];

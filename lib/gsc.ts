@@ -78,7 +78,10 @@ export async function exchangeCode(code: string): Promise<{ refreshToken: string
 
 const tokens = new Map<string, { token: string; until: number }>();
 
-async function accessToken(refreshToken: string): Promise<string> {
+/** Google no longer accepts the saved sign-in: only connecting again helps. */
+export class GoogleExpiredError extends Error {}
+
+export async function googleToken(refreshToken: string): Promise<string> {
   const hit = tokens.get(refreshToken);
   if (hit && hit.until > Date.now()) return hit.token;
   const res = await fetch("https://oauth2.googleapis.com/token", {
@@ -91,8 +94,9 @@ async function accessToken(refreshToken: string): Promise<string> {
       grant_type: "refresh_token",
     }),
   });
-  const data = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number };
-  if (!res.ok || !data.access_token) throw new Error("Search Console access expired. Connect it again.");
+  const data = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error?: string };
+  if (data.error === "invalid_grant") throw new GoogleExpiredError("Google access expired. Connect it again.");
+  if (!res.ok || !data.access_token) throw new Error(`Google sign-in failed (${res.status} ${data.error ?? "no answer"})`);
   tokens.set(refreshToken, { token: data.access_token, until: Date.now() + Math.max(60, (data.expires_in ?? 3600) - 120) * 1000 });
   return data.access_token;
 }
@@ -120,7 +124,7 @@ async function query(ownerId: string, domain: string, body: Record<string, unkno
   if (!conn) return null;
   const site = siteFor(domain, conn.sites);
   if (!site) return null;
-  const token = await accessToken(conn.refreshToken);
+  const token = await googleToken(conn.refreshToken);
   const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -142,6 +146,50 @@ export async function getGscQueries(ownerId: string, domain: string): Promise<{ 
     .filter((r) => r.query.split(/\s+/).length >= 3)
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, 25);
+}
+
+export interface AiClicks {
+  days: number;
+  clicks: number;
+  impressions: number;
+  dates: string[];
+  clickValues: number[];
+  shownValues: number[];
+  pages: { url: string; clicks: number; impressions: number }[];
+}
+
+/** Clicks from Google's own AI answers (AI Overviews, AI Mode): Search
+    Console's generativeAi scope, data since 18 May 2026, ~2 days behind.
+    null = this site isn't in the connected account, or Google didn't answer. */
+export async function getAiClicks(ownerId: string, domain: string, days = 28): Promise<AiClicks | null> {
+  if (!gscEnabled()) return null;
+  const end = Date.parse(day(new Date(Date.now() - 2 * 86_400_000)));
+  const range = { startDate: day(new Date(end - (days - 1) * 86_400_000)), endDate: day(new Date(end)), scope: "generativeAi" };
+  const [byDay, byPage] = await Promise.all([
+    query(ownerId, domain, { ...range, dimensions: ["date"], rowLimit: 200 }),
+    query(ownerId, domain, { ...range, dimensions: ["page"], rowLimit: 10 }),
+  ]);
+  if (!byDay) return null;
+  const step = days > 31 ? 7 : 1;
+  const points = Math.ceil(days / step);
+  const clickValues = Array.from({ length: points }, () => 0);
+  const shownValues = Array.from({ length: points }, () => 0);
+  for (const r of byDay) {
+    const i = points - 1 - Math.floor((end - Date.parse(r.keys?.[0] ?? "")) / (step * 86_400_000));
+    if (!(i >= 0 && i < points)) continue;
+    clickValues[i] += r.clicks;
+    shownValues[i] += r.impressions;
+  }
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  return {
+    days,
+    clicks: sum(clickValues),
+    impressions: sum(shownValues),
+    dates: Array.from({ length: points }, (_, i) => new Date(end - (points - 1 - i) * step * 86_400_000).toISOString()),
+    clickValues,
+    shownValues,
+    pages: (byPage ?? []).map((r) => ({ url: r.keys?.[0] ?? "", clicks: r.clicks, impressions: r.impressions })).filter((p) => p.url),
+  };
 }
 
 export interface PageClicks {

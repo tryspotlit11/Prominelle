@@ -3,7 +3,7 @@
    AI answers change by country (the pages it reads, the local brands it
    names) and by language. Competitors pin a scan to one market: RadarKit
    asks from a residential IP in the chosen country, Otterly stores a
-   country + language on every prompt. Spotlit's engine today biases its
+   country + language on every prompt. Prominelle's engine today biases its
    live web search to the country and asks + answers in the language; the
    market is stored on each question, so re-scans stay comparable.
 

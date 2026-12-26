@@ -1,6 +1,6 @@
 import Script from "next/script";
 
-/* Google Analytics 4 (property "Spotlit website", added 12 Nov).
+/* Google Analytics 4 (property "Prominelle website", added 12 Nov).
    Consent Mode: visitors from the EEA, UK and Switzerland default to
    "denied", so no analytics cookies are set for them (Google still gets
    cookieless pings). Everyone else is "granted". There is no cookie

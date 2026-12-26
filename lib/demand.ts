@@ -21,7 +21,7 @@ export async function suggest(seed: string, language: string, country: string): 
   if (country && country !== "global") params.set("gl", country.toLowerCase());
   try {
     const res = await fetch(`${ENDPOINT}?${params}`, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; Spotlit/1.0)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Prominelle/1.0)" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) return [];

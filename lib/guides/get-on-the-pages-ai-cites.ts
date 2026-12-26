@@ -9,9 +9,9 @@ export const guide: Guide = {
   cover: "fix",
   published: "2026-10-01",
   updated: "2026-12-14",
-  author: { name: "Spotlit team", role: "Research & product" },
+  author: { name: "Prominelle team", role: "Research & product" },
   basis:
-    "Based on how Spotlit's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
+    "Based on how Prominelle's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
   sections: [
     {
       id: "before-you-start",
@@ -38,7 +38,7 @@ export const guide: Guide = {
       title: "Step 1: find the pages AI reads and sort them",
       time: "about 1–2 hours",
       blocks: [
-        { t: "image", src: "/images/blog/sources.png", alt: "An earlier Spotlit scan listing cited sites and source gaps", caption: "A historical Spotlit scan showing source sites and gaps. Check each page before deciding whether it is relevant to your business." },
+        { t: "image", src: "/images/blog/sources.png", alt: "An earlier Prominelle scan listing cited sites and source gaps", caption: "A historical Prominelle scan showing source sites and gaps. Check each page before deciding whether it is relevant to your business." },
         {
           t: "steps",
           items: [
@@ -63,7 +63,7 @@ export const guide: Guide = {
         {
           t: "callout",
           tone: "tip",
-          text: "Spotlit does the asking and counting for you, and asks again each week when tracking is on. The Sources page lists every site and page your answers were built from, with a **Gaps** view of cited sites that aren't your own. You still need to open the key pages and confirm who they list.",
+          text: "Prominelle does the asking and counting for you, and asks again each week when tracking is on. The Sources page lists every site and page your answers were built from, with a **Gaps** view of cited sites that aren't your own. You still need to open the key pages and confirm who they list.",
         },
         {
           t: "p",

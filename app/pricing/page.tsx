@@ -2,120 +2,105 @@ import type { Metadata } from "next";
 import PageShell from "@/components/page/PageShell";
 import Reveal from "@/components/motion/Reveal";
 import Section, { SectionHeader } from "@/components/site/Section";
-import { IconTile } from "@/components/site/SiteIcon";
-import ProPlanCard from "@/components/marketing/pricing/ProPlanCard";
+import PlanCards from "@/components/marketing/pricing/PlanCards";
+import WhatYouGet from "@/components/marketing/pricing/WhatYouGet";
+import CompareTable from "@/components/marketing/pricing/CompareTable";
 import { type FaqItem } from "@/components/marketing/Faq";
 import { FaqBlock } from "@/components/site/pages/existing/kit";
-import { type IconName } from "@/lib/site-data";
-import { PRICING, getPlan } from "@/lib/plans";
-import { foundingSpotsLeft, yearlyEnabled } from "@/lib/billing";
+import { getPlan, PLAN_PRICING } from "@/lib/plans";
+import { COUNTRY_COUNT, PLAN_COPY } from "@/lib/plan-copy";
+import { billingEnabled, growthEnabled, yearlyEnabled } from "@/lib/billing";
 
 const PRO = getPlan("pro");
-const F = PRICING.founding;
-
-/* Static page, refreshed every 5 minutes so the founding spots count stays
-   close to true without calling Polar on every view (perf rule: marketing
-   pages stay static). */
-export const revalidate = 300;
+const GROWTH = getPlan("growth");
 
 export const metadata: Metadata = {
-  title: "Pricing — Spotlit",
-  description: `One plan: Spotlit Pro, $${PRICING.monthly} a month. Founding price $${F.monthly} for the first ${F.spots} customers. Real ChatGPT answers, every cited page, weekly tracking and fixes. Your first scan is free.`,
+  title: "Pricing — Prominelle",
+  description: `Pro $${PLAN_PRICING.pro.monthly} a month: ${PRO.questions} buyer questions, checked every week. Growth $${PLAN_PRICING.growth.monthly} a month: ${GROWTH.questions} questions across ${GROWTH.brands} brands, checked every day. Both check ChatGPT, Google AI Mode and Gemini and tell you what to fix next, with the draft written. Your first scan is free.`,
 };
 
-/* Launch pricing (founder, 24 Oct): one plan, $29 list, $19 founding for
-   the first 100 (lib/plans.ts PRICING). Competitor pages studied before
-   writing this one: RadarKit, Profound, Trakkr, Peec, Otterly
-   (marketing/competitors/2026-10-01-website-teardown). What we kept: one
-   short promise line, the price and button together, numbers first, the
-   yearly saving named. What we dropped: plan grids, "contact sales", add-on
-   tables. One plan needs none of them. */
-
-const LOOP: { icon: IconName; title: string; body: string }[] = [
-  { icon: "radar", title: "Track", body: "Who ChatGPT names for your 25 questions." },
-  { icon: "sources", title: "Understand", body: "Every page behind each answer." },
-  { icon: "fix", title: "Improve", body: "Up to 3 drafted priorities each week on Pro." },
-  { icon: "changelog", title: "Measure", body: "Before-and-after results on the same questions." },
-];
+/* Two plans (founder, 21 Dec; numbers and page rebuilt 23 Dec). The page
+   answers four things in order: what it costs (panel), what that buys
+   (three steps), what exactly is in each plan (table), and the doubts
+   (FAQ). Static: nothing here changes per visitor. */
 
 const FAQ: FaqItem[] = [
   {
-    q: "What is the founding price?",
-    a: `${F.monthly} a month (${F.yearly} a year) instead of ${PRICING.monthly}, for the first ${F.spots} customers. Yours for as long as you stay subscribed, new AI engines included.`,
+    q: "Which plan do I need?",
+    a: "One product: Pro. Two or three products, or you want fresh numbers every day: Growth.",
+  },
+  {
+    q: "What is a buyer question?",
+    a: `Something your buyer asks AI, like "best CRM for a small agency". We ask it in all three AIs and save who gets named and which pages are cited. We write the first set for you, and you can change any of them.`,
+  },
+  {
+    q: `Is ${PRO.questions} questions enough?`,
+    a: `For one product, usually yes. Each is asked in three AIs, so that is ${(PRO.questions ?? 0) * 3} answers in every check. It covers the questions closest to buying; more questions mostly repeat them in other words.`,
+  },
+  {
+    q: "Can I track more than one country?",
+    a: `Yes. AI names different brands in different countries, so pick where you sell (any of ${COUNTRY_COUNT}). A second country asks your questions there too, and each one counts again: ${PRO.questions} questions in 2 countries use ${(PRO.questions ?? 0) * 2}.`,
+  },
+  {
+    q: "What is an AI-written article?",
+    a: "A full page for your site, written for a question where AI doesn't name you yet. Or a better version of a page you have. You edit it, then publish it yourself or send it to your site.",
+  },
+  {
+    q: "Will AI name me after this?",
+    a: "Nobody can promise that, and we don't. You get the fixes most likely to help, best first, and an honest check of each one against new answers.",
   },
   {
     q: "Is there a free plan?",
-    a: "Your first scan is free, no card. Weekly tracking and more brands are on Pro.",
+    a: "Your first scan is free, no card. Regular checks start with Pro.",
     link: { href: "/scan", label: "Run your free scan" },
   },
   {
-    q: "Which AI do you track?",
-    a: "ChatGPT today, from the real app, not an API. Perplexity and Google AI are next.",
-  },
-  {
-    q: "Can I cancel?",
-    a: "Anytime, in Settings → Plan. Changed your mind in the first 14 days? Full refund.",
+    q: "Can I cancel or get my money back?",
+    a: "Cancel any time in Settings → Plan. Changed your mind in the first 14 days? Full refund.",
     link: { href: "/refund", label: "Read the refund policy" },
-  },
-  {
-    q: "Are there limits?",
-    a: `${PRO.brands} brands, ${PRO.scansPerMonth} scans and ${PRO.contentPerMonth} written pages a month. Most brands use far less.`,
-  },
-  {
-    q: "Can I use it for client work?",
-    a: `Yes. Up to ${PRO.brands} brands, each with its own report.`,
-  },
-  {
-    q: "What happens to my data if I stop?",
-    a: "Your reports stay. Ask us anytime to delete them.",
-    link: { href: "/privacy", label: "Read the privacy policy" },
   },
 ];
 
-export default async function PricingPage() {
-  const [spotsLeft, yearlyAvailable] = await Promise.all([foundingSpotsLeft(), Promise.resolve(yearlyEnabled())]);
-
+export default function PricingPage() {
   return (
     <PageShell
       eyebrow="pricing"
-      title="Scan free. Track and improve with Pro."
-      subtitle="Start with your ChatGPT visibility report. Pro adds weekly tracking, prioritized fixes, and before-and-after measurement."
-      actions={
-        <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-body-13 text-ink-secondary">
-          {["First scan free", "Cancel anytime", "14-day refund"].map((t) => (
-            <li key={t} className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-              {t}
-            </li>
-          ))}
-        </ul>
+      title={
+        <>
+          See where AI skips you.
+          <br />
+          Then fix it.
+        </>
       }
-      visual={<ProPlanCard spotsLeft={spotsLeft} yearlyAvailable={yearlyAvailable} />}
+      subtitle="Both plans check ChatGPT, Google AI Mode and Gemini, tell you what to do next with the draft written for you, and show you what worked."
+      visual={<PlanCards plans={PLAN_COPY} yearlyAvailable={yearlyEnabled()} growthAvailable={growthEnabled() || !billingEnabled()} />}
       closingTitle="Start with one free scan."
       closingId="domain-pricing"
       wide
     >
-      <Section index="01" label="What you get" note="the whole loop">
-        <SectionHeader
-          title="The whole loop. One plan."
-          aside="No tiers, no add-ons. Pro is the whole product."
+      <Section index="01" label="What you get" note="every week">
+        <SectionHeader title={
+            <>
+              Not another chart.
+              <br />
+              A way to get named.
+            </>
+          }
+          aside="A number alone changes nothing. Prominelle gives you the next thing to do, then checks if it helped."
         />
-        <Reveal className="mt-12">
-          <ul className="grid gap-px overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2">
-            {LOOP.map((l) => (
-              <li key={l.title} className="flex gap-4 bg-bg p-6">
-                <IconTile name={l.icon} />
-                <div>
-                  <h3 className="text-body-17 font-[500] text-ink">{l.title}</h3>
-                  <p className="mt-1 text-body-15 text-ink-secondary">{l.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+        <Reveal className="mt-10">
+          <WhatYouGet />
         </Reveal>
       </Section>
 
-      <Section index="02" label="Questions" note="about the price">
+      <Section index="02" label="Compare" note="plan by plan">
+        <SectionHeader title="Compare plans" aside="Same product in both. Growth covers more brands and questions, and checks every day." />
+        <div className="mt-10">
+          <CompareTable growthAvailable={growthEnabled() || !billingEnabled()} />
+        </div>
+      </Section>
+
+      <Section index="03" label="Questions" note="about the price">
         <FaqBlock
           id="pricing-faq"
           title="About the price"

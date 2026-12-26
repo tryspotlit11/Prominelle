@@ -77,7 +77,7 @@ export default function Pillars() {
     <>
       <SectionHeader
         title="Track. Understand. Fix. Prove."
-        aside="Most tools stop at a dashboard. Spotlit shows you why AI picks your competitors, what to change, and whether it worked."
+        aside="Most tools stop at a dashboard. Prominelle shows you why AI picks your competitors, what to change, and whether it worked."
       />
       <div className="mt-16 space-y-24 sm:mt-20 sm:space-y-32">
         {ROWS.map((r, k) => {

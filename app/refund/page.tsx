@@ -9,12 +9,12 @@ import {
 } from "@/components/resources/Legal";
 
 export const metadata: Metadata = {
-  title: "Refund policy — Spotlit",
+  title: "Refund policy — Prominelle",
   description:
-    "How cancelling and refunds work for Spotlit's paid plans — in plain language.",
+    "How cancelling and refunds work for Prominelle's paid plans — in plain language.",
 };
 
-const EMAIL = "hello@tryspotlit.com";
+const EMAIL = "hello@prominelle.com";
 
 /* Same pattern as Terms: the binding lines go in a table up front, so a
    buyer can answer "can I get my money back?" without reading prose. */

@@ -1,10 +1,10 @@
-import SplitHeadline from "@/components/motion/SplitHeadline";
+import HeroTitle from "@/components/home/HeroTitle";
 import Reveal from "@/components/motion/Reveal";
 import ScanForm from "@/components/sections/ScanForm";
 import HeroGlobe from "@/components/home/HeroGlobe";
 import AppDemo from "@/components/home/AppDemo";
 import Link from "next/link";
-import Favicon from "@/components/home/Favicon";
+import { AiLogoStack } from "@/components/app/AiLogo";
 import { CTA } from "@/lib/site-data";
 import type { LedgerStats } from "@/lib/store";
 
@@ -44,21 +44,17 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
           the old fixed gap from lg up. Capped for very tall screens. */}
       <div className="relative z-10 mx-auto max-w-4xl px-5 pt-[var(--hero-pt)] text-center sm:px-6 lg:min-h-[min(calc(100svh-180px),880px)] lg:pb-[var(--hero-pb)]">
         <Reveal load className="flex justify-center">
-          <span className="mb-[var(--hero-s1)] inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pl-1.5 pr-3.5 text-body-13 text-ink-secondary backdrop-blur-sm">
-            <Favicon domain="chatgpt.com" size={18} className="rounded-full" />
+          <span className="mb-[var(--hero-s1)] inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pl-2.5 pr-3.5 text-body-13 text-ink-secondary backdrop-blur-sm">
+            <AiLogoStack size={16} />
             For SaaS, web apps &amp; online businesses
           </span>
         </Reveal>
 
-        {/* Two-tone title (Peec, Profound): the promise in white, the
-            contrast in grey. One read gives the whole idea. */}
-        <SplitHeadline className="text-display-72 text-ink">
-          Get on ChatGPT&apos;s shortlist.
-        </SplitHeadline>
+        <HeroTitle />
 
         <Reveal load delay={140} className="mt-[var(--hero-s2)]">
-          <p className="mx-auto max-w-[48ch] text-body-17 leading-[var(--hero-lh)] text-ink-secondary">
-            See who ChatGPT recommends, get fixes ready to ship, and measure what changes on the same buyer questions.
+          <p className="mx-auto max-w-[52ch] text-body-17 leading-[var(--hero-lh)] text-ink-secondary">
+            Prominelle (prominelle.com) shows what ChatGPT, Google AI Mode and Gemini tell your buyers, writes the fixes, and checks if they worked.
           </p>
         </Reveal>
 
@@ -93,7 +89,7 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
         <Reveal className="cv-auto relative z-10 mx-auto max-w-6xl px-3 sm:px-6">
           <AppDemo />
           <p className="mt-5 text-center text-body-13 text-ink-faint">
-            The real Spotlit dashboard · sample data for a fictional brand.
+            The real Prominelle dashboard · sample data for a fictional brand.
           </p>
         </Reveal>
       </div>

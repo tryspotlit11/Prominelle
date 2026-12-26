@@ -21,7 +21,8 @@ import type { PromptStat, ReportModel, CitationStat } from "@/lib/report-metrics
 import type { AnswerSentiment } from "@/lib/sentiment";
 import { productNames } from "@/lib/audit/summary";
 import { searchedShare } from "./mode";
-import type { FactIssue, MoveCandidate, MoveEvidence, MoveType } from "./types";
+import { isSiteRoot, titleKey } from "@/lib/source-links";
+import { aiNames, type AnswerAi, type FactIssue, type MoveCandidate, type MoveEvidence, type MoveType } from "./types";
 
 /** Evidence-based starting weights (00-plan §2). */
 export const BASE_LEVER: Record<MoveType, number> = {
@@ -43,7 +44,10 @@ export const EFFORT_MIN: Record<MoveType, number> = {
 };
 
 export interface RuleInput {
+  /** Every AI's answers together (lib/moves/ais.ts). */
   model: ReportModel;
+  /** The AIs behind it (absent = ChatGPT only). */
+  ais?: AnswerAi[];
   /** AI answer crawler names ("OAI-SearchBot") the latest Site check found blocked. */
   blockedBots: string[];
   /** Question keys that already have a Content page. */
@@ -126,8 +130,11 @@ function score(type: MoveType, prompts: PromptStat[], reach: number, levers: Rul
   return Math.round(Math.min(10, stakeOf(prompts)) * moveOf(prompts) * lever * reach * effort * 100) / 10;
 }
 
-function targetsOf(prompts: PromptStat[]): MoveEvidence["targets"] {
-  return prompts.slice(0, 3).map((p) => ({
+/** Questions one page can answer well, at most. The card, the draft and the receipt all use the same ones. */
+const MAX_TARGETS = 6;
+
+function targetsOf(prompts: PromptStat[], max = MAX_TARGETS): MoveEvidence["targets"] {
+  return prompts.slice(0, max).map((p) => ({
     key: p.key,
     question: p.question,
     named: p.named,
@@ -158,8 +165,8 @@ const q = (s: string) => `“${s}”`;
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /* Pages you can pitch: lists, articles, guides. Not your site, a rival's
-   site, review sites (their own move), forums (no Reddit work, 00-plan §7)
-   or encyclopedias. */
+   site, review sites (their own move), forums (you reply there yourself:
+   section 2b) or encyclopedias. */
 const PITCHABLE = new Set(["listicle", "web"]);
 const NEVER = /(^|\.)(reddit|quora|wikipedia|youtube|x|twitter|facebook|instagram|tiktok)\.(com|org)$/;
 
@@ -180,8 +187,63 @@ export function reviewHome(domain: string): { name: string; url: string } {
   return hit ? REVIEW_HOME[hit] : { name: d, url: `https://${d}/` };
 }
 
+/* A list whose author sells a product in it rarely adds a rival (20 Dec:
+   5 of our own 6 pitch pages were such lists). It stays, below the rest. */
+const VENDOR_FACTOR = 0.35;
+
+export function downrankVendors(list: MoveCandidate[]): MoveCandidate[] {
+  return list
+    .map((c) => {
+      const vendor = c.type === "cited_page" ? c.evidence.page?.vendor : null;
+      return vendor ? { ...c, score: Math.round(c.score * VENDOR_FACTOR * 10) / 10, why: `${c.why} ${vendor} lists its own product there, so a yes is less likely.` } : c;
+    })
+    .sort((a, b) => b.score - a.score);
+}
+
+/* Wrong facts that aren't about you: when ChatGPT mixes you up with
+   another site, the "wrong" price or plan is usually that company's. A
+   claim belongs to the mix-up when it quotes or cites the other site, or
+   when it is about price or plans and your own pricing page is already
+   readable (editing a page that is already right changes nothing). */
+export function splitIssues(issues: FactIssue[], other: string | null, pricingReadable: boolean | null | undefined): { mine: FactIssue[]; theirs: FactIssue[] } {
+  if (!other) return { mine: issues, theirs: [] };
+  const host = other.toLowerCase().replace(/^www\./, "");
+  const isTheirs = (i: FactIssue) => {
+    const src = i.source?.domain.toLowerCase().replace(/^www\./, "") ?? "";
+    if (i.topic === "identity" || src === host || src.endsWith(`.${host}`) || i.aiSays.toLowerCase().includes(host)) return true;
+    return pricingReadable === true && (i.topic === "pricing" || i.topic === "plans" || i.topic === "free_plan");
+  };
+  return { mine: issues.filter((i) => !isTheirs(i)), theirs: issues.filter(isTheirs) };
+}
+
 export function buildCandidates(input: RuleInput): MoveCandidate[] {
+  return candidates(input).map((c) => ({ ...c, evidence: { ...c.evidence, ais: c.evidence.ais ?? input.ais ?? ["chatgpt"] } }));
+}
+
+/* Reddit posts and LinkedIn posts or articles: the threads a person can
+   join. A site-only source counts when its title is known. */
+const TALK_SITE = /(^|\.)(reddit|linkedin)\.com$/;
+function threadKey(url: string, title: string): string | null {
+  if (isSiteRoot(url)) return titleKey(title).length >= 20 ? `title:${titleKey(title).slice(0, 90)}` : null;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^(www|old|new|np|[a-z]{2})\./, "");
+    const post = host === "reddit.com" ? u.pathname.match(/^\/r\/([^/]+)\/comments\/([a-z0-9]+)/i) : null;
+    if (post) return `reddit:${post[2].toLowerCase()}`;
+    if (host === "linkedin.com" && /^\/(posts|pulse|feed\/update)\/./.test(u.pathname)) return `linkedin:${u.pathname.replace(/\/$/, "").toLowerCase()}`;
+  } catch {
+    /* not a link we can read */
+  }
+  return null;
+}
+const MAX_TALKS = 12;
+
+function candidates(input: RuleInput): MoveCandidate[] {
   const { model, levers } = input;
+  const ais = input.ais ?? ["chatgpt" as const];
+  /* "ChatGPT" when it's the only one asked, else "AI" */
+  const ai = ais.length > 1 ? "AI" : aiNames(ais);
+  const readBy = (hit: (url: string, domain: string) => boolean) => ais.filter((a) => model.runs.some((r) => r.engine === a && r.sources.some((s) => hit(s.url, s.domain))));
   const you = model.you.name;
   const lost = lostPrompts(model);
   const byKey = new Map(model.prompts.map((p) => [p.key, p]));
@@ -197,7 +259,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
       key: "unblock:bots",
       type: "unblock",
       title: `Let ${products} read your site`,
-      why: `Your site blocks ${products}, so ChatGPT can't use your pages in any answer. A two-line fix.`,
+      why: `Your site blocks ${products}, so it can't use your pages in any answer. A two-line fix.`,
       score: 50 + score("unblock", prompts.length ? prompts : lost, 1, levers),
       effortMin: EFFORT_MIN.unblock,
       evidence: {
@@ -241,7 +303,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
     );
   };
   const pages = model.citations
-    .filter((c: CitationStat) => PITCHABLE.has(c.kind) && !c.mentionsYou && !NEVER.test(c.domain) && !isBrandSite(c.domain))
+    .filter((c: CitationStat) => PITCHABLE.has(c.kind) && !isSiteRoot(c.url) && !c.mentionsYou && !NEVER.test(c.domain) && !isBrandSite(c.domain))
     .map((c) => ({ c, prompts: c.promptKeys.filter((k) => lostKeys.has(k)).map((k) => byKey.get(k)!).filter(Boolean) }))
     .filter((x) => x.prompts.length > 0);
   const seenSite = new Set<string>();
@@ -250,25 +312,73 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
     if (seenSite.has(c.domain)) continue;
     seenSite.add(c.domain);
     const rivals = rivalsOf(model, prompts);
+    const readers = readBy((_, d) => d === c.domain);
     out.push({
       key: `cited:${c.url}`,
       type: "cited_page",
       title: `Get listed on ${c.domain}`,
-      why: `ChatGPT read this page ${c.cited} ${c.cited === 1 ? "time" : "times"} for ${prompts.length} ${prompts.length === 1 ? "question" : "questions"} where it names ${names(rivals)}, not you.`,
-      score: score("cited_page", prompts, Math.min(1, 0.4 + c.cited * 0.15), levers),
+      why: `${aiNames(readers)} read this page ${c.cited} ${c.cited === 1 ? "time" : "times"} for ${prompts.length} ${prompts.length === 1 ? "question" : "questions"} where ${readers.length > 1 ? "they name" : "it names"} ${names(rivals)}, not you.`,
+      /* a page several AIs read is worth more than one AI's */
+      score: score("cited_page", prompts, Math.min(1, 0.4 + c.cited * 0.15) * (1 + 0.1 * (readers.length - 1)), levers),
       effortMin: EFFORT_MIN.cited_page,
       evidence: {
-        targets: targetsOf(prompts),
+        targets: targetsOf(prompts, 12),
         rivals,
         page: { url: c.url, title: c.title, domain: c.domain, cited: c.cited, kind: c.kind },
         facts: [
-          `ChatGPT cited this page ${c.cited} ${c.cited === 1 ? "time" : "times"} in your tracked answers.`,
+          `${aiNames(readers)} cited this page ${c.cited} ${c.cited === 1 ? "time" : "times"} in your tracked answers.`,
           `It doesn't mention ${you} yet.`,
           "Most new AI mentions come from other sites' pages, not your own (Ahrefs test, 2026).",
         ],
       },
     });
-    if (seenSite.size >= 6) break;
+    if (seenSite.size >= 10) break;
+  }
+
+  /* 2b · Join a conversation: a Reddit or LinkedIn thread AI reads for
+     questions you lose. You reply there yourself, as yourself; we never
+     post, and the reply always says who you are. */
+  const talks = new Map<string, { url: string; title: string; domain: string; runs: Set<string>; ais: Set<AnswerAi>; keys: Set<string> }>();
+  for (const r of model.runs)
+    for (const s of r.sources) {
+      if (!TALK_SITE.test(s.domain) || !lostKeys.has(r.key)) continue;
+      const k = threadKey(s.url, s.title);
+      if (!k) continue;
+      const e = talks.get(k) ?? { url: s.url, title: s.title, domain: s.domain.replace(/^www\./, ""), runs: new Set<string>(), ais: new Set<AnswerAi>(), keys: new Set<string>() };
+      e.runs.add(`${r.scanId}:${r.key}`);
+      e.keys.add(r.key);
+      if (ais.includes(r.engine as AnswerAi)) e.ais.add(r.engine as AnswerAi);
+      talks.set(k, e);
+    }
+  const talkList = [...talks.entries()].map(([k, e]) => {
+    const prompts = [...e.keys].map((x) => byKey.get(x)!).filter(Boolean);
+    const readers = ais.filter((a) => e.ais.has(a));
+    return { k, e, prompts, readers, s: score("cited_page", prompts, Math.min(1, 0.35 + e.runs.size * 0.15) * (1 + 0.1 * Math.max(0, readers.length - 1)), levers) };
+  });
+  for (const { k, e, prompts, readers, s } of talkList.sort((a, b) => b.s - a.s).slice(0, MAX_TALKS)) {
+    const site = e.domain.endsWith("reddit.com") ? "Reddit" : "LinkedIn";
+    const rivals = rivalsOf(model, prompts);
+    const n = e.runs.size;
+    const title = e.title.replace(/\s*:\s*r\/\w+/i, "").replace(/\s*[-|]\s*(reddit|linkedin)\s*$/i, "").trim() || `${site} thread`;
+    out.push({
+      key: `talk:${k}`,
+      type: "cited_page",
+      title: `Reply on ${site}: ${q(title)}`,
+      why: `${aiNames(readers)} read this ${site} thread ${n} ${n === 1 ? "time" : "times"} for ${prompts.length} ${prompts.length === 1 ? "question" : "questions"} you lose. A useful reply there can be read next time.`,
+      score: s,
+      effortMin: 10,
+      evidence: {
+        kind: "conversation",
+        ais: readers.length ? readers : ais,
+        targets: targetsOf(prompts, 12),
+        rivals,
+        page: { url: e.url, title, domain: e.domain, cited: n, kind: "community", ...(isSiteRoot(e.url) ? { siteOnly: true } : {}) },
+        facts: [
+          `${aiNames(readers)} cited this thread ${n} ${n === 1 ? "time" : "times"} in your tracked answers.`,
+          "Say you work on the product. Hidden promotion gets removed and hurts trust.",
+        ],
+      },
+    });
   }
 
   /* 3 · Answer page: a lost question where ChatGPT searches the web and
@@ -279,6 +389,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
   const ownPages = new Map<string, { url: string; title: string }>();
   for (const c of model.citations) if (c.kind === "owned") ownPages.set(c.url.split("#")[0], { url: c.url.split("#")[0], title: c.title });
   for (const p of input.ownPages ?? []) if (!ownPages.has(p.url)) ownPages.set(p.url, p);
+  const improve = new Map<string, { page: { url: string; title: string }; prompts: PromptStat[]; format?: string }>();
   for (const p of lost) {
     if (input.coveredKeys.has(p.key) || ownCited.has(p.key)) continue;
     const searched = searchedShare(p.history.slice(0, 3)) > 0;
@@ -287,39 +398,16 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
     const fmt = input.formats?.get(p.key);
     const have = matchPage(p.question, [...ownPages.values()]);
     if (have) {
-      let path = have.url;
-      try {
-        path = new URL(have.url).pathname;
-      } catch {
-        /* keep the url */
-      }
-      out.push({
-        key: `improve:${p.key}`,
-        type: "answer_page",
-        title: `Improve ${path} for ${q(p.question)}`,
-        why: `You already have a page on this. ChatGPT names ${names(rivals)} here and doesn't cite it. Make it answer the question directly before writing a new page.`,
-        score: score("answer_page", [p], 0.9, levers) + 1,
-        effortMin: 25,
-        evidence: {
-          kind: "improve_page",
-          targets: targetsOf([p]),
-          rivals,
-          format: fmt?.format,
-          page: { url: have.url, title: have.title, domain: model.you.domain ?? "", cited: 0, kind: "owned" },
-          facts: [
-            `Named in ${p.named} of ${p.runs} answers to this question.`,
-            `Your page ${path} covers the same topic, but ChatGPT doesn't cite it for this question.`,
-            "Improving a page that already ranks is faster than a new one: it keeps its links and Google history.",
-          ],
-        },
-      });
+      const e = improve.get(have.url) ?? { page: have, prompts: [], format: fmt?.format };
+      e.prompts.push(p);
+      improve.set(have.url, e);
       continue;
     }
     out.push({
       key: `page:${p.key}`,
       type: "answer_page",
       title: `Write a page for ${q(p.question)}`,
-      why: `ChatGPT names ${names(rivals)} here, not you, and it searches the web for this question, so a page that answers it can show up in weeks.`,
+      why: `${ai} names ${names(rivals)} here, not you, and it searches the web for this question, so a page that answers it can show up in weeks.`,
       score: score("answer_page", [p], 0.85, levers),
       effortMin: EFFORT_MIN.answer_page,
       evidence: {
@@ -328,8 +416,35 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
         format: fmt?.format,
         facts: [
           `Named in ${p.named} of ${p.runs} answers to this question.`,
-          "ChatGPT searched the web for it, and none of your pages were cited.",
+          `${ai} searched the web for it, and none of your pages were cited.`,
           ...(fmt?.reason ? [fmt.reason] : []),
+        ],
+      },
+    });
+  }
+
+  /* 3b · One move per page you already have, for every question it should
+     answer (20 Dec: one move per question gave a page 3 rival rewrites). */
+  for (const { page, prompts, format } of improve.values()) {
+    const rivals = rivalsOf(model, prompts);
+    const n = Math.min(prompts.length, MAX_TARGETS);
+    const path = new URL(page.url).pathname;
+    out.push({
+      key: `improve:${path}`,
+      type: "answer_page",
+      title: n === 1 ? `Improve ${path} for ${q(prompts[0].question)}` : `Improve ${path} for ${n} questions`,
+      why: `You already have a page on ${n === 1 ? "this" : "these"}. ${ai} names ${names(rivals)} here and doesn't cite it. One set of edits makes it answer ${n === 1 ? "the question" : "all of them"}.`,
+      score: Math.min(20, score("answer_page", prompts.slice(0, MAX_TARGETS), 0.9, levers) + 1),
+      effortMin: 25,
+      evidence: {
+        kind: "improve_page",
+        targets: targetsOf(prompts),
+        rivals,
+        format,
+        page: { url: page.url, title: page.title, domain: model.you.domain ?? "", cited: 0, kind: "owned" },
+        facts: [
+          `Your page ${path} covers the same topic, but ${ai} doesn't cite it for ${n === 1 ? "this question" : "these questions"}.`,
+          "Improving a page that already ranks is faster than a new one: it keeps its links and Google history.",
         ],
       },
     });
@@ -358,7 +473,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
     out.push({
       key: `fact:${k}`,
       type: "fix_fact",
-      title: `Fix what ChatGPT says about ${theme.toLowerCase()}`,
+      title: `Fix what ${ai} says about ${theme.toLowerCase()}`,
       why: `${e.runs.size} answers repeat the same point against you: “${e.phrases[0]?.text ?? theme}”. Correct it at the source.`,
       score: score("fix_fact", prompts, Math.min(1, 0.5 + e.runs.size * 0.15), levers) + 1,
       effortMin: EFFORT_MIN.fix_fact,
@@ -390,7 +505,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
       key: `reviews:${name.toLowerCase()}`,
       type: "reviews",
       title: `Get a ${name} profile`,
-      why: `ChatGPT read ${name} ${e.cited} ${e.cited === 1 ? "time" : "times"} for questions you lose. Brands with a profile get cited far more often than brands without one.`,
+      why: `${aiNames(readBy((_, d) => reviewHome(d).name === name))} read ${name} ${e.cited} ${e.cited === 1 ? "time" : "times"} for questions you lose. Brands with a profile get cited far more often than brands without one.`,
       score: score("reviews", prompts, Math.min(1, 0.5 + e.cited * 0.1), levers),
       effortMin: EFFORT_MIN.reviews,
       evidence: {
@@ -398,7 +513,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
         rivals: rivalsOf(model, prompts),
         page: { url: e.url, title: e.title, domain, cited: e.cited, kind: "review" },
         facts: [
-          `ChatGPT cited ${name} ${e.cited} ${e.cited === 1 ? "time" : "times"} in your tracked answers.`,
+          `${ai} cited ${name} ${e.cited} ${e.cited === 1 ? "time" : "times"} in your tracked answers.`,
           "In one 2026 study, brands with no review profile had a ~1% citation rate; brands with a few reviews, ~50%.",
           "Ask real customers only. Fake reviews are illegal (US FTC rule).",
         ],
@@ -417,7 +532,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
       score: score("hub", lost.slice(0, 3), 1, levers),
       effortMin: EFFORT_MIN.hub,
       evidence: {
-        targets: targetsOf(lost),
+        targets: targetsOf(lost, 3),
         rivals: rivalsOf(model, lost),
         facts: [
           "Free, from OpenAI (beta since 10 Nov 2026).",
@@ -434,7 +549,9 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
      free tier or feature that contradicts your own facts. Pricing is the
      most common AI error and the one that loses deals, so it ranks high.
      Search answers pick up a corrected price in ~6–7 days (MaxAEO 2026). */
-  for (const issue of input.factIssues ?? []) {
+  const confusion = model.confusions[0] ?? null;
+  const { mine, theirs } = splitIssues(input.factIssues ?? [], confusion?.domain ?? null, input.pricingReadable);
+  for (const issue of mine) {
     const p = byKey.get(issue.questionKey);
     const prompts = p ? [p] : [];
     const topic = issue.topic === "free_plan" ? "free plan" : issue.topic;
@@ -448,6 +565,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
       effortMin: 15,
       evidence: {
         kind: "wrong_fact",
+        ais: ["chatgpt"],
         claim: issue,
         targets: prompts.length ? targetsOf(prompts) : [{ key: issue.questionKey, question: issue.question, named: 0, runs: 0, searched: true }],
         rivals: rivalsOf(model, prompts),
@@ -464,23 +582,25 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
   /* 7b · Identity: answers use your name but point at another company's
      site (usespotlit.ai for Spotlit). Buyers who ask about you land there.
      The fix is on your side: say plainly who you are, with your domain. */
-  for (const c of model.confusions.slice(0, 1)) {
+  for (const c of confusion ? [confusion] : []) {
     const prompts = model.prompts.filter((p) => c.questions.includes(p.question));
     out.push({
       key: `identity:${c.domain}`,
       type: "fix_fact",
-      title: `ChatGPT confuses ${you} with ${c.domain}`,
-      why: `${c.answers} ${c.answers === 1 ? "answer" : "answers"} used your name but linked ${c.domain}, a different site. Buyers who ask about ${you} may end up there.`,
-      score: 13,
+      title: `${ai} confuses ${you} with ${c.domain}`,
+      why: `${c.answers} ${c.answers === 1 ? "answer" : "answers"} used your name but linked ${c.domain}, a different site.${theirs.length ? ` The wrong ${[...new Set(theirs.map((i) => (i.topic === "free_plan" ? "free plan" : i.topic === "identity" || i.topic === "other" ? "details" : i.topic)))].slice(0, 2).join(" and ")} it gives likely ${theirs.length === 1 ? "comes" : "come"} from there too.` : ""} Fix this first.`,
+      score: 22,
       effortMin: 20,
       evidence: {
         kind: "identity",
+        ...(theirs.length ? { alsoWrong: theirs } : {}),
         targets: targetsOf(prompts),
         rivals: [],
         page: { url: `https://${c.domain}/`, title: c.domain, domain: c.domain, cited: c.answers, kind: "competitor" },
         facts: [
-          `ChatGPT linked ${c.domain} in ${c.answers} ${c.answers === 1 ? "answer" : "answers"} that used the name ${you}, and never your own site.`,
+          `${ai} linked ${c.domain} in ${c.answers} ${c.answers === 1 ? "answer" : "answers"} that used the name ${you}, and never your own site.`,
           "We no longer count those answers as naming you.",
+          ...theirs.slice(0, 3).map((i) => `ChatGPT: “${i.aiSays.replace(/[.!]$/, "")}”. True: ${i.truth}`),
           "AI tells companies apart by name + website. Put both together, the same way, on your site and your profiles.",
         ],
       },
@@ -532,7 +652,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
       key: `compare:${slug(rival)}`,
       type: "answer_page",
       title: `Write an honest “${you} vs ${rival}” page`,
-      why: `ChatGPT names ${rival} in ${e.prompts.length} questions you lose. A fair comparison page, with where ${rival} wins, is what it reads for “vs” questions.`,
+      why: `${ai} names ${rival} in ${e.prompts.length} questions you lose. A fair comparison page, with where ${rival} wins, is what it reads for “vs” questions.`,
       score: score("answer_page", e.prompts, 0.9, levers),
       effortMin: 45,
       evidence: {
@@ -556,7 +676,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
       key: `alternatives:${slug(rival)}`,
       type: "answer_page",
       title: `Write “${rival} alternatives” with ${you} in it`,
-      why: `Buyers ask ChatGPT for alternatives to ${rival}, the brand it names most where you're missing. An honest alternatives page puts you in that answer.`,
+      why: `Buyers ask AI for alternatives to ${rival}, the brand it names most where you're missing. An honest alternatives page puts you in that answer.`,
       score: score("answer_page", e.prompts, 0.8, levers),
       effortMin: 45,
       evidence: {
@@ -565,7 +685,7 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
         format: "alternatives",
         targets: targetsOf(e.prompts),
         rivals: [{ name: rival, domain: model.brands.find((b) => b.name === rival)?.domain ?? null }],
-        facts: [`${rival} is the brand ChatGPT names most in questions you lose.`, "List real alternatives (not only you), say who each suits, show current prices.", "Refresh it every quarter: stale prices hurt trust."],
+        facts: [`${rival} is the brand ${ai} names most in questions you lose.`, "List real alternatives (not only you), say who each suits, show current prices.", "Refresh it every quarter: stale prices hurt trust."],
       },
     });
   }
@@ -613,5 +733,19 @@ export function buildCandidates(input: RuleInput): MoveCandidate[] {
     }
   }
 
-  return out.sort((a, b) => b.score - a.score);
+  /* One page, one move: ChatGPT already reads this page, so its questions
+     and an "improve" move's for the same page become one edit. */
+  const samePage = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/[#?].*$/, "").replace(/\/$/, "").toLowerCase();
+  const cited = out.filter((c) => c.evidence.kind === "cited_not_named");
+  return out
+    .filter((c) => {
+      if (c.evidence.kind !== "improve_page") return true;
+      const twin = cited.find((x) => samePage(x.evidence.page!.url) === samePage(c.evidence.page!.url));
+      if (!twin) return true;
+      const have = new Set(twin.evidence.targets.map((t) => t.key));
+      twin.evidence.targets = [...twin.evidence.targets, ...c.evidence.targets.filter((t) => !have.has(t.key))].slice(0, MAX_TARGETS);
+      twin.score = Math.max(twin.score, c.score);
+      return false;
+    })
+    .sort((a, b) => b.score - a.score);
 }

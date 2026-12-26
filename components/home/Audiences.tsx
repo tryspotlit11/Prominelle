@@ -69,7 +69,7 @@ export default function Audiences() {
           </InView>
           <div className="mt-auto pt-8">
             <Link href="/agencies" className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-[10px] px-5 text-body-15 font-[500]">
-              See Spotlit for agencies <span aria-hidden>→</span>
+              See Prominelle for agencies <span aria-hidden>→</span>
             </Link>
           </div>
         </Reveal>

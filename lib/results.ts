@@ -14,9 +14,11 @@ import { pageProof, type PageProof } from "@/lib/content/proof";
 import { listPieces } from "@/lib/content/store";
 import type { ContentPiece } from "@/lib/content/types";
 import type { DashboardScanSummary } from "@/lib/store";
+import { findClient } from "@/lib/clients";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notAsked, trackedSet } from "@/lib/tracking";
 
-export type ResultStatus = "waiting" | "working" | "flat" | "down";
+export type ResultStatus = "not_asked" | "waiting" | "working" | "flat" | "down";
 
 export interface ResultEntry {
   piece: ContentPiece;
@@ -42,9 +44,10 @@ function statusOf(p: PageProof): ResultStatus {
   const after = rate(p.after.named, p.after.runs)!;
   /* Cited the page itself = working, even if the naming rate didn't move. */
   if (p.after.citedPage > 0) return "working";
-  if (before === null) return after > 0 ? "working" : "flat";
-  if (after > before) return "working";
-  if (after < before) return "down";
+  /* One answer is noise either way: named more often counts from 2 answers
+     naming you, a drop from 2 answers read (same rule as move receipts). */
+  if (p.after.named >= 2 && after > (before ?? 0)) return "working";
+  if (before !== null && p.after.runs >= 2 && after < before) return "down";
   return "flat";
 }
 
@@ -54,16 +57,21 @@ function statusOf(p: PageProof): ResultStatus {
 async function scansFor(ownerId: string, domain: string): Promise<DashboardScanSummary[]> {
   const { data } = await createAdminClient()
     .from("scans")
-    .select("id, created_at, questions")
+    .select("id, created_at, domain, business_name, questions")
     .eq("user_id", ownerId)
     .eq("domain", domain)
     .order("created_at", { ascending: false })
     .limit(60);
-  return (data ?? []).map((r) => ({ id: r.id, createdAt: r.created_at, questions: r.questions ?? [] }) as unknown as DashboardScanSummary);
+  return (data ?? []).map((r) => ({ id: r.id, createdAt: r.created_at, domain: r.domain || "", businessName: r.business_name, questions: r.questions ?? [] }) as unknown as DashboardScanSummary);
 }
 
 export async function loadResults(ownerId: string, domain: string): Promise<ResultsReport> {
-  const [pieces, history] = await Promise.all([listPieces(ownerId, domain), scansFor(ownerId, domain)]);
+  const [pieces, history, tracked] = await Promise.all([
+    listPieces(ownerId, domain),
+    scansFor(ownerId, domain),
+    findClient(ownerId, domain).then((c) => (c ? trackedSet(c) : null)).catch(() => null),
+  ]);
+  const asked = (question: string) => !tracked || notAsked([{ key: question, question }], tracked).length === 0;
 
   const live: ResultEntry[] = [];
   const ready: ContentPiece[] = [];
@@ -73,7 +81,7 @@ export async function loadResults(ownerId: string, domain: string): Promise<Resu
       live.push({
         piece,
         proof,
-        status: statusOf(proof),
+        status: proof.after.runs === 0 && !asked(piece.prompt) ? "not_asked" : statusOf(proof),
         beforeRate: rate(proof.before.named, proof.before.runs),
         afterRate: rate(proof.after.named, proof.after.runs),
       });
@@ -82,7 +90,7 @@ export async function loadResults(ownerId: string, domain: string): Promise<Resu
     }
   }
 
-  const order: Record<ResultStatus, number> = { working: 0, down: 1, flat: 2, waiting: 3 };
+  const order: Record<ResultStatus, number> = { working: 0, down: 1, flat: 2, not_asked: 3, waiting: 4 };
   live.sort((a, b) => order[a.status] - order[b.status] || (b.piece.publishedAt ?? "").localeCompare(a.piece.publishedAt ?? ""));
 
   return {

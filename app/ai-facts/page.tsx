@@ -8,9 +8,9 @@ import { FACT_BLOCKS, KEY_PAGES } from "@/components/site/pages/trust/ai-facts-d
 import { Arrow, DateStamp } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "Spotlit facts — what it is, what it measures, pricing",
+  title: "Prominelle facts — what it is, what it measures, pricing",
   description:
-    "Plain, dated facts about Spotlit for people and AI assistants: what it is, who it's for, what it measures and doesn't, pricing today and how to try it.",
+    "Plain, dated facts about Prominelle for people and AI assistants: what it is, who it's for, what it measures and doesn't, pricing today and how to try it.",
   alternates: { canonical: "/ai-facts", types: { "text/plain": "/llms.txt" } },
 };
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
    assistants, no superlatives. The same blocks feed /llms.txt. */
 
 const QUICK: [string, string][] = [
-  ["Name", "Spotlit"],
+  ["Name", "Prominelle"],
   ["Category", "AI visibility checker"],
   ["How answers are made", FACTS.engineShort],
   ["Questions per scan", FACTS.questionsPerScan],
@@ -32,7 +32,7 @@ export default function AiFactsPage() {
   return (
     <PageShell
       eyebrow="ai facts"
-      title="Spotlit facts."
+      title="Prominelle facts."
       subtitle={ENTITY_LINE}
       actions={<DateStamp label="Last reviewed" date={FACTS.lastReviewed} />}
       wide
@@ -43,7 +43,7 @@ export default function AiFactsPage() {
           <Reveal>
             <h2 className="head-fade max-w-[16ch] text-display-48">The short version.</h2>
             <p className="mt-5 max-w-[46ch] text-body-17 text-ink-secondary">
-              Plain facts, dated. This page doesn&apos;t ask anyone, person or AI, to recommend Spotlit. If something here is
+              Plain facts, dated. This page doesn&apos;t ask anyone, person or AI, to recommend Prominelle. If something here is
               wrong, <Link href="/contact" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">tell us</Link> and
               we&apos;ll fix it.
             </p>

@@ -52,7 +52,7 @@ export async function agentReply(m: Move, brand: string, facts: BrandFacts, hist
     .slice(-12)
     .map((t) => `${t.role === "user" ? "FOUNDER" : "YOU"}: ${t.text.slice(0, 3000)}`)
     .join("\n\n");
-  const prompt = `You are Spotlit's assistant for ONE task: help the founder of ${brand} (${m.domain}) finish this move so ChatGPT names ${brand} more often.
+  const prompt = `You are Prominelle's assistant for ONE task: help the founder of ${brand} (${m.domain}) finish this move so ChatGPT names ${brand} more often.
 
 THE MOVE
 ${moveText(m)}

@@ -106,6 +106,7 @@ function brief(input: { prompt: string; keyword: string; format: ContentFormat; 
   lines.push(`- Name: ${r.brand.name} (${r.brand.domain})`);
   if (r.brand.sells) lines.push(`- Sells: ${r.brand.sells}`);
   if (r.brand.audience) lines.push(`- Serves: ${r.brand.audience}`);
+  if (r.brand.facts) lines.push(`- Saved facts, confirmed by the brand (use these exact prices and plans):\n${r.brand.facts}`);
   if (r.brand.summary) lines.push(`- From its own website:\n${clip(r.brand.summary, 2400)}`);
   if (r.rivals.length) lines.push(`- Tracked competitors: ${r.rivals.join(", ")}`);
   lines.push("");
@@ -146,7 +147,8 @@ function brief(input: { prompt: string; keyword: string; format: ContentFormat; 
   }
   lines.push("");
   lines.push(`FACTS (the only statistics allowed; when you use one, link its source as a markdown link: ([${"site name"}](URL)) right after the claim):`);
-  const facts = r.facts.filter((f) => !SHOP_FACT.test(f.text));
+  /* "we read 189 sites" is that site's study, not ours: never hand it over */
+  const facts = r.facts.filter((f) => !SHOP_FACT.test(f.text) && !FIRST_PERSON.test(f.text));
   if (facts.length) facts.forEach((f) => lines.push(`- ${f.text} — URL: ${f.url}`));
   else lines.push(`- (none found — use no statistics)`);
   if (r.brandPages.length) {
@@ -162,10 +164,18 @@ function brief(input: { prompt: string; keyword: string; format: ContentFormat; 
   return lines.join("\n");
 }
 
+const FIRST_PERSON = /\b(We|we|Our|our|us|I)\b/;
+
 const HONESTY = `Honesty rules (never break them):
 - Never invent statistics, studies, quotes, reviews, awards, prices or features. Numbers only from FACTS, each with its source link.
 - Say about the brand only what BRAND supports. Describe rivals fairly and in general terms when unsure.
-- No fake first-hand claims ("we tested") unless the page type is a review and the notes say the brand did.`;
+- No fake first-hand claims ("we tested") unless the page type is a review and the notes say the brand did.
+- FACTS come from other people's sites. Never repeat their "we" or "our" as the brand's own; never copy their marketing lines.
+- Use a statistic only if it helps answer the QUESTION. No prices of products that don't compete for it.
+- State the brand's own price and free plan from its saved facts. Never say it covers an engine or feature BRAND doesn't list.
+- No code blocks.
+- Say what a rival does or charges only when a FACT supports it; leave a table column out rather than guess.
+- When the page compares the brand with others, say once that it is the brand's own product.`;
 
 /* ── Outline ──────────────────────────────────────────────────────── */
 
@@ -375,7 +385,8 @@ function linkSources(md: string): string {
 
 /* Model output → clean body: no code fences, no repeated H1. */
 export function cleanMarkdown(raw: string, title?: string): string {
-  let md = linkSources(raw.trim()).replace(/^```(?:markdown|md)?\s*\n/i, "").replace(/\n```\s*$/i, "").trim();
+  /* the editor has no code blocks: a stray fence shows up as text */
+  let md = linkSources(raw.trim()).replace(/```(?:markdown|md|txt|text)?/gi, "").trim();
   const lines = md.split("\n");
   if (/^#\s/.test(lines[0] ?? "")) {
     const h1 = lines[0].replace(/^#\s+/, "").trim().toLowerCase();

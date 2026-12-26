@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { FOCUS } from "@/components/app/features/ui";
 
 /* Page tabs (RadarKit's filled pills). Every panel is rendered on the
@@ -9,19 +10,18 @@ import { FOCUS } from "@/components/app/features/ui";
 export default function TabPanels({
   tabs,
   panels,
-  initial,
   label,
 }: {
   tabs: { id: string; label: string; count?: number }[];
   panels: Record<string, ReactNode>;
-  initial?: string | null;
   label: string;
 }) {
   const uid = useId();
-  const [tab, setTab] = useState(tabs.some((t) => t.id === initial) ? initial! : tabs[0].id);
+  /* the address is the state, so a link to ?tab= works from the same page too */
+  const asked = useSearchParams().get("tab");
+  const tab = tabs.some((t) => t.id === asked) ? asked! : tabs[0].id;
 
   function select(id: string) {
-    setTab(id);
     const url = new URL(window.location.href);
     if (id === tabs[0].id) url.searchParams.delete("tab");
     else url.searchParams.set("tab", id);

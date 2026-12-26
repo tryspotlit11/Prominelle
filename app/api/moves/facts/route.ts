@@ -48,6 +48,7 @@ export async function PUT(req: NextRequest) {
     check: prev?.check ?? null,
     checkJob: prev?.checkJob ?? null,
     alertScan: prev?.alertScan ?? null,
+    ga: prev?.ga ?? null,
   };
   try {
     await saveFacts(user.id, client.id, facts);

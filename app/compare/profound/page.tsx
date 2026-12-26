@@ -4,16 +4,16 @@ import Footer from "@/components/chrome/Footer";
 import Navbar from "@/components/chrome/Navbar";
 import { CTA, FACTS } from "@/lib/site-data";
 
-const TITLE = "Spotlit vs Profound";
+const TITLE = "Prominelle vs Profound";
 const INTRO =
-  "Pick Spotlit if you’re a marketer who wants to see whether ChatGPT recommends your brand, starting with a free scan. Pick Profound if your team needs daily tracking across several AI engines and tools to run marketing workflows at scale.";
+  "Pick Prominelle if you’re a marketer who wants to see whether ChatGPT recommends your brand, starting with a free scan. Pick Profound if your team needs daily tracking across several AI engines and tools to run marketing workflows at scale.";
 const PROFOUND_PRICING = "https://www.tryprofound.com/pricing";
 const PROFOUND_INTEGRATIONS = "https://www.tryprofound.com/integrations";
 const sourceLink = "underline decoration-white/25 underline-offset-4 hover:text-ink hover:decoration-white";
 
 export const metadata: Metadata = {
   title: TITLE,
-  description: "Compare Spotlit and Profound on pricing, free access, AI tracking, and integrations. See which tool fits your team.",
+  description: "Compare Prominelle and Profound on pricing, free access, AI tracking, and integrations. See which tool fits your team.",
   alternates: { canonical: "/compare/profound" },
 };
 
@@ -50,7 +50,7 @@ export default function ProfoundComparisonPage() {
           <h2 id="comparison" className="text-title-24 text-ink">Side-by-side comparison</h2>
           <p className="mt-2 text-body-13 text-ink-muted">
             Prices checked December 14, 2026.{" "}
-            <Link href="/pricing" className={sourceLink}>Spotlit pricing</Link>
+            <Link href="/pricing" className={sourceLink}>Prominelle pricing</Link>
             {" · "}
             <a href={PROFOUND_PRICING} className={sourceLink}>Profound pricing for brands</a>
           </p>
@@ -59,15 +59,15 @@ export default function ProfoundComparisonPage() {
               <thead className="bg-white/[0.04] text-ink">
                 <tr>
                   <th scope="col" className="w-1/4 px-2.5 py-3 font-[550] sm:px-5">Feature</th>
-                  <th scope="col" className="px-2.5 py-3 font-[550] sm:px-5">Spotlit</th>
+                  <th scope="col" className="px-2.5 py-3 font-[550] sm:px-5">Prominelle</th>
                   <th scope="col" className="px-2.5 py-3 font-[550] sm:px-5">Profound</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map(([label, spotlit, profound]) => (
+                {rows.map(([label, prominelle, profound]) => (
                   <tr key={label} className="border-t border-white/[0.07] align-top">
                     <th scope="row" className="px-2.5 py-3 font-[500] text-ink sm:px-5 sm:py-4">{label}</th>
-                    <td className="px-2.5 py-3 text-ink-secondary sm:px-5 sm:py-4">{spotlit}</td>
+                    <td className="px-2.5 py-3 text-ink-secondary sm:px-5 sm:py-4">{prominelle}</td>
                     <td className="px-2.5 py-3 text-ink-secondary sm:px-5 sm:py-4">{profound}</td>
                   </tr>
                 ))}
@@ -93,7 +93,7 @@ export default function ProfoundComparisonPage() {
         </section>
 
         <Link href={CTA.primaryHref} className="btn-primary mt-10 inline-flex min-h-10 items-center rounded-[10px] px-4 text-body-13 font-[500]">
-          Run a free Spotlit scan
+          Run a free Prominelle scan
         </Link>
       </main>
       <Footer />

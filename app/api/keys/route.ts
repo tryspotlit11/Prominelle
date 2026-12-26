@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createKey, listKeys, revokeKey } from "@/lib/api-keys";
 import { getCurrentUser } from "@/lib/auth";
 
-/* Personal keys for the Spotlit MCP.
+/* Personal keys for the Prominelle MCP.
    GET                → { keys }
    POST   { name }    → { key, row }   (the plain key, shown once)
    DELETE { id }      → { ok } */

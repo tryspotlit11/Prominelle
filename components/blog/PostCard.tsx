@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Cover from "@/components/blog/Cover";
-import SpotlitMark from "@/components/chrome/SpotlitMark";
+import ProminelleMark from "@/components/chrome/ProminelleMark";
 import { formatDate, readingMinutes } from "@/lib/docs/meta";
 import type { Guide } from "@/lib/docs/types";
 
@@ -47,7 +47,7 @@ export function Author({ post, large = false }: { post: Guide; large?: boolean }
           large ? "h-10 w-10" : "h-8 w-8"
         }`}
       >
-        <SpotlitMark className={large ? "h-4.5 w-4.5" : "h-3.5 w-3.5"} />
+        <ProminelleMark className={large ? "h-4.5 w-4.5" : "h-3.5 w-3.5"} />
       </span>
       <span className="leading-tight">
         <span className={`block font-[500] text-ink ${large ? "text-body-15" : "text-body-13"}`}>{post.author.name}</span>

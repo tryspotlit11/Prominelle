@@ -28,6 +28,8 @@ export interface Client {
   brand: SetupBrand | null;
   /** Questions added between scans (Prompt research, migration 027). */
   extraPrompts: ExtraPrompt[];
+  /** Countries checked besides the main one, lowercase ISO-2 (migration 029). */
+  extraCountries: string[];
 }
 
 export interface ExtraPrompt {
@@ -35,31 +37,22 @@ export interface ExtraPrompt {
   /** Report topic: Discovery, Comparison, Alternatives, Use case, Problem, Pricing … */
   topic: string;
   addedAt: string;
+  /** The slot it had before it was stopped, so its history continues. */
+  slot?: string;
 }
 
 function toExtra(raw: unknown): ExtraPrompt[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((p): p is Record<string, unknown> => Boolean(p) && typeof p === "object" && typeof (p as { question?: unknown }).question === "string")
-    .map((p) => ({ question: String(p.question).slice(0, 200), topic: String(p.topic ?? "Your questions").slice(0, 30), addedAt: String(p.addedAt ?? "") }))
+    .map((p) => ({ question: String(p.question).slice(0, 200), topic: String(p.topic ?? "Your questions").slice(0, 30), addedAt: String(p.addedAt ?? ""), ...(typeof p.slot === "string" ? { slot: p.slot.slice(0, 40) } : {}) }))
     .slice(0, 25);
 }
 
-/** Add one question to a brand's next scan. Throws a plain message. */
-export async function addExtraPrompt(client: Client, prompt: ExtraPrompt): Promise<ExtraPrompt[]> {
-  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  if (client.extraPrompts.some((p) => key(p.question) === key(prompt.question))) return client.extraPrompts;
-  const next = [...client.extraPrompts, prompt].slice(-25);
+/** Replace the questions waiting for the next scan (lib/tracking.ts decides them). */
+export async function saveExtraPrompts(client: Client, next: ExtraPrompt[]): Promise<void> {
   const { error } = await createAdminClient().from("clients").update({ extra_prompts: next }).eq("id", client.id).eq("owner_id", client.ownerId);
-  if (error) throw new Error(/extra_prompts/.test(error.message) ? "Adding questions needs a database update (migration 027)." : "Couldn't save the question. Try again.");
-  return next;
-}
-
-export async function removeExtraPrompt(client: Client, question: string): Promise<ExtraPrompt[]> {
-  const next = client.extraPrompts.filter((p) => p.question !== question);
-  const { error } = await createAdminClient().from("clients").update({ extra_prompts: next }).eq("id", client.id).eq("owner_id", client.ownerId);
-  if (error) throw new Error("Couldn't remove the question. Try again.");
-  return next;
+  if (error) throw new Error("Couldn't save the question. Try again.");
 }
 
 function toClient(row: Record<string, unknown>): Client {
@@ -77,7 +70,20 @@ function toClient(row: Record<string, unknown>): Client {
     competitors: cleanRivals(row.competitors),
     brand: row.brand && typeof row.brand === "object" ? (row.brand as SetupBrand) : null,
     extraPrompts: toExtra(row.extra_prompts),
+    extraCountries: Array.isArray(row.extra_countries)
+      ? (row.extra_countries as unknown[]).filter((c): c is string => typeof c === "string" && /^[a-z]{2}$/.test(c)).slice(0, 5)
+      : [],
   };
+}
+
+/** Replace the extra countries of a brand (Growth). */
+export async function saveExtraCountries(client: Client, countries: string[]): Promise<void> {
+  const { error } = await createAdminClient()
+    .from("clients")
+    .update({ extra_countries: countries })
+    .eq("id", client.id)
+    .eq("owner_id", client.ownerId);
+  if (error) throw new Error("Couldn't save the countries. Try again.");
 }
 
 /** The brand (owner + domain) a scan or rescan belongs to, or null. */

@@ -7,7 +7,7 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function GET() {
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tryspotlit.com").replace(/\/$/, "");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://prominelle.com").replace(/\/$/, "");
   const items = GUIDES.map(
     (g) => `    <item>
       <title>${esc(g.title)}</title>
@@ -22,7 +22,7 @@ export function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Spotlit Blog</title>
+    <title>Prominelle Blog</title>
     <link>${site}/blog</link>
     <description>Research and how-tos on AI visibility.</description>
     <language>en</language>

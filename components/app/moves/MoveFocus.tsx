@@ -8,17 +8,19 @@ import { ArrowRightIcon, CheckIcon, CopyIcon, ExternalIcon, RefreshIcon, SparkIc
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS, LINK, PANEL, formatDate } from "@/components/app/features/ui";
 import type { PageClicks } from "@/lib/gsc";
 import type { LadderRow } from "@/lib/moves/ladder";
-import { DISMISS_REASONS, GOAL_LABEL, KIND_NAME, TYPE_NAME, VERDICT_LABEL, WINDOW_DAYS, goalOf, howMeasured, needsContactLookup, type Move } from "@/lib/moves/types";
-import { BeforeAfter, KindTag, LiveBadge, MoveStatus, StageTrack, daysLeft } from "./parts";
+import { contentHref, isPageEdit } from "@/lib/moves/links";
+import { aiNames, DISMISS_REASONS, WINDOW_DAYS, GOAL_LABEL, KIND_NAME, TYPE_NAME, awaitingListing, draftStale, goalOf, howMeasured, needsContactLookup, pitchedAt, type Move } from "@/lib/moves/types";
+import { BeforeAfter, KindTag, LiveBadge, MoveStatus, StageTrack, daysLeft, verdictLabel } from "./parts";
+import TrackingNote from "./TrackingNote";
+import type { TrackingState } from "@/lib/tracking";
 
-/* One move, three steps: Why → Do it → Live.
-   Why is the evidence (the questions and where you stand on each, the
-   page, who ChatGPT names instead). Do it is the agent's ready draft:
-   an email, a "Copy fix for Cursor / Claude Code / Lovable…" work order,
-   or a Content page, plus a "Check before shipping" list when the draft
-   states prices or facts. Live freezes the bet; after that the screen is
-   the receipt: is it live (verified / live / not live), and did ChatGPT
-   change (named rate and the stage ladder). */
+/* One recommendation (23 Dec order, after Peec, Visby and AIclicks): what to
+   do first, then one button to say it's done, then the result. The
+   evidence (questions, page, rivals) folds under "Why we suggest this".
+   Do it is the finished draft: an email, a fix prompt for Cursor / Claude
+   Code / Lovable, or a Content page, plus a "Check before shipping" list
+   when it states prices or facts. Marking it done freezes the bet; after
+   that the screen opens on the result. */
 
 const NEEDS_URL = (m: Move) => (m.type === "answer_page" && m.evidence.kind !== "facts_page" && m.evidence.kind !== "cited_not_named" && m.evidence.kind !== "improve_page") || m.type === "reviews";
 const TAKES_URL = (m: Move) => m.type === "answer_page" || m.type === "reviews" || m.type === "fix_fact";
@@ -51,8 +53,8 @@ export interface PageTracker {
   lastSeen: string | null;
 }
 
-export default function MoveFocus({ initial, brand, ladder = [], contentId, external = false, sender = null, tracker = null, clicks = null, gscOn = false }: {
-  initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string; external?: boolean; sender?: string | null; tracker?: PageTracker | null; clicks?: PageClicks | null; gscOn?: boolean;
+export default function MoveFocus({ initial, brand, ladder = [], contentId, external = false, sender = null, tracker = null, clicks = null, tracking = null, gscOn = false }: {
+  initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string; external?: boolean; sender?: string | null; tracker?: PageTracker | null; clicks?: PageClicks | null; tracking?: TrackingState | null; gscOn?: boolean;
 }) {
   const router = useRouter();
   const [m, setM] = useState(initial);
@@ -102,84 +104,31 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
      usually wrote it already). */
   useEffect(() => {
     if (opened.current || m.outreach || !["new", "in_progress"].includes(m.status)) return;
-    if (m.draft && (!external || !m.draft.email || !needsContactLookup(m.draft.email))) return;
+    if (m.draft && !draftStale(m) && (!external || !m.draft.email || !needsContactLookup(m.draft.email))) return;
     opened.current = true;
     void act("open");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const started = m.status === "measuring" || m.status === "done";
-  const step = started ? 3 : m.draft ? 2 : 1;
   const checks = m.draft?.checks ?? [];
   const allTicked = checks.every((_, i) => ticks[i]);
-  const kindName = m.evidence.kind ? KIND_NAME[m.evidence.kind] : TYPE_NAME[m.type];
   const active = m.status === "new" || m.status === "in_progress";
+  /* an old draft is written again before anyone copies it */
+  const refreshing = draftStale(m) && !error;
 
-  return (
-    <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/app/moves" className={`inline-flex min-h-9 items-center gap-1.5 text-body-13 text-ink-secondary hover:text-ink ${FOCUS}`}>
-          ← This week
-        </Link>
-        <ol className="flex items-center gap-1 text-[12px]" aria-label="Steps">
-          {["Why", "Do it", "Live"].map((s, i) => (
-            <li key={s} className="flex items-center gap-1">
-              {i > 0 && <span aria-hidden className={`h-px w-4 ${i + 1 <= step ? "bg-white/40" : "bg-white/10"}`} />}
-              <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${i + 1 === step ? "bg-white/[0.1] text-ink" : i + 1 < step ? "text-ink-secondary" : "text-ink-muted"}`} aria-current={i + 1 === step ? "step" : undefined}>
-                {i + 1 < step ? <CheckIcon size={11} /> : <span className="numeric">{i + 1}</span>} {s}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <KindTag m={m} />
-          <MoveStatus m={m} />
-          <span className="text-[12px] text-ink-muted">
-            {GOAL_LABEL[goalOf(m)]} · ~{m.effortMin} min · {kindName}
-          </span>
-        </div>
-        <h1 className="text-title-24 text-ink">{m.title}</h1>
-        <p className="max-w-[68ch] text-body-15 text-ink-secondary">{m.why}</p>
-        {(m.status === "new" || m.status === "in_progress") && (
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => window.dispatchEvent(new Event("spotlit:helper"))} className={`${BTN_PRIMARY} min-h-9`}>
-              <SparkIcon size={13} />
-              Do it with AI
-            </button>
-            {m.status === "new" && (
-              <button type="button" onClick={() => act("accept")} disabled={!!busy} className={`${BTN_SECONDARY} min-h-9`}>
-                <CheckIcon size={13} />
-                {busy === "accept" ? "Adding…" : "Accept: add to my to-do"}
-              </button>
-            )}
-            <span className="text-[12px] text-ink-muted">{m.status === "new" ? "Looking is free: a move only becomes “To do” when you accept it." : "On your to-do."}</span>
-          </div>
-        )}
-      </header>
-
-      {error && (
-        <p role="alert" className="rounded-[12px] border border-danger/35 bg-danger/[0.07] px-4 py-3 text-body-13 text-ink">
-          {error}
-        </p>
-      )}
-
-      {/* ── 1 · Why ─────────────────────────────────────── */}
-      <Step n={1} title="Why this move">
-        {m.evidence.claim && (
-          <div className="mb-4 grid gap-2 sm:grid-cols-2">
-            <div className="rounded-[12px] border border-danger/25 bg-danger/[0.05] px-4 py-3">
-              <p className="text-[11px] font-[550] tracking-[0.06em] text-danger uppercase">ChatGPT says</p>
-              <p className="mt-1 text-body-13 text-ink">“{m.evidence.claim.aiSays}”</p>
-            </div>
-            <div className="rounded-[12px] border border-[#4fd1a5]/25 bg-[#4fd1a5]/[0.05] px-4 py-3">
-              <p className="text-[11px] font-[550] tracking-[0.06em] text-[#4fd1a5] uppercase">True · {m.evidence.claim.truthFrom}</p>
-              <p className="mt-1 text-body-13 text-ink">{m.evidence.claim.truth}</p>
-            </div>
-          </div>
-        )}
+  /* the evidence, folded: the reason is already in the line under the title */
+  const why = (
+    <details className={`group ${PANEL} px-5 py-4 sm:px-6`}>
+      <summary className={`flex cursor-pointer list-none items-center justify-between gap-3 text-[14px] font-[550] text-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}>
+        Why we suggest this
+        <span className="flex items-center gap-3 text-[12px] font-[400] text-ink-muted">
+          {m.evidence.targets.length > 0 && `${m.evidence.targets.length} ${m.evidence.targets.length === 1 ? "question" : "questions"}`}
+          <span className="text-ink-secondary group-open:hidden">Show</span>
+          <span className="hidden text-ink-secondary group-open:inline">Hide</span>
+        </span>
+      </summary>
+      <div className="mt-4">
         <ul className="flex flex-col gap-1.5 text-body-13 text-ink-secondary">
           {m.evidence.facts.filter((f) => !m.evidence.claim || !/^(ChatGPT:|True \()/.test(f)).map((f) => (
             <li key={f} className="flex gap-2">
@@ -202,7 +151,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
           <div className="mt-4">
             <p className="mb-2 flex items-center justify-between text-[12px] font-[500] text-ink-muted">
               <span>Questions this move is for</span>
-              <span className="hidden sm:inline">Where you stand · Missing → Named → Top 3 → Cited</span>
+              <span className="hidden sm:inline">In ChatGPT · Missing → Named → Top 3 → Cited</span>
             </p>
             <ul className="flex flex-col">
               {m.evidence.targets.map((t) => {
@@ -215,7 +164,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
                       </Link>
                       <span className="text-[12px] text-ink-muted">
                         {t.runs > 0 ? `named ${t.named} of ${t.runs} · ` : ""}
-                        {t.searched ? "ChatGPT searches the web" : "answered from memory (slow to change)"}
+                        {t.searched ? "AI searches the web" : "answered from memory (slow to change)"}
                       </span>
                     </span>
                     {row && <StageTrack stage={row.now} before={started ? row.before : null} />}
@@ -245,14 +194,17 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
             ))}
           </ul>
         )}
-      </Step>
+        <p className="mt-4 border-t border-white/[0.06] pt-3 text-[12px] leading-5 text-ink-muted">{howMeasured(m)}</p>
+      </div>
+    </details>
+  );
 
-      {/* ── 2 · Do it ───────────────────────────────────── */}
-      <Step n={2} title="Do it" muted={step < 2}>
-        {!m.draft ? (
+  const doIt = (
+      <Step n={1} title={started ? "The draft you used" : "Do it"}>
+        {!m.draft || refreshing ? (
           <p className="flex items-center gap-2 text-body-13 text-ink-secondary">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-white/60" />
-            {busy === "open" ? "Writing your draft from your data and brand facts…" : m.status === "dismissed" ? "Dismissed." : "Preparing…"}
+            {refreshing ? "Writing a better draft from your latest data…" : busy === "open" ? "Writing your draft from your data and brand facts…" : m.status === "dismissed" ? "Dismissed." : "Preparing…"}
           </p>
         ) : (
           <Draft
@@ -268,19 +220,12 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
             onEdit={(fields) => act("edit", fields)}
           />
         )}
-        {m.draft && (active || (m.draft.chat?.length ?? 0) > 0) && <Helper m={m} busy={busy} onSend={(text) => act("chat", { text })} onClear={() => act("clear_chat")} />}
-        {m.draft && active && !m.outreach && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
-            <button type="button" onClick={() => act("rewrite")} disabled={!!busy} className={`${BTN_QUIET} min-h-9`}>
-              <RefreshIcon size={13} />
-              {busy === "rewrite" ? "Rewriting…" : "Rewrite draft"}
-            </button>
-          </div>
-        )}
+        {m.draft && (active || (m.draft.chat?.length ?? 0) > 0) && <Helper m={m} busy={busy} onSend={(text) => act("chat", { text })} onClear={() => act("clear_chat")} onRewrite={active && !m.outreach ? () => act("rewrite") : undefined} />}
       </Step>
+  );
 
-      {/* ── 3 · Live ────────────────────────────────────── */}
-      <Step n={3} title={started ? "Receipt" : "Mark it live"} muted={step < 2}>
+  const live = (
+      <Step n={2} title={awaitingListing(m) ? "Waiting for their page" : started ? "Result" : "Mark it done"} muted={!m.draft && !started}>
         {!started ? (
           <div className="flex flex-col gap-4">
             {checks.length > 0 && (
@@ -327,11 +272,14 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
               <Dismiss m={m} busy={!!busy} onDismiss={(reason) => act("dismiss", { reason })} />
             </div>
             <p className="max-w-[72ch] text-[12px] leading-5 text-ink-muted">
-              We check it&apos;s live right away, then freeze the bet: these questions, today&apos;s baseline, a {WINDOW_DAYS[m.type]}-day window. {howMeasured(m.type)}
+              {m.type === "cited_page" ? "Then we check their page every day, and tell you when it names you." : "Then we check it's live, and every scan shows if AI names you more."}
             </p>
           </div>
         ) : (
-          <Receipt m={m} ladder={ladder} busy={busy} tracker={tracker} clicks={clicks} gscOn={gscOn} onRecheck={() => act("recheck")} onAskNow={() => act("ask_now")} />
+          <div className="flex flex-col gap-4">
+          {m.status === "measuring" && <TrackingNote t={tracking} />}
+          {awaitingListing(m) ? <Pitched m={m} brand={brand} busy={busy} onRecheck={() => act("recheck")} onListed={() => act("listed")} /> : <Receipt m={m} ladder={ladder} busy={busy} tracker={tracker} clicks={clicks} gscOn={gscOn} onRecheck={() => act("recheck")} onAskNow={() => act("ask_now")} />}
+          </div>
         )}
         {m.status === "dismissed" && (
           <button type="button" onClick={() => act("reopen")} className={`${BTN_SECONDARY} mt-3 min-h-9`}>
@@ -339,6 +287,61 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
           </button>
         )}
       </Step>
+  );
+
+  return (
+    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-5">
+      <Link href={`/app/moves?tab=${{ own: "content", elsewhere: "listed", talk: "talk", facts: "facts", reach: "content" }[goalOf(m)]}`} className={`inline-flex min-h-9 items-center gap-1.5 self-start text-body-13 text-ink-secondary hover:text-ink ${FOCUS}`}>
+        ← Recommendations
+      </Link>
+
+      <header className="flex flex-col gap-2.5">
+        <h1 className="text-title-24 text-ink">{m.title}</h1>
+        <p className="max-w-[68ch] text-body-15 text-ink-secondary">{m.why}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-ink-muted">
+          <KindTag m={m} />
+          {started ? <MoveStatus m={m} /> : <span>About {m.effortMin} min</span>}
+          {m.status === "new" && (
+            <button type="button" onClick={() => act("accept")} disabled={!!busy} className={`${BTN_QUIET} min-h-8 px-2`}>
+              {busy === "accept" ? "Adding…" : "+ Add to my to-do"}
+            </button>
+          )}
+          {m.status === "in_progress" && <span>On your to-do</span>}
+        </div>
+      </header>
+
+      {error && (
+        <p role="alert" className="rounded-[12px] border border-danger/35 bg-danger/[0.07] px-4 py-3 text-body-13 text-ink">
+          {error}
+        </p>
+      )}
+
+        {m.evidence.claim && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="rounded-[12px] border border-danger/25 bg-danger/[0.05] px-4 py-3">
+              <p className="text-[11px] font-[550] tracking-[0.06em] text-danger uppercase">ChatGPT says</p>
+              <p className="mt-1 text-body-13 text-ink">“{m.evidence.claim.aiSays}”</p>
+            </div>
+            <div className="rounded-[12px] border border-[#4fd1a5]/25 bg-[#4fd1a5]/[0.05] px-4 py-3">
+              <p className="text-[11px] font-[550] tracking-[0.06em] text-[#4fd1a5] uppercase">True · {m.evidence.claim.truthFrom}</p>
+              <p className="mt-1 text-body-13 text-ink">{m.evidence.claim.truth}</p>
+            </div>
+          </div>
+        )}
+
+      {started ? (
+        <>
+          {live}
+          {why}
+          {doIt}
+        </>
+      ) : (
+        <>
+          {doIt}
+          {live}
+          {why}
+        </>
+      )}
     </div>
   );
 }
@@ -416,25 +419,14 @@ function WorkOrder({ text, c }: { text: string; c: ReturnType<typeof useCopy> })
         <span className="text-ink-muted">{t.lead}</span>
         {text}
       </pre>
-      <CopyButton id={`work-${tool}`} text={t.lead + text} label={`Copy fix for ${t.label}`} c={c} primary />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <CopyButton id={`work-${tool}`} text={t.lead + text} label={`Copy fix for ${t.label}`} c={c} primary />
+        <Link href="/app/settings/connections#ai" className={`${LINK} text-body-13`}>
+          Or connect your AI: no copying
+        </Link>
+      </div>
     </div>
   );
-}
-
-function contentHref(m: Move): string | null {
-  const key = m.evidence.targets[0]?.key;
-  if (!key || m.type !== "answer_page") return null;
-  const q = new URLSearchParams({ prompt: key, move: m.id });
-  const k = m.evidence.kind;
-  if (k === "compare") q.set("format", "comparison");
-  else if (k === "alternatives") q.set("format", "alternatives");
-  else if (k === "facts_page") q.set("format", "facts");
-  else if ((k === "cited_not_named" || k === "improve_page") && m.evidence.page) {
-    q.set("mode", "optimize");
-    q.set("url", m.evidence.page.url);
-  } else if (m.evidence.format) q.set("format", m.evidence.format);
-  if (m.evidence.rival) q.set("notes", k === "compare" ? `Compare us honestly with ${m.evidence.rival}: say where ${m.evidence.rival} wins.` : `Alternatives to ${m.evidence.rival}, with us as one honest option.`);
-  return `/app/content/new?${q.toString()}`;
 }
 
 function Draft({ m, brand, contentId, sender, external, active, busy, onFind, onSend, onEdit }: {
@@ -463,6 +455,9 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
   useEffect(() => {
     setTo(d.email?.to ?? "");
   }, [d.writtenAt, d.email?.to]);
+  /* no public email found: the same message goes through their contact page */
+  const contactUrl = d.channels?.[0]?.url ?? null;
+  const noAddress = external && active && !to.trim() && Boolean(contactUrl);
   const looking = external && (busy === "open" || busy === "find_email");
   const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -476,7 +471,8 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
           {d.steps.map((s, i) => (
             <li key={s} className="flex gap-2">
               <span className="numeric w-4 shrink-0 text-ink-muted">{i + 1}.</span>
-              {s}
+              {/* drafts saved before 23 Dec name an old button */}
+              {m.type === "answer_page" ? s.replace(/press "I did it"/, `press "${"It's live"}"`) : s}
             </li>
           ))}
         </ol>
@@ -493,16 +489,24 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
       {href && !(d.edits && d.edits.length > 0) && (
         <div className="flex flex-wrap items-center gap-3 rounded-[12px] border border-white/[0.07] bg-white/[0.02] px-4 py-3">
           <span className="min-w-0 flex-1 text-body-13 text-ink-secondary">
-            {contentId ? "Publish the draft, then verify its public link in Results to track this move." : "Draft the page from the sources ChatGPT cites, then verify its public link in Results."}
+            {contentId ? "Your page is started. Finish it, publish it, then paste its link below." : isPageEdit(m) ? "AI improves the page for you. You check it and publish." : "AI writes the whole page for you. You check it and publish."}
           </span>
           <Link href={href} className={`${BTN_PRIMARY} min-h-9`}>
-            {contentId ? "Open in Content" : m.evidence.kind === "cited_not_named" || m.evidence.kind === "improve_page" ? "Improve the page" : "Write the page"}
+            {contentId ? "Open my page" : isPageEdit(m) ? "Improve the page" : "Write the page"}
             <ArrowRightIcon size={13} />
           </Link>
         </div>
       )}
 
-      {d.workOrder && <WorkOrder text={d.workOrder} c={c} />}
+      {d.reply && <p className="rounded-[12px] border border-white/[0.07] px-4 py-3 text-body-13 whitespace-pre-line text-ink-secondary">{d.reply.text}</p>}
+
+      {d.workOrder && (href && !(d.edits && d.edits.length > 0) ? (
+        /* one main button: the builder prompt is the other way, folded */
+        <details>
+          <summary className="cursor-pointer text-[12.5px] text-ink-secondary hover:text-ink">Or let Cursor, Claude Code or Lovable build it</summary>
+          <div className="pt-3"><WorkOrder text={d.workOrder} c={c} /></div>
+        </details>
+      ) : <WorkOrder text={d.workOrder} c={c} />)}
 
       {m.outreach && (
         <p role="status" className="text-body-13 text-ink">
@@ -524,7 +528,7 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
             <input className={field} value={subject} maxLength={160} onChange={(e) => setSubject(e.target.value)} />
           </label>
           <label className="text-[12px] text-ink-secondary">Message
-            <textarea className={`${field} min-h-40 leading-6`} value={body} onChange={(e) => setBody(e.target.value)} />
+            <textarea className={`${field} min-h-72 leading-6`} value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
           <div className="flex flex-wrap gap-2">
             {sender ? (
@@ -541,16 +545,22 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
               </>
             )}
             {external && active && !to.trim() && (
-              <button type="button" disabled={!!busy} onClick={onFind} className={`${BTN_SECONDARY} min-h-9`}>
+              <button type="button" disabled={!!busy} onClick={onFind} className={`${BTN_QUIET} min-h-9 order-last`}>
                 {looking ? "Looking…" : "Find email"}
               </button>
             )}
-            <CopyButton id="email" text={`${subject}\n\n${body}`} label="Copy email" c={c} />
+            <CopyButton id="email" text={`${subject}\n\n${body}`} label={noAddress ? "1. Copy the message" : "Copy email"} c={c} primary={noAddress} />
+            {noAddress && (
+              <a href={contactUrl!} target="_blank" rel="noopener noreferrer" className={`${BTN_SECONDARY} min-h-9`}>
+                2. Open their contact page
+                <ExternalIcon size={13} />
+              </a>
+            )}
           </div>
-          {!to.trim() && d.channels && d.channels.length > 0 && (
+          {!to.trim() && d.channels && d.channels.length > (noAddress ? 1 : 0) && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-secondary">
-              No email? Send the same message here:
-              {d.channels.map((ch) => (
+              {noAddress ? "Or send it here:" : "No email? Send the same message here:"}
+              {d.channels.slice(noAddress ? 1 : 0).map((ch) => (
                 <a key={ch.url} href={ch.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 ${LINK}`}>
                   {ch.label}
                   <ExternalIcon size={11} />
@@ -569,7 +579,7 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
         </div>
       )}
 
-      {d.link && (
+      {d.link && !(noAddress && /contact/i.test(d.link.label)) && (
         <a href={d.link.url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-9 items-center gap-1.5 self-start text-body-13 ${LINK}`}>
           {d.link.label}
           <ExternalIcon size={13} />
@@ -612,7 +622,7 @@ function Edits({ m, active, busy, onEdit }: { m: Move; active: boolean; busy: st
                 {e.accepted && <span className="inline-flex items-center gap-1 text-[12px] text-[#4fd1a5]"><CheckIcon size={11} />Accepted</span>}
               </div>
               {e.now && <p className="mt-1.5 text-[12.5px] text-ink-muted line-through decoration-white/25">{e.now}</p>}
-              <p className="mt-1 text-body-13 text-ink">{e.kind === "needs_fact" && e.answer ? e.text.replace(/\[[^\]]+\]/, e.answer) : e.text}</p>
+              <p className="mt-1 whitespace-pre-line text-body-13 text-ink">{e.kind === "needs_fact" && e.answer ? e.text.replace(/\[[^\]]+\]/, e.answer) : e.text}</p>
               {e.why && <p className="mt-1 text-[12px] text-ink-muted">{e.why}</p>}
               {active && blue && (
                 <div className="mt-2">
@@ -648,29 +658,19 @@ function Edits({ m, active, busy, onEdit }: { m: Move; active: boolean; busy: st
   );
 }
 
-/* ── "Do it with AI": a helper that already knows this move ── */
+/* ── "Change it with AI": a helper that already knows this move ── */
 const STARTERS = [
+  "Make it shorter and plainer",
   "Write the final version for me",
   "What do you still need from me?",
-  "Make it shorter and plainer",
 ];
 
-function Helper({ m, busy, onSend, onClear }: { m: Move; busy: string | null; onSend: (text: string) => void; onClear: () => void }) {
+function Helper({ m, busy, onSend, onClear, onRewrite }: { m: Move; busy: string | null; onSend: (text: string) => void; onClear: () => void; onRewrite?: () => void }) {
   const chat = m.draft?.chat ?? [];
   const [open, setOpen] = useState(chat.length > 0);
   const [text, setText] = useState("");
   const c = useCopy();
   const end = useRef<HTMLDivElement>(null);
-  const anchor = useRef<HTMLDivElement>(null);
-  /* the "Do it with AI" button at the top of the move opens this */
-  useEffect(() => {
-    const go = () => {
-      setOpen(true);
-      setTimeout(() => anchor.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
-    };
-    window.addEventListener("spotlit:helper", go);
-    return () => window.removeEventListener("spotlit:helper", go);
-  }, []);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [chat.length]);
@@ -681,20 +681,25 @@ function Helper({ m, busy, onSend, onClear }: { m: Move; busy: string | null; on
   };
   if (!open)
     return (
-      <div ref={anchor} className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/[0.06] pt-4">
-        <button type="button" onClick={() => setOpen(true)} className={`${BTN_SECONDARY} min-h-9`}>
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
+        <button type="button" onClick={() => setOpen(true)} className={`${BTN_QUIET} min-h-9`}>
           <SparkIcon size={13} />
-          Do it with AI
+          Change it with AI
         </button>
-        <span className="text-[12px] text-ink-muted">It knows this move and your facts, asks only what&apos;s missing, and writes the final text. You still publish or send.</span>
+        {onRewrite && (
+          <button type="button" onClick={onRewrite} disabled={!!busy} className={`${BTN_QUIET} min-h-9`}>
+            <RefreshIcon size={13} />
+            {busy === "rewrite" ? "Writing…" : "Write it again"}
+          </button>
+        )}
       </div>
     );
   return (
-    <section ref={anchor} aria-label="Do it with AI" className="mt-4 flex scroll-mt-24 flex-col gap-3 border-t border-white/[0.06] pt-4">
+    <section aria-label="Change it with AI" className="mt-4 flex scroll-mt-24 flex-col gap-3 border-t border-white/[0.06] pt-4">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[13px] font-[550] text-ink">
           <SparkIcon size={13} />
-          Do it with AI
+          Change it with AI
         </p>
         {chat.length > 0 && (
           <button type="button" onClick={onClear} disabled={!!busy} className={`${BTN_QUIET} min-h-8 px-2 text-[12px]`}>
@@ -776,6 +781,48 @@ function Dismiss({ m, busy, onDismiss }: { m: Move; busy: boolean; onDismiss: (r
   );
 }
 
+/* A sent pitch: their page is checked every day, and the clock starts when
+   it lists you. After a week, one short follow-up is ready. */
+const FOLLOW_UP_DAYS = 7;
+function Pitched({ m, brand, busy, onRecheck, onListed }: { m: Move; brand: string; busy: string | null; onRecheck: () => void; onListed: () => void }) {
+  const c = useCopy();
+  const sent = pitchedAt(m);
+  const days = sent ? Math.floor((Date.now() - Date.parse(sent)) / 86_400_000) : 0;
+  const page = m.evidence.page;
+  const note = `Hi,\n\nJust following up once on my note about "${page?.title ?? "your list"}". If ${brand} fits, I can send a short entry with current pricing, ready to paste. If not, no problem, and I won't write again.\n\nhttps://${m.domain}`;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="rounded-[12px] border border-white/[0.07] px-4 py-3">
+        <LiveBadge m={m} />
+        <p className="mt-1 text-body-13 text-ink-secondary">
+          {sent ? `Pitched ${formatDate(sent)}. ` : ""}We check {page?.domain ?? "their page"} every day. The {WINDOW_DAYS.cited_page}-day clock starts when it lists you, so waiting never counts against you.
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onRecheck} disabled={!!busy} className={`${BTN_SECONDARY} min-h-8 px-3`}>
+            <RefreshIcon size={12} />
+            {busy === "recheck" ? "Checking…" : "Check now"}
+          </button>
+          {m.check?.state === "live" && (
+            <button type="button" onClick={onListed} disabled={!!busy} className={`${BTN_QUIET} min-h-8 px-3`}>
+              They listed us
+            </button>
+          )}
+          {m.check && <span className="text-[11px] text-ink-muted">Last look {formatDate(m.check.checkedAt)}</span>}
+        </div>
+      </div>
+      {days >= FOLLOW_UP_DAYS ? (
+        <div className="flex flex-col gap-2 rounded-[12px] border border-white/[0.07] px-4 py-3">
+          <p className="text-body-13 text-ink">No reply? Send one follow-up, then move on.</p>
+          <pre className="whitespace-pre-wrap font-sans text-body-13 text-ink-secondary">{note}</pre>
+          <CopyButton id="follow" text={note} label="Copy follow-up" c={c} />
+        </div>
+      ) : (
+        <p className="text-[12px] text-ink-muted">No reply in {FOLLOW_UP_DAYS} days? A short follow-up appears here.</p>
+      )}
+    </div>
+  );
+}
+
 function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, onAskNow }: { m: Move; ladder: LadderRow[]; busy: string | null; tracker: PageTracker | null; clicks: PageClicks | null; gscOn: boolean; onRecheck: () => void; onAskNow: () => void }) {
   const busy = working === "recheck";
   const samples = m.check?.samples ?? [];
@@ -804,7 +851,7 @@ function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, 
         <div className="rounded-[12px] border border-white/[0.07] px-4 py-3">
           <p className="text-[12px] text-ink-muted">1 · Is it live?</p>
           <p className="mt-1.5">
-            <LiveBadge check={m.check} />
+            <LiveBadge m={m} />
           </p>
           {m.check && <p className="mt-1 text-body-13 text-ink-secondary">{m.check.label}</p>}
           <div className="mt-2 flex items-center gap-2">
@@ -816,13 +863,13 @@ function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, 
           </div>
         </div>
         <div className="rounded-[12px] border border-white/[0.07] px-4 py-3">
-          <p className="text-[12px] text-ink-muted">2 · Did ChatGPT change?</p>
+          <p className="text-[12px] text-ink-muted">2 · Did {(m.bet?.ais?.length ?? 1) > 1 ? "AI" : aiNames(m.bet?.ais)} change?</p>
           <p className="mt-1.5">
             <BeforeAfter m={m} />
           </p>
           <p className="mt-2 text-[12px] text-ink-muted">
             {m.status === "done" && m.verdict
-              ? `Verdict: ${VERDICT_LABEL[m.verdict]} (${formatDate(m.measuredAt)})`
+              ? `Verdict: ${verdictLabel(m)} (${formatDate(m.measuredAt)})`
               : days < 14
                 ? `Too early to call: ChatGPT usually needs a few weeks. ${left ?? "?"} days left.`
                 : `${left ?? "?"} ${left === 1 ? "day" : "days"} left in the window.`}
@@ -911,7 +958,11 @@ function Receipt({ m, ladder, busy: working, tracker, clicks, gscOn, onRecheck, 
       )}
       {bet && (
         <p className="text-[12px] leading-5 text-ink-muted">
-          The bet, frozen {formatDate(bet.startedAt)}: named in {bet.before.named} of {bet.before.runs} answers before. It&apos;s &ldquo;Earned&rdquo; if the named rate reaches {Math.round(bet.bar * 100)}% on 2+ answers by {formatDate(bet.dueAt)}. Earned means it coincided with you being named more; it doesn&apos;t prove the move caused it.
+          {m.evidence.kind === "wrong_fact" ? (
+            <>&ldquo;Earned&rdquo; if ChatGPT gets this fact right by {formatDate(bet.dueAt)}, in an answer given a week or more after your fix.</>
+          ) : (
+            <>Named in {bet.before.named} of {bet.before.runs} answers before. &ldquo;Earned&rdquo; at {Math.round(bet.bar * 100)}% or more by {formatDate(bet.dueAt)}, named in at least 2 different scans. It shows you were named more, not that the move caused it.</>
+          )}
           {m.result && m.result.citedPage > 0 ? ` ChatGPT cited the page ${m.result.citedPage}× since.` : ""}
         </p>
       )}

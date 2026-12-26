@@ -4,7 +4,8 @@ import { SettingsCard, SettingsRow } from "@/components/app/settings/SettingsCar
 import { listKeys } from "@/lib/api-keys";
 import { getCurrentUser } from "@/lib/auth";
 import { getGscConnection, gscEnabled } from "@/lib/gsc";
-import { siteOrigin } from "@/lib/site-url";
+import { headers } from "next/headers";
+import { requestOrigin } from "@/lib/request-origin";
 import Publishing from "@/components/app/settings/Publishing";
 import { listConnections, PUBLISH_KINDS } from "@/lib/publish";
 
@@ -18,8 +19,8 @@ const GSC_NOTE: Record<string, string> = {
 };
 
 /* Settings → Connections (18 Dec, steps 7 and 10):
-   · Your AI: a personal key for the Spotlit MCP, so Claude Code, Cursor,
-     VS Code or Windsurf can read your visibility, moves and facts, and do
+   · Your AI: one address for the Prominelle MCP; the AI app opens Prominelle and the
+     person presses Allow. It can read your visibility, moves and facts, and do
      a move in your codebase.
    · Google Search Console: Google clicks to a page before and after a
      move, and your real searches as seeds for Prompt research. */
@@ -30,7 +31,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
     ? await Promise.all([listKeys(user.id), getGscConnection(user.id).catch(() => null), listConnections(user.id).catch(() => [])])
     : [[], null, []];
   const note = typeof params.gsc === "string" ? GSC_NOTE[params.gsc] : null;
-  const mcpUrl = `${siteOrigin()}/api/mcp`;
+  const mcpUrl = `${requestOrigin(await headers())}/mcp`;
 
   return (
     <>
@@ -40,8 +41,8 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         </SettingsRow>
       </SettingsCard>
 
-      <SettingsCard id="ai" title="Your AI" description="Connect Claude Code, Cursor, VS Code or Windsurf to Spotlit (MCP). Your AI can then read your visibility, moves and facts, and do a move right in your codebase. It reads; you approve every change.">
-        <SettingsRow title="Spotlit MCP" description={<>Server: <code className="text-[12px]">{mcpUrl}</code></>}>
+      <SettingsCard id="ai" title="Your AI" description="Use Prominelle inside ChatGPT, Claude, Codex or Cursor. Ask what to fix, and let it do the work in your code. Nothing is sent or published.">
+        <SettingsRow title="Connect your AI" description="About a minute. No key to copy.">
           <AiKeys initial={keys} url={mcpUrl} />
         </SettingsRow>
       </SettingsCard>

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Favicon from "@/components/home/Favicon";
+import AiLogo from "@/components/app/AiLogo";
 import Marquee from "@/components/ui/Marquee";
 
 /* The problem, told in one sentence that lights up word by word as you
@@ -12,7 +13,7 @@ import Marquee from "@/components/ui/Marquee";
    with reduced motion, simply see the full sentence (globals.css §9). */
 
 const LINES = [
-  "Buyers ask ChatGPT what to choose.",
+  "Buyers ask AI what to choose.",
   "It gives them a shortlist.",
   "Is your business on it?",
 ];
@@ -93,15 +94,15 @@ export default function WhyNow() {
 
         {/* the questions buyers really type */}
         <div className="absolute inset-x-0 bottom-[7vh] z-10 space-y-2.5">
-          <p className="mb-3 text-center text-[12px] text-ink-faint">Questions buyers ask ChatGPT every day</p>
+          <p className="mb-3 text-center text-[12px] text-ink-faint">Questions buyers ask AI</p>
           {[QUESTIONS.slice(0, 5), QUESTIONS.slice(5)].map((row, r) => (
             <Marquee key={r} className={r === 1 ? "marquee-reverse" : ""}>
-              {row.map((q) => (
+              {row.map((q, k) => (
                 <span
                   key={q}
                   className="mx-1.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.08] bg-white/[0.03] py-1.5 pl-2 pr-3.5 text-body-13 text-ink-secondary"
                 >
-                  <Favicon domain="chatgpt.com" size={16} className="rounded-full" />
+                  <AiLogo engine={["chatgpt", "google_ai_mode", "gemini"][k % 3]} size={16} />
                   {q}
                 </span>
               ))}

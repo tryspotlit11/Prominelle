@@ -30,7 +30,7 @@ export default function Cover({
         <div className="flex min-w-0 flex-1 flex-col items-start gap-5">
           <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#c5b281]">{cover.label}</span>
           <p className={`max-w-full break-words font-semibold leading-tight tracking-tight text-white ${size === "card" ? "text-xl" : "text-2xl sm:text-3xl"}`}>{cover.title}</p>
-          <span className="text-xs leading-relaxed text-white/55">{cover.note ?? "Spotlit · historical scan"}</span>
+          <span className="text-xs leading-relaxed text-white/55">{cover.note ?? "Prominelle · historical scan"}</span>
         </div>
         <div className={`flex min-w-0 flex-1 items-center justify-center rounded-xl border border-white/10 bg-black p-2 ${size === "card" ? "h-36" : "h-52 sm:h-64"}`}>
           <img src={`/images/blog/${cover.image}`} alt="" className="max-h-full max-w-full object-contain" loading={size === "hero" ? "eager" : "lazy"} />

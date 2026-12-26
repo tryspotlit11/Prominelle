@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /* The founder's note, in the founder's voice (RadarKit's lesson: a solo
    builder is a strength, so say it plainly). No photo by design; the
-   Spotlit mark stands in. Every claim here is about the method, not
+   Prominelle mark stands in. Every claim here is about the method, not
    about results we haven't measured. */
 export default function FounderNote() {
   return (
@@ -33,7 +33,7 @@ export default function FounderNote() {
                 won&apos;t change that.
               </p>
               <p>
-                So I built Spotlit to show you those pages. It asks the questions your buyers ask, links every page
+                So I built Prominelle to show you those pages. It asks the questions your buyers ask, links every page
                 each answer was built from, and ranks where to get listed first. You can open and check every finding
                 yourself.
               </p>
@@ -51,7 +51,7 @@ export default function FounderNote() {
                   </svg>
                 </span>
                 <span>
-                  <span className="block text-body-15 font-[500] text-ink">Founder, Spotlit</span>
+                  <span className="block text-body-15 font-[500] text-ink">Founder, Prominelle</span>
                   <span className="block text-body-13 text-ink-muted">Builds it, answers the inbox</span>
                 </span>
               </span>

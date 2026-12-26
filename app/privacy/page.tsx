@@ -9,12 +9,12 @@ import {
 } from "@/components/resources/Legal";
 
 export const metadata: Metadata = {
-  title: "Privacy policy — Spotlit",
+  title: "Privacy policy — Prominelle",
   description:
-    "What Spotlit collects, who it goes to, how long it is kept, and how to get it deleted — in plain language.",
+    "What Prominelle collects, who it goes to, how long it is kept, and how to get it deleted — in plain language.",
 };
 
-const EMAIL = "hello@tryspotlit.com";
+const EMAIL = "hello@prominelle.com";
 
 function Mailto({ children }: { children: React.ReactNode }) {
   return (
@@ -41,6 +41,10 @@ const COLLECTED: [string, React.ReactNode][] = [
     "The domain, brand, category and competitors you provide, plus the full report we generate from them: source list, gap analysis and AI answers.",
   ],
   [
+    "Google data, if you connect it",
+    "Read-only numbers from your own Search Console and Google Analytics: searches, clicks and visits for your website. We use them only to show you your reports, never change anything in Google, and never sell them. Disconnect any time in Settings → Connections.",
+  ],
+  [
     "server logs",
     "Standard request logs from Vercel, our host: IP address, browser type and pages visited.",
   ],
@@ -56,7 +60,7 @@ const COLLECTED: [string, React.ReactNode][] = [
 
 const SHARED: [string, React.ReactNode][] = [
   ["Supabase", "Stores your account and scan data"],
-  ["Google", "Sign-in via OAuth; Gemini API to read and summarise AI answers"],
+  ["Google", "Sign-in via OAuth; Gemini API to read and summarise AI answers; Search Console and Analytics, only if you connect them"],
   ["Groq · GitHub Models", "Fallback AI providers when Gemini is unavailable"],
   ["Bright Data", "Asks ChatGPT your tracked questions and returns its answers and sources"],
   ["Polar", "Payments and subscriptions, as our merchant of record"],

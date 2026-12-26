@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import PageHeader from "@/components/app/PageHeader";
 import SettingsNav from "@/components/app/settings/SettingsNav";
 
-/* Settings — RadarKit's shape, cut to what Spotlit has today: a short list
+/* Settings — RadarKit's shape, cut to what Prominelle has today: a short list
    of sections on the left, one topic per page on the right. Nothing that
    isn't built is shown (no Team, Developer or referral "coming soon"). */
 export default function SettingsLayout({ children }: { children: ReactNode }) {

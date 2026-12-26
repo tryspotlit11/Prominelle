@@ -1,24 +1,15 @@
 import Link from "next/link";
 import Reveal from "@/components/motion/Reveal";
 import { CTA } from "@/lib/site-data";
-import { PRICING, getPlan } from "@/lib/plans";
-import { MAX_PROMPTS } from "@/lib/scan-setup";
+import { PLAN_COPY } from "@/lib/plan-copy";
 
 /* Price on the homepage (Trakkr: "Simple pricing. Every plan ships fixes.";
-   RadarKit shows it too). Profound and Peec hide theirs behind a demo; a
-   $19 product wins trust by saying the number. Two cards: the free scan
-   and Pro. Buying happens on /pricing, where the founding spots are live. */
-const PRO = getPlan("pro");
-const F = PRICING.founding;
+   RadarKit shows it too). Two cards: the free scan and Pro. Growth and the
+   checkout are on /pricing. */
+const [PRO, GROWTH] = PLAN_COPY;
 
-const FREE_ROWS = ["One full scan of your brand", "Who ChatGPT names, in order", "Every page it cited", "Your first fixes"];
-const PRO_ROWS = [
-  "Weekly tracking, automatic",
-  `${PRO.brands} brands, ${MAX_PROMPTS} questions each`,
-  "Competitors, sources and sentiment",
-  "Ranked fixes and a content writer",
-  "Before and after, dated",
-];
+const FREE_ROWS = ["One full scan of your brand", "Who ChatGPT, Google AI Mode and Gemini name", "Every page they cite", "Your first fixes"];
+const PRO_ROWS = [...PRO.specs.map((s) => s.line), "What to do next, drafted and checked for results"];
 
 function Tick() {
   return (
@@ -36,11 +27,11 @@ export default function HomePricing() {
       <div className="rails border-t border-white/[0.06] px-5 py-24 sm:px-10 sm:py-28">
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">Pricing</p>
-          <h2 id="pricing-title" className="head-fade mt-3 text-display-64">
+          <h2 id="pricing-title" className="head-fade mt-3 pb-2 text-display-64">
             Simple pricing.
           </h2>
           <p className="mx-auto mt-4 max-w-[40ch] text-body-17 text-ink-secondary">
-            Start free. Track every week for ${F.monthly} a month.
+            Start free. Pro is ${PRO.monthly} a month. Growth is ${GROWTH.monthly}, checked every day.
           </p>
         </Reveal>
 
@@ -81,16 +72,11 @@ export default function HomePricing() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-title-20 text-ink">Pro</h3>
-                <p className="mt-1 text-body-13 text-ink-muted">Get named, and stay named</p>
+                <p className="mt-1 text-body-13 text-ink-muted">For one product, checked every week</p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-spot/[0.12] px-2.5 py-0.5 text-[12px] font-[500] text-spot">
-                <span className="h-1.5 w-1.5 rounded-full bg-spot" aria-hidden />
-                Founding price
-              </span>
             </div>
             <p className="mt-6 flex items-end gap-2.5">
-              <span className="numeric text-display-64 leading-none text-ink">${F.monthly}</span>
-              <span className="numeric pb-1 text-title-20 text-ink-muted line-through decoration-1">${PRICING.monthly}</span>
+              <span className="numeric text-display-64 leading-none text-ink">${PRO.monthly}</span>
               <span className="pb-1.5 text-body-15 text-ink-muted">/ month</span>
             </p>
             <ul className="mt-7 space-y-3">
@@ -106,13 +92,13 @@ export default function HomePricing() {
                 href="/pricing"
                 className="btn-primary group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] px-5 text-body-15 font-[500]"
               >
-                Get Pro
+                See both plans
                 <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
                   →
                 </span>
               </Link>
               <p className="mt-3 text-center text-[12px] text-ink-muted">
-                First {F.spots} customers · Cancel anytime · 14-day refund
+                Cancel any time · Full refund in 14 days
               </p>
             </div>
           </article>

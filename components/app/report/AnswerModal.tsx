@@ -13,6 +13,8 @@ import { FOCUS, formatDateTime } from "@/components/app/features/ui";
 import { markStartStep } from "@/components/app/shell/StartHere";
 import { UNRANKED } from "@/lib/verdict";
 import type { Brand, Run, SourceKind } from "@/lib/report-metrics";
+const AI_NAME = { chatgpt: "ChatGPT", google_ai_mode: "Google AI Mode", gemini: "Gemini" } as const;
+const AI_SITE = { chatgpt: "chatgpt.com", google_ai_mode: "google.com", gemini: "gemini.google.com" } as const;
 
 /* One AI answer, read like the chat it came from (Peec's chat modal) with
    RadarKit's side panel: which brands it ranked, which pages it read, and
@@ -65,7 +67,8 @@ export default function AnswerModal({
   const yourPlace = run.places[you.name];
   /* every scan since 11 Oct is a real ChatGPT answer; older saved scans
      came from the retired simulated engine and are labelled as such */
-  const live = run.engine === "chatgpt";
+  const live = run.engine !== "simulated" && run.engine !== "sample";
+  const aiName = AI_NAME[run.engine as keyof typeof AI_NAME] ?? "ChatGPT";
   const sample = run.engine === "sample";
   const searched = run.search && run.search !== run.question;
 
@@ -87,8 +90,8 @@ export default function AnswerModal({
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-ink-secondary">
             {live ? (
               <>
-                <Favicon domain="chatgpt.com" size={12} className="!rounded-full !p-0" />
-                ChatGPT · real answer
+                <Favicon domain={AI_SITE[run.engine as keyof typeof AI_SITE] ?? "chatgpt.com"} size={12} className="!rounded-full !p-0" />
+                {aiName} · real answer
               </>
             ) : (
               <>
@@ -134,7 +137,7 @@ export default function AnswerModal({
 
           <div className="flex gap-3">
             {live ? (
-              <Favicon domain="chatgpt.com" size={32} className="mt-0.5 !rounded-full !p-[6px]" />
+              <Favicon domain={AI_SITE[run.engine as keyof typeof AI_SITE] ?? "chatgpt.com"} size={32} className="mt-0.5 !rounded-full !p-[6px]" />
             ) : (
               <span aria-hidden className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-ink-muted">
                 <svg width={15} height={15} viewBox="0 0 24 24" fill="currentColor">
@@ -146,7 +149,7 @@ export default function AnswerModal({
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {/* say plainly whose answer this is: the real ChatGPT app, the
                     /demo sample, or the retired simulation (scans saved before 11 Oct) */}
-                <span className="text-body-13 font-[550] text-ink">{live ? "ChatGPT" : sample ? "Sample answer" : "Older simulated answer"}</span>
+                <span className="text-body-13 font-[550] text-ink">{live ? aiName : sample ? "Sample answer" : "Older simulated answer"}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-[600] ${
                     run.youNamed ? "bg-accent/15 text-accent" : "bg-danger/[0.1] text-danger"
@@ -252,7 +255,7 @@ export default function AnswerModal({
               <h3 className="text-[12px] font-[550] tracking-wide text-ink-muted uppercase">Search behind it</h3>
               <p className="mt-2.5 rounded-[10px] border border-white/[0.08] bg-[#0d0d0d] px-3 py-2 font-mono text-[12px] leading-5 text-ink-secondary">{run.search}</p>
               <p className="mt-1.5 text-[11px] text-ink-muted">
-                {live ? "ChatGPT searched the web for this before answering." : sample ? "A made-up search, for this sample." : "The engine searched the web for this, then wrote the answer from the pages it found."}
+                {live ? `${aiName} searched the web for this before answering.` : sample ? "A made-up search, for this sample." : "The engine searched the web for this, then wrote the answer from the pages it found."}
               </p>
             </section>
           )}

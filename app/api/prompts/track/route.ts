@@ -1,49 +1,54 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { addExtraPrompt, findClient, removeExtraPrompt } from "@/lib/clients";
+import { findClient } from "@/lib/clients";
 import { RESEARCH_TOPICS } from "@/lib/prompt-research";
-import { MAX_PROMPTS } from "@/lib/scan-setup";
-import { listBrandScans } from "@/lib/moves/store";
+import { TrackingError, trackQuestions, untrackQuestion, type TrackedSet } from "@/lib/tracking";
 
-/* Add a question to the brand's tracked set: the next scan (or weekly
-   rescan) asks it, and every scan after.
-   POST   { domain, question, topic? } → { added }
-   DELETE { domain, question }          → { added } */
+/* The brand's tracked questions (lib/tracking.ts): what the next scan and
+   every scan after it asks.
+   POST   { domain, question, topic? } → start asking it
+   DELETE { domain, question }         → stop asking it (old answers stay)
+   Both → { added: waiting for the next scan, used, limit } */
 
-export async function POST(req: NextRequest) {
+const TOPICS: readonly string[] = [...RESEARCH_TOPICS, "Your brand"];
+const out = (t: TrackedSet) => NextResponse.json({ added: t.pending, used: t.used, limit: t.limit });
+
+async function read(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (!user) return { error: NextResponse.json({ error: "Not signed in" }, { status: 401 }) };
   const body = (await req.json().catch(() => null)) as { domain?: unknown; question?: unknown; topic?: unknown } | null;
   const client = typeof body?.domain === "string" ? await findClient(user.id, body.domain) : null;
-  if (!client) return NextResponse.json({ error: "Brand not found" }, { status: 404 });
+  if (!client) return { error: NextResponse.json({ error: "Brand not found" }, { status: 404 }) };
   const question = typeof body?.question === "string" ? body.question.replace(/\s+/g, " ").trim() : "";
-  if (question.length < 8 || question.length > 200) return NextResponse.json({ error: "Write a question of 8 to 200 characters." }, { status: 400 });
-  const topic = (RESEARCH_TOPICS as readonly string[]).includes(String(body?.topic)) ? String(body?.topic) : "Your questions";
+  return { client, question, topic: TOPICS.includes(String(body?.topic)) ? String(body?.topic) : undefined };
+}
 
-  const latest = (await listBrandScans(user.id, client.domain, 1).catch(() => []))[0];
-  const tracked = latest?.questions.length ?? 0;
-  if (tracked + client.extraPrompts.length >= MAX_PROMPTS + 1) {
-    return NextResponse.json({ error: `You track ${MAX_PROMPTS} questions already, the most per brand. Remove one first.` }, { status: 400 });
-  }
-  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  if (latest?.questions.some((q) => key(q.question) === key(question))) return NextResponse.json({ error: "You already track this question." }, { status: 400 });
+function failed(err: unknown) {
+  if (err instanceof TrackingError) return NextResponse.json({ error: err.message }, { status: 400 });
+  console.error("[prompts/track]", err);
+  return NextResponse.json({ error: "That didn't work. Try again." }, { status: 500 });
+}
+
+export async function POST(req: NextRequest) {
+  const r = await read(req);
+  if (r.error) return r.error;
+  if (r.question.length < 8 || r.question.length > 200) return NextResponse.json({ error: "Write a question of 8 to 200 characters." }, { status: 400 });
   try {
-    const added = await addExtraPrompt(client, { question, topic, addedAt: new Date().toISOString() });
-    return NextResponse.json({ added });
+    const { added, full, tracked } = await trackQuestions(r.client, [{ question: r.question, topic: r.topic }]);
+    if (full.length) return NextResponse.json({ error: `${tracked.used} of ${tracked.limit} questions used for this brand. Stop one in the list above, or get more questions on Growth.` }, { status: 400 });
+    if (!added.length) return NextResponse.json({ error: "You already track this question." }, { status: 400 });
+    return out(tracked);
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Couldn't save the question." }, { status: 500 });
+    return failed(err);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
-  const body = (await req.json().catch(() => null)) as { domain?: unknown; question?: unknown } | null;
-  const client = typeof body?.domain === "string" ? await findClient(user.id, body.domain) : null;
-  if (!client || typeof body?.question !== "string") return NextResponse.json({ error: "Brand not found" }, { status: 404 });
+  const r = await read(req);
+  if (r.error) return r.error;
   try {
-    return NextResponse.json({ added: await removeExtraPrompt(client, body.question) });
+    return out(await untrackQuestion(r.client, r.question));
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Couldn't remove it." }, { status: 500 });
+    return failed(err);
   }
 }

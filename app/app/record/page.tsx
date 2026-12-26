@@ -6,7 +6,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { getFocusBrand } from "@/lib/focus-brand";
 import { loadResults } from "@/lib/results";
 import MoveReceipts from "@/components/app/moves/MoveReceipts";
-import { listMoves } from "@/lib/moves/store";
+import { HubCard, LibraryCard } from "@/components/app/moves/Logs";
+import { LIBRARY_MIN, loadLibrary } from "@/lib/moves/library";
+import { listHubLogs, listMoves } from "@/lib/moves/store";
 
 export const metadata: Metadata = { title: "Results" };
 
@@ -22,16 +24,22 @@ export default async function ResultsPage() {
   const brand = focus?.client?.brandName || focus?.client?.displayName || focus?.domain || null;
   const report = domain ? await loadResults(user.id, domain) : { live: [], ready: [], totals: { live: 0, working: 0, waiting: 0, citedPage: 0 } };
 
-  const moves = domain ? await listMoves(user.id, domain).catch(() => []) : [];
+  const [moves, library, hubLogs] = await Promise.all([
+    domain ? listMoves(user.id, domain).catch(() => []) : [],
+    loadLibrary(),
+    domain ? listHubLogs(user.id, domain).catch(() => []) : [],
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Results"
-        description="Before and after for every move you make and every page you publish: does ChatGPT now name you for those questions?"
+        description="Did it work? Before and after for everything you did and every page you published."
       />
       <MoveReceipts moves={moves} />
       <ResultsView report={report} brand={brand} />
+      {library.some((l) => l.measured > 0) && <LibraryCard rows={library} min={LIBRARY_MIN} />}
+      {domain && <HubCard domain={domain} logs={hubLogs} />}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import type { BlockEdit, LinkEdit } from "@/lib/content/ai";
 import { scoreContent } from "@/lib/content/checks";
 import { articleHtml, joinBlocks, plainText, splitBlocks } from "@/lib/content/markdown";
 import type { PageProof } from "@/lib/content/proof";
+import type { TrackingState } from "@/lib/tracking";
 import type { ContentMeta, ContentPiece, FaqItem } from "@/lib/content/types";
 import AutoTextarea from "./AutoTextarea";
 import { GeoPanel, OptimizationPanel, OutlinePanel, PublishPanel, type Review } from "./EditorPanels";
@@ -28,7 +29,7 @@ const RichEditor = lazy(() => import("./RichEditor"));
 type Panel = "optimize" | "geo" | "outline" | "publish";
 type Save = "saved" | "saving" | "unsaved" | "error";
 
-export default function ArticleEditor({ piece, setPiece, proof }: { piece: ContentPiece; setPiece: (p: ContentPiece) => void; proof: PageProof | null }) {
+export default function ArticleEditor({ piece, setPiece, proof, tracking }: { piece: ContentPiece; setPiece: (p: ContentPiece) => void; proof: PageProof | null; tracking: TrackingState | null }) {
   const router = useRouter();
   const editor = useRef<RichEditorHandle>(null);
   const [md, setMd] = useState(piece.body ?? "");
@@ -472,15 +473,17 @@ export default function ArticleEditor({ piece, setPiece, proof }: { piece: Conte
             <PublishPanel
               piece={piece}
               proof={proof}
+              tracking={tracking}
               busy={busy}
               onCopyPage={copyRich}
-              onCopyPrBrief={piece.domain === "tryspotlit.com" && piece.mode === "write" ? () => void copyText(
+              onCopyPrBrief={(piece.domain === "prominelle.com" || piece.domain === "tryspotlit.com") && piece.mode === "write" ? () => void copyText(
                 "Create a reviewed GitHub pull request in tryspotlit11/Spotlit for the draft below. Use the existing lib/guides and /blog pattern, verify vendor facts and prices, and return the expected public URL.\n\n" + mdFile(),
                 "GitHub PR brief",
               ) : undefined}
               onPublish={async (url) => {
                 await flush();
                 await patchMeta({ status: "published", publishedUrl: url }, "Page verified. Tracking started.");
+                router.refresh();
               }}
               onUnpublish={() => patchMeta({ status: "draft" }, "Back to draft.")}
             />

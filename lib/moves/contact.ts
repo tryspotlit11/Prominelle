@@ -1,8 +1,11 @@
 import * as cheerio from "cheerio";
 import { safeFetch } from "@/lib/net-guard";
 import type { Move } from "./types";
+import { listsYou, parsePage } from "./verify";
 
 export function outreachPage(m: Move): string | null {
+  /* a thread has no owner to email: you reply there yourself */
+  if (m.evidence.kind === "conversation") return null;
   const source = m.type === "cited_page"
     ? m.evidence.page?.url
     : m.type === "fix_fact"
@@ -24,10 +27,14 @@ interface Contact {
   name: string | null;
   source: string | null;
   contactPage: string | null;
+  /** A page where their email shows to people (hidden from bots: we never decode it). */
+  emailPage?: string | null;
   /** The site's LinkedIn / X, when no email is public (18 Dec). */
   socials?: { label: string; url: string }[];
   /** The page's own site appears as an entry in its own list: a vendor's list. */
   selfListed?: string | null;
+  /** The site refused our reader, so we don't know what it shows people. */
+  blocked?: boolean;
 }
 
 /* A "best tools" list whose own site is one of its entries (a heading or
@@ -47,6 +54,13 @@ function listsItself(html: string, site: string): string | null {
   if (!hit) return null;
   const name = $('meta[property="og:site_name"]').attr("content")?.trim();
   return name || bare.charAt(0).toUpperCase() + bare.slice(1);
+}
+
+/** Who wrote a list that features their own product, or null (neutral, or unreadable). */
+export async function pageOwner(url: string, brand: string, domain: string): Promise<{ vendor: string | null; listsYou: boolean }> {
+  const res = await safeFetch(url, { timeoutMs: 4000, maxBytes: 1_200_000 }).catch(() => null);
+  if (!res?.ok) return { vendor: null, listsYou: false };
+  return { vendor: listsItself(res.body, siteOf(res.finalUrl || url)), listsYou: listsYou(parsePage(res.body, res.finalUrl || url), brand, domain) };
 }
 
 function socialOf(href: string): { label: string; url: string } | null {
@@ -88,6 +102,7 @@ export async function findContact(url: string): Promise<Contact> {
   const links = new Map<string, number>();
   let contactPage: string | null = null;
   let author: string | null = null;
+  let emailPage: string | null = null;
   const socials: { label: string; url: string }[] = [];
 
   function inspect(res: Awaited<ReturnType<typeof read>>, requested: string, discover = false) {
@@ -95,6 +110,8 @@ export async function findContact(url: string): Promise<Contact> {
     const current = res.finalUrl || requested;
     if (siteOf(current) !== site) return;
     const $ = cheerio.load(res.body);
+    /* only on the site's own contact-type pages, not a whole footer */
+    if (!emailPage && links.has(requested) && $('[data-cfemail], a[href*="/cdn-cgi/l/email-protection"]').length) emailPage = current;
     if (discover && !author) {
       const raw = $('meta[name="author"]').attr("content") || $('[rel="author"], .byline a, .author-name').first().text();
       const name = (raw || "").trim().replace(/^by\s+/i, "");
@@ -135,7 +152,9 @@ export async function findContact(url: string): Promise<Contact> {
         return;
       }
       const isAuthor = a.attr("rel")?.split(/\s+/).includes("author") || Boolean(a.closest(".byline, .author").length);
-      if (!discover || !(isAuthor || contactLink.test(`${href} ${a.text().trim()}`))) return;
+      /* the path, not the whole link: "aboutmartech.com" is not an about page */
+      const path = href.replace(/^https?:\/\/[^/]+/i, "");
+      if (!discover || !(isAuthor || contactLink.test(`${path} ${a.text().trim()}`))) return;
       try {
         const next = new URL(href, current);
         if (!/^https?:$/.test(next.protocol) || siteOf(next.href) !== site || next.username || next.password) return;
@@ -155,8 +174,14 @@ export async function findContact(url: string): Promise<Contact> {
     const homepage = new URL("/", origin).href;
     if (homepage !== (main?.finalUrl || url)) inspect(await read(homepage), homepage, true);
     const fallback = new URL("/contact/", origin).href;
-    if (![...links.keys()].some((link) => link.replace(/\/$/, "") === fallback.slice(0, -1))) links.set(fallback, 2);
-    const pages = [...links].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const isContact = (link: string) => /\/contact/i.test(new URL(link).pathname);
+    if (![...links.keys()].some(isContact)) links.set(fallback, 2);
+    /* a blog links many author pages: they never crowd out the contact page */
+    const rank = ([link, n]: [string, number]) => (isContact(link) ? 9 : n);
+    const pages = [
+      ...[...links].filter(([, n]) => n < 3).sort((a, b) => rank(b) - rank(a)).slice(0, 3),
+      ...[...links].filter(([, n]) => n === 3).slice(0, 2),
+    ];
     const results = await Promise.all(pages.map(([page]) => read(page)));
     results.forEach((res, i) => {
       const page = pages[i][0];
@@ -166,5 +191,9 @@ export async function findContact(url: string): Promise<Contact> {
   }
   const best = candidates.sort((a, b) => b.score - a.score)[0];
   if (surfer && (!best || best.score < 32)) return { ...surferContact, selfListed };
-  return best ? { email: best.email, name: best.name, source: best.source, contactPage, socials, selfListed } : { ...empty, contactPage, socials, selfListed };
+  /* never dress up as a browser to get in: say so and point to the page */
+  const blocked = !best && !main;
+  return best
+    ? { email: best.email, name: best.name, source: best.source, contactPage, socials, selfListed }
+    : { ...empty, contactPage: contactPage ?? (blocked ? new URL("/contact/", origin).href : null), emailPage, socials, selfListed, blocked };
 }

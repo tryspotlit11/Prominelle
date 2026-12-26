@@ -6,7 +6,7 @@ import { FACTS } from "@/lib/site-data";
 
 /* Evidence you can inspect instead of a score you must trust (Trakkr's
    strongest block). Every competitor we studied publishes numbers that
-   contradict each other; this section is where Spotlit says plainly how
+   contradict each other; this section is where Prominelle says plainly how
    answers are made, what we don't measure, and when this was last checked. */
 const STEPS = [
   { n: "01", t: "We ask your buying questions", d: `${FACTS.questionsPerScan}, written for your market, frozen so re-scans compare like with like.` },

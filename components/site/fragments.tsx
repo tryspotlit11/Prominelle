@@ -115,14 +115,14 @@ export function AnswerFragment({ q = 0, className = "" }: { q?: number; classNam
       <div
         className="fx-pop float-card absolute -bottom-6 right-3 w-[13.5rem] p-3.5 sm:-right-6"
         style={{ "--d": "700ms" } as CSSProperties}
-        aria-label="Spotlit reading of this answer"
+        aria-label="Prominelle reading of this answer"
       >
         <p className="flex items-center gap-1.5 text-[11px] font-[500] text-accent">
           <svg width="12" height="12" viewBox="0 0 64 64" aria-hidden>
             <path fill="currentColor" d="M8 8h31v8l-6 6H21v18l-6 7H8V8Z" />
             <path fill="currentColor" d="M44 21h12v35H26v-7l7-7h10V28l7-7h-6Z" />
           </svg>
-          Spotlit reading
+          Prominelle reading
         </p>
         <dl className="mt-2.5 space-y-1.5 text-[12px]">
           <div className="flex justify-between gap-2">
@@ -230,7 +230,7 @@ export function SourcesFragment({
             <p className="text-body-15 font-[500] text-ink">
               {missing} of the top {top.length} sources don&apos;t mention you.
             </p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">These are the pages ChatGPT reads before it answers.</p>
+            <p className="mt-0.5 text-[12px] text-ink-muted">These are the pages AI reads before it answers.</p>
           </div>
         )}
         <ul className="space-y-1.5">

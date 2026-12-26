@@ -3,7 +3,7 @@ import Footer from "@/components/chrome/Footer";
 import HomeHero from "@/components/home/HomeHero";
 import SourceWall from "@/components/home/SourceWall";
 import WhyNow from "@/components/home/WhyNow";
-import Outcomes from "@/components/home/Outcomes";
+import BuiltFor from "@/components/home/BuiltFor";
 import AnswerStory from "@/components/home/AnswerStory";
 import Bento from "@/components/home/Bento";
 import RealAnswers from "@/components/home/RealAnswers";
@@ -23,7 +23,7 @@ export const revalidate = 600;
    screen, short titles, and real things only:
 
    hero (promise + the real app) → the sites ChatGPT cites (live data) →
-   why it matters (scroll-lit sentence) → how AI decides (pinned story) →
+   why it matters (scroll-lit sentence) → who it is for → how AI decides (pinned story) →
    See it. Fix it. Prove it. (product bento) → real answers (trust) →
    simple pricing → questions → closing scan with the report you get. */
 export default async function Home() {
@@ -45,9 +45,9 @@ export default async function Home() {
             sticky frame must lay out with the page. */}
         <WhyNow />
 
-        {/* Results right after the problem. Not .cv-auto:
+        {/* Who it is for, right after the problem. Not .cv-auto:
             it sits above the pinned story, which measures everything above it. */}
-        <Outcomes />
+        <BuiltFor />
 
         {/* the one GSAP-pinned moment. Never .cv-auto: ScrollTrigger
             measures it and everything above it. */}

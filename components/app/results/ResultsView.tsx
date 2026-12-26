@@ -14,6 +14,7 @@ const STATUS: Record<ResultStatus, { label: string; cls: string }> = {
   working: { label: "Working", cls: "bg-[#4fd1a5]/[0.12] text-[#4fd1a5]" },
   flat: { label: "No change yet", cls: "bg-white/[0.06] text-ink-secondary" },
   down: { label: "Dropped", cls: "bg-danger/[0.1] text-danger" },
+  not_asked: { label: "Not tracked: fix", cls: "bg-[#e5b567]/[0.12] text-[#e5b567]" },
   waiting: { label: "Waiting for next scan", cls: "border border-white/[0.1] text-ink-muted" },
 };
 
@@ -67,7 +68,7 @@ export default function ResultsView({ report, brand }: { report: ResultsReport; 
         }
         sub={
           <>
-            &ldquo;Working&rdquo; = ChatGPT names you more often for that question than before, or cites the page itself. We record what changed; we
+            &ldquo;Working&rdquo; = ChatGPT names you more often than before, in at least 2 answers, or cites the page itself. We record what changed; we
             don&apos;t claim the page caused it.
           </>
         }
@@ -148,7 +149,11 @@ function Row({ e }: { e: ResultEntry }) {
       <span className="w-32 text-[12px] text-ink-muted">
         {proof.after.citedPage > 0 ? `Cited this page ${proof.after.citedPage}×` : proof.after.citedSite > 0 ? `Cited your site ${proof.after.citedSite}×` : "Not cited yet"}
       </span>
-      <span className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-[550] ${st.cls}`}>{st.label}</span>
+      {status === "not_asked" ? (
+        <Link href={`/app/content/${piece.id}`} title="No scan asks this page's question yet" className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-[550] hover:underline ${st.cls}`}>{st.label}</Link>
+      ) : (
+        <span className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-[550] ${st.cls}`}>{st.label}</span>
+      )}
     </li>
   );
 }

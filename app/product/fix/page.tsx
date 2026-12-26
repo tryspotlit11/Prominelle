@@ -5,9 +5,9 @@ import { HeroActions, HeroStage, ProductBody } from "@/components/site/pages/pro
 import { BeforeAfterMini, DraftMini, PlaybookCard, RankedFixMini, RecordCard, StatusMini } from "@/components/site/pages/product/minis";
 
 export const metadata: Metadata = {
-  title: "Weekly AI visibility fixes with proof — Spotlit",
+  title: "AI visibility fixes with proof — Prominelle",
   description:
-    "Get up to three prioritized AI visibility fixes per week on Pro. Ship a draft, then compare real ChatGPT answers before and after.",
+    "See what to fix first to get named by AI, with the draft written for you. Ship it, then compare real AI answers before and after.",
 };
 
 /* Fix & Prove — "what to fix, why first, did it work". Product template:
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 export default function FixPage() {
   return (
     <PageShell
-      eyebrow="fix & prove"
+      eyebrow="improve"
       title="Ship AI visibility fixes. See what changes."
-      subtitle="Spotlit drafts up to three priority fixes a week on Pro. After you ship, we compare real ChatGPT answers on the same buyer questions."
+      subtitle="Prominelle lists what to do next, best first, with the draft written. After you ship, we compare real AI answers on the same buyer questions."
       actions={<HeroActions />}
       visual={<HeroStage main={<FixFragment />} side={<ProveFragment />} />}
       wide
@@ -48,7 +48,7 @@ export default function FixPage() {
           },
           {
             title: "Read the before and after",
-            line: "See how often ChatGPT named you on the same questions before and after a fix.",
+            line: "See how often AI named you on the same questions before and after a fix.",
             caption: "Answers naming you",
             ui: <BeforeAfterMini />,
           },
@@ -79,15 +79,15 @@ export default function FixPage() {
         faq={[
           {
             q: "What kind of fixes does it suggest?",
-            a: "You might get a draft to correct an outdated fact, improve a page, fix crawler access, or reach out to a site ChatGPT cites.",
+            a: "You might get a draft to correct an outdated fact, improve a page, fix crawler access, or reach out to a site AI cites.",
           },
           {
             q: "How do you know a fix worked?",
             a: "We compare repeat scans on the same questions. The receipt shows a gain, a drop, no change, or too little data to tell. Other changes can influence the outcome.",
           },
           {
-            q: "Does Spotlit do the fixes for me?",
-            a: "Not yet. It ranks the work and writes the drafts; you or your team send and publish them.",
+            q: "Does Prominelle do the fixes for me?",
+            a: "It ranks the work and writes the drafts: pages, emails, replies and corrections. You check them, then send or publish. Finished pages can go to WordPress, Ghost, Webflow or Shopify as drafts.",
           },
         ]}
       />

@@ -7,6 +7,11 @@ export function niceMax(v: number) {
   return Math.ceil(v / 50) * 50;
 }
 
+/* The same for plain counts: always 4 whole steps (0, 1, 2, 3, 4 · 0, 5, 10…). */
+export function niceCount(v: number) {
+  for (let unit = 1; ; unit *= 10) for (const s of [1, 2, 5]) if (v <= s * unit * 4) return s * unit * 4;
+}
+
 /* Pinned to UTC: the server renders in UTC and the browser in the reader's
    zone, and a date near midnight would differ between the two (React #418). */
 export function shortDate(iso: string) {

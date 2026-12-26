@@ -16,6 +16,7 @@ import { BTN_PRIMARY, EmptyState } from "@/components/app/features/ui";
 import PromptResearch from "@/components/app/report/PromptResearch";
 import { loadBrandReport } from "@/lib/brand-report";
 import { getFocusBrand } from "@/lib/focus-brand";
+import { trackedSet } from "@/lib/tracking";
 
 export const metadata: Metadata = { title: "Prompts" };
 
@@ -65,6 +66,9 @@ export default async function PromptsPage({
   const taker = [...takers.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   const weakest = [...model.prompts].filter((p) => p.named > 0).sort((a, b) => a.coverage - b.coverage)[0];
   const topic = model.filters.kind === "all" ? "" : ` about ${model.filters.kind.toLowerCase()}`;
+
+  const client = model.you.domain && focus?.client?.domain === model.you.domain ? focus.client : null;
+  const tracked = client ? await trackedSet(client).catch(() => null) : null;
 
   const rows = model.prompts.map((p) => toPromptRow(p, model.you.name));
 
@@ -157,11 +161,11 @@ export default async function PromptsPage({
 
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <TopicsNav byKind={model.byKind} active={model.filters.kind} you={model.you.name} range={range} />
-        <PromptsView prompts={rows} brands={model.brands.map(({ name, domain, isYou }) => ({ name, domain, isYou }))} you={model.you} />
+        <PromptsView prompts={rows} brands={model.brands.map(({ name, domain, isYou }) => ({ name, domain, isYou }))} you={model.you} tracking={client && tracked ? { domain: client.domain, questions: tracked.questions.map(({ question, locked }) => ({ question, locked })) } : undefined} />
       </div>
 
-      {model.you.domain && focus?.client && focus.client.domain === model.you.domain && (
-        <PromptResearch domain={model.you.domain} brand={model.you.name} pending={focus.client.extraPrompts} />
+      {client && tracked && (
+        <PromptResearch domain={client.domain} brand={model.you.name} pending={tracked.pending} used={tracked.used} limit={tracked.limit} />
       )}
     </div>
   );

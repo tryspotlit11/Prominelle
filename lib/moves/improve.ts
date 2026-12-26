@@ -19,6 +19,8 @@ export interface PageOutline {
   h1: string;
   description: string;
   intro: string;
+  /** The first two real paragraphs, each exactly as on the page. */
+  paragraphs: string[];
   headings: string[];
   text: string;
   updated: boolean;
@@ -32,19 +34,19 @@ export async function readOutline(url: string): Promise<PageOutline | null> {
     $("script, style, noscript, svg, nav, footer, header").remove();
     const squash = (s: string) => s.replace(/\s+/g, " ").trim();
     const h1 = squash($("h1").first().text());
-    const intro = $("main p, article p, p")
+    const paragraphs = $("main p, article p, p")
       .toArray()
       .map((p) => squash($(p).text()))
       .filter((t) => t.length > 60)
-      .slice(0, 2)
-      .join(" ");
+      .slice(0, 2);
     const text = squash($("main").text() || $("article").text() || $("body").text());
     return {
       url: res.finalUrl || url,
       title: squash($("title").first().text()),
       h1,
       description: squash($('meta[name="description"]').attr("content") || ""),
-      intro: intro.slice(0, 700),
+      intro: (paragraphs[0] ?? "").slice(0, 700),
+      paragraphs,
       headings: $("h2, h3").toArray().map((h) => squash($(h).text())).filter(Boolean).slice(0, 14),
       text: text.slice(0, 6000),
       updated: /last updated|updated on|updated:/i.test(text),
@@ -72,32 +74,64 @@ function factsText(brand: string, f: BrandFacts): string {
 
 const id = (i: number, where: string) => `e${i}-${where.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24)}`;
 
-/** The four structural edits, without AI. */
+/* The rules the model sometimes breaks, kept in code (20 Dec): a heading
+   never gains "best", and no sentence calls the brand the best. */
+const BOAST = /\b(best|top|leading|#1|number one)\b/i;
+export function breaksRules(e: { where: string; now: string; text: string }, brand: string): boolean {
+  const heading = /\bh1\b|title|heading/i.test(e.where);
+  /* "Acme: X for Y and Z" is stuffed with search phrases, not a heading */
+  if (heading && (e.text.length > 70 || new RegExp(`^${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[:|–-]`, "i").test(e.text))) return true;
+  if (heading && BOAST.test(e.text) && !BOAST.test(e.now)) return true;
+  const name = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\b${name}\\b (is|as|remains) (one of )?the (best|top|leading|#1|number one)\\b`, "i").test(e.text);
+}
+
+const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9$€£%.]+/g, " ").trim();
+
+/** An edit must be true and placeable: it replaces text that is really on
+    the page, brings no number from nowhere, and never slips another brand
+    into a sentence that reports who was named (that sentence is data). */
+export function unsafeEdit(e: { now: string; text: string }, page: string, facts: string, rivals: string[]): boolean {
+  if (e.now && !flat(page).includes(flat(e.now))) return true;
+  /* a rewrite of one sentence or paragraph, never a whole block of the page */
+  if (e.now.length > 420) return true;
+  const known = flat(`${page} ${facts}`);
+  const numbers = (t: string) => (t.match(/\d[\d,.]*\d|\d/g) ?? []).map((n) => n.replace(/,/g, ""));
+  const nums = numbers(e.text.replace(/last updated[^\n]*/gi, ""));
+  /* a finding on the page is never edited away */
+  if (numbers(e.now).some((n) => !nums.includes(n))) return true;
+  if (nums.some((n) => !known.replace(/,/g, "").includes(n))) return true;
+  const inNow = rivals.filter((r) => e.now.toLowerCase().includes(r.toLowerCase()));
+  if (inNow.some((r) => !e.text.toLowerCase().includes(r.toLowerCase()))) return true;
+  return inNow.length > 0 && rivals.some((r) => !inNow.includes(r) && e.text.toLowerCase().includes(r.toLowerCase()));
+}
+
+const updatedEdit = (i: number): PageEdit => ({
+  id: id(i, "updated"),
+  kind: "rewrite",
+  where: "Under the title",
+  now: "",
+  text: `Last updated: ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}`,
+  why: "A visible date shows buyers and AI the page is current.",
+});
+
+/** The structural edits, without AI. */
 function templateEdits(o: PageOutline, question: string, brand: string, f: BrandFacts, rivals: string[]): PageEdit[] {
-  const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   const edits: PageEdit[] = [
-    {
-      id: id(0, "h1"),
-      kind: "rewrite",
-      where: "Title (H1)",
-      now: o.h1,
-      text: question.charAt(0).toUpperCase() + question.slice(1).replace(/\?*$/, "?"),
-      why: "ChatGPT matches pages to questions by their heading. Say the question in the buyer's words.",
-    },
     f.what
       ? {
           id: id(1, "intro"),
           kind: "rewrite",
-          where: "First paragraph",
-          now: o.intro.slice(0, 240),
-          text: `${f.what}${f.who ? ` It's built for ${f.who}.` : ""}${rivals.length ? ` Compared with ${rivals.slice(0, 2).join(" and ")}, ${brand} ${f.differentiators[0] ? f.differentiators[0].replace(/^./, (c) => c.toLowerCase()) : "[what you do better]"}.` : ""}`,
+          where: "Before the first paragraph",
+          now: "",
+          text: `${f.what}${f.who ? ` It's built for ${f.who}.` : ""}${f.price ? ` Price: ${f.price}.` : ""}`,
           why: "Answer the question in the first 2–3 sentences and name your product in them: that's the part AI quotes.",
         }
       : {
           id: id(1, "intro"),
           kind: "needs_fact",
-          where: "First paragraph",
-          now: o.intro.slice(0, 240),
+          where: "Before the first paragraph",
+          now: "",
           text: `[One sentence: what ${brand} is and who it's for.]`,
           ask: `In one sentence, what is ${brand} and who is it for?`,
           why: "The first lines must answer the question with your name in them.",
@@ -112,8 +146,16 @@ function templateEdits(o: PageOutline, question: string, brand: string, f: Brand
       why: "AI prefers pages with a specific, checkable fact over general claims.",
     },
   ];
-  if (!o.updated)
-    edits.push({ id: id(3, "updated"), kind: "rewrite", where: "Under the title", now: "", text: `Last updated: ${month}`, why: "A visible date tells AI the page is current." });
+  if (f.what)
+    edits.push({
+      id: id(4, "faq"),
+      kind: "rewrite",
+      where: "FAQ",
+      now: "",
+      text: `${question.charAt(0).toUpperCase() + question.slice(1).replace(/\?*$/, "?")} ${f.what}${f.price ? ` Price: ${f.price}.` : ""}`,
+      why: "The buyer's exact question, answered in two lines, is easy for AI to quote.",
+    });
+  if (!o.updated) edits.push(updatedEdit(3));
   return edits;
 }
 
@@ -124,16 +166,18 @@ interface Raw {
 /** Up to 6 edits for the page, AI first, templates as the fallback. */
 export async function suggestEdits(m: Move, brand: string, f: BrandFacts): Promise<{ edits: PageEdit[]; outline: PageOutline | null; by: "ai" | "template" }> {
   const url = m.evidence.page?.url ?? `https://${m.domain}/`;
-  const question = m.evidence.targets[0]?.question ?? "";
+  const questions = m.evidence.targets.map((t) => t.question);
+  const question = questions[0] ?? "";
   const rivals = m.evidence.rivals.map((r) => r.name);
   const o = await readOutline(url);
   if (!o) return { edits: [], outline: null, by: "template" };
   try {
     const raw = await ungroundedQuery(
-      `You improve an existing web page so ChatGPT can quote it as the answer to a buyer's question.
+      `You improve an existing web page so ChatGPT can quote it as the answer to buyers' questions.
 
 BRAND: ${brand} (${m.domain})
-QUESTION THE PAGE SHOULD ANSWER: "${question}"
+QUESTIONS THE PAGE SHOULD ANSWER (all of them, with one set of edits):
+${questions.map((x) => `- "${x}"`).join("\n")}
 BRANDS CHATGPT NAMES INSTEAD: ${rivals.join(", ") || "none"}
 
 FACTS (the only facts you may use; never invent numbers, customers, prices or features):
@@ -145,46 +189,49 @@ THE PAGE (${o.url}):
 Title: ${o.title}
 H1: ${o.h1}
 Meta description: ${o.description}
-First paragraph: ${o.intro}
+Opening paragraphs, one per line:
+${o.paragraphs.map((p) => `- ${p}`).join("\n")}
 Headings: ${o.headings.join(" | ")}
 Text (start): ${o.text.slice(0, 3500)}
 
-TASK: suggest 3 to 6 small, exact edits, most important first:
-- H1 close to the question; first 2–3 sentences answer it directly and name ${brand}; replace "we/our tool" with "${brand}" where the page states its key fact; one short FAQ entry that asks the question; a "Last updated" line if missing.
-- kind "rewrite" when the FACTS are enough. "now" = the exact current text to replace (copied from the page) or "" for an addition. "text" = the new text, ready to paste.
-- kind "needs_fact" when the edit needs a fact you don't have. "ask" = one short question for the founder. "text" = the new text with a [placeholder] for the missing fact.
-- "where" = where on the page (2–4 words). "why" = one plain sentence.
-- Keep the page's tone. No hype, no fake stats. Never call ${brand} "the best" (or "#1", "leading", "top"), even when the question says "best": say what it does and for whom, so the page earns the answer.
-- Today is ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}: use exactly this date in any "Last updated" line.
+TASK: suggest 2 to 6 small, exact edits a careful human editor would be proud of, most important first.
+- OPENING: if the first two sentences don't answer the main question with ${brand} named, ADD one or two plain sentences before them ("now": ""). Write for the buyer: what ${brand} is, who it suits, the price. No list of rivals.
+- FAQ: for each question the page doesn't answer yet, ONE separate edit ("where": "FAQ", "now": ""): line 1 is the question the way a person would ask it, ending in "?"; line 2 is an honest 2-sentence answer. Answers must differ. For "which is best" questions, say what to look for, then who ${brand} suits.
+  A search phrase ("AI tracker for small teams") becomes a real question ("Which AI tracker suits a small team?").
+- CLARITY: where the page states its key fact with "we" or "our tool", a "rewrite" that says "${brand}".
+- H1: leave it alone unless it says nothing about the topic. Then at most 8 plain words. Never a search phrase, never "${brand}: …".
+- A "rewrite" changes one sentence or paragraph. To say something new, ADD it; never replace a paragraph that says something else.
+- KEEP every finding, number, date and list of names already on the page exactly as it is. Never add a brand to a sentence that reports results.
+- kind "rewrite" when the FACTS are enough. "now" = the exact current text, copied from the page, or "" for an addition. kind "needs_fact" when the edit needs a fact you don't have: "ask" = one short question for the founder, "text" has a [placeholder].
+- "text" is what visitors read: plain text, no markdown, no "Title:" labels. "where" = where on the page (2–4 words). "why" = one plain sentence for the founder about the buyer, not about these instructions.
+- No hype, no fake stats. Never call ${brand} "the best", "#1", "leading" or "top". Don't write a "Last updated" line (we add it).
 
 Return ONLY JSON: {"edits":[{"kind":"rewrite|needs_fact","where":"","now":"","text":"","why":"","ask":""}]}`,
-      { maxTokens: 2000, temperature: 0.2, timeoutMs: 45_000, maxAttempts: 2 },
+      { maxTokens: 3000, temperature: 0.2, timeoutMs: 45_000, maxAttempts: 2 },
     );
     const parsed = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as Raw;
     const edits: PageEdit[] = [];
+    const whole = [o.title, o.h1, o.description, ...o.paragraphs, ...o.headings, o.text].join(" ");
     for (const [i, e] of (parsed.edits ?? []).entries()) {
-      /* the model sometimes writes an old date: a "Last updated" line always says today */
-      const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-      const text = String(e.text ?? "")
-        .trim()
-        .slice(0, 900)
-        .replace(/(last updated:?\s*)([A-Z][a-z]+\.? \d{1,2},? \d{4}|\d{4}-\d{2}-\d{2}|[A-Z][a-z]+ \d{4})/gi, `$1${today}`);
       const where = String(e.where ?? "").trim().slice(0, 40) || "Page";
-      if (!text) continue;
+      let text = String(e.text ?? "").trim().slice(0, 900);
+      /* an FAQ entry's first line is a question */
+      if (/faq/i.test(where) && text.includes("\n")) text = text.replace(/^([^\n?]+?)[.:]?\n/, "$1?\n");
+      if (!text || breaksRules({ where, now: String(e.now ?? ""), text }, brand)) continue;
+      if (/last updated/i.test(text) || unsafeEdit({ now: String(e.now ?? ""), text }, whole, factsText(brand, f), rivals)) continue;
       const needs = e.kind === "needs_fact" || /\[[^\]]+\]/.test(text);
       edits.push({
         id: id(i, where),
         kind: needs ? "needs_fact" : "rewrite",
         where,
-        /* a date line is an addition, never a replacement of real copy */
-        now: /^last updated/i.test(text) ? "" : String(e.now ?? "").trim().slice(0, 600),
+        now: String(e.now ?? "").trim().slice(0, 600),
         text,
         why: String(e.why ?? "").trim().slice(0, 200),
         ...(needs ? { ask: String(e.ask ?? "").trim().slice(0, 200) || `What should go in “${text.match(/\[([^\]]+)\]/)?.[1] ?? "the placeholder"}”?` } : {}),
       });
       if (edits.length >= 6) break;
     }
-    if (edits.length) return { edits, outline: o, by: "ai" };
+    if (edits.length) return { edits: o.updated ? edits : [...edits, updatedEdit(3)], outline: o, by: "ai" };
   } catch (err) {
     console.error("[moves/improve] AI edits failed, using templates:", err);
   }

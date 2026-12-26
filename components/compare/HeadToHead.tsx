@@ -3,9 +3,9 @@ import Footer from "@/components/chrome/Footer";
 import Navbar from "@/components/chrome/Navbar";
 import { CTA } from "@/lib/site-data";
 
-/* One Spotlit-vs-X page, in the same layout as /compare/profound:
+/* One Prominelle-vs-X page, in the same layout as /compare/profound:
    quick answer, a dated side-by-side table with sources, where the other
-   tool is better (said plainly), where Spotlit differs, and how to choose. */
+   tool is better (said plainly), where Prominelle differs, and how to choose. */
 
 export type SourceLink = { href: string; label: string };
 export type Point = { title: string; text: string };
@@ -81,7 +81,7 @@ export default function HeadToHead({
           <h1 className="text-display-64">{title}</h1>
           <p className="mt-5 text-body-17 leading-relaxed text-ink-secondary">{intro}</p>
           <div className="mt-5 text-body-13 text-ink-muted">
-            Last updated <time dateTime={updated}>{month}</time>. Spotlit makes one of the two products on this page.
+            Last updated <time dateTime={updated}>{month}</time>. Prominelle makes one of the two products on this page.
           </div>
         </header>
 
@@ -95,15 +95,15 @@ export default function HeadToHead({
               <thead className="bg-white/[0.04] text-ink">
                 <tr>
                   <th scope="col" className="w-1/4 px-2.5 py-3 font-[550] sm:px-5">Feature</th>
-                  <th scope="col" className="px-2.5 py-3 font-[550] sm:px-5">Spotlit</th>
+                  <th scope="col" className="px-2.5 py-3 font-[550] sm:px-5">Prominelle</th>
                   <th scope="col" className="px-2.5 py-3 font-[550] sm:px-5">{them}</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map(([label, spotlit, other]) => (
+                {rows.map(([label, prominelle, other]) => (
                   <tr key={label} className="border-t border-white/[0.07] align-top">
                     <th scope="row" className="px-2.5 py-3 font-[500] text-ink sm:px-5 sm:py-4">{label}</th>
-                    <td className="px-2.5 py-3 text-ink-secondary sm:px-5 sm:py-4">{spotlit}</td>
+                    <td className="px-2.5 py-3 text-ink-secondary sm:px-5 sm:py-4">{prominelle}</td>
                     <td className="px-2.5 py-3 text-ink-secondary sm:px-5 sm:py-4">{other}</td>
                   </tr>
                 ))}
@@ -113,7 +113,7 @@ export default function HeadToHead({
         </section>
 
         <Points id="they-lead" title={`Where ${them} is better`} points={theyLead} sources={theyLeadSources} />
-        <Points id="we-differ" title="Where Spotlit is different" points={weDiffer} />
+        <Points id="we-differ" title="Where Prominelle is different" points={weDiffer} />
 
         <section aria-labelledby="choose" className="mt-12 max-w-3xl sm:mt-16">
           <h2 id="choose" className="text-title-24 text-ink">How to choose</h2>
@@ -128,7 +128,7 @@ export default function HeadToHead({
             Check your ChatGPT visibility free
           </Link>
           <Link href={CTA.primaryHref} className="inline-flex min-h-10 items-center rounded-[10px] border border-white/15 px-4 text-body-13 font-[500] text-ink hover:border-white/30">
-            Run a free Spotlit scan
+            Run a free Prominelle scan
           </Link>
         </div>
       </main>

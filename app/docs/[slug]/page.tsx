@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const doc = getDoc(slug);
   if (!doc) return {};
-  return { title: `${doc.title} · Spotlit Docs`, description: doc.lead };
+  return { title: `${doc.title} · Prominelle Docs`, description: doc.lead };
 }
 
 /* One docs article: breadcrumb, title and one-line lead, honest reading

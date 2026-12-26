@@ -84,17 +84,21 @@ interface Answer {
   question: string;
   key: string;
   text: string;
+  /** When ChatGPT gave it. */
+  at: string;
   sources: { url: string; domain: string }[];
 }
 
-/** Tracked answers that name you: the newest per question, up to 10. */
+/** Tracked answers that name you: the newest per question, up to 10,
+    questions about your brand first (they hold most of the facts). */
 function trackedAnswers(model: ReportModel): Answer[] {
   const seen = new Set<string>();
   const out: Answer[] = [];
-  for (const r of [...model.runs].sort((a, b) => b.date.localeCompare(a.date))) {
+  const brandFirst = (r: ReportModel["runs"][number]) => Number(r.kind === "Your brand");
+  for (const r of [...model.runs].sort((a, b) => brandFirst(b) - brandFirst(a) || b.date.localeCompare(a.date))) {
     if (!r.youNamed || seen.has(r.key) || !r.text) continue;
     seen.add(r.key);
-    out.push({ question: r.question, key: r.key, text: r.text.slice(0, 2500), sources: r.sources.slice(0, 6).map((s) => ({ url: s.url, domain: s.domain })) });
+    out.push({ question: r.question, key: r.key, text: r.text.slice(0, 2500), at: r.date, sources: r.sources.slice(0, 6).map((s) => ({ url: s.url, domain: s.domain })) });
     if (out.length >= 10) break;
   }
   return out;
@@ -114,7 +118,7 @@ async function liveAnswers(brand: string, domain: string): Promise<Answer[]> {
   return qs.flatMap((q, i) => {
     const a = res[i];
     if (!a?.text) return [];
-    return [{ question: q.question, key: q.key, text: a.text.slice(0, 3000), sources: a.citations.slice(0, 6).map((c) => ({ url: c.url, domain: c.domain || hostOf(c.url) })) }];
+    return [{ question: q.question, key: q.key, text: a.text.slice(0, 3000), at: new Date().toISOString(), sources: a.citations.slice(0, 6).map((c) => ({ url: c.url, domain: c.domain || hostOf(c.url) })) }];
   });
 }
 
@@ -180,12 +184,18 @@ export async function runFactsCheck(
 
   const pages = [pricing, home.ok ? home : null, ...ownPages].filter((p): p is Page => Boolean(p));
   const pricingReadable = pricing ? PRICE_RE.test(pricing.text) || /\bfree\b/i.test(pricing.text) : null;
+  /* your own saved price, checked too: an old one ends up in every draft */
+  const amounts = (t: string) => [...new Set((t.match(/[$€£₹]\s?\d[\d.,]*\d|[$€£₹]\s?\d/g) ?? []).map((x) => x.replace(/\s/g, "").replace(/\.00$/, "")))];
+  const onPage = pricing ? amounts(pricing.text) : [];
+  const oldPrices = onPage.length ? amounts(`${facts.price}\n${facts.plans}`).filter((a) => !onPage.includes(a)) : [];
   const base: FactCheck = {
     checkedAt: new Date().toISOString(),
     answers: answers.length,
+    asked: answers.map((a) => ({ question: a.question, at: a.at })),
     pagesRead: pages.map((p) => p.url),
     pricingReadable,
     pricingUrl: pricing?.url ?? (facts.pricingUrl || null),
+    ...(oldPrices.length ? { oldPrices } : {}),
     issues: [],
     right: [],
   };

@@ -8,8 +8,15 @@
    Exits 1 on the first problem list. No network, no cost. */
 
 import { readFileSync } from "node:fs";
-import { GUIDES } from "../lib/shortlists/guides.ts";
-import { CHECKED } from "../lib/shortlists/checked.ts";
+import { registerHooks } from "node:module";
+
+/* checked.ts imports "@/lib/…" like the app does; plain Node needs a hint */
+registerHooks({
+  resolve: (spec, ctx, next) =>
+    next(spec.startsWith("@/") ? new URL(`../${spec.slice(2)}.ts`, import.meta.url).href : spec, ctx),
+});
+const { GUIDES } = await import("../lib/shortlists/guides.ts");
+const { CHECKED } = await import("../lib/shortlists/checked.ts");
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 /* links → their text, then words only: tables, bold and bullets do not matter */

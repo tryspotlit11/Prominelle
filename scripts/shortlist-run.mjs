@@ -1,7 +1,7 @@
 /* ChatGPT Shortlist runner (16 Dec 2026).
 
    Asks each shortlist question in the real ChatGPT app through the same
-   Bright Data scraper Spotlit's scans use (US, logged out, ChatGPT decides
+   Bright Data scraper Prominelle's scans use (US, logged out, ChatGPT decides
    whether to search: "natural" mode). Saves each answer, its cited pages and
    searches to lib/shortlists/runs/<slug>.json. A person then lists the brands
    each answer named in lib/shortlists/checked.ts; only checked runs show.

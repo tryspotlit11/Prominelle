@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Reveal from "@/components/motion/Reveal";
-import Favicon from "@/components/home/Favicon";
+import { AiLogoStack } from "@/components/app/AiLogo";
 import SiteIcon from "@/components/site/SiteIcon";
 import { FACTS } from "@/lib/site-data";
 
@@ -9,18 +9,18 @@ import { FACTS } from "@/lib/site-data";
    said out loud. Replaces the longer Evidence block. */
 const POINTS = [
   {
-    mark: <Favicon domain="chatgpt.com" size={22} className="rounded-full" />,
-    title: "From the real ChatGPT app",
-    body: "Not an API. The same app your buyers use, asked as a new visitor.",
+    mark: <AiLogoStack size={18} />,
+    title: "From the real AI apps",
+    body: "ChatGPT, Google AI Mode and Gemini, the way your buyers see them: asked as a new visitor.",
   },
   {
     mark: <SiteIcon name="sources" size={20} className="text-ink" />,
     title: "Every source linked",
-    body: "Open any page ChatGPT read before it answered. Check it yourself.",
+    body: "Open any page AI cited in its answer. Check it yourself.",
   },
   {
     mark: <SiteIcon name="changelog" size={20} className="text-ink" />,
-    title: "Same questions, every week",
+    title: "Same questions, every check",
     body: "Your questions stay fixed, so when your rank moves, it really moved.",
   },
 ];
@@ -39,7 +39,7 @@ export default function RealAnswers() {
             </h2>
           </div>
           <p className="max-w-[42ch] text-body-17 text-ink-secondary lg:justify-self-end lg:pb-2">
-            Every number in Spotlit comes from an answer you can open and read.{" "}
+            Every number in Prominelle comes from an answer you can open and read.{" "}
             <Link href="/method" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">
               How we check
             </Link>
@@ -50,7 +50,7 @@ export default function RealAnswers() {
           <ul className="grid gap-px overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.06] md:grid-cols-3">
             {POINTS.map((p) => (
               <li key={p.title} className="bg-bg p-6 sm:p-7">
-                <span className="flex h-10 w-10 items-center justify-center rounded-[11px] border border-white/[0.08] bg-white/[0.03]">
+                <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-[11px] px-2.5 border border-white/[0.08] bg-white/[0.03]">
                   {p.mark}
                 </span>
                 <h3 className="mt-5 text-title-20 text-ink">{p.title}</h3>

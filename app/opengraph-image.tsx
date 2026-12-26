@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
-/* The card shown when a Spotlit link is shared. Static, drawn at build. */
-export const alt = "Spotlit — Get on ChatGPT's shortlist";
+/* The card shown when a Prominelle link is shared. Static, drawn at build. */
+export const alt = "Prominelle — Get AI to recommend your online business";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -20,12 +20,12 @@ export default function OpengraphImage() {
           color: "#fff",
         }}
       >
-        <div style={{ display: "flex", fontSize: 40, color: "#e9c46a", marginBottom: 32 }}>Spotlit</div>
+        <div style={{ display: "flex", fontSize: 40, color: "#e9c46a", marginBottom: 32 }}>Prominelle</div>
         <div style={{ display: "flex", fontSize: 84, fontWeight: 600, lineHeight: 1.05, letterSpacing: -2 }}>
-          Get on ChatGPT&apos;s shortlist.
+          Get AI to recommend your online business.
         </div>
         <div style={{ display: "flex", fontSize: 32, color: "#9a9a9a", marginTop: 36 }}>
-          Free AI visibility scan. No card.
+          ChatGPT, Google AI Mode and Gemini. First scan free.
         </div>
       </div>
     ),

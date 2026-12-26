@@ -13,13 +13,21 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { PlanId } from "@/lib/plans";
+import { getPlan, type PlanId } from "@/lib/plans";
 
-/** Per-invocation cap. Vercel gives us 300s; a scan takes ~30-60s. */
-export const RESCAN_BATCH_SIZE = 5;
+/** Per-invocation cap. Starting a rescan only starts background jobs
+    (lib/scan-jobs.ts), a few seconds each, so a run can start many. */
+export const RESCAN_BATCH_SIZE = 25;
 
-/** How stale a client must be before it is eligible again. */
+/** How stale a client must be before it is eligible again: weekly on Pro,
+    daily on Growth (lib/plans.ts cadence). The daily cutoff is 20 hours,
+    so a check stamped at 06:00 is due again at the next 06:00 run. */
 const RESCAN_INTERVAL_DAYS = 7;
+const DAILY_INTERVAL_MS = 20 * 60 * 60 * 1000;
+
+function intervalMs(plan: PlanId): number {
+  return getPlan(plan).cadence === "daily" ? DAILY_INTERVAL_MS : RESCAN_INTERVAL_DAYS * 24 * 60 * 60 * 1000 - 4 * 60 * 60 * 1000;
+}
 
 /* Free accounts (founder decision, 24 Oct): weekly tracking is paid only,
    so a free account gets its first scan and no re-checks. Was one tracked
@@ -42,9 +50,9 @@ export async function getRescanCandidates(
 ): Promise<RescanCandidate[]> {
   const supabase = createAdminClient();
 
-  const cutoff = new Date(
-    Date.now() - RESCAN_INTERVAL_DAYS * 24 * 60 * 60 * 1000,
-  ).toISOString();
+  /* fetch on the shortest interval (daily); the plan gate below drops
+     weekly brands that are not due yet */
+  const cutoff = new Date(Date.now() - DAILY_INTERVAL_MS).toISOString();
 
   /* Oldest-first so a long queue drains instead of starving the tail.
      `last_rescan_at is null` sorts first under nullsFirst, which is what
@@ -56,7 +64,7 @@ export async function getRescanCandidates(
     .eq("status", "active")
     .or(`last_rescan_at.is.null,last_rescan_at.lt.${cutoff}`)
     .order("last_rescan_at", { ascending: true, nullsFirst: true })
-    .limit(limit * 3); // over-fetch; plan gate below removes some
+    .limit(limit * 8); // over-fetch; plan gate below removes some
 
   if (error || !data || data.length === 0) return [];
 
@@ -86,6 +94,7 @@ export async function getRescanCandidates(
 
     const profile = byId.get(c.owner_id);
     if (!profile?.email) continue;
+    if (c.last_rescan_at && Date.now() - Date.parse(c.last_rescan_at) < intervalMs(profile.plan)) continue;
 
     if (profile.plan === "free") {
       const taken = freeTaken.get(c.owner_id) ?? 0;
@@ -135,12 +144,17 @@ export async function recordRescanRun(entry: {
     error: entry.error ?? null,
   });
 
-  /* Stamped even on failure — otherwise a permanently broken domain is
-     retried first on every run and blocks the rest of the queue. */
-  await supabase
-    .from("clients")
-    .update({ last_rescan_at: new Date().toISOString() })
-    .eq("id", entry.clientId);
+  /* Stamped on failure — otherwise a permanently broken domain is retried
+     first on every run and blocks the rest of the queue. A finished rescan
+     keeps the stamp the cron set when it started it: stamping again at
+     finish (often the next run) would push a daily brand to every other
+     day. */
+  if (entry.status === "error" || entry.status === "skipped") {
+    await supabase
+      .from("clients")
+      .update({ last_rescan_at: new Date().toISOString() })
+      .eq("id", entry.clientId);
+  }
 }
 
 export interface RescanRun {
@@ -184,9 +198,9 @@ export async function listRescanRuns(
 }
 
 /** Next run date for display: last rescan + interval, or "next cron run". */
-export function nextRescanDate(lastRescanAt: string | null): Date | null {
+export function nextRescanDate(lastRescanAt: string | null, plan: PlanId = "pro"): Date | null {
   if (!lastRescanAt) return null;
   const d = new Date(lastRescanAt);
-  d.setDate(d.getDate() + RESCAN_INTERVAL_DAYS);
+  d.setDate(d.getDate() + (getPlan(plan).cadence === "daily" ? 1 : RESCAN_INTERVAL_DAYS));
   return d;
 }

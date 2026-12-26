@@ -12,6 +12,7 @@ import { page as siteChecks } from "./pages/site-checks";
 import { page as tracking } from "./pages/tracking";
 import { page as brands } from "./pages/brands";
 import { page as account } from "./pages/account";
+import { page as connectAi } from "./pages/connect-ai";
 import { page as method } from "./pages/method";
 import { page as glossary } from "./pages/glossary";
 import { page as faq } from "./pages/faq";
@@ -35,6 +36,7 @@ export const DOCS: DocPage[] = [
   fanOuts,
   fixResults,
   siteChecks,
+  connectAi,
   tracking,
   brands,
   account,

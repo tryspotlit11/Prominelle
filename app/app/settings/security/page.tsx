@@ -23,7 +23,7 @@ export default async function SecuritySettingsPage() {
             </div>
           </SettingsRow>
         ) : (
-          <SettingsRow title="You sign in with Google" description="There's no Spotlit password to change. Your Google account keeps your sign-in safe." />
+          <SettingsRow title="You sign in with Google" description="There's no Prominelle password to change. Your Google account keeps your sign-in safe." />
         )}
       </SettingsCard>
 

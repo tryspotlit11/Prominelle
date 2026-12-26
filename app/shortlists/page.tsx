@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/shortlists" },
-  openGraph: { type: "website", siteName: "Spotlit", title: TITLE, description: DESCRIPTION, url: "/shortlists" },
+  openGraph: { type: "website", siteName: "Prominelle", title: TITLE, description: DESCRIPTION, url: "/shortlists" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
@@ -51,7 +51,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Can a company pay to be on a list?",
-    a: "No. The lists only show what ChatGPT answered. Spotlit makes an AI visibility tool, and ChatGPT did not name us in our own category either.",
+    a: "No. The lists only show what ChatGPT answered. Prominelle (prominelle.com) makes an AI visibility tool, and ChatGPT did not name us in our own category either.",
   },
   {
     q: "Is the first tool on a list the best one?",

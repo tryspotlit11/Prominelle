@@ -9,7 +9,7 @@ const MEASURED = [
 ];
 
 const NOT_MEASURED = [
-  "Perplexity, Claude, Gemini, Copilot or Grok (ChatGPT only, for now)",
+  "Perplexity, Claude, Copilot or Grok (we read ChatGPT, Google AI Mode and Gemini)",
   "Your own signed-in ChatGPT history or memory",
   "Traffic or revenue that comes from AI answers",
   "Paid placements or ads inside AI tools",
@@ -30,7 +30,7 @@ export default function MethodCard() {
         <SectionHead
           eyebrow="Method"
           title="What we measure — and what we don't."
-          sub="Spotlit asks the real ChatGPT app your buyers' questions, as a new visitor. It doesn't read your own ChatGPT history or claim engines it doesn't track."
+          sub="Prominelle asks the real ChatGPT app your buyers' questions, as a new visitor. It doesn't read your own ChatGPT history or claim engines it doesn't track."
         />
 
         <Reveal delay={100} className="mt-14 grid gap-4 md:grid-cols-2">

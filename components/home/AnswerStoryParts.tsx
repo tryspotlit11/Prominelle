@@ -15,7 +15,7 @@ export const STEPS = [
   { title: "AI searches the web", desc: "It turns that question into several live searches." },
   { title: "It reads a short list of pages", desc: "Roundups, G2, Reddit, docs and rivals' pricing pages." },
   { title: "It answers from those pages", desc: "Tools those pages mention make the shortlist. Tools they skip usually don't." },
-  { title: "Spotlit turns it into fixes", desc: "The pages to get onto and the pages to fix, ranked for this week." },
+  { title: "Prominelle turns it into fixes", desc: "The pages to get onto and the pages to fix, ranked best first." },
 ];
 
 export function Heading({ className = "" }: { className?: string }) {

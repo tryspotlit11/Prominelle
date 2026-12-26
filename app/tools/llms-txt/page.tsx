@@ -4,7 +4,7 @@ import ToolRunner from "@/components/tools/ToolRunner";
 import { SCAN_CTA_BODY } from "@/components/resources/copy";
 
 export const metadata: Metadata = {
-  title: "llms.txt generator — Spotlit",
+  title: "llms.txt generator — Prominelle",
   description:
     "Free tool: draft an llms.txt file from your homepage — a plain-text summary of your site and its key pages for AI models. Edit it, then publish at /llms.txt. No signup.",
 };

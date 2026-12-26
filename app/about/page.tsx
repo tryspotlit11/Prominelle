@@ -25,14 +25,14 @@ import { getLedgerStats } from "@/lib/store";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "About — Spotlit",
+  title: "About — Prominelle",
   description:
-    "Spotlit helps SaaS, B2B products, web apps, and online businesses get onto ChatGPT's shortlist. See who it names, what it cites, and what to fix.",
+    "Prominelle helps SaaS, B2B products, web apps, and online businesses get recommended by AI. See who it names, what it cites, and what to fix.",
 };
 
 /* Claim boundary (PRODUCT_CONTEXT §6): since 11 Oct every scan answer comes
-   from the real ChatGPT app (logged out, collected live). ChatGPT is the only
-   engine today; never claim Perplexity, Claude or Gemini until they're built. */
+   from the real apps (logged out, collected live): ChatGPT, and since 21 Dec
+   Google AI Mode and Gemini. Never claim Perplexity or Claude until built. */
 
 const STEPS = [
   {
@@ -41,11 +41,11 @@ const STEPS = [
   },
   {
     title: "We ask what buyers ask",
-    body: "We ask the real ChatGPT app your category's buying questions. We save every answer and every page it cites.",
+    body: "We ask the real ChatGPT, Google AI Mode and Gemini apps your category's buying questions. We save every answer and every page they cite.",
   },
   {
-    title: "We turn it into weekly fixes",
-    body: "Get drafts for gaps like missing citations and outdated facts. After you ship a fix, a receipt shows what changed in ChatGPT's answers.",
+    title: "We turn it into fixes",
+    body: "Get drafts for gaps like missing citations and outdated facts. After you ship a fix, a receipt shows what changed in AI's answers.",
   },
 ];
 
@@ -53,8 +53,8 @@ const STEPS = [
    a minute — the only reason a line about honesty is worth printing. */
 const PRINCIPLES = [
   { icon: <LinkIcon />, title: "Every finding links to a page", body: "Each source in a report is saved with its URL. Open it and check it yourself." },
-  { icon: <ClockIcon />, title: "Live, not remembered", body: "Every answer is collected from ChatGPT at scan time, then saved in full. Nothing is written by us." },
-  { icon: <EyeIcon />, title: "Clear about what we measure", body: "Today we track the real ChatGPT app. Perplexity, Gemini and Google AI come next. We never claim engines we don't track." },
+  { icon: <ClockIcon />, title: "Live, not remembered", body: "Every answer is collected from the AI apps at scan time, then saved in full. Nothing is written by us." },
+  { icon: <EyeIcon />, title: "Clear about what we measure", body: "Today we track ChatGPT, Google AI Mode and Gemini. We never claim engines we don't track." },
   { icon: <LayersIcon />, title: "Snapshots, labelled as snapshots", body: "Every report records its questions and date. We don't draw trend lines we don't have." },
   { icon: <TargetIcon />, title: "A mention is not a customer", body: "Mentions, citations, visits, leads and customers are different things. We say which one we saw." },
   { icon: <ShieldIcon />, title: "No borrowed proof", body: "No invented logos, testimonials or numbers. Any count on this site comes from real scans." },
@@ -70,7 +70,7 @@ const AUDIENCES = [
   {
     icon: <UsersIcon />,
     title: "Online businesses",
-    body: "See which brands and pages ChatGPT recommends when customers compare products, marketplaces, or online services.",
+    body: "See which brands and pages AI recommends when customers compare products, marketplaces, or online services.",
   },
 ];
 
@@ -78,13 +78,16 @@ const AUDIENCES = [
 const LIVE = [
   "AI visibility scan from your domain",
   "Every cited source, linked",
-  "This week: ranked fixes and a draft for each",
+  "Recommendations: ranked fixes and a draft for each",
   "A before-and-after receipt for every fix",
-  "A weekly re-check of your tracked brand",
+  "ChatGPT, Google AI Mode and Gemini, in any of 34 countries",
+  "Re-checks every week on Pro, every day on Growth",
+  "AI-written pages, sent to your site as drafts",
+  "Ask AI, and a connection for Claude, ChatGPT and Cursor",
   "Every scan saved in your dashboard",
 ];
 
-const PLANNED = ["More AI engines: Perplexity, Gemini, Google AI", "GitHub pull requests for fixes", "Team seats"];
+const PLANNED = ["More AI apps: Perplexity, Claude and Copilot", "GitHub pull requests for fixes", "Team seats"];
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
@@ -98,7 +101,7 @@ export default async function AboutPage() {
     <PageShell
       eyebrow="about"
       title="We help online businesses get recommended by AI."
-      subtitle="When buyers ask ChatGPT what to choose, Spotlit shows who gets named, which pages shape the answer, and what you can fix."
+      subtitle="Prominelle (prominelle.com) shows who ChatGPT, Google AI Mode and Gemini name when buyers ask what to choose, which pages shape the answer, and what you can fix."
       actions={<HeroActions />}
       visual={<FounderNote />}
       closingId="domain-about"
@@ -205,7 +208,7 @@ export default async function AboutPage() {
       <Section index="05" label="What's next" note="live vs planned">
         <SectionHeader
           title="Live today. Planned next."
-          aside="Spotlit is in beta. Here is what works now and what we're building. Planned features are labelled as planned, never sold as live."
+          aside="Here is what works now and what we're building. Planned features are labelled as planned, never sold as live."
         />
 
         <Reveal delay={100} className="mt-14 grid gap-4 md:grid-cols-2">
@@ -214,7 +217,7 @@ export default async function AboutPage() {
               <h3 className="text-body-17 font-[550] text-ink">Live today</h3>
               <span className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-body-13 font-[550] text-accent">
                 <span className="dot-ping relative inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-                Free in beta
+                First scan free
               </span>
             </div>
             <ul className="mt-5 flex flex-col gap-3.5">
@@ -262,7 +265,7 @@ export default async function AboutPage() {
 
         <Reveal delay={160} className="mt-12 border-t border-white/[0.06] pt-10">
           <p className="max-w-[64ch] text-body-17 text-ink-secondary">
-            <span className="font-[500] text-ink">Part of ReachFlow.</span> Spotlit is the first product in
+            <span className="font-[500] text-ink">Part of ReachFlow.</span> Prominelle is the first product in
             ReachFlow, a family of tools we&apos;re building around one idea: when buyers ask AI, being cited by the
             right sources matters more than publishing more on your own site.
           </p>

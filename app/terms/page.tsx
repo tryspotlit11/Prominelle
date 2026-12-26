@@ -9,12 +9,12 @@ import {
 } from "@/components/resources/Legal";
 
 export const metadata: Metadata = {
-  title: "Terms of use — Spotlit",
+  title: "Terms of use — Prominelle",
   description:
-    "What Spotlit is, what a report does and doesn't promise, and the rules for using it — in plain language.",
+    "What Prominelle is, what a report does and doesn't promise, and the rules for using it — in plain language.",
 };
 
-const EMAIL = "hello@tryspotlit.com";
+const EMAIL = "hello@prominelle.com";
 
 /* Terms pages get skimmed for the two or three lines that actually bind
    the reader. Putting those in a table up front is not a design flourish —
@@ -22,7 +22,7 @@ const EMAIL = "hello@tryspotlit.com";
    scrolled past and agreed to anyway. */
 const SUMMARY: [string, React.ReactNode][] = [
   ["what it is", "An AI visibility checker. It runs live searches and reports which websites are cited in answers about your category."],
-  ["what it costs", "Your first scan is free. Spotlit Pro is billed monthly or yearly; prices are on the pricing page."],
+  ["what it costs", "Your first scan is free. Prominelle Pro is billed monthly or yearly; prices are on the pricing page."],
   [
     "what a report is",
     "A snapshot of one moment. Not a guarantee of current or future results.",

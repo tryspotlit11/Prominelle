@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { returnAgentMessage, takeAgentMessage } from "@/lib/ai-usage";
 import { brandAgentReply, type AgentTurn } from "@/lib/moves/brand-agent";
 
 /* POST { messages: [{ role, text }] } → { reply }
@@ -30,9 +31,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Type a question." }, { status: 400 });
   }
   if (!allowed(user.id)) return NextResponse.json({ error: "That's a lot of messages this hour. Try again later." }, { status: 429 });
+  const allowance = await takeAgentMessage(user.id);
+  if (!allowance.ok) return NextResponse.json({ error: allowance.message, upgradeUrl: "/app/settings/plan" }, { status: 402 });
   try {
-    return NextResponse.json({ reply: await brandAgentReply(user.id, messages) });
+    return NextResponse.json({ reply: await brandAgentReply(user.id, messages), left: allowance.left });
   } catch (err) {
+    await returnAgentMessage(user.id);
     console.error("[agent] reply failed:", err);
     return NextResponse.json({ error: "The AI is busy. Try again in a minute." }, { status: 503 });
   }

@@ -31,14 +31,14 @@ export const page: DocPage = {
           t: "callout",
           tone: "note",
           title: "Where the answers come from",
-          text: "Every answer comes from the real ChatGPT app, asked as a new visitor. Today we track ChatGPT only. See [How answers are made](/docs/method).",
+          text: "Every answer comes from the real ChatGPT, Google AI Mode and Gemini apps, asked as a new visitor. See [How answers are made](/docs/method).",
         },
       ],
     },
     {
       id: "five-steps",
-      title: "Five steps to your first scan",
-      time: "about 10 minutes",
+      title: "Three steps to your first scan",
+      time: "about 5 to 10 minutes",
       blocks: [
         {
           t: "steps",
@@ -46,27 +46,17 @@ export const page: DocPage = {
             {
               title: "Enter your website",
               time: "about 1 minute",
-              body: "Go to [/scan](/scan), type your domain in **Website** and press **Continue**. We read your site, work out what you sell, find competitors and write buyer questions. This takes about a minute.",
+              body: "Go to [/scan](/scan), type your domain in **Website** and press **Continue**. We read your site, work out what you sell, find competitors and write buyer questions.",
             },
             {
-              title: "Check your brand",
-              time: "about 1 minute",
-              body: "Check **Brand name** and **What you sell**. Under **Market**, set the country and language that match your buyers. Choose **Global** if you sell across markets.",
-            },
-            {
-              title: "Confirm your competitors",
-              time: "about 1 minute",
-              body: "Keep, edit or remove the suggested names. You can track up to 5. The website box is only used to show the logo. Use **Add competitor** to add one.",
-            },
-            {
-              title: "Choose the buying questions",
+              title: "Check one page",
               time: "1 to 2 minutes",
-              body: "On **Questions AI will be asked**, you get 25 questions grouped by buyer topic (Discovery, Use case, Audience, Problem, Comparison, Alternatives), written from your site and real Google searches. Edit, remove or add your own, up to 25, plus one question about your brand that is always included.",
+              body: "**Is this right?** comes filled in from your site: brand name, what you sell, market, competitors and 25 buyer questions. Change what's off. Choose **Global** if you sell across markets. **Edit** next to competitors (up to 5) or questions opens the full list; both are optional.",
             },
             {
               title: "Create your account and run the scan",
               time: "a few minutes",
-              body: "If you are signed out, **Continue** takes you to a free sign-up, then the scan starts. If you are signed in, press **Run scan**. Keep the tab open. Your dashboard opens by itself when the scan is done.",
+              body: "If you are signed out, **Continue** takes you to a free sign-up, then the scan starts. If you are signed in, press **Start**. Keep the tab open. Your dashboard opens by itself when the scan is done.",
             },
           ],
         },
@@ -88,7 +78,7 @@ export const page: DocPage = {
           ],
         },
         { t: "figure", fragment: "answer", caption: "Sample only: an AI answer for the fictional brand Acme Email, with the brands it named." },
-        { t: "p", text: "The **Start here** checklist in the sidebar walks you through four first steps: see where you stand, read a real AI answer, see where AI gets its answers, and pick your first fix." },
+        { t: "p", text: "The **Start here** checklist in the sidebar walks you through the first steps: see where you stand, read a real AI answer, see where AI gets its answers, connect Google (optional) and open your first recommendation." },
       ],
     },
     {
@@ -101,6 +91,7 @@ export const page: DocPage = {
             { title: "Read an answer", text: "Open a question on **Prompts** to read every answer in full.", href: "/docs/prompts", icon: "report", outcome: "You see exactly what a buyer would read." },
             { title: "Find the pages AI reads", text: "**Sources** lists the sites behind the answers and the ones that skip you.", href: "/docs/sources", icon: "sources", outcome: "A short list of sites worth getting onto." },
             { title: "Write your first page", text: "**Content** writes a page to win one tracked question; publish it and **Results** shows before and after.", href: "/docs/fix-results", icon: "fix", outcome: "One page live this week." },
+            { title: "See visits from AI", text: "**AI traffic** shows how many visitors each AI sends you. Connect Google once, read-only.", href: "/app/traffic", icon: "changelog", outcome: "You know if being named brings people." },
             { title: "Keep it current", text: "**Tracking** re-scans a brand about once a week with the same questions.", href: "/docs/tracking", icon: "changelog", outcome: "A trend you can compare over time." },
           ],
         },
@@ -113,10 +104,10 @@ export const page: DocPage = {
         {
           t: "qa",
           items: [
-            { q: "How long does a scan take?", a: "Usually a few minutes after you confirm the setup, because each question goes to the real ChatGPT app. Reading your site first takes about a minute." },
-            { q: "Do I need a card?", a: "No. Your first scan is free, with no card. Weekly tracking and more brands are on Pro. See [Account and plan](/docs/account)." },
+            { q: "How long does a scan take?", a: "Usually a few minutes after you confirm the setup, because each question goes to three real AI apps. Reading your site first takes about a minute." },
+            { q: "Do I need a card?", a: "No. Your first scan is free, with no card. Regular checks start with Pro. See [Account and plan](/docs/account)." },
             { q: "Can I change my questions later?", a: "After the first scan of a site, its questions and market are locked, so every later scan asks the same thing and results compare fairly. Editing them afterwards isn't available yet." },
-            { q: "Is this what ChatGPT says about me?", a: "Yes, as a new visitor sees it. Your own signed-in ChatGPT can differ, because it uses memory and past chats. See [How answers are made](/docs/method)." },
+            { q: "Is this what AI says about me?", a: "Yes, as a new visitor sees it. Your own signed-in account can differ, because it uses memory and past chats. See [How answers are made](/docs/method)." },
           ],
         },
       ],

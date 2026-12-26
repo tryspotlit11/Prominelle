@@ -397,7 +397,7 @@ export const GUIDES: Record<string, Guide> = {
       { a: "Semrush AI Visibility Toolkit", b: "Profound", forA: "You already use Semrush and want SEO and AI search together.", forB: "You want a dedicated, enterprise-level AI search platform." },
     ],
     faq: [
-      { q: "What is the best AI visibility tool for a small budget?", a: "ChatGPT named Otterly.AI as the budget option in its answers. It did not name Spotlit, which we make. Spotlit's first scan is free, so you can check your own brand before paying for anything." },
+      { q: "What is the best AI visibility tool for a small budget?", a: "ChatGPT named Otterly.AI as the budget option in its answers. It did not name Prominelle, which we make (it was called Spotlit then). Prominelle's first scan is free, so you can check your own brand before paying for anything." },
       { q: "What does an AI visibility tool do?", a: "It checks how often AI apps like ChatGPT name your brand, which competitors they name instead, and which web pages they use as sources." },
     ],
   },

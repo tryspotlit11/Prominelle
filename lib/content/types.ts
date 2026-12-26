@@ -46,6 +46,8 @@ export interface ContentSettings {
   faq: boolean;
   /** optimize mode: the live page being improved */
   sourceUrl?: string;
+  /** "Write it for me": sources, outline and article run without stops */
+  auto?: boolean;
   /** last time it was sent to the founder's CMS as a draft (18 Dec) */
   sentTo?: { label: string; kind: string; editUrl: string | null; at: string };
 }
@@ -116,7 +118,7 @@ export interface Research {
   /** the brand's own pages, for internal links */
   brandPages: { url: string; title: string }[];
   /** what the brand sells, from its site and confirmed setup */
-  brand: { name: string; domain: string; sells: string; audience: string; summary: string };
+  brand: { name: string; domain: string; sells: string; audience: string; summary: string; facts?: string };
   /** tracked competitors */
   rivals: string[];
   /** why this format was suggested */

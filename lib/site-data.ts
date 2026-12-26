@@ -4,12 +4,12 @@
    marketing/competitors/2026-10-01-website-teardown/00-synthesis.md); keeping
    them here, once, is how ours never will.
 
-   Claim boundary (docs/PRODUCT_CONTEXT.md §6, updated 11 Oct): every scan
-   answer is collected from the real ChatGPT app (through Bright Data). Say
-   "ChatGPT" — never Perplexity, Gemini or Google AI until they are built,
-   and never "official ChatGPT data". */
+   Claim boundary (docs/PRODUCT_CONTEXT.md §6, updated 25 Dec): every scan
+   answer is collected from the real ChatGPT, Google AI Mode and Gemini apps
+   (through Bright Data). Never claim Perplexity, Claude or Copilot until
+   they are built, and never "official ChatGPT data". */
 
-import { PRICING, getPlan } from "./plans";
+import { PLAN_PRICING, getPlan } from "./plans";
 
 const FREE = getPlan("free");
 const PRO = getPlan("pro");
@@ -26,17 +26,17 @@ export const CTA = {
 /* Facts that may be printed anywhere. Update here, nowhere else. */
 export const FACTS = {
   scanTime: "a few minutes",
-  /* lib/plans.ts PRICING — launch pricing (24 Oct): one plan, founding
-     price for the first 100 customers, first scan free */
-  price: `Pro $${PRO.price}/month, $${PRICING.founding.monthly} founding price for the first ${PRICING.founding.spots}`,
+  /* lib/plans.ts PLAN_PRICING: two plans, no discount, first scan free */
+  price: `Pro $${PRO.price}/month, Growth $${PLAN_PRICING.growth.monthly}/month`,
   priceDetail: "First scan free, no card",
   fairUse: `${FREE.scansPerMonth} free scan, then ${PRO.scansPerMonth} scans a month on Pro`,
   /* lib/scan-setup.ts MAX_PROMPTS = 25 */
   questionsPerScan: "up to 25 buying questions",
-  engine: "the real ChatGPT app, collected live",
-  engineShort: "Real ChatGPT answers",
-  notMeasured: "ChatGPT is the engine Spotlit tracks today.",
-  lastReviewed: "14 December 2026",
+  /* three AIs since 21 Dec: ChatGPT, Google AI Mode, Gemini (lib/brightdata.ts ENGINES) */
+  engine: "the real ChatGPT, Google AI Mode and Gemini apps, collected live",
+  engineShort: "Real answers from ChatGPT, Google AI Mode and Gemini",
+  notMeasured: "Prominelle tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
+  lastReviewed: "25 December 2026",
 } as const;
 
 export type IconName =
@@ -64,8 +64,8 @@ export type NavItem = {
 };
 
 export const PRODUCT_NAV: NavItem[] = [
-  { label: "Visibility", href: "/product/visibility", desc: "See who ChatGPT recommends", icon: "radar" },
-  { label: "Sources", href: "/product/sources", desc: "Find the pages ChatGPT trusts", icon: "sources" },
+  { label: "Visibility", href: "/product/visibility", desc: "See who AI recommends", icon: "radar" },
+  { label: "Sources", href: "/product/sources", desc: "Find the pages AI trusts", icon: "sources" },
   { label: "Improve", href: "/product/fix", desc: "Ship fixes and measure changes", icon: "fix" },
   { label: "Site check", href: "/tools/ai-crawler-check", desc: "Check AI crawlers can reach you", icon: "check", badge: "Free" },
 ];
@@ -75,7 +75,7 @@ export const RESOURCES_NAV: NavItem[] = [
   { label: "ChatGPT Shortlists", href: "/shortlists", desc: "See which tools ChatGPT recommends", icon: "report" },
   { label: "Research", href: "/research", desc: "What our data shows, with limits", icon: "research" },
   { label: "Blog", href: "/blog", desc: "Research and how-tos on AI visibility", icon: "guide" },
-  { label: "Docs", href: "/docs", desc: "How to use Spotlit", icon: "docs" },
+  { label: "Docs", href: "/docs", desc: "How to use Prominelle", icon: "docs" },
   { label: "Method", href: "/method", desc: "How every answer is made", icon: "method" },
   { label: "Compare", href: "/compare", desc: "Honest side-by-side with rivals", icon: "compare" },
   { label: "Changelog", href: "/changelog", desc: "What we shipped, dated", icon: "changelog" },
@@ -115,10 +115,10 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "ChatGPT Shortlists", href: "/shortlists" },
       { label: "Method", href: "/method" },
       { label: "Compare", href: "/compare" },
-      { label: "Spotlit vs Profound", href: "/compare/profound" },
-      { label: "Spotlit vs AIclicks", href: "/compare/aiclicks" },
-      { label: "Spotlit vs LLMrefs", href: "/compare/llmrefs" },
-      { label: "Business Hub vs Spotlit", href: "/compare/chatgpt-business-hub" },
+      { label: "Prominelle vs Profound", href: "/compare/profound" },
+      { label: "Prominelle vs AIclicks", href: "/compare/aiclicks" },
+      { label: "Prominelle vs LLMrefs", href: "/compare/llmrefs" },
+      { label: "Business Hub vs Prominelle", href: "/compare/chatgpt-business-hub" },
       { label: "Changelog", href: "/changelog" },
     ],
   },
@@ -135,6 +135,6 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
   },
 ];
 
-/* The one plain sentence about Spotlit for people and AI crawlers. */
+/* The one plain sentence about Prominelle for people and AI crawlers. */
 export const ENTITY_LINE =
-  "Spotlit is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT recommends, drafts fixes, and checks the same buyer questions after you ship them.";
+  "Prominelle (prominelle.com) is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT, Google AI Mode and Gemini recommend, writes the fixes, and checks the same buyer questions after you ship them.";

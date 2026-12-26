@@ -16,7 +16,7 @@ export function SettingsCard({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-20 flex-col gap-3">
       <div>
         <h2 id={`${id}-title`} className="text-body-15 font-[550] text-ink">
           {title}
