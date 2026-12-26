@@ -1,9 +1,14 @@
-import { SHORTLISTS } from "./index";
+import { SHORTLISTS as ALL } from "./index";
 import AGES from "./site-ages.json";
 
 /* "What ChatGPT picks": the numbers behind /research/chatgpt-software-picks
    and its two CSV files. Everything is counted from the saved answers in
    runs/, so the page, the files and the shortlists can never disagree. */
+
+/* The study is dated: it covers the topics we had asked about by this day.
+   Shortlists added later stay out, so its published numbers do not move. */
+const LAST_DAY = "2026-12-25";
+const SHORTLISTS = ALL.filter((s) => s.runs.some((r) => r.at.slice(0, 10) <= LAST_DAY));
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(xs.length, 1);
