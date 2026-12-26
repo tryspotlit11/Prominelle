@@ -9,7 +9,7 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { cleanDomain } from "@/lib/derive";
-import { assertPublicHost } from "@/lib/net-guard";
+import { assertPublicHost, safeFetch } from "@/lib/net-guard";
 import {
   generateJsonLd,
   generateLlmsTxt,
@@ -164,15 +164,54 @@ export interface GeneratorResult {
   derivedFromSite: boolean;
 }
 
+/* What the site already publishes at /llms.txt. Most people who reach the
+   tool search "llms.txt checker" (Search Console, 13 Dec 2026: the page's
+   top query), so we check the live file before drafting one. The checks
+   follow the llmstxt.org proposal: an H1 name, a "> " summary and markdown
+   links. */
+export interface LlmsTxtCheck {
+  found: boolean;
+  /** HTTP status of /llms.txt; 0 when it could not be fetched */
+  status: number;
+  hasTitle: boolean;
+  hasSummary: boolean;
+  linkCount: number;
+  bytes: number;
+}
+
+async function checkLlmsTxt(domain: string): Promise<LlmsTxtCheck> {
+  const none = { found: false, status: 0, hasTitle: false, hasSummary: false, linkCount: 0, bytes: 0 };
+  try {
+    /* safeFetch re-checks every redirect, so a public site cannot send us to
+       a private address */
+    const res = await safeFetch(`https://${domain}/llms.txt`, { timeoutMs: 6000, maxBytes: 500_000 });
+    const text = res.body;
+    /* a 200 that is really the site's HTML page is not an llms.txt */
+    const html = /^\s*<(!doctype|html|head|\?xml)/i.test(text);
+    if (!res.ok || html || !text.trim()) return { ...none, status: res.status };
+    return {
+      found: true,
+      status: res.status,
+      hasTitle: /^#\s+\S/m.test(text),
+      hasSummary: /^>\s+\S/m.test(text),
+      linkCount: (text.match(/\[[^\]]+\]\([^)]+\)/g) || []).length,
+      bytes: text.length,
+    };
+  } catch {
+    return none;
+  }
+}
+
 export async function runLlmsTxt(
   rawDomain: string,
-): Promise<GeneratorResult> {
+): Promise<GeneratorResult & { existing: LlmsTxtCheck }> {
   const domain = cleanDomain(rawDomain);
   await assertPublicHost(domain);
 
-  const basics = await readBrandBasics(domain);
+  const [basics, existing] = await Promise.all([readBrandBasics(domain), checkLlmsTxt(domain)]);
   return {
     domain,
+    existing,
     brandName: basics.brandName,
     derivedFromSite: Boolean(basics.description),
     artefact: generateLlmsTxt(

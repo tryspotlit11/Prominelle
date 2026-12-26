@@ -1,3 +1,4 @@
+import { PRICING } from "@/lib/plans";
 import { ENTITY_LINE } from "@/lib/site-data";
 
 /* Prominelle's official public profiles. sameAs ties these to the website, so
@@ -29,6 +30,25 @@ export function siteSchema(base: string) {
         logo: `${base}/apple-icon.png`,
         description: ENTITY_LINE,
         sameAs: SAME_AS,
+      },
+      {
+        /* The product itself, with the same facts as /pricing. AI answers
+           drop brands whose facts disagree across pages, so the price comes
+           from lib/plans.ts. */
+        "@type": "SoftwareApplication",
+        "@id": `${base}/#software`,
+        name: "Prominelle",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        url: `${base}/`,
+        description: ENTITY_LINE,
+        publisher: { "@id": orgId(base) },
+        offers: {
+          "@type": "Offer",
+          price: String(PRICING.monthly),
+          priceCurrency: "USD",
+          url: `${base}/pricing`,
+        },
       },
       {
         "@type": "WebSite",
