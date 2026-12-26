@@ -89,6 +89,8 @@ export async function listPieces(ownerId: string, domain?: string): Promise<Cont
     .from("content_pieces")
     .select("id, owner_id, client_id, domain, mode, prompt, prompt_key, keyword, format, settings, stage, title, body, meta, faq, status, published_url, published_at, error, created_at, updated_at, versions, research")
     .eq("owner_id", ownerId)
+    /* channel versions of a gap pack (lib/packs) are listed on the pack */
+    .not("format", "like", "pack:%")
     .order("updated_at", { ascending: false })
     .limit(200);
   if (domain) q = q.eq("domain", domain);
@@ -110,6 +112,7 @@ export async function countPiecesSince(ownerId: string, sinceIso: string): Promi
     .from("content_pieces")
     .select("id", { count: "exact", head: true })
     .eq("owner_id", ownerId)
+    .not("format", "like", "pack:%")
     .gte("created_at", sinceIso);
   return count ?? 0;
 }

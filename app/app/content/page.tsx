@@ -13,6 +13,9 @@ import { pageProof } from "@/lib/content/proof";
 import { listPieces } from "@/lib/content/store";
 import { FORMAT_LABEL } from "@/lib/content/types";
 import { getEntitlements } from "@/lib/entitlements";
+import PackList from "@/components/app/packs/PackList";
+import { loadPacks } from "@/lib/packs/build";
+import { listVersions } from "@/lib/packs/store";
 import { contentHref, isPageEdit } from "@/lib/moves/links";
 import { loadImprove } from "@/lib/moves/load";
 import { goalOf } from "@/lib/moves/types";
@@ -44,7 +47,13 @@ export default async function ContentPage() {
   }
 
   const domain = report.model.you.domain ?? "";
-  const [pieces, ent, improve] = await Promise.all([listPieces(user.id, domain || undefined), getEntitlements(user.id), loadImprove().catch(() => null)]);
+  const [pieces, ent, improve, packs, versions] = await Promise.all([
+    listPieces(user.id, domain || undefined),
+    getEntitlements(user.id),
+    loadImprove().catch(() => null),
+    loadPacks(report).catch(() => []),
+    listVersions(user.id, domain).catch(() => []),
+  ]);
   const covered = new Set(pieces.map((p) => p.promptKey));
   const started = new Set(pieces.map((p) => p.settings.moveId).filter(Boolean));
   const options = promptOptions(report);
@@ -90,10 +99,12 @@ export default async function ContentPage() {
         }
       />
 
+      <PackList packs={packs} versions={versions} pieces={pieces} />
+
       {next.length > 0 && (
         <section aria-labelledby="next-title" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="next-title" className="text-[15px] font-[550] text-ink">Write next</h2>
+            <h2 id="next-title" className="text-[15px] font-[550] text-ink">Single pages</h2>
             {open.length > next.length && <Link href="/app/moves?tab=content" className={`text-body-13 ${LINK}`}>See all {open.length}</Link>}
           </div>
           <ul className="overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.012]">
