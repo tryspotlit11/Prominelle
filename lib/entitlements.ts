@@ -103,6 +103,7 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
       .from("content_pieces")
       .select("id", { count: "exact", head: true })
       .eq("owner_id", userId)
+      .not("format", "like", "pack:%")
       .gte("created_at", periodStart),
   ]);
   let scanUsage = Number(scanRes.data ?? 0);

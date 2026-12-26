@@ -16,7 +16,7 @@ export const FORMATS: { id: ContentFormat; label: string; blurb: string }[] = [
   { id: "faq", label: "FAQ hub / Q&A", blurb: "Short, direct answers to the questions buyers ask." },
   { id: "review", label: "Honest review", blurb: "A first-person look at one product: good, bad, who it’s for." },
   { id: "facts", label: "Facts page", blurb: "Your pricing, plans, integrations and limits, stated plainly so AI gets them right." },
-  { id: "linkedin", label: "LinkedIn article", blurb: "A founder article for LinkedIn. ChatGPT now cites LinkedIn articles for buyer questions." },
+  { id: "linkedin", label: "LinkedIn article", blurb: "A founder article for LinkedIn. Read mostly by Copilot and Perplexity." },
 ];
 
 export const FORMAT_LABEL: Record<ContentFormat, string> = {

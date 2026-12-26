@@ -154,7 +154,7 @@ WHAT WORKS (use this to prioritise; it is from 2025–26 research)
 2. Answer pages: one page per lost buyer question, answer in the first 2–3 sentences (comparison, alternatives, use-case, pricing table).
 3. Refresh pages ChatGPT already reads with real new facts (not just a new date).
 4. Fix wrong facts: once the source changes, answers update in about a week.
-5. LinkedIn articles from the founder's own profile: ChatGPT cites them; advice, not ads; post 5+ times a month.
+5. LinkedIn articles from the founder's own profile: mostly Copilot and Perplexity cite them; ChatGPT rarely now. Advice, not ads.
 6. Useful replies in Reddit threads AI already reads, always saying you work on the product (Gemini and Google AI Mode read them; ChatGPT rarely).
 7. Reviews on G2/Capterra; YouTube videos only help Google's AI answers.
 Avoid: mass AI articles, buying links, fake reviews, llms.txt as a fix.
