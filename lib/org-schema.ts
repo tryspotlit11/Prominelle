@@ -6,7 +6,7 @@ import { ENTITY_LINE } from "@/lib/site-data";
    only once it is live and shows Prominelle. Profiles given by the founder on
    16 Dec 2026; X (@tryspotlit11) confirmed the same day. */
 export const SAME_AS = [
-  "https://www.linkedin.com/in/spotlit-ai-519729430/",
+  "https://www.linkedin.com/in/prominelle-ai-519729430/",
   "https://www.producthunt.com/products/hafiz",
   "https://www.g2.com/products/spotlit/reviews",
   "https://x.com/tryspotlit11",
