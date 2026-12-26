@@ -5,14 +5,17 @@
    - questions.json: the questions (slug, category, question).
    - runs/<slug>.json: what ChatGPT answered, written by
      scripts/shortlist-run.mjs. Never edited by hand.
-   - CHECKED: the brands each answer named, in its order, read by a person
-     from the answer text. Pages only show runs that have been checked.
+   - CHECKED: the brands each answer named, in its order, read from the
+     answer text. Pages only show runs that have been checked.
+   - GUIDES: who each tool suits, picks by situation, "X vs Y" and FAQ, all
+     restated from the same answers. A topic goes live only with a guide.
 
    We report "named in X of N answers", never a rank: ChatGPT's lists change
    from run to run, so one position means little. */
 
 import QUESTIONS from "./questions.json";
 import { CHECKED } from "./checked";
+import { GUIDES, type Guide } from "./guides";
 import aiVisibility from "./runs/best-ai-visibility-tools-for-saas.json";
 import crm from "./runs/best-crm-for-startups.json";
 import helpDesk from "./runs/best-help-desk-software-for-saas.json";
@@ -23,6 +26,12 @@ import onboarding from "./runs/best-user-onboarding-software-for-saas.json";
 import feedback from "./runs/best-feature-request-tools.json";
 import affiliate from "./runs/best-affiliate-software-for-saas.json";
 import seo from "./runs/best-seo-tools-for-saas.json";
+import aiCoding from "./runs/best-ai-coding-tools.json";
+import aiNotes from "./runs/best-ai-note-taker-for-meetings.json";
+import aiSupport from "./runs/best-ai-customer-support-software.json";
+import aiWebsite from "./runs/best-ai-website-builder.json";
+import projects from "./runs/best-project-management-software-for-small-teams.json";
+import ecommerce from "./runs/best-ecommerce-platform-for-small-business.json";
 
 type Page = { url: string; title: string };
 type RawRun = {
@@ -38,7 +47,10 @@ type RawRun = {
 };
 type RawFile = { slug: string; question: string; runs: RawRun[] };
 
-const RAW: RawFile[] = [aiVisibility, crm, helpDesk, analytics, email, billing, onboarding, feedback, affiliate, seo] as RawFile[];
+const RAW: RawFile[] = [
+  aiVisibility, crm, helpDesk, analytics, email, billing, onboarding, feedback, affiliate, seo,
+  aiCoding, aiNotes, aiSupport, aiWebsite, projects, ecommerce,
+] as RawFile[];
 
 export interface ShortlistRun {
   run: number;
@@ -54,6 +66,9 @@ export interface ShortlistRun {
 export interface BrandCount {
   name: string;
   runs: number;
+  domain: string;
+  /** who ChatGPT says it suits; empty when it did not say */
+  bestFor: string;
 }
 
 export interface DomainCount {
@@ -78,6 +93,8 @@ export interface Shortlist {
   searches: string[];
   /** a short disclosure for pages where Spotlit is in the category */
   note?: string;
+  /** who each tool suits, picks, "X vs Y" and FAQ, restated from the answers */
+  guide: Guide;
 }
 
 const domainOf = (url: string) => {
@@ -114,7 +131,8 @@ function thirdParty(r: RawRun): Page[] {
 function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
   const raw = RAW.find((r) => r.slug === q.slug);
   const checked = CHECKED[q.slug];
-  if (!raw || !checked) return null;
+  const guide = GUIDES[q.slug];
+  if (!raw || !checked || !guide) return null;
   const runs: ShortlistRun[] = raw.runs
     .filter((r) => checked.runs[r.run])
     .map((r) => ({
@@ -137,7 +155,7 @@ function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
     }),
   );
   const brands = [...brandRuns.entries()]
-    .map(([name, n]) => ({ name, runs: n }))
+    .map(([name, n]) => ({ name, runs: n, domain: guide.tools[name]?.[0] ?? "", bestFor: guide.tools[name]?.[1] ?? "" }))
     .sort((a, b) => b.runs - a.runs || (order.get(a.name) ?? 99) - (order.get(b.name) ?? 99));
 
   const byDomain = new Map<string, { runs: Set<number>; pages: Map<string, Page> }>();
@@ -168,6 +186,7 @@ function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
     domains,
     searches: [...new Set(runs.flatMap((r) => r.searches))],
     note: checked.note,
+    guide,
   };
 }
 
@@ -175,4 +194,29 @@ export const SHORTLISTS: Shortlist[] = QUESTIONS.map(build).filter((s): s is Sho
 
 export function getShortlist(slug: string): Shortlist | undefined {
   return SHORTLISTS.find((s) => s.slug === slug);
+}
+
+/** "hubspot-vs-attio", the anchor of one comparison on a topic page */
+export const vsId = (a: string, b: string) =>
+  `${a} vs ${b}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** "December 16, 2026" */
+export const longDate = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** What all the published answers show together, for the hub page. */
+export function shortlistStats() {
+  const answers = SHORTLISTS.flatMap((s) => s.runs);
+  const brands = SHORTLISTS.flatMap((s) => s.brands.map((b) => ({ ...b, of: s.runs.length })));
+  const topThree = SHORTLISTS.flatMap((s) => s.brands.slice(0, 3).map((b) => b.runs === s.runs.length));
+  return {
+    topics: SHORTLISTS.length,
+    answers: answers.length,
+    /** tools named in a typical answer */
+    perAnswer: Math.round(answers.reduce((n, r) => n + r.named.length, 0) / answers.length),
+    /** % of tools that were in every answer to their question */
+    steady: Math.round((brands.filter((b) => b.runs === b.of).length / brands.length) * 100),
+    topThreeSteady: Math.round((topThree.filter(Boolean).length / topThree.length) * 100),
+    latest: SHORTLISTS.map((s) => s.updated).sort().at(-1)!,
+  };
 }
