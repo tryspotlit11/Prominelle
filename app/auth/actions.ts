@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AuthActionState } from "@/components/auth/action-state";
 import {
@@ -16,6 +17,14 @@ import {
 } from "@/lib/auth";
 import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
 import { setActiveClientId } from "@/lib/active-client";
+import { requestOrigin } from "@/lib/request-origin";
+
+/* Come back to the address the person started on: the sign-in cookie lives there.
+   tryspotlit.com still serves the app next to prominelle.com. Supabase only
+   accepts addresses on its allow list. */
+async function hereOrigin() {
+  return requestOrigin(await headers());
+}
 
 function asText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
@@ -90,7 +99,7 @@ export async function signUpAction(
         last_name: lastName,
         full_name: `${firstName} ${lastName}`.trim(),
       },
-      emailRedirectTo: buildAuthCallbackUrl(next),
+      emailRedirectTo: buildAuthCallbackUrl(next, await hereOrigin()),
     },
   });
 
@@ -174,7 +183,7 @@ export async function signInWithGoogleAction(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: buildAuthCallbackUrl(next),
+      redirectTo: buildAuthCallbackUrl(next, await hereOrigin()),
     },
   });
 
@@ -271,7 +280,7 @@ export async function resendVerificationAction(
     type: "signup",
     email,
     options: {
-      emailRedirectTo: buildAuthCallbackUrl(next),
+      emailRedirectTo: buildAuthCallbackUrl(next, await hereOrigin()),
     },
   });
 
@@ -297,6 +306,7 @@ export async function forgotPasswordAction(
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: buildAuthCallbackUrl(
       `/auth/update-password?next=${encodeURIComponent(next)}`,
+      await hereOrigin(),
     ),
   });
 

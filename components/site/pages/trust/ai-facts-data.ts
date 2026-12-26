@@ -34,7 +34,7 @@ export const FACT_BLOCKS: FactBlock[] = [
     id: "name",
     title: "Not to be confused with",
     items: [
-      "Prominelle was called Spotlit until December 26, 2026. It is the same product, team and account at a new address: prominelle.com. The old address, tryspotlit.com, sends you here.",
+      "Prominelle was called Spotlit until December 26, 2026. It is the same product, team and account at a new address: prominelle.com. The old address was tryspotlit.com.",
       `Is Prominelle the same as usespotlit.ai? No, usespotlit.ai is a separate website by another company. We have a free first scan and two paid plans: Pro, $${PRICING.monthly} a month, and Growth, $99 a month, for up to 3 brands checked every day.`,
     ],
   },
