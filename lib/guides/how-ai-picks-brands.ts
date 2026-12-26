@@ -18,7 +18,7 @@ export const guide: Guide = {
       id: "the-short-version",
       title: "The short version",
       blocks: [
-        { t: "image", src: "/images/research/chatgpt-tools-answer.png", alt: "A ChatGPT response comparing AI visibility tools", caption: "A ChatGPT answer captured for Prominelle's launch research. One answer is a snapshot and results can change." },
+        { t: "image", src: "/images/research/chatgpt-tools-answer.webp", w: 1600, h: 2647, alt: "A ChatGPT response comparing AI visibility tools", caption: "A ChatGPT answer captured for Prominelle's launch research. One answer is a snapshot and results can change." },
         {
           t: "p",
           text: "When someone asks an AI search tool for the best email marketing software, it may search the web and use relevant pages to support its answer. Here's a simplified way to think about the process.",

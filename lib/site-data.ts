@@ -36,7 +36,7 @@ export const FACTS = {
   engine: "the real ChatGPT, Google AI Mode and Gemini apps, collected live",
   engineShort: "Real answers from ChatGPT, Google AI Mode and Gemini",
   notMeasured: "Prominelle tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
-  lastReviewed: "25 December 2026",
+  lastReviewed: "26 December 2026",
 } as const;
 
 export type IconName =
@@ -93,6 +93,7 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Visibility", href: "/product/visibility" },
       { label: "Sources", href: "/product/sources" },
       { label: "Improve", href: "/product/fix" },
+      { label: "ChatGPT rank tracker", href: "/chatgpt-rank-tracker" },
       { label: "Pricing", href: "/pricing" },
     ],
   },
@@ -112,6 +113,7 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Blog", href: "/blog" },
       { label: "Docs", href: "/docs" },
       { label: "Research", href: "/research" },
+      { label: "Sites ChatGPT cites", href: "/research/chatgpt-software-picks" },
       { label: "ChatGPT Shortlists", href: "/shortlists" },
       { label: "Method", href: "/method" },
       { label: "Compare", href: "/compare" },

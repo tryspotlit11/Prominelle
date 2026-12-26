@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import ArticleBody from "@/components/docs/ArticleBody";
 import Toc from "@/components/docs/Toc";
 import Feedback from "@/components/docs/Feedback";
+import { BreadcrumbSchema } from "@/components/site/Breadcrumbs";
 import SiteIcon from "@/components/site/SiteIcon";
 import { DOCS, DOC_GROUPS, getDoc } from "@/lib/docs";
 import { formatDate, readingMinutes } from "@/lib/docs/meta";
@@ -41,6 +42,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
     <main id="main" className="px-5 pb-24 pt-8 sm:px-10 lg:pt-12">
       <div className="mx-auto grid max-w-[66rem] gap-12 xl:grid-cols-[minmax(0,46rem)_13rem] xl:justify-between">
         <article id="doc-article" className="min-w-0">
+          <BreadcrumbSchema trail={[{ label: "Docs", href: "/docs" }, { label: doc.title, href: `/docs/${doc.slug}` }]} />
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-body-13 text-ink-muted">
             <Link href="/docs" className="hover:text-ink">
               Docs

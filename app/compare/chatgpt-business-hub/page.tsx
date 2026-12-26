@@ -8,13 +8,14 @@ const FOUNDATION = "https://foundationinc.co/lab/vol-318";
 export const metadata: Metadata = {
   title: "ChatGPT Business Hub vs Prominelle: what Business Hub does not show",
   description:
-    "ChatGPT's Business Hub shows how often your website is mentioned. Prominelle shows which buyer questions you lose, who ChatGPT recommends instead and what to fix. Use both.",
+    "Business Hub shows how often ChatGPT mentions you. Prominelle shows which buyer questions you lose, who is named instead and what to fix. Use both.",
   alternates: { canonical: "/compare/chatgpt-business-hub" },
 };
 
 export default function BusinessHubComparisonPage() {
   return (
     <HeadToHead
+      path="/compare/chatgpt-business-hub"
       title="ChatGPT Business Hub vs Prominelle"
       them="Business Hub"
       updated="2026-12-16"

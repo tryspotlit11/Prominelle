@@ -14,6 +14,7 @@ import { GUIDES, getGuide } from "@/lib/guides";
 import { formatDate, readingMinutes } from "@/lib/docs/meta";
 import { orgId } from "@/lib/org-schema";
 import { siteOrigin } from "@/lib/site-url";
+import { BreadcrumbSchema } from "@/components/site/Breadcrumbs";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${p.title} · Prominelle Blog`,
     description: p.excerpt,
     alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: "article", title: p.title, description: p.excerpt, publishedTime: p.published },
+    openGraph: { type: "article", title: p.title, description: p.excerpt, publishedTime: p.published, modifiedTime: p.updated ?? p.published },
   };
 }
 
@@ -55,7 +56,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     description: p.excerpt,
     datePublished: p.published,
     dateModified: p.updated ?? p.published,
-    author: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Prominelle" },
+    image: `${siteOrigin()}/blog/${p.slug}/opengraph-image`,
+    author: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Prominelle", url: `${siteOrigin()}/about` },
     publisher: { "@type": "Organization", "@id": orgId(siteOrigin()), name: "Prominelle" },
     mainEntityOfPage: `${siteOrigin()}/blog/${p.slug}`,
   };
@@ -65,6 +67,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <Navbar />
       <main id="main">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <BreadcrumbSchema trail={[{ label: "Blog", href: "/blog" }, { label: p.title, href: `/blog/${p.slug}` }]} />
 
         <header className="relative overflow-hidden px-5 pt-32 sm:px-6 sm:pt-40">
           <div
@@ -88,6 +91,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Author post={p} large />
                 <span className="text-body-13 text-ink-muted">{minutes} min read</span>
+                {p.updated && (
+                  <span className="text-body-13 text-ink-muted">
+                    Updated <time dateTime={p.updated}>{formatDate(p.updated)}</time>
+                  </span>
+                )}
               </div>
               <ShareBar title={p.title} />
             </div>
@@ -121,9 +129,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
               <div className="mt-8 flex gap-4 rounded-2xl border border-white/[0.07] p-5 sm:p-6">
                 <Author post={p} large />
-                <p className="hidden max-w-[40ch] border-l border-white/[0.07] pl-4 text-body-13 leading-[1.6] text-ink-muted sm:block">
+                <p className="max-w-[44ch] border-l border-white/[0.07] pl-4 text-body-13 leading-[1.6] text-ink-muted">
                   We build Prominelle and write these from how our own scans work, with every outside fact linked
-                  to its source.
+                  to its source. <Link href="/about" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">Who we are</Link>
+                  {" · "}
+                  <Link href="/method" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">How we collect answers</Link>
                 </p>
               </div>
             </article>

@@ -6,7 +6,7 @@ import { SCAN_CTA_BODY } from "@/components/resources/copy";
 export const metadata: Metadata = {
   title: "robots.txt generator for AI crawlers — Prominelle",
   description:
-    "Free tool: find which AI crawlers your robots.txt blocks, such as GPTBot, ClaudeBot and PerplexityBot, and get the exact Allow rules to add. Built from your live file. No signup.",
+    "Free tool: find which AI crawlers your robots.txt blocks, such as GPTBot and ClaudeBot, and get the exact Allow rules to add. No signup.",
 };
 
 export default function Page() {

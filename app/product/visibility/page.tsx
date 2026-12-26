@@ -6,7 +6,7 @@ import { ChangesMini, NamedListMini, QuestionTable, RunsMini, ScoreMini, Visibil
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "AI visibility tracking — Prominelle",
+  title: "AI visibility tracking for ChatGPT, AI Mode and Gemini — Prominelle",
   description:
     "See who ChatGPT, Google AI Mode and Gemini recommend for your buyers' questions, where your brand stands against competitors, and what changes. First scan free.",
 };
