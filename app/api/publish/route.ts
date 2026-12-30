@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { PublishError, addConnection, deleteConnection, listConnections, PUBLISH_KINDS, type PublishKind } from "@/lib/publish";
+import { isOauthKind } from "@/lib/publish-oauth";
+import { PublishError, addConnection, addSignedIn, deleteConnection, listConnections, openGrant, PUBLISH_KINDS, type PublishKind } from "@/lib/publish";
 
 /* Publishing connections (Settings → Connections, Content → Publish).
    GET                                             → { connections }
-   POST { kind, siteUrl, secret, username?, collectionId? } → { connection }  (checked against the CMS first)
+   POST { kind, siteUrl, secret, username?, target? } → { connection }  (checked against the app first)
+                                                   or { ask, choices } when there is more than one blog: send again with target
+   POST { kind, signedIn: true, target? }            the same, right after an Allow screen (token from the cookie)
    DELETE { id }                                   → { ok } */
 
 export const maxDuration = 30;
@@ -24,8 +27,13 @@ export async function POST(req: NextRequest) {
   const kind = s(b?.kind, 20) as PublishKind;
   if (!PUBLISH_KINDS.some((k) => k.id === kind)) return NextResponse.json({ error: "Pick where to publish." }, { status: 400 });
   try {
-    const connection = await addConnection(user.id, { kind, siteUrl: s(b?.siteUrl), secret: s(b?.secret, 2000), username: s(b?.username, 200), collectionId: s(b?.collectionId, 100) });
-    return NextResponse.json({ connection });
+    if (b?.signedIn === true && isOauthKind(kind)) {
+      const found = await addSignedIn(user.id, kind, openGrant(user.id, kind, req.cookies.get("pub_grant")?.value ?? ""), s(b.target, 200));
+      const res = NextResponse.json(found);
+      if ("connection" in found) res.cookies.delete({ name: "pub_grant", path: "/api/publish" });
+      return res;
+    }
+    return NextResponse.json(await addConnection(user.id, { kind, siteUrl: s(b?.siteUrl), secret: s(b?.secret, 2000), username: s(b?.username, 200), target: s(b?.target, 200) }));
   } catch (err) {
     if (err instanceof PublishError) return NextResponse.json({ error: err.message }, { status: 400 });
     console.error("[publish] connect failed:", err);

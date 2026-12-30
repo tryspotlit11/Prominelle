@@ -37,7 +37,7 @@ function ipv4IsPrivate(ip: string): boolean {
   if (p.length !== 4 || p.some(n => Number.isNaN(n) || n < 0 || n > 255)) {
     return true; // unparseable — refuse
   }
-  const [a, b] = p;
+  const [a, b, c] = p;
 
   if (a === 0) return true;                          // 0.0.0.0/8
   if (a === 10) return true;                         // 10/8
@@ -46,7 +46,8 @@ function ipv4IsPrivate(ip: string): boolean {
   if (a === 172 && b >= 16 && b <= 31) return true;  // 172.16/12
   if (a === 192 && b === 168) return true;           // 192.168/16
   if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64/10
-  if (a === 192 && b === 0) return true;             // 192.0.0/24, 192.0.2/24
+  /* only these two: 192.0.64-127 is public and holds every WordPress.com site */
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // 192.0.0/24, 192.0.2/24
   if (a >= 224) return true;                         // multicast + reserved
   return false;
 }

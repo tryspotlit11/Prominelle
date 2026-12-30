@@ -5,85 +5,193 @@
    article goes to the CMS in one click, always as a DRAFT: the founder
    reads it there and presses Publish (no auto-publish, by design).
 
-   Supported: WordPress (application password), Ghost (Admin API key),
-   Webflow (API token + CMS collection), Shopify (Admin API token, blog
-   articles), and a webhook (Zapier, Make, n8n or your own endpoint), which
-   covers every other CMS. Secrets are AES-256-GCM encrypted at rest and
-   never leave the server. */
+   Supported (30 Dec): WordPress, WordPress.com, Webflow, Framer, Wix, Ghost,
+   Shopify, Next.js Blog, GitHub (a pull request), Notion, and a webhook
+   (Zapier, Make, n8n or your own endpoint), which covers every other CMS.
+   Connecting: one click where the app has an approve or Allow screen
+   (WordPress; Notion, Webflow and WordPress.com through
+   lib/publish-oauth.ts), otherwise one key. We find the blog ourselves and
+   only ask when there is more than one. Secrets are AES-256-GCM encrypted
+   at rest and never leave the server. */
 
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import { safeFetch } from "@/lib/net-guard";
+import { checkFramer, checkGithub, checkNotion, checkWix, checkWordpressCom, sendFramer, sendGithub, sendNotion, sendWix, sendWordpressCom } from "@/lib/publish-apps";
+import { type Article, type Checked, type Choice, type PublishConfig, PublishError, type SentDraft, authError, call } from "@/lib/publish-http";
+import { checkNextjs, sendNextjs } from "@/lib/publish-nextjs";
+import { type Granted, type OauthKind, isOauthKind, notionAlive, oauthReady, oauthRefresh } from "@/lib/publish-oauth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type PublishKind = "wordpress" | "ghost" | "webflow" | "shopify" | "webhook";
+export { PublishError } from "@/lib/publish-http";
+export type { Choice } from "@/lib/publish-http";
 
-export const PUBLISH_KINDS: { id: PublishKind; label: string; site: string; secret: string; user?: string; extra?: string; help: string }[] = [
+export type PublishKind = "wordpress" | "wordpresscom" | "webflow" | "framer" | "wix" | "ghost" | "shopify" | "nextjs" | "github" | "notion" | "webhook";
+export type PublishGroup = "Website builders and blogs" | "Stores" | "Site built in code" | "Anything else";
+
+export interface PublishKindInfo {
+  id: PublishKind;
+  label: string;
+  group: PublishGroup;
+  /** Whose icon to show. */
+  domain: string;
+  /** What to type. No `site` = the key already says which site it is. */
+  site?: { label: string; placeholder: string };
+  user?: { label: string; placeholder: string };
+  secret: { label: string; placeholder: string; optional?: boolean };
+  /** Two or three short steps to get the key. */
+  steps: string[];
+  /** The exact page where the key is made. {site} = the address they typed. */
+  open?: { label: string; url: string };
+  /** No key to copy. "site" = type your address, then approve (WordPress).
+      "signin" = straight to the app's Allow screen (set by publishKinds). */
+  oneClick?: "site" | "signin";
+}
+
+const GITHUB_TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Prominelle&description=Sends+article+drafts+as+pull+requests&expires_in=366&contents=write&pull_requests=write";
+
+export const PUBLISH_KINDS: PublishKindInfo[] = [
   {
     id: "wordpress",
     label: "WordPress",
-    site: "Site address (https://yoursite.com)",
-    user: "WordPress username",
-    secret: "Application password",
-    help: "In WordPress: Users → Profile → Application passwords → Add. Paste the password here (not your login password).",
+    group: "Website builders and blogs",
+    domain: "wordpress.org",
+    oneClick: "site",
+    site: { label: "Your site address", placeholder: "yoursite.com" },
+    user: { label: "WordPress username", placeholder: "Your username" },
+    secret: { label: "Application password", placeholder: "xxxx xxxx xxxx xxxx" },
+    steps: ["Open your WordPress profile and scroll to Application Passwords.", "Name it Prominelle and press Add.", "Paste the password here. It is not your login password."],
+    open: { label: "Open my profile", url: "{site}/wp-admin/profile.php#application-passwords-section" },
   },
   {
-    id: "ghost",
-    label: "Ghost",
-    site: "Ghost address (yoursite.ghost.io)",
-    secret: "Admin API key",
-    help: "Use the address you open Ghost Admin on (for example yoursite.ghost.io), not your main website. In Ghost: Settings → Integrations → Add custom integration, then copy the Admin API key (it looks like id:secret).",
+    id: "wordpresscom",
+    label: "WordPress.com",
+    group: "Website builders and blogs",
+    domain: "wordpress.com",
+    secret: { label: "", placeholder: "" },
+    steps: [],
   },
   {
     id: "webflow",
     label: "Webflow",
-    site: "Site address (https://yoursite.com)",
-    extra: "Blog collection ID",
-    secret: "API token (CMS read and write)",
-    help: "In Webflow: Site settings → Apps & integrations → API access → Generate token with CMS read and write. The collection ID is in the CMS collection's settings.",
+    group: "Website builders and blogs",
+    domain: "webflow.com",
+    secret: { label: "API token", placeholder: "Paste the token" },
+    steps: ["In Webflow, open Site settings → Apps & integrations → API access.", "Press Generate API token. Set CMS to Read and write, and Sites to Read.", "Paste it here. We find your blog."],
+    open: { label: "Open Webflow", url: "https://webflow.com/dashboard" },
+  },
+  {
+    id: "framer",
+    label: "Framer",
+    group: "Website builders and blogs",
+    domain: "framer.com",
+    site: { label: "Project address", placeholder: "https://framer.com/projects/…" },
+    secret: { label: "API key", placeholder: "Paste the key" },
+    steps: ["Open your project in Framer and copy its address from the browser.", "In the project: Site Settings → General → API key → create one.", "Paste both here. We find your blog."],
+    open: { label: "Open Framer", url: "https://framer.com/projects/" },
+  },
+  {
+    id: "wix",
+    label: "Wix",
+    group: "Website builders and blogs",
+    domain: "wix.com",
+    site: { label: "Wix dashboard address", placeholder: "https://manage.wix.com/dashboard/…" },
+    secret: { label: "API key", placeholder: "Paste the key" },
+    steps: ["Open your site's dashboard in Wix and copy its address from the browser.", "Create an API key: name it Prominelle and tick All site permissions.", "Paste both here. We find your blog."],
+    open: { label: "Create the key", url: "https://manage.wix.com/account/api-keys" },
+  },
+  {
+    id: "ghost",
+    label: "Ghost",
+    group: "Website builders and blogs",
+    domain: "ghost.org",
+    site: { label: "Ghost Admin address", placeholder: "yoursite.ghost.io" },
+    secret: { label: "Admin API key", placeholder: "id:secret" },
+    steps: ["Type the address where you open Ghost Admin.", "In Ghost: Settings → Integrations → Add custom integration.", "Copy the Admin API key and paste it here."],
+    open: { label: "Open integrations", url: "{site}/ghost/#/settings/integrations" },
   },
   {
     id: "shopify",
     label: "Shopify",
-    site: "Store address (yourstore.myshopify.com)",
-    secret: "Admin API access token",
-    help: "In Shopify: Settings → Apps → Develop apps → Create app, give it write_content, install it, and copy the Admin API access token (shpat_…).",
+    group: "Stores",
+    domain: "shopify.com",
+    site: { label: "Store address", placeholder: "yourstore.myshopify.com" },
+    user: { label: "Client ID", placeholder: "From the app's Settings" },
+    secret: { label: "Client secret", placeholder: "shpss_…" },
+    steps: ["Open the Dev Dashboard and create an app. Give it read_content and write_content, then release it.", "Install the app on your store.", "Open the app's Settings and copy the Client ID and secret here."],
+    open: { label: "Open Dev Dashboard", url: "https://dev.shopify.com/dashboard/" },
+  },
+  {
+    id: "nextjs",
+    label: "Next.js Blog",
+    group: "Site built in code",
+    domain: "nextjs.org",
+    secret: { label: "GitHub access token", placeholder: "github_pat_…" },
+    steps: ["Open GitHub. The name and permissions are already filled in.", "Under Repository access, pick only your website's repository. Press Generate token.", "Paste it here. No blog yet? Your first article adds one to your site. Merge the pull request to publish."],
+    open: { label: "Create the token", url: GITHUB_TOKEN_URL },
+  },
+  {
+    id: "github",
+    label: "GitHub",
+    group: "Site built in code",
+    domain: "github.com",
+    secret: { label: "Access token", placeholder: "github_pat_…" },
+    steps: ["Open GitHub. The name and permissions are already filled in.", "Under Repository access, pick only your website's repository. Press Generate token.", "Paste it here. Articles arrive as pull requests: merge to publish."],
+    open: { label: "Create the token", url: GITHUB_TOKEN_URL },
+  },
+  {
+    id: "notion",
+    label: "Notion",
+    group: "Anything else",
+    domain: "notion.so",
+    secret: { label: "Access token", placeholder: "ntn_…" },
+    steps: ["Open Notion's developer page and create a personal access token.", "Turn on Notion API and pick your workspace.", "Paste it here, then choose the page for your articles."],
+    open: { label: "Open Notion", url: "https://www.notion.so/developers" },
   },
   {
     id: "webhook",
-    label: "Webhook (Zapier, Make, n8n…)",
-    site: "Webhook URL (https://…)",
-    secret: "Signing secret (optional)",
-    help: "Prominelle POSTs the article as JSON (title, slug, html, markdown, description). Use it with Zapier, Make or n8n to reach Notion, Framer, HubSpot, Contentful or any CMS.",
+    label: "Webhook",
+    group: "Anything else",
+    domain: "zapier.com",
+    site: { label: "Webhook URL", placeholder: "https://hooks.zapier.com/…" },
+    secret: { label: "Signing secret (optional)", placeholder: "Leave empty if you don't have one", optional: true },
+    steps: ["In Zapier, Make or n8n, start with a webhook trigger and copy its URL.", "Paste it here. We send the title, slug, HTML, Markdown and description.", "Use it for HubSpot, Sanity, Contentful, Squarespace or your own site."],
   },
 ];
+
+/** The list as this server can really offer it: "one click" only where our
+    sign-in app is set up, and no WordPress.com on the live site without it
+    (it has no other way to connect). */
+export function publishKinds(): PublishKindInfo[] {
+  return PUBLISH_KINDS.filter((k) => k.id !== "wordpresscom" || oauthReady("wordpresscom") || process.env.NODE_ENV !== "production").map((k) =>
+    isOauthKind(k.id) && (oauthReady(k.id) || k.id === "wordpresscom") ? { ...k, oneClick: "signin" as const } : k,
+  );
+}
+
+/** These apps know their own address, so nobody types one. */
+const FIXED_SITE: Partial<Record<PublishKind, string>> = {
+  webflow: "https://webflow.com",
+  github: "https://github.com",
+  nextjs: "https://github.com",
+  notion: "https://www.notion.so",
+};
+
+/** Addresses that belong to the founder's own site (not github.com, a
+    dashboard or a webhook tool), so a live article there counts as published. */
+export function ownHosts(list: PublishConnection[]): string[] {
+  return list
+    .filter((c) => !["webhook", "github", "nextjs", "notion", "framer"].includes(c.kind) && c.siteUrl !== FIXED_SITE[c.kind] && !c.siteUrl.startsWith("https://manage.wix.com/"))
+    .map((c) => new URL(c.siteUrl).hostname.replace(/^www\./, ""));
+}
 
 export interface PublishConnection {
   id: string;
   kind: PublishKind;
   label: string;
   siteUrl: string;
-  config: { username?: string; collectionId?: string; blogId?: string; bodyField?: string };
+  config: PublishConfig;
   createdAt: string;
   lastUsedAt: string | null;
 }
-
-export interface Article {
-  title: string;
-  slug: string;
-  html: string;
-  markdown: string;
-  description: string;
-  question: string;
-}
-
-export interface SentDraft {
-  /** Where the founder opens the draft to review and publish. */
-  editUrl: string | null;
-  /** The future public address, when the CMS knows it. */
-  url: string | null;
-}
-
-export class PublishError extends Error {}
 
 /* The "spotlit-publish:" prefix is part of the encryption key. The product was
    renamed on 26 Dec 2026; never change this text or saved secrets stop opening. */
@@ -131,43 +239,94 @@ export async function deleteConnection(ownerId: string, id: string): Promise<voi
   await createAdminClient().from("publish_connections").delete().eq("owner_id", ownerId).eq("id", id);
 }
 
-const MAX_CONNECTIONS = 5;
+const MAX_CONNECTIONS = 10;
 
-/** Checks the details against the CMS first, then saves. */
+/** Checks the details against the app first, then saves. When the key opens
+    more than one blog, returns the choices instead of saving. */
 export async function addConnection(
   ownerId: string,
-  input: { kind: PublishKind; siteUrl: string; secret: string; username?: string; collectionId?: string },
-): Promise<PublishConnection> {
+  input: { kind: PublishKind; siteUrl: string; secret: string; username?: string; target?: string },
+  grant?: Granted,
+): Promise<{ connection: PublishConnection } | { ask: string; choices: Choice[] }> {
   const existing = await listConnections(ownerId);
   if (existing.length >= MAX_CONNECTIONS) throw new PublishError(`You can connect up to ${MAX_CONNECTIONS} places. Remove one first.`);
-  const siteUrl = normalizeSite(input.kind, input.siteUrl);
-  const draft: PublishConnection = {
-    id: "",
-    kind: input.kind,
-    label: "",
-    siteUrl,
-    config: { username: input.username?.trim() || undefined, collectionId: input.collectionId?.trim() || undefined },
-    createdAt: "",
-    lastUsedAt: null,
-  };
+  if (input.kind === "wordpresscom" && !grant) throw new PublishError("Connect WordPress.com by signing in.");
+  const siteUrl = FIXED_SITE[input.kind] ?? normalizeSite(input.kind, input.siteUrl);
+  const draft: PublishConnection = { id: "", kind: input.kind, label: "", siteUrl, config: { username: input.username?.trim() || undefined, ...(grant ? { ...grant.config, oauth: true } : {}) }, createdAt: "", lastUsedAt: null };
   const secret = input.secret.trim();
   if (input.kind !== "webhook" && !secret) throw new PublishError("Paste the key or password.");
   if (input.kind === "wordpress" && !draft.config.username) throw new PublishError("Add your WordPress username.");
-  if (input.kind === "webflow" && !draft.config.collectionId) throw new PublishError("Add the blog collection ID.");
-  const found = await test(draft, secret);
+  if (input.kind === "shopify" && !draft.config.username && !/^shpat_/.test(secret)) throw new PublishError("Add the Client ID from the app's Settings.");
+  const found = await test(draft, secret, input.target?.trim() ?? "");
+  if ("choices" in found) return found;
   draft.config = { ...draft.config, ...found.config };
   const { data, error } = await createAdminClient()
     .from("publish_connections")
-    .insert({ owner_id: ownerId, kind: input.kind, label: found.label, site_url: siteUrl, config: draft.config, secret: seal(secret) })
+    .insert({ owner_id: ownerId, kind: input.kind, label: found.label, site_url: found.siteUrl ?? siteUrl, config: draft.config, secret: seal(grant ? packGrant(grant.token, grant.refresh) : secret) })
     .select(COLS)
     .single();
-  if (error || !data) throw new PublishError("Couldn't save the connection. Try again.");
-  return toConn(data as Row);
+  if (error || !data) {
+    console.error("[publish] save failed:", error?.code, error?.message);
+    throw new PublishError("The details are right, but we couldn't save the connection. Try again.");
+  }
+  return { connection: toConn(data as Row) };
+}
+
+/* ── signed in with the app's own Allow screen ─────────── */
+const packGrant = (t: string, r?: string) => JSON.stringify({ t, r });
+
+export const addSignedIn = (ownerId: string, kind: OauthKind, grant: Granted, target: string) => addConnection(ownerId, { kind, siteUrl: grant.siteUrl ?? "", secret: grant.token, target }, grant);
+
+/** A sign-in that still needs an answer ("which blog?"). Encrypted, for this
+    person only, 15 minutes. */
+export const sealGrant = (ownerId: string, kind: OauthKind, grant: Granted) => seal(JSON.stringify({ ownerId, kind, grant, until: Date.now() + 900_000 }));
+export function openGrant(ownerId: string, kind: PublishKind, sealed: string): Granted {
+  try {
+    const g = JSON.parse(unseal(sealed)) as { ownerId: string; kind: string; grant: Granted; until: number };
+    if (g.ownerId === ownerId && g.kind === kind && g.until > Date.now()) return g.grant;
+  } catch {
+    /* missing or changed: same answer as expired */
+  }
+  throw new PublishError("That sign-in expired. Connect again.");
+}
+
+/** The token to use now. Notion's can run out: then we swap it for a new
+    pair and save that at once, because the old pair stops working. */
+async function liveToken(ownerId: string, c: PublishConnection, secret: string): Promise<string> {
+  if (!c.config.oauth) return secret;
+  const { t, r } = JSON.parse(secret) as { t: string; r?: string };
+  if (c.kind !== "notion" || !r || (await notionAlive(t))) return t;
+  const fresh = await oauthRefresh("notion", r);
+  if (!fresh) throw new PublishError("Notion signed us out. Remove this connection and connect again.");
+  const { error } = await createAdminClient().from("publish_connections").update({ secret: seal(packGrant(fresh.token, fresh.refresh)) }).eq("id", c.id).eq("owner_id", ownerId);
+  if (error) console.error("[publish] couldn't save the new Notion sign-in:", error.code);
+  return fresh.token;
+}
+
+/* ── WordPress in one click ───────────────────────────────
+   WordPress has its own approve screen (wp-admin/authorize-application.php):
+   the person presses Yes there and WordPress sends us an application
+   password. It only sends people back to https addresses. */
+export async function wordpressApproveUrl(rawSite: string, back: (state: string) => string): Promise<{ url: string; site: string; state: string }> {
+  const typed = normalizeSite("wordpress", rawSite);
+  const r = await call(`${typed}/wp-json/`, {}, "your site");
+  const auth = (r.json?.authentication ?? null) as { "application-passwords"?: { endpoints?: { authorization?: string } } } | null;
+  if (!r.ok || !r.json || !auth) throw new PublishError("We couldn't find WordPress at that address. Check it, or connect with a password instead.");
+  const screen = auth["application-passwords"]?.endpoints?.authorization;
+  if (!screen) throw new PublishError("Application passwords are turned off on this WordPress site. A security plugin often does this. Turn them on, then try again.");
+  const url = new URL(screen);
+  const site = r.finalUrl.replace(/\/wp-json\/?$/, "");
+  const bare = (h: string) => h.replace(/^www\./, "");
+  if (url.protocol !== "https:" || !site.startsWith("https://") || bare(url.hostname) !== bare(new URL(site).hostname)) throw new PublishError("This site uses an unusual WordPress address. Connect with a password instead.");
+  const state = randomBytes(24).toString("base64url");
+  url.searchParams.set("app_name", "Prominelle");
+  url.searchParams.set("success_url", back(state));
+  url.searchParams.set("reject_url", `${back(state)}&success=false`);
+  return { url: url.toString(), site, state };
 }
 
 function normalizeSite(kind: PublishKind, raw: string): string {
   let s = raw.trim();
-  if (kind === "shopify" && !/^https?:\/\//i.test(s)) s = `https://${s}`;
   if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
   let u: URL;
   try {
@@ -178,31 +337,25 @@ function normalizeSite(kind: PublishKind, raw: string): string {
   if (u.protocol !== "https:") throw new PublishError("Use an https:// address.");
   if (u.username || u.password) throw new PublishError("Leave the login out of the address.");
   if (kind === "webhook") return u.href;
+  /* people paste the Shopify admin link: turn it into the store address */
+  const store = kind === "shopify" && /^admin\.shopify\.com$/i.test(u.hostname) ? u.pathname.match(/^\/store\/([\w-]+)/)?.[1] : null;
+  if (store) return `https://${store}.myshopify.com`;
+  if (kind === "wix") {
+    const id = u.pathname.match(/^\/(?:dashboard|editor|studio)\/([0-9a-f]{8}-[0-9a-f-]{27})/i)?.[1];
+    if (!/(^|\.)wix\.com$/i.test(u.hostname) || !id) throw new PublishError("Open your site's dashboard in Wix and copy its address. It starts with https://manage.wix.com/dashboard/.");
+    return `https://manage.wix.com/dashboard/${id.toLowerCase()}`;
+  }
+  if (kind === "framer") {
+    const id = u.pathname.match(/^\/projects\/([^/]+)/)?.[1];
+    if (!/^(www\.)?framer\.com$/i.test(u.hostname) || !id) throw new PublishError("Open your project in Framer and copy its address. It starts with https://framer.com/projects/.");
+    return `https://framer.com/projects/${id}`;
+  }
   /* people paste the Ghost Admin link (…/ghost/#/dashboard): keep the site part */
   if (kind === "ghost") return `${u.origin}${u.pathname.replace(/\/ghost(\/.*)?$/i, "").replace(/\/+$/, "")}`;
   return `${u.origin}${u.pathname.replace(/\/+$/, "")}`;
 }
 
 /* ── per CMS ──────────────────────────────────────────── */
-async function call(url: string, init: { method?: string; headers?: Record<string, string>; body?: string }, what: string) {
-  const res = await safeFetch(url, { timeoutMs: 20_000, maxBytes: 1_000_000, redirectsLeft: 2, method: init.method, headers: init.headers, body: init.body }).catch((e: unknown) => {
-    throw new PublishError(`Couldn't reach ${what}${e instanceof Error && /private|blocked|Invalid/i.test(e.message) ? " (that address isn't allowed)" : ""}.`);
-  });
-  let json: unknown = null;
-  try {
-    json = res.body ? JSON.parse(res.body) : null;
-  } catch {
-    json = null;
-  }
-  return { ok: res.ok, status: res.status, json: json as Record<string, unknown> | null, text: res.body };
-}
-
-function authError(status: number, what: string): PublishError {
-  if (status === 401 || status === 403) return new PublishError(`${what} said the key or password is wrong, or lacks permission.`);
-  if (status === 404) return new PublishError(`${what} didn't answer at that address. Check it.`);
-  return new PublishError(`${what} answered with an error (HTTP ${status}).`);
-}
-
 function ghostToken(adminKey: string): string {
   const [id, secret] = adminKey.split(":");
   if (!id || !secret || !/^[0-9a-f]+$/i.test(secret)) throw new PublishError("A Ghost Admin API key looks like id:secret.");
@@ -216,7 +369,59 @@ function ghostToken(adminKey: string): string {
 
 const SHOPIFY_API = "2025-01";
 
-async function test(c: PublishConnection, secret: string): Promise<{ label: string; config: PublishConnection["config"] }> {
+/** Shopify, two ways: an app from the Dev Dashboard (Client ID + secret, a
+    24-hour token each time) or an older app's permanent shpat_ token. */
+async function shopifyToken(c: PublishConnection, secret: string): Promise<string> {
+  if (/^shpat_/.test(secret)) return secret;
+  const r = await call(
+    `${c.siteUrl}/admin/oauth/access_token`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: new URLSearchParams({ grant_type: "client_credentials", client_id: c.config.username ?? "", client_secret: secret }).toString(),
+    },
+    "Shopify",
+  );
+  if (/shop_not_permitted/.test(r.text)) throw new PublishError("That app belongs to another Shopify organization. Create it in the Dev Dashboard of the account that owns this store.");
+  if (/app_not_installed|not installed/i.test(r.text)) throw new PublishError("Install the app on your store first, then try again.");
+  if (!r.ok || typeof r.json?.access_token !== "string") throw r.status === 400 ? new PublishError("Shopify didn't accept the Client ID and secret. Check both, and that the app is installed on this store.") : authError(r.status, "Shopify");
+  return r.json.access_token;
+}
+
+type WebflowField = { slug: string; type: string };
+
+/** The token says which sites it opens; find the blog collection there. */
+async function checkWebflow(token: string, target: string): Promise<Checked> {
+  const headers = { Authorization: `Bearer ${token}`, accept: "application/json" };
+  const s = await call("https://api.webflow.com/v2/sites", { headers }, "Webflow");
+  if (s.status === 403) throw new PublishError("The token also needs Sites: Read. Generate it again with CMS (read and write) and Sites (read).");
+  if (!s.ok) throw authError(s.status, "Webflow");
+  const sites = ((s.json?.sites ?? []) as { id: string; displayName?: string; shortName?: string; customDomains?: { url?: string }[] }[]).slice(0, 5);
+  if (!sites.length) throw new PublishError("That token can't open any Webflow site.");
+  const lists = await Promise.all(sites.map((x) => call(`https://api.webflow.com/v2/sites/${encodeURIComponent(x.id)}/collections`, { headers }, "Webflow")));
+  if (lists.every((l) => !l.ok)) throw lists[0].status === 403 ? new PublishError("The token also needs CMS: Read and write.") : authError(lists[0].status, "Webflow");
+  const all = lists.flatMap((l, i) => ((l.json?.collections ?? []) as { id: string; displayName?: string; slug?: string }[]).map((c) => ({ ...c, site: sites[i] })));
+  const blogish = all.filter((c) => /blog|post|article|news|resource/i.test(`${c.slug} ${c.displayName}`));
+  const details = await Promise.all(
+    (target ? all.filter((c) => c.id === target) : [...blogish, ...all.filter((c) => !blogish.includes(c))].slice(0, 12)).map(async (c) => {
+      const r = await call(`https://api.webflow.com/v2/collections/${encodeURIComponent(c.id)}`, { headers }, "Webflow");
+      return { ...c, fields: (r.json?.fields ?? []) as WebflowField[] };
+    }),
+  );
+  const usable = details.filter((c) => c.fields.some((f) => f.type === "RichText"));
+  if (!usable.length) throw new PublishError("No blog found. Add a CMS collection with a rich text field in Webflow, then connect.");
+  const pick = target || usable.length === 1 ? usable[0] : null;
+  const many = sites.length > 1;
+  if (!pick) return { ask: "Which collection is your blog?", choices: usable.map((c) => ({ id: c.id, label: `${c.displayName ?? c.slug}${many ? ` · ${c.site.displayName ?? ""}` : ""}` })) };
+  const host = pick.site.customDomains?.[0]?.url?.replace(/^https?:\/\//, "") || (pick.site.shortName ? `${pick.site.shortName}.webflow.io` : "");
+  return {
+    label: `Webflow · ${pick.site.displayName ?? "Site"} · ${pick.displayName ?? pick.slug}`,
+    siteUrl: /^[\w.-]+$/.test(host) ? `https://${host}` : undefined,
+    config: { collectionId: pick.id, bodyField: pick.fields.find((f) => f.type === "RichText")?.slug, summaryField: pick.fields.find((f) => f.type === "PlainText" && /summary|excerpt|description/i.test(f.slug))?.slug },
+  };
+}
+
+async function test(c: PublishConnection, secret: string, target: string): Promise<Checked> {
   const host = new URL(c.siteUrl).hostname.replace(/^www\./, "");
   switch (c.kind) {
     case "wordpress": {
@@ -241,21 +446,31 @@ async function test(c: PublishConnection, secret: string): Promise<{ label: stri
       if (!r.ok) throw authError(r.status, "Ghost");
       return { label: `Ghost · ${info.title || host}`, config: {} };
     }
-    case "webflow": {
-      const r = await call(`https://api.webflow.com/v2/collections/${encodeURIComponent(c.config.collectionId ?? "")}`, { headers: { Authorization: `Bearer ${secret}`, accept: "application/json" } }, "Webflow");
-      if (!r.ok) throw authError(r.status, "Webflow");
-      const fields = (r.json?.fields ?? []) as { slug: string; type: string }[];
-      const body = fields.find((f) => f.type === "RichText");
-      if (!body) throw new PublishError("That Webflow collection has no rich-text field for the article body.");
-      return { label: `Webflow · ${String(r.json?.displayName ?? host)}`, config: { bodyField: body.slug } };
-    }
+    case "webflow":
+      return checkWebflow(secret, target);
+    case "framer":
+      return checkFramer(c.siteUrl, secret, target);
+    case "github":
+      return checkGithub(secret, target);
+    case "nextjs":
+      return checkNextjs(secret, target);
+    case "notion":
+      return checkNotion(secret, target);
+    case "wix":
+      return checkWix(c.siteUrl.split("/").pop() ?? "", secret, target);
+    case "wordpresscom":
+      return checkWordpressCom(secret, c.config.blogId ?? "", c.siteUrl);
     case "shopify": {
       if (!/\.myshopify\.com$/i.test(host)) throw new PublishError("Use your store's yourstore.myshopify.com address.");
-      const r = await call(`${c.siteUrl}/admin/api/${SHOPIFY_API}/blogs.json`, { headers: { "X-Shopify-Access-Token": secret } }, "Shopify");
+      const token = await shopifyToken(c, secret);
+      const r = await call(`${c.siteUrl}/admin/api/${SHOPIFY_API}/blogs.json`, { headers: { "X-Shopify-Access-Token": token } }, "Shopify");
+      if (r.status === 403) throw new PublishError("The app needs read_content and write_content. Add them, release the app, then try again.");
       if (!r.ok) throw authError(r.status, "Shopify");
       const blogs = (r.json?.blogs ?? []) as { id: number; title: string }[];
       if (!blogs.length) throw new PublishError("This store has no blog yet. Add one in Shopify (Online Store → Blog posts), then connect.");
-      return { label: `Shopify · ${blogs[0].title}`, config: { blogId: String(blogs[0].id) } };
+      const blog = target ? blogs.find((b) => String(b.id) === target) : blogs.length === 1 ? blogs[0] : null;
+      if (!blog) return { ask: "Which blog?", choices: blogs.map((b) => ({ id: String(b.id), label: b.title })) };
+      return { label: `Shopify · ${blog.title}`, config: { blogId: String(blog.id) } };
     }
     case "webhook": {
       const body = JSON.stringify({ event: "prominelle.test", sentAt: new Date().toISOString() });
@@ -280,7 +495,8 @@ function webhookHeaders(body: string, secret: string): Record<string, string> {
 export async function sendDraft(ownerId: string, connectionId: string, a: Article): Promise<SentDraft & { label: string; kind: PublishKind }> {
   const found = await getWithSecret(ownerId, connectionId);
   if (!found) throw new PublishError("That connection is gone. Connect again in Settings → Connections.");
-  const { conn: c, secret } = found;
+  const { conn: c } = found;
+  const secret = await liveToken(ownerId, c, found.secret);
   let out: SentDraft;
   switch (c.kind) {
     case "wordpress": {
@@ -320,7 +536,7 @@ export async function sendDraft(ownerId: string, connectionId: string, a: Articl
         {
           method: "POST",
           headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json", accept: "application/json" },
-          body: JSON.stringify({ isArchived: false, isDraft: true, fieldData: { name: a.title, slug: a.slug, [field]: a.html } }),
+          body: JSON.stringify({ isArchived: false, isDraft: true, fieldData: { name: a.title, slug: a.slug, ...(c.config.summaryField ? { [c.config.summaryField]: a.description } : {}), [field]: a.html } }),
         },
         "Webflow",
       );
@@ -328,12 +544,32 @@ export async function sendDraft(ownerId: string, connectionId: string, a: Articl
       out = { editUrl: null, url: null };
       break;
     }
+    case "framer":
+      out = await sendFramer(c.siteUrl, c.config, secret, a);
+      break;
+    case "github":
+      out = await sendGithub(c.config, secret, a);
+      break;
+    case "nextjs":
+      /* a site that already keeps Markdown posts gets a Markdown file */
+      out = await (c.config.appDir ? sendNextjs : sendGithub)(c.config, secret, a);
+      break;
+    case "notion":
+      out = await sendNotion(c.config, secret, a);
+      break;
+    case "wix":
+      out = await sendWix(c.config, secret, a);
+      break;
+    case "wordpresscom":
+      out = await sendWordpressCom(c.config, secret, a, c.siteUrl);
+      break;
     case "shopify": {
+      const token = await shopifyToken(c, secret);
       const r = await call(
         `${c.siteUrl}/admin/api/${SHOPIFY_API}/blogs/${c.config.blogId}/articles.json`,
         {
           method: "POST",
-          headers: { "X-Shopify-Access-Token": secret, "Content-Type": "application/json" },
+          headers: { "X-Shopify-Access-Token": token, "Content-Type": "application/json" },
           body: JSON.stringify({ article: { title: a.title, body_html: a.html, summary_html: a.description, handle: a.slug, published: false } }),
         },
         "Shopify",

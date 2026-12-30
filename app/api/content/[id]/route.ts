@@ -6,7 +6,7 @@ import { findPublicationMove, PublicationError, verifyPublishedArticle } from "@
 import { MoveInputError, startMove } from "@/lib/moves/actions";
 import { findClient } from "@/lib/clients";
 import { trackQuestions } from "@/lib/tracking";
-import { listConnections } from "@/lib/publish";
+import { listConnections, ownHosts } from "@/lib/publish";
 import { deletePiece, getPiece, updatePiece } from "@/lib/content/store";
 import type { ContentMeta, FaqItem } from "@/lib/content/types";
 
@@ -102,9 +102,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (b.status === "published") {
       if (piece.stage !== "ready" || !piece.body) return NextResponse.json({ error: "Finish the draft first." }, { status: 400 });
       try {
-        const extraHosts = (await listConnections(uid).catch(() => []))
-          .filter((c) => c.kind !== "webhook")
-          .map((c) => new URL(c.siteUrl).hostname.replace(/^www\./, ""));
+        const extraHosts = ownHosts(await listConnections(uid).catch(() => []));
         const article = await verifyPublishedArticle(str(b.publishedUrl, 500), piece.domain, patch.title ?? piece.title, { linkedin: piece.format === "linkedin", extraHosts });
         const move = await findPublicationMove(piece);
         const started = move ? await startMove(move.id, uid, article.url, article) : null;

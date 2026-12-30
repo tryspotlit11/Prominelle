@@ -7,7 +7,8 @@ import { getGscConnection, gscEnabled } from "@/lib/gsc";
 import { headers } from "next/headers";
 import { requestOrigin } from "@/lib/request-origin";
 import Publishing from "@/components/app/settings/Publishing";
-import { listConnections, PUBLISH_KINDS } from "@/lib/publish";
+import { listConnections, publishKinds } from "@/lib/publish";
+import { publishNote } from "@/lib/publish-notes";
 
 export const metadata: Metadata = { title: "Connections" };
 
@@ -31,13 +32,16 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
     ? await Promise.all([listKeys(user.id), getGscConnection(user.id).catch(() => null), listConnections(user.id).catch(() => [])])
     : [[], null, []];
   const note = typeof params.gsc === "string" ? GSC_NOTE[params.gsc] : null;
+  const pubNote = publishNote(params.publish, params.app);
+  /* back from an Allow screen with more than one blog: ask which */
+  const choose = params.publish === "choose" && typeof params.app === "string" ? params.app : null;
   const mcpUrl = `${requestOrigin(await headers())}/mcp`;
 
   return (
     <>
       <SettingsCard id="publishing" title="Publishing" description="Send finished articles from Content to your site as drafts, in one click. You read them there and press Publish.">
-        <SettingsRow title="Your CMS" description="WordPress, Ghost, Webflow, Shopify, or any other tool through a webhook (Zapier, Make, n8n).">
-          <Publishing initial={publishing} kinds={PUBLISH_KINDS} />
+        <SettingsRow title="Your site" description="Pick where your blog lives. It takes about a minute.">
+          <Publishing initial={publishing} kinds={publishKinds()} note={pubNote} choose={choose} />
         </SettingsRow>
       </SettingsCard>
 

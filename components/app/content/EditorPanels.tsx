@@ -766,7 +766,7 @@ export function OutlinePanel({
 /* ── Publish & results ────────────────────────────────────────────── */
 
 /* Send the finished article to the founder's CMS as a draft (18 Dec):
-   WordPress, Ghost, Webflow, Shopify or a webhook, connected once in
+   WordPress, Webflow, Wix, Next.js or any other app, connected once in
    Settings → Connections. Always a draft: they publish it there. */
 type CmsConn = { id: string; label: string };
 function SendToCms({ piece }: { piece: ContentPiece }) {
@@ -793,7 +793,7 @@ function SendToCms({ piece }: { piece: ContentPiece }) {
     setState("sending");
     setMsg(null);
     const res = await fetch("/api/publish/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pieceId: piece.id, connectionId: pick }) }).catch(() => null);
-    const d = (res ? await res.json().catch(() => ({})) : {}) as { error?: string; editUrl?: string | null; label?: string };
+    const d = (res ? await res.json().catch(() => ({})) : {}) as { error?: string; editUrl?: string | null; label?: string; kind?: string };
     if (!res?.ok) {
       setState("error");
       setMsg(d.error ?? "Couldn't send it. Try again.");
@@ -801,15 +801,15 @@ function SendToCms({ piece }: { piece: ContentPiece }) {
     }
     setState("sent");
     setEdit(d.editUrl ?? null);
-    setMsg(`Draft sent to ${d.label ?? "your CMS"}. Review it there and press Publish.`);
+    setMsg(d.kind === "github" || d.kind === "nextjs" ? "Pull request opened. Read it on GitHub, then merge to publish." : `Draft sent to ${d.label ?? "your CMS"}. Review it there and press Publish.`);
   }
   if (conns === null) return <p className="text-[12px] text-ink-muted">Checking your connections…</p>;
   if (conns.length === 0) {
     return (
       <div className="flex flex-col gap-1.5 rounded-[12px] border border-dashed border-white/[0.1] p-3">
         <p className="text-body-13 text-ink">Send it to your site in one click</p>
-        <p className="text-[12px] text-ink-muted">Connect WordPress, Ghost, Webflow, Shopify, or any CMS through a webhook. It arrives as a draft.</p>
-        <Link href="/app/settings/connections#publishing" className={`${BTN_SECONDARY} mt-1 self-start`}>Connect your CMS</Link>
+        <p className="text-[12px] text-ink-muted">Connect WordPress, Webflow, Framer, Wix, Shopify, Ghost, Next.js or Notion. It arrives as a draft.</p>
+        <Link href="/app/settings/connections#publishing" className={`${BTN_SECONDARY} mt-1 self-start`}>Connect your site</Link>
       </div>
     );
   }

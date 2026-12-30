@@ -87,7 +87,7 @@ export default function FixPage() {
           },
           {
             q: "Does Prominelle do the fixes for me?",
-            a: "It ranks the work and writes the drafts: pages, emails, replies and corrections. You check them, then send or publish. Finished pages can go to WordPress, Ghost, Webflow or Shopify as drafts.",
+            a: "It ranks the work and writes the drafts: pages, emails, replies and corrections. You check them, then send or publish. Finished pages can go to WordPress, Webflow, Framer, Wix, Shopify, Ghost, Next.js or Notion as drafts.",
           },
         ]}
       />

@@ -102,7 +102,7 @@ export const COMPARE: { group: string; rows: CompareRow[] }[] = [
   {
     group: "Connect",
     rows: [
-      { label: "Publish to your site", hint: "WordPress, Ghost, Webflow, Shopify or a webhook", pro: true, growth: true },
+      { label: "Publish to your site", hint: "WordPress, Webflow, Framer, Wix, Shopify, Ghost, Next.js, GitHub, Notion or a webhook", pro: true, growth: true },
       { label: "Use it inside Claude or ChatGPT", hint: "Through MCP", pro: true, growth: true },
     ],
   },
