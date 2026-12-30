@@ -36,7 +36,7 @@ export const FACTS = {
   engine: "the real ChatGPT, Google AI Mode and Gemini apps, collected live",
   engineShort: "Real answers from ChatGPT, Google AI Mode and Gemini",
   notMeasured: "Prominelle tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
-  lastReviewed: "26 December 2026",
+  lastReviewed: "30 December 2026",
 } as const;
 
 export type IconName =
@@ -71,7 +71,7 @@ export const PRODUCT_NAV: NavItem[] = [
 ];
 
 export const RESOURCES_NAV: NavItem[] = [
-  { label: "Free tools", href: "/tools", desc: "Four checks, no signup", icon: "tools", badge: "Free" },
+  { label: "Free tools", href: "/tools", desc: "Checks and calculators, no signup", icon: "tools", badge: "Free" },
   { label: "ChatGPT Shortlists", href: "/shortlists", desc: "See which tools ChatGPT recommends", icon: "report" },
   { label: "Research", href: "/research", desc: "What our data shows, with limits", icon: "research" },
   { label: "Blog", href: "/blog", desc: "Research and how-tos on AI visibility", icon: "guide" },
@@ -93,6 +93,8 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Visibility", href: "/product/visibility" },
       { label: "Sources", href: "/product/sources" },
       { label: "Improve", href: "/product/fix" },
+      { label: "MCP for Claude and ChatGPT", href: "/product/mcp" },
+      { label: "ChatGPT visibility checker", href: "/tools/chatgpt-visibility-checker" },
       { label: "ChatGPT rank tracker", href: "/chatgpt-rank-tracker" },
       { label: "Pricing", href: "/pricing" },
     ],
@@ -104,6 +106,10 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "robots.txt check", href: "/tools/robots-txt" },
       { label: "llms.txt checker", href: "/tools/llms-txt" },
       { label: "Schema generator", href: "/tools/schema-generator" },
+      { label: "Buyer question finder", href: "/tools/buyer-question-finder" },
+      { label: "Claude SEO skill", href: "/tools/claude-seo-skill" },
+      { label: "AI visibility cost calculator", href: "/tools/ai-visibility-cost-calculator" },
+      { label: "Payment fee calculator", href: "/tools/saas-payment-fee-calculator" },
       { label: "All tools", href: "/tools" },
     ],
   },
@@ -114,13 +120,17 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Docs", href: "/docs" },
       { label: "Research", href: "/research" },
       { label: "Sites ChatGPT cites", href: "/research/chatgpt-software-picks" },
+      { label: "Who ChatGPT names first", href: "/research/chatgpt-first-pick" },
       { label: "ChatGPT Shortlists", href: "/shortlists" },
       { label: "Method", href: "/method" },
       { label: "Compare", href: "/compare" },
+      { label: "Prominelle vs Peec AI", href: "/compare/peec" },
+      { label: "Prominelle vs OtterlyAI", href: "/compare/otterly" },
+      { label: "Prominelle vs Semrush", href: "/compare/semrush" },
+      { label: "Prominelle vs Ahrefs", href: "/compare/ahrefs-brand-radar" },
       { label: "Prominelle vs Profound", href: "/compare/profound" },
       { label: "Prominelle vs AIclicks", href: "/compare/aiclicks" },
-      { label: "Prominelle vs LLMrefs", href: "/compare/llmrefs" },
-      { label: "Business Hub vs Prominelle", href: "/compare/chatgpt-business-hub" },
+      { label: "All comparisons", href: "/compare#head-to-heads" },
       { label: "Changelog", href: "/changelog" },
     ],
   },

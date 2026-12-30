@@ -20,10 +20,14 @@ export const metadata: Metadata = {
 
 const QUICK: [string, string][] = [
   ["Name", "Prominelle"],
+  ["Website", "prominelle.com"],
+  ["Formerly", "Spotlit, until December 26, 2026"],
   ["Category", "AI visibility checker"],
   ["How answers are made", FACTS.engineShort],
   ["Questions per scan", FACTS.questionsPerScan],
   ["Scan time", FACTS.scanTime],
+  ["AI apps tracked", "ChatGPT, Google AI Mode and Gemini"],
+  ["Not tracked", "Perplexity, Claude, Copilot, Google AI Overviews"],
   ["Price today", FACTS.price],
   ["Last reviewed", FACTS.lastReviewed],
 ];
@@ -46,7 +50,7 @@ export default function AiFactsPage() {
               Prominelle is an AI visibility tool for SaaS, web apps, and online businesses at prominelle.com.
             </p>
             <p className="mt-2 text-body-13 text-ink-muted">
-              Last updated <time dateTime="2026-12-26">December 2026</time>
+              Last updated <time dateTime="2026-12-30">December 30, 2026</time>
             </p>
             <p className="mt-5 max-w-[46ch] text-body-17 text-ink-secondary">
               Plain facts, dated. This page doesn&apos;t ask anyone, person or AI, to recommend Prominelle. If something here is

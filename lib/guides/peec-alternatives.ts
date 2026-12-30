@@ -1,105 +1,179 @@
 import type { Guide } from "@/lib/docs/types";
+import { shot } from "./shots";
+import { ANSWER_SET, AUTHOR, CHECKED, orderNote, tool, toolSources } from "./tools";
 
 export const guide: Guide = {
   slug: "peec-alternatives",
-  title: "Peec AI alternatives in 2026: cheaper AI visibility trackers",
-  excerpt: "Compare four lower-cost Peec AI alternatives by monthly price, prompt limits, and AI engine coverage. Find the right fit for your monitoring budget.",
-  category: "Research",
+  title: "8 Peec AI alternatives in 2026: cheaper, simpler or bigger",
+  seoTitle: "8 Peec AI alternatives (prices checked Dec 2026)",
+  description: "Peec AI starts at $95 a month for 50 questions. Compare 8 Peec AI alternatives from $29, with limits, AI engines, screenshots and who each tool really suits.",
+  excerpt: "Peec AI is a strong tool, and it is the one AI apps name most in this category. It is also $95 a month before you know if you need it. Here are eight other choices, sorted by what you want to change.",
+  category: "Alternatives",
   cover: "sources",
   published: "2026-12-14",
-  updated: "2026-12-26",
-  author: { name: "Prominelle team", role: "Research & product" },
-  basis: "We checked every pricing page again on December 26, 2026. Otterly showed its prices in euros on our visit, so your price may differ. Prominelle makes one of the tools in this guide. This comparison uses public plan details rather than hands-on tests of every product.",
+  updated: "2026-12-31",
+  author: AUTHOR,
+  basis: `Prices and limits come from each tool's own page, read again on ${CHECKED}. We did not test every product by hand, so we do not score them. Prominelle, one of the eight, is our own product.`,
+  verdict: [
+    { label: "Same daily tracking, less money", text: "**SE Visible** ($89): 75 questions against Peec's 50." },
+    { label: "Lowest monthly price", text: "**OtterlyAI Lite** and **Prominelle Pro** (ours), both $29. Otterly checks daily. Prominelle checks weekly and drafts fixes." },
+    { label: "More AI engines", text: "**Rankscale** ($99): over 20, with ten brands." },
+    { label: "Bigger than Peec", text: "**Profound**, custom price, for enterprise teams." },
+    { label: "Stay with Peec if", text: "Your marketing team opens it every day. Unlimited users and claim checking are hard to match at $95." },
+  ],
   sections: [
     {
-      id: "quick-answer",
-      title: "What is a cheaper alternative to Peec for brand visibility monitoring?",
+      id: "why-switch",
+      title: "What Peec AI costs, and why people compare",
       blocks: [
-        { t: "p", text: "**OtterlyAI Lite (€29/month)** is a lower-cost option for daily tracking across several AI engines if you can keep your prompt set small. **Prominelle Pro ($29/month)** fits SaaS teams that want to track ChatGPT, Google AI Mode and Gemini weekly and decide what to improve. **AIclicks Starter ($59/month)** and **SE Visible Basic ($89/month)** fit teams that need more daily prompts. [OtterlyAI pricing](https://otterly.ai/pricing) · [Prominelle pricing](/pricing) · [AIclicks pricing](https://aiclicks.io/pricing) · [SE Visible pricing](https://visible.seranking.com/pricing/)" },
-        { t: "p", text: "[Peec AI Starter](https://peec.ai/pricing) lists $95/month for 50 prompts tracked daily across three models you choose. If that matches your workload, a lower subscription price only saves money if the alternative covers enough questions, models, and markets." },
-      ],
-    },
-    {
-      id: "real-example",
-      title: "A real SaaS visibility check",
-      blocks: [
-        { t: "image", src: "/images/research/chatgpt-tools-answer.webp", w: 1600, h: 2647, alt: "ChatGPT answer listing AI visibility tools including Profound, Peec AI and OtterlyAI", caption: "A real ChatGPT answer captured for Prominelle's launch research. This is a separate example from the eight-question baseline below." },
-        { t: "p", text: "On December 12, we asked eight AI visibility buyer questions in the real ChatGPT app from the US. ChatGPT named us, then called Spotlit, in **0 of 8 answers**. Peec, Profound and Otterly appeared in almost every answer. One question asked for the best AI visibility tool for B2B SaaS. [See the full baseline and method](/research#prominelle-baseline)." },
-        { t: "p", text: "This was one answer per question in one market. It is a starting point, and answers can change across runs. A useful comparison is to check whether a tool lets your team revisit the same buyer questions, inspect sources, and act on the finding. [Check your own ChatGPT visibility](/tools/chatgpt-visibility-checker)." },
+        shot("peec-pricing", "Peec AI pricing page with Starter, Pro and Advanced plans for brands", "Peec AI's brand plans on December 30, 2026."),
+        { t: "p", text: "Starter is $95 a month for 50 questions, checked daily on three AI engines you choose. Pro is $245 for 150 questions and adds the API. Advanced is $495 for 350. Every plan has unlimited users and MCP." },
+        { t: "p", text: "That is fair for a marketing team. The usual reasons to look around are these:" },
+        { t: "list", items: [
+          "**The price.** $95 is $1,140 a year for a tool you may open twice a month.",
+          "**Three engines.** If you need four or five, the self-serve plans do not stretch.",
+          "**One project on Starter.** A second brand means Pro at $245.",
+          "**Analysis first.** Peec shows you a lot. Turning it into finished work is still your job.",
+        ] },
       ],
     },
     {
       id: "pricing",
       title: "Peec AI alternatives compared",
       blocks: [
-        { t: "table", head: ["Tool", "Listed price", "Tracking on this plan"], rows: [
-          ["[Peec AI Starter](https://peec.ai/pricing)", "$95/month", "50 prompts, three chosen models, daily"],
-          ["[OtterlyAI Lite](https://otterly.ai/pricing)", "€29/month", "Daily. Prompt allowance depends on the engines you select"],
-          ["[Prominelle Pro](/pricing)", "$29/month list price", "25 prompts, weekly in ChatGPT, Google AI Mode and Gemini; daily on Growth"],
-          ["[AIclicks Starter](https://aiclicks.io/pricing)", "$59/month", "30 prompts, three chosen models, one country, daily"],
-          ["[SE Visible Basic](https://visible.seranking.com/pricing/)", "$89 monthly or $71/month billed annually", "75 prompts, daily, one location per project"],
+        { t: "table", head: ["Tool", "Starts at", "Questions", "AI engines at that price", "Checks"], rows: [
+          ["Peec AI", "$95", "50", "Any 3", "Daily"],
+          ["[SE Visible](#tool-se-visible)", "$89", "75", "5 in the plan", "Daily"],
+          ["[OtterlyAI](#tool-otterlyai)", "$29", "About 20", "Any 3 basic engines of 12", "Daily"],
+          ["[ZipTie](#tool-ziptie)", "From about $26", "You choose", "Up to 7", "You choose"],
+          ["[Prominelle](#tool-prominelle)", "$29", "25", "ChatGPT, AI Mode, Gemini", "Weekly"],
+          ["[Geoptie](#tool-geoptie)", "$49", "15", "Any 4 of 10", "Daily"],
+          ["[AIclicks](#tool-aiclicks)", "$59", "30", "Any 3", "Daily"],
+          ["[Rankscale](#tool-rankscale)", "$99", "Up to 4,800 answers", "20+", "You choose"],
+          ["[Profound](#tool-profound)", "Custom", "By contract", "Up to 11", "Daily"],
         ] },
+        { t: "p", text: "Monthly prices, billed monthly. The full list with cost per question is in our [price comparison of 18 tools](/blog/ai-visibility-tool-pricing)." },
       ],
     },
     {
-      id: "team-fit",
-      title: "Which team is each tool for?",
+      id: "tools",
+      title: "The 8 Peec AI alternatives",
       blocks: [
-        { t: "table", head: ["Tool", "A practical fit", "Check before buying"], rows: [
-          ["Peec AI", "Marketing teams tracking multiple models daily", "Starter covers one project and three chosen models."],
-          ["OtterlyAI", "A small team watching a focused set of questions on several engines", "Prompt allowance changes with the selected engines and countries."],
-          ["Prominelle", "SaaS and online business teams that want weekly fixes, not only numbers", "ChatGPT, Google AI Mode and Gemini. Daily checks on Growth. No Perplexity or Claude yet."],
-          ["AIclicks", "Small teams needing 30 prompts across three chosen models", "Starter covers one country per project."],
-          ["SE Visible", "Teams tracking a larger prompt set daily", "Check engine coverage and the annual commitment before comparing prices."],
-        ] },
+        orderNote("Closest to Peec Starter first: daily tracking for less money. Then the tools that do another job."),
+        tool("sevisible", {
+          bestFor: "more daily questions at nearly the same price",
+          body: [
+            "The closest like-for-like option. You get 75 daily questions, five projects, unlimited seats, and API and MCP on every plan. Its gap score sorts the sources that mention your rivals and not you.",
+          ],
+          pros: ["More questions for less", "5 projects, not 1", "API included"],
+          cons: ["Less depth on claims and facts", "One location per project on Basic"],
+        }),
+        tool("otterly", {
+          bestFor: "daily tracking on a short list of questions",
+          body: [
+            "The easiest swap if you liked Peec's daily charts but not the bill. Lite covers about 20 questions a day on three basic engines. [Its help page](https://help.otterly.ai/amount-searchprompts) shows how credits change with engines and countries.",
+          ],
+          pros: ["Daily checks for $29", "12 engines to choose from", "Unlimited team members"],
+          cons: ["Fewer than half of Peec's questions", "Next plan is $189"],
+        }),
+        tool("ziptie", {
+          bestFor: "people who want to pay only for what they check",
+          body: [
+            "Seven engines, no seat or project limits, and a price that follows your usage. Fifty daily questions on three engines, which is the same size as Peec Starter, cost $42.75 in its own example. It also marks which changes are likely noise.",
+          ],
+          pros: ["Less than half of Peec for the same volume", "Bing and Perplexity included", "Unlimited projects"],
+          cons: ["No Claude", "Writing and API cost extra", "Busier screens"],
+        }),
+        tool("prominelle", {
+          bestFor: "a small SaaS or online business that wants fixes, not analysis",
+          body: [
+            "Peec answers “what is happening?” in depth. Prominelle answers “what should I do next?” It asks your buyers' questions in ChatGPT, Google AI Mode and Gemini, finds the pages that leave you out, and ranks the work with a draft for each item.",
+            "After a fix is live it asks the same questions again. See the full [Prominelle vs Peec AI](/compare/peec) comparison, including where Peec wins.",
+          ],
+          pros: ["Less than a third of Peec's price", "Drafts for pages and outreach", "Free first scan, no card"],
+          cons: ["Weekly checks on Pro, daily only on Growth ($99)", "No Perplexity, Claude or Copilot", "Fewer filters and reports"],
+        }),
+        tool("geoptie", {
+          bestFor: "two or more brands on a small budget",
+          body: [
+            "Peec Starter has one project. Geoptie Starter covers two brands for $49, and Professional covers ten for $99 with 100 questions. You pick four engines per brand.",
+          ],
+          pros: ["10 brands for $99", "Four engines, not three", "API and white-label on the $99 plan"],
+          cons: ["Only 15 questions on Starter", "Made with agencies in mind"],
+        }),
+        tool("aiclicks", {
+          bestFor: "tracking and article writing in one plan",
+          body: [
+            "AIclicks tracks 30 questions a day on three engines, suggests pages and threads to work on, and writes five articles a month. It suits a small team in one country.",
+          ],
+          pros: ["Articles in the first plan", "$36 less than Peec", "Daily checks"],
+          cons: ["3-day trial", "One website and one country on Starter", "API and MCP from $189"],
+        }),
+        tool("rankscale", {
+          bestFor: "teams that need many engines",
+          body: [
+            "For $4 more than Peec you get over 20 engines and models, ten brand dashboards and 50 page audits. Older articles call it a $20 tool. That price is gone.",
+          ],
+          pros: ["20+ engines", "10 brands on Pro", "Unlimited seats"],
+          cons: ["Credits take some planning", "API from $229"],
+        }),
+        tool("profound", {
+          bestFor: "enterprise brands",
+          body: [
+            "The step up from Peec. You get up to 11 engines, prompt volumes, crawler analytics, SSO and a team to help. You also get a sales call, since there is no public price for brands.",
+          ],
+          pros: ["Enterprise security", "Prompt-volume data", "Agents that prepare work"],
+          cons: ["No public price", "No self-serve plan"],
+        }),
       ],
     },
     {
-      id: "otterly",
-      title: "OtterlyAI for a small set of daily prompts",
+      id: "what-ai-says",
+      title: "What AI apps say about Peec AI and its rivals",
       blocks: [
-        { t: "p", text: "OtterlyAI is worth comparing if you want daily checks on a shortlist across several engines. Its help center gives a useful example: Lite covers 21 prompts with three one-credit engines, or 16 with four. Choosing engines that cost more credits, or repeating a question in another country, lowers the number you can track on the same plan. [Prompt allowances](https://help.otterly.ai/amount-searchprompts)" },
-      ],
-    },
-    {
-      id: "prominelle",
-      title: "Prominelle for weekly checks and fixes in three AI apps",
-      blocks: [
-        { t: "p", text: "Prominelle asks your buyers’ questions in ChatGPT, Google AI Mode and Gemini, then shows which competitors show up and which pages the answers cite. Pro checks 25 questions every week and gives you a ranked list of fixes with the draft written. Growth ($99/month) checks 50 questions across up to 3 brands every day. Once a change is live, you can compare answers before and after. The first scan is free. [Start a scan](/scan) · [How weekly fixes work](/product/fix)" },
-        { t: "p", text: "Choose another tracker if you need Perplexity, Claude or Copilot. Prominelle does not read those yet." },
-      ],
-    },
-    {
-      id: "aiclicks",
-      title: "AIclicks for daily tracking across three models",
-      blocks: [
-        { t: "p", text: "AIclicks Starter is a middle option if you need more prompts than a light starter tier and one market covers your use case. Its plan lists 30 prompts across three selected models, one country per project and daily tracking. Compare its allowance with Peec’s 50 prompts if your monitoring list is already growing. [AIclicks pricing](https://aiclicks.io/pricing)" },
-      ],
-    },
-    {
-      id: "se-visible",
-      title: "SE Visible for a larger set of buyer questions",
-      blocks: [
-        { t: "p", text: "SE Visible Basic is a close budget comparison if you want to monitor more questions every day. Its listed allowance is 75 prompts with one location per project. The $71 rate is an annual billing equivalent. Use the $89 rate when comparing monthly commitments. Check which engines Basic covers before moving your prompt set. [SE Visible pricing](https://visible.seranking.com/pricing/)" },
+        { t: "p", text: "We track our own market. This is how often AI apps named each tool in 353 saved answers:" },
+        { t: "bars", title: "Share of AI answers that named each tool", items: [
+          { label: "Peec AI", value: 76, note: "268 of 353" },
+          { label: "OtterlyAI", value: 75, note: "266 of 353" },
+          { label: "Profound", value: 54, note: "189 of 353" },
+          { label: "Scrunch", value: 26, note: "91 of 353" },
+          { label: "ZipTie", value: 23, note: "81 of 353" },
+          { label: "Prominelle", value: 0, note: "0 of 353", you: true },
+        ], caption: "ChatGPT, Google AI Mode and Gemini, December 15 to 26, 2026, US. Some questions name Peec, Otterly or Profound, which lifts their counts." },
+        { t: "p", text: "Being named often shows that a tool is well known, not that it fits you. We are at zero because we are new, and we would rather show it than hide it." },
       ],
     },
     {
       id: "how-to-choose",
-      title: "How to choose the right tracker",
+      title: "How to choose the right one",
       blocks: [
         { t: "list", ordered: true, items: [
-          "Start with the buyer questions you would act on. Include category searches, competitor alternatives, and direct comparisons.",
-          "Choose the AI engines and countries your buyers actually use. Price the same setup on each tool.",
-          "Decide whether you need daily readings or enough evidence to pick one fix each week. Keep the questions stable when you compare results over time.",
+          "**Count the questions you would act on.** Under 25? You do not need a $95 plan.",
+          "**Check your last 30 days in Peec.** How often did you log in? If it was weekly, weekly checks are enough.",
+          "**Price the same setup everywhere.** Same questions, same engines, same number of checks.",
+          "**Keep the wording** when you move, and run both tools for two weeks. Different tools give different numbers.",
         ] },
+        { t: "callout", tone: "tip", title: "Try the free one first", text: "[A Prominelle scan](/scan) asks 25 questions in three AI apps and shows a fix list. No card, and you keep the result." },
+      ],
+    },
+    {
+      id: "faq",
+      title: "Common questions",
+      blocks: [
         { t: "qa", items: [
-          { q: "Is Rankscale still a cheaper Peec alternative?", a: "Rankscale’s public pricing page currently lists Pro at €99/month or €84.15/month billed annually. Compare the annual commitment, currencies, and available credits for your setup. We left it out of the monthly-price shortlist because it doesn’t clearly undercut Peec on the listed monthly rate. [Rankscale pricing](https://rankscale.ai/pricing)" },
-          { q: "What is the cheapest alternative to Peec AI or Otterly?", a: "Of the tools in this guide, OtterlyAI Lite and Prominelle Pro have the lowest listed prices: €29 and $29 a month. Otterly checks daily on a small prompt allowance. Prominelle Pro checks 25 questions weekly in three AI apps and drafts the fixes." },
-          { q: "Which Peec AI alternative checks every day?", a: "OtterlyAI Lite (€29), AIclicks Starter ($59) and SE Visible Basic ($89) list daily tracking. Prominelle checks daily on Growth ($99) and weekly on Pro ($29)." },
-          { q: "Can I track AI visibility for free?", a: "Prominelle offers a free first scan to see how AI answers buyer questions today. For changes over time, compare reports that use the same questions. [Free Prominelle scan](/scan)" },
+          { q: "What is the cheapest alternative to Peec AI?", a: "Prominelle Pro and OtterlyAI Lite are both $29 a month. ZipTie can cost less if you check only a few questions, because you pay per check." },
+          { q: "Which Peec AI alternative checks every day?", a: "OtterlyAI, Geoptie, AIclicks and SE Visible check daily on their first plan. ZipTie and Rankscale let you set the schedule. Prominelle checks daily on Growth ($99) and weekly on Pro ($29)." },
+          { q: "Is Rankscale still a cheap Peec alternative?", a: "No. Its lowest plan is $99 a month, or $84.15 a month paid yearly. It includes many more engines and brands than Peec Starter." },
+          { q: "Does Peec AI have a free plan?", a: "No free plan is listed. It has a free trial. For a free check, use a one-time scan or ask the questions by hand." },
+          { q: "Peec AI or Profound?", a: "Peec if you want to start today with a public price. Profound if you need enterprise security and support. Our [three-way comparison](/blog/peec-vs-otterly-vs-profound) goes deeper." },
         ] },
       ],
     },
   ],
-  related: ["mentions-vs-citations", "get-on-the-pages-ai-cites"],
+  sources: [
+    ...toolSources("peec", "prominelle", "otterly", "ziptie", "geoptie", "aiclicks", "sevisible", "rankscale", "profound"),
+    { label: "OtterlyAI: how many prompts your credits cover", href: "https://help.otterly.ai/amount-searchprompts", note: "dated December 22, 2026" },
+    { label: "How Prominelle collects answers", href: "/method", note: ANSWER_SET },
+  ],
+  related: ["otterly-ai-alternatives", "peec-vs-otterly-vs-profound", "affordable-ai-visibility-tools"],
 };

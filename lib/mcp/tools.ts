@@ -66,7 +66,8 @@ const DEFS: ToolDef[] = [
     title: "Get a move",
     description: "One move in full: why (questions, rivals, page) and its ready draft: a fix prompt, an email, a snippet or page edits. Writes the draft first if it's missing (up to 30 seconds). With the site's code at hand, apply the fix prompt and show the diff. An email is for the user to send themselves.",
     inputSchema: { type: "object", properties: { id: { type: "string", description: "The move id from list_moves." } }, required: ["id"] },
-    annotations: READ,
+    /* not read-only: it saves a draft when one is missing */
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "get_facts",

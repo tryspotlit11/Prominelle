@@ -1,12 +1,14 @@
 import Link from "next/link";
 import Inline from "@/components/docs/Inline";
 import SiteIcon from "@/components/site/SiteIcon";
+import CopyBlock from "@/components/docs/CopyBlock";
+import Favicon from "@/components/home/Favicon";
 import Fragment from "@/components/docs/Fragment";
 import type { Block } from "@/lib/docs/types";
 
 /* One renderer for every content block in /docs and /guides. Calm, reading-
    first styling: 17px body, generous rhythm, real product illustrations
-   instead of screenshots. */
+   and dated screenshots. */
 
 
 
@@ -115,16 +117,17 @@ function BlockView({ block: b }: { block: Block }) {
     case "table":
       return (
         <div
-          className="overflow-x-auto rounded-2xl border border-white/[0.07]"
+          className="relative overflow-x-auto rounded-2xl border border-white/[0.07]"
           role="region"
           aria-label={b.head.join(", ")}
           tabIndex={0}
         >
-          <table className="w-full min-w-[30rem] border-collapse text-left">
+          {/* up to three columns fit a phone; wider tables scroll sideways */}
+          <table className={`w-full border-collapse text-left ${b.head.length > 3 ? "min-w-[34rem]" : ""}`}>
             <thead>
               <tr className="border-b border-white/[0.07] bg-white/[0.03]">
                 {b.head.map((h) => (
-                  <th key={h} scope="col" className="px-4 py-3 text-body-13 font-[500] text-ink-secondary">
+                  <th key={h} scope="col" className="px-3 py-3 text-body-13 font-[500] text-ink-secondary sm:px-4">
                     {h}
                   </th>
                 ))}
@@ -135,11 +138,11 @@ function BlockView({ block: b }: { block: Block }) {
                 <tr key={i} className="border-b border-white/[0.05] last:border-0">
                   {row.map((cell, j) =>
                     j === 0 ? (
-                      <th key={j} scope="row" className="px-4 py-3 align-top text-body-15 font-[500] text-ink">
+                      <th key={j} scope="row" className="px-3 py-3 align-top text-body-13 font-[500] text-ink sm:px-4 sm:text-body-15">
                         <Inline text={cell} />
                       </th>
                     ) : (
-                      <td key={j} className="px-4 py-3 align-top text-body-15 leading-[1.6] text-ink-secondary">
+                      <td key={j} className="px-3 py-3 align-top text-body-13 leading-[1.6] text-ink-secondary sm:px-4 sm:text-body-15">
                         <Inline text={cell} />
                       </td>
                     ),
@@ -226,10 +229,98 @@ function BlockView({ block: b }: { block: Block }) {
 
     case "image":
       return (
-        <figure className="my-6">
-          <img src={b.src} width={b.w} height={b.h} alt={b.alt} loading="lazy" className="h-auto w-full rounded-[20px] border border-white/[0.07]" />
-          <figcaption className="mt-3 text-center text-body-13 text-ink-muted"><Inline text={b.caption} /></figcaption>
+        <Shot {...b} />
+      );
+
+    case "h3":
+      return (
+        <h3 id={b.id} className="scroll-mt-24 pt-3 text-title-20 text-ink">
+          {b.text}
+        </h3>
+      );
+
+    case "stats":
+      return (
+        <dl className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06] sm:grid-cols-3">
+          {b.items.map((x) => (
+            <div key={x.value + x.label} className="flex flex-col-reverse justify-end gap-2 bg-bg p-5">
+              <dt className="text-body-13 leading-[1.55] text-ink-muted"><Inline text={x.label} /></dt>
+              <dd className="numeric text-[1.75rem] font-[550] leading-none tracking-tight text-ink">{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+
+    case "bars":
+      return (
+        <figure className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">
+          <p className="text-body-15 font-[550] text-ink">{b.title}</p>
+          <ul className="mt-5 flex flex-col gap-3.5">
+            {b.items.map((x) => (
+              <li key={x.label} className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-body-13 sm:grid-cols-[9rem_1fr_3rem]">
+                <span className={x.you ? "font-[550] text-accent" : "text-ink-secondary"}>{x.label}</span>
+                <span className="h-2 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden>
+                  <span className={`block h-full rounded-full ${x.you ? "bg-accent" : "bg-white/55"}`} style={{ width: `${x.value}%` }} />
+                </span>
+                <span className="numeric text-right text-ink">{x.value}%</span>
+              </li>
+            ))}
+          </ul>
+          <figcaption className="mt-5 text-body-13 leading-[1.6] text-ink-muted"><Inline text={b.caption} /></figcaption>
         </figure>
+      );
+
+    case "proscons":
+      return <ProsCons pros={b.pros} cons={b.cons} />;
+
+    case "copy":
+      return <CopyBlock title={b.title} text={b.text} />;
+
+    case "tool":
+      return (
+        <div className="flex flex-col gap-5 rounded-[20px] border border-white/[0.08] bg-white/[0.015] p-5 sm:p-7">
+          <div className="flex items-start gap-4">
+            <Favicon domain={b.domain} size={40} className="mt-0.5 rounded-[10px]" />
+            <div className="min-w-0">
+              <h3 id={toolId(b.name)} className="scroll-mt-24 text-title-20 text-ink">{b.name}</h3>
+              <p className="mt-1 text-body-15 leading-[1.55] text-ink-secondary"><span className="text-ink-muted">Best for: </span>{b.bestFor}</p>
+            </div>
+          </div>
+          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2">
+            {b.facts.map(([k, v]) => (
+              <div key={k} className="bg-bg px-4 py-3">
+                <dt className="text-[12px] text-ink-muted">{k}</dt>
+                <dd className="mt-0.5 text-body-15 text-ink"><Inline text={v} /></dd>
+              </div>
+            ))}
+          </dl>
+          {b.body.map((x) => (
+            <p key={x} className="text-body-15 leading-[1.75] text-ink-secondary"><Inline text={x} /></p>
+          ))}
+          {b.image && <Shot {...b.image} />}
+          <ProsCons pros={b.pros} cons={b.cons} />
+          {b.check && (
+            <p className="border-l-2 border-white/20 pl-4 text-body-15 leading-[1.7] text-ink-secondary">
+              <strong className="font-[550] text-ink">Check before you pay: </strong>
+              <Inline text={b.check} />
+            </p>
+          )}
+          <p className="text-body-15"><Inline text={`[${b.link.label}](${b.link.href})`} /></p>
+        </div>
+      );
+
+    case "choose":
+      return (
+        <div className={`grid gap-4 ${b.items.length === 2 ? "sm:grid-cols-2" : "lg:grid-cols-3"}`}>
+          {b.items.map((x) => (
+            <div key={x.name} className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+              <h3 className="flex items-center gap-2.5 text-body-17 font-[550] text-ink">
+                <Favicon domain={x.domain} size={22} /> {x.name}
+              </h3>
+              <Ticks items={x.points} good />
+            </div>
+          ))}
+        </div>
       );
 
     case "figure":
@@ -259,4 +350,48 @@ function BlockView({ block: b }: { block: Block }) {
         </dl>
       );
   }
+}
+
+export const toolId = (name: string) => `tool-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
+/* A real screenshot: dated caption under it, and a click opens the full file.
+   The size is set before the file loads (at most 640px tall), so "On this page"
+   links land in the right place. */
+function Shot({ src, w, h, alt, caption }: { src: string; w: number; h: number; alt: string; caption: string }) {
+  return (
+    <figure className="my-2">
+      <a href={src} target="_blank" rel="noopener" className="group relative block overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0d0d0d]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} width={w} height={h} alt={alt} loading="lazy" decoding="async" className="mx-auto block h-auto" style={{ width: `min(100%, ${Math.round(Math.min(w, (640 * w) / h))}px)`, aspectRatio: `${w} / ${h}` }} />
+        <span className="absolute bottom-3 right-3 rounded-lg bg-black/75 px-2.5 py-1.5 text-[12px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          View full screenshot
+        </span>
+      </a>
+      <figcaption className="mt-3 text-center text-body-13 leading-[1.55] text-ink-muted"><Inline text={caption} /></figcaption>
+    </figure>
+  );
+}
+
+function Ticks({ items, good }: { items: string[]; good: boolean }) {
+  return (
+    <ul className="mt-3 flex flex-col gap-2.5">
+      {items.map((x) => (
+        <li key={x} className="flex gap-2.5 text-body-15 leading-[1.6] text-ink-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`mt-[5px] shrink-0 ${good ? "text-accent" : "text-ink-muted"}`} aria-hidden>
+            <path d={good ? "M5 12.5l4.5 4.5L19 7.5" : "M6 12h12"} />
+          </svg>
+          <span><Inline text={x} /></span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProsCons({ pros, cons }: { pros: string[]; cons: string[] }) {
+  return (
+    <div className="grid gap-5 sm:grid-cols-2">
+      <div><p className="text-body-13 font-[550] text-ink">What is good</p><Ticks items={pros} good /></div>
+      <div><p className="text-body-13 font-[550] text-ink">What to weigh</p><Ticks items={cons} good={false} /></div>
+    </div>
+  );
 }

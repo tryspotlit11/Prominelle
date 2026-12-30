@@ -7,7 +7,7 @@ export const guide: Guide = {
   category: "How-to",
   cover: "answer",
   published: "2026-12-16",
-  updated: "2026-12-26",
+  updated: "2026-12-31",
   author: { name: "Prominelle team", role: "Research & product" },
   basis: "The method is the one Prominelle uses. The example is Prominelle's own check on December 12, 2026: eight buyer questions in the real ChatGPT app from the US, one answer per question. Prominelle makes the scanning tool mentioned in this guide. You can do every step by hand in ChatGPT for free.",
   sections: [
@@ -43,7 +43,7 @@ export const guide: Guide = {
         { t: "steps", items: [
           { title: "Open a fresh chat", body: "Use a new chat for every question, ideally logged out or with memory off. Past chats can change the answer." },
           { title: "Keep the setup the same", body: "Same country, same language, same wording every time. Write the setup down so you can repeat it." },
-          { title: "Ask more than once", body: "Answers change between runs. Asking each question two or three times shows whether a mention is steady or a one-off." },
+          { title: "Ask more than once", body: "Answers change between runs. In our own test, ChatGPT named a different tool first in [10 of 17 categories](/research/chatgpt-first-pick) when we asked again. Ask each question at least three times." },
         ] },
       ],
     },
@@ -77,7 +77,7 @@ export const guide: Guide = {
           ["Named often, near the top", "ChatGPT already knows you for this question.", "Keep your pages and profiles up to date. Recheck monthly."],
           ["Named sometimes", "You are on the edge of the shortlist.", "Get onto the pages ChatGPT cites for this question."],
           ["Never named, same rivals every time", "The pages ChatGPT reads do not mention you.", "Ask the authors of those pages to review you, or publish a page that answers the exact question."],
-          ["Named with wrong facts", "Old or wrong information about you is out there.", "Fix your own site first, then the profiles ChatGPT cites. Claim your business in [ChatGPT's Business Hub](/compare/chatgpt-business-hub)."],
+          ["Named with wrong facts", "Old or wrong information about you is out there.", "Fix your own site first, then the profiles ChatGPT cites. Claim your business in ChatGPT's Business Hub: [step by step](/blog/claim-your-business-on-chatgpt)."],
         ] },
         { t: "p", text: "Pick one fix, ship it, write down the date, and ask the same questions again after a few weeks. For the full playbook, read [how to get on the pages AI cites](/blog/get-on-the-pages-ai-cites)." },
       ],

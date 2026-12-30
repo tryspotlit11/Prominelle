@@ -18,7 +18,7 @@ export const page: DocPage = {
         {
           t: "steps",
           items: [
-            { title: "Open Connections", body: "Go to [Settings → Connections](/app/settings/connections) and pick your AI app under **Your AI**." },
+            { title: "Open Connections", body: "New here? See [what the MCP server can do](/product/mcp). Then go to [Settings → Connections](/app/settings/connections) and pick your AI app under **Your AI**." },
             { title: "Follow its steps", body: "Paste the address **https://prominelle.com/mcp** into the app, or run the command we show." },
             { title: "Press Allow", body: "Prominelle opens in your browser. Sign in if asked, then press **Allow**." },
           ],

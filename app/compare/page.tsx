@@ -4,15 +4,17 @@ import PageShell from "@/components/page/PageShell";
 import Section, { SectionHeader } from "@/components/site/Section";
 import Reveal from "@/components/motion/Reveal";
 import Faq, { type FaqItem } from "@/components/marketing/Faq";
+import Favicon from "@/components/home/Favicon";
 import { FACTS } from "@/lib/site-data";
 import CompareTable, { ExtIcon, ProductMark } from "@/components/site/pages/trust/CompareTable";
 import { LAST_CHECKED, PRODUCTS, THEY_LEAD, WE_DIFFER } from "@/components/site/pages/trust/compare-data";
 import { DateStamp, Mark } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "Compare AI visibility tools — Prominelle vs Profound, Peec, Otterly, Trakkr, RadarKit",
+  title: "Compare AI Visibility Tools: Prices and Limits (Dec 2026)",
   description:
-    "Compare Prominelle with Profound, Peec, Otterly, Trakkr, and RadarKit on AI tracking and help with fixes. Prices checked December 26, 2026.",
+    "Six AI visibility tools in one table, plus 15 one-on-one comparisons with Peec, Otterly, Profound, Semrush, Ahrefs and more. Real prices, limits and where each one wins.",
+  alternates: { canonical: "/compare" },
 };
 
 /* Fair by rule (website v2 plan, 00-synthesis.md §5): every competitor fact
@@ -41,6 +43,25 @@ const FAQ: FaqItem[] = [
   },
 ];
 
+const ONE_ON_ONE = [
+  { href: "/compare/peec", label: "Prominelle vs Peec AI", domain: "peec.ai" },
+  { href: "/compare/otterly", label: "Prominelle vs OtterlyAI", domain: "otterly.ai" },
+  { href: "/compare/profound", label: "Prominelle vs Profound", domain: "tryprofound.com" },
+  { href: "/compare/semrush", label: "Prominelle vs Semrush", domain: "semrush.com" },
+  { href: "/compare/ahrefs-brand-radar", label: "Prominelle vs Ahrefs Brand Radar", domain: "ahrefs.com" },
+  { href: "/compare/searchable", label: "Prominelle vs Searchable", domain: "searchable.com" },
+  { href: "/compare/aiclicks", label: "Prominelle vs AIclicks", domain: "aiclicks.io" },
+  { href: "/compare/llmrefs", label: "Prominelle vs LLMrefs", domain: "llmrefs.com" },
+  { href: "/compare/hubspot-aeo", label: "Prominelle vs HubSpot AEO", domain: "hubspot.com" },
+  { href: "/compare/scrunch", label: "Prominelle vs Scrunch", domain: "scrunch.com" },
+  { href: "/compare/athenahq", label: "Prominelle vs AthenaHQ", domain: "athenahq.ai" },
+  { href: "/compare/rankscale", label: "Prominelle vs Rankscale", domain: "rankscale.ai" },
+  { href: "/compare/ziptie", label: "Prominelle vs ZipTie", domain: "ziptie.ai" },
+  { href: "/compare/se-visible", label: "Prominelle vs SE Visible", domain: "seranking.com" },
+  { href: "/compare/chatgpt-business-hub", label: "ChatGPT Business Hub vs Prominelle", domain: "openai.com" },
+  { href: "/blog/peec-vs-otterly-vs-profound", label: "Peec vs Otterly vs Profound", domain: "peec.ai" },
+];
+
 const HOW: string[] = [
   "Public pages only: pricing, product and FAQ pages. No sign-ups, no sales calls.",
   "Prices per month, billed monthly, in the currency each page showed us.",
@@ -55,7 +76,7 @@ export default function ComparePage() {
     <PageShell
       eyebrow="compare"
       title="Compare AI visibility tools, honestly."
-      subtitle="Prominelle is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives. Prices were checked on December 26, 2026."
+      subtitle="Prominelle is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives. Prices were checked on December 30, 2026."
       actions={<DateStamp label="Last checked" date={LAST_CHECKED} />}
       wide
       closingTitle="See where you stand before you pick a tool."
@@ -74,19 +95,20 @@ export default function ComparePage() {
         <div className="mt-12">
           <CompareTable />
         </div>
-        <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-body-13">
-          <span className="text-ink-muted">December 2026 head-to-heads:</span>
-          {[
-            { href: "/compare/profound", label: "Prominelle vs Profound" },
-            { href: "/compare/aiclicks", label: "Prominelle vs AIclicks" },
-            { href: "/compare/llmrefs", label: "Prominelle vs LLMrefs" },
-            { href: "/compare/chatgpt-business-hub", label: "ChatGPT Business Hub vs Prominelle" },
-          ].map((l) => (
-            <Link key={l.href} href={l.href} className="text-accent underline underline-offset-4 hover:text-accent-hover">
-              {l.label}
-            </Link>
-          ))}
-        </p>
+        <div id="head-to-heads" className="mt-14 scroll-mt-28">
+          <h3 className="text-title-24 text-ink">One against one</h3>
+          <p className="mt-2 max-w-[60ch] text-body-15 text-ink-secondary">Longer reads with screenshots, real monthly costs, and where the other tool is the better buy.</p>
+          <ul className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {ONE_ON_ONE.map((l) => (
+              <li key={l.href} className="border-b border-white/[0.07]">
+                <Link href={l.href} className="flex min-h-14 items-center gap-3 text-body-15 text-ink-secondary transition-colors hover:text-ink">
+                  <Favicon domain={l.domain} size={22} />
+                  <span className="min-w-0">{l.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
         <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
             <Mark kind="yes" /> Offered

@@ -3,12 +3,13 @@ import type { Guide } from "@/lib/docs/types";
 export const guide: Guide = {
   slug: "get-on-the-pages-ai-cites",
   title: "How to get listed on the pages AI cites: a practical checklist",
+  seoTitle: "How to Get Listed on the Pages AI Cites",
   excerpt:
     "Find pages cited in AI answers, identify relevant opportunities and check the results of your outreach over time.",
   category: "How-to",
   cover: "fix",
   published: "2026-10-01",
-  updated: "2026-12-26",
+  updated: "2026-12-31",
   author: { name: "Prominelle team", role: "Research & product" },
   basis:
     "Based on how Prominelle's scans record the pages behind each answer (real ChatGPT answers, collected live), plus the FTC's public [endorsement guidance](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-255) on disclosure. It is a working method, not a promise: getting listed makes a mention possible, not certain.",
@@ -64,6 +65,12 @@ export const guide: Guide = {
           t: "callout",
           tone: "tip",
           text: "Prominelle does the asking and counting for you, and asks again each week when tracking is on. The Sources page lists every site and page your answers were built from, with a **Gaps** view of cited sites that aren't your own. You still need to open the key pages and confirm who they list.",
+        },
+        {
+          t: "callout",
+          tone: "note",
+          title: "Do not start with the famous sites",
+          text: "In [88 ChatGPT answers](/research/chatgpt-first-pick) about software, the sites used most were small list sites like softwarecompare.net (13 answers) and itechguides.com (11). In the 83 answers we checked for them, G2, Capterra and Reddit were used in none. Smaller sites are also easier to reach: you can often email the person who wrote the page. Check your own questions first, because other topics differ.",
         },
         {
           t: "p",

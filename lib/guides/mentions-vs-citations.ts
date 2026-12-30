@@ -1,184 +1,111 @@
 import type { Guide } from "@/lib/docs/types";
+import { shot } from "./shots";
+import { firstPick } from "@/lib/shortlists/first-pick";
+
+const f = firstPick();
 
 export const guide: Guide = {
   slug: "mentions-vs-citations",
-  title: "Mentions, citations, visits, leads: what an AI visibility report actually measures",
-  excerpt:
-    "Being named in an AI answer, being linked as a source, getting a visit and getting a lead are four different things. Here is how to tell them apart and read a report honestly.",
+  title: "Mentions, citations, visits, leads: what an AI visibility report measures",
+  seoTitle: "AI Mentions vs Citations: What Each One Tells You",
+  description: "A mention is your name in the answer. A citation is a link to your page. They need different work. With real examples and what ChatGPT Business Hub counts.",
+  excerpt: "Being named in an AI answer, being linked as a source, getting a visit and getting a lead are four different things. Here is how to tell them apart, and what to do about each one.",
   category: "Explainer",
   cover: "rank",
   published: "2026-10-01",
-  updated: "2026-12-14",
+  updated: "2026-12-31",
   author: { name: "Prominelle team", role: "Research & product" },
-  basis:
-    "Based on how Prominelle's scan records answers (the real ChatGPT app, one live answer per question) and on the repeat-run data on our [research page](/research), which comes from self-selected scans in our earlier search-and-answer pipeline and has the limits listed there. We use no outside statistics in this article.",
+  basis: `Numbers come from ${f.answers} ChatGPT answers we saved in December 2026 (real app, logged out, United States). What Business Hub counts comes from OpenAI's help page, read December 31, 2026.`,
+  verdict: [
+    { label: "Mention", text: "Your **name** is in the answer. This is what the buyer reads." },
+    { label: "Citation", text: "Your **page** is linked as a source. The brand named can still be someone else." },
+    { label: "Look at first", text: "Mentions, on questions that do not contain your name." },
+    { label: "Careful", text: "ChatGPT's own Business Hub uses the word “mention” for something else. More on that below." },
+  ],
   sections: [
     {
       id: "four-different-things",
       title: "Four different things",
       blocks: [
-        {
-          t: "p",
-          text: "A mention, a citation, a visit and a lead measure different things. Track each one so you can see what happened at every stage.",
-        },
-        {
-          t: "table",
-          head: ["Event", "What it means", "Where you see it", "Does Prominelle measure it?"],
-          rows: [
-            ["**Mention**", "The answer names your brand", "In the answer text", "Yes, in real ChatGPT answers"],
-            ["**Citation**", "The answer links to one of your pages as a source", "In the source list", "Yes, in real ChatGPT answers"],
-            ["**Visit**", "Someone clicks through to your site", "Your web analytics", "No"],
-            ["**Lead**", "A visitor signs up, books a call or buys", "Your CRM or analytics", "No"],
-          ],
-        },
-        {
-          t: "p",
-          text: "The first two happen inside the answer. The last two happen on your site. An AI visibility tool can observe the first two. Only your own analytics can show the last two.",
-        },
+        { t: "table", head: ["What happened", "What it means", "Where you see it"], rows: [
+          ["**Mention**", "The answer says your brand name", "In the answer. An AI visibility tool counts it for you."],
+          ["**Citation**", "The answer links to one of your pages", "In the Sources list. An AI visibility tool counts it for you."],
+          ["**Visit**", "Someone clicks through to your site", "Your website analytics"],
+          ["**Lead**", "That visitor signs up, books a call or buys", "Your CRM or sign-up form"],
+        ] },
+        { t: "p", text: "The first two happen inside the AI app. The last two happen on your site. No visibility tool can see all four, Prominelle included." },
       ],
     },
     {
-      id: "mentions",
-      title: "Mentions: being named",
+      id: "the-four-cases",
+      title: "Named, linked, both or neither",
       blocks: [
-        {
-          t: "p",
-          text: "A mention means the answer says your brand name. If someone asks “best email tool for a small online shop?” and the answer lists Mailchimp, Klaviyo and **Acme Email**, that's a mention for Acme Email.",
-        },
-        {
-          t: "p",
-          text: "Two details make mentions more useful:",
-        },
-        {
-          t: "list",
-          items: [
-            "**Context.** Note where and how the brand is described. The order can vary across runs.",
-            "**Branded vs unbranded questions.** If the question already contains your name (“Is Acme Email any good?”), you'll almost always be mentioned. That says nothing about discovery. Prominelle leaves the branded question out of the visibility score for this reason.",
-          ],
-        },
-        {
-          t: "callout",
-          tone: "tip",
-          text: "When you report mentions to a client, show the exact question. “Named for ‘best email tool for a small shop’” is a finding. “Named by AI” is not.",
-        },
+        { t: "p", text: "This is the useful part. Look at one answer and find your row." },
+        { t: "table", head: ["Your case", "What it tells you", "What to do"], rows: [
+          ["Named, not linked", "Other people's pages are carrying you.", "Look after those pages. Check that your price and description there are right."],
+          ["Linked, not named", "AI finds your page useful, but it does not send buyers to you.", "Say on that page what you sell and who it is for."],
+          ["Both", "A strong place to be.", "Keep the page up to date and check monthly."],
+          ["Neither", "You are not in this conversation yet.", "Open the sources and see [which pages you could get on](/blog/get-on-the-pages-ai-cites)."],
+        ] },
+        { t: "p", text: `In our ${f.answers} answers, a named tool usually had its own website close by: linked in the answer or found in the search in ${f.ownShare}% of cases (${f.own} of ${f.mentions}). So “named, but my site is nowhere” is unusual, and worth a look at whether AI can [reach your site](/tools/ai-crawler-check).` },
+        shot("chatgpt-sources-panel", "ChatGPT's Sources panel with the pages used for an answer", "The Sources panel is where citations live. ChatGPT, December 30, 2026."),
       ],
     },
     {
-      id: "citations",
-      title: "Citations: being the source",
+      id: "business-hub",
+      title: "Why Business Hub shows a different number",
       blocks: [
-        { t: "image", src: "/images/blog/sources.webp", w: 1600, h: 1168, alt: "Prominelle's historical scan showing cited websites and their categories", caption: "An earlier Prominelle scan showing cited sites. Results depend on the questions and date of the scan." },
-        {
-          t: "p",
-          text: "A citation means one of your pages is in the list of sources the answer was built from. It's a different thing from a mention, and the two don't always come together:",
-        },
-        {
-          t: "table",
-          head: ["Case", "Example", "What it tells you"],
-          rows: [
-            ["Mentioned, not cited", "Acme Email is named, but the source is a roundup on a tech blog", "Third-party pages are carrying you. Protect those listings."],
-            ["Cited, not mentioned", "Acme Email's blog post is a source, but the answer recommends other brands", "Your content is useful, but it isn't pointing buyers to you."],
-            ["Both", "Named, and your pricing page is a source", "Strong, usually for questions close to your brand"],
-            ["Neither", "Not named, not a source", "Find which pages were used and whether you can get on them"],
-          ],
-        },
-        {
-          t: "p",
-          text: "For unbranded questions, answers may cite review sites, roundups, directories, forums or a brand's own pages. Check the actual links for your questions.",
-        },
-        {
-          t: "figure",
-          fragment: "answer",
-          caption: "Sample illustration for the fictional brand Acme Email: one answer with the brands it names and the pages it cites. Not real data.",
-        },
+        { t: "p", text: "OpenAI's Business Hub also reports “mentions”, but it means something else. For an online business, OpenAI counts a mention when ChatGPT **links to or cites your website**, or shows your offer in shopping results. It says plainly that your brand name alone does not count." },
+        { t: "table", head: ["", "Business Hub “mention”", "“Mention” in most visibility tools"], rows: [
+          ["Your name in the answer, no link", "Not counted", "Counted"],
+          ["Your site linked, name not in the text", "Counted", "Counted as a citation"],
+          ["Which questions", "Everything people ask. You only see themes, never the questions.", "The questions you picked, with the full answer"],
+          ["Who was named instead", "Not listed among its insights", "Shown"],
+        ] },
+        { t: "p", text: "So the two numbers will not match, and neither is wrong. [Claim your profile](/blog/claim-your-business-on-chatgpt) to get OpenAI's number, and use tracked questions to see where you lose." },
       ],
     },
     {
       id: "one-answer-is-not-a-score",
       title: "Why one answer is not a score",
       blocks: [
-        {
-          t: "p",
-          text: "Ask the same question twice and you may get different answers. One answer is a single observation. Repeat the same questions to understand variation.",
-        },
-        {
-          t: "p",
-          text: "We checked this in our earlier search-and-answer pipeline, before Prominelle moved to real ChatGPT answers. On our [research page](/research) we asked the same buyer questions several times and recorded whether each brand was named and in what position. When we wrote this guide, a brand's **position** moved between runs more often than **whether it was named at all**. The page shows the numbers and their limits: the scans are self-selected, the repeat counts are small, and it measures that pipeline, not ChatGPT or every AI tool.",
-        },
-        {
-          t: "list",
-          items: [
-            "**Report a rate, not a yes or no.** “Named in 2 of 3 runs” says more than “named”.",
-            "**Don't sell an exact rank.** “#2 in AI” can be #4 on the next run. Talk about ranges and trends.",
-            "**Confirm a change before you report it.** A move seen once may be noise. Re-run the same questions first.",
-          ],
-        },
+        { t: "p", text: `Ask twice and the answer changes. In our data, the tool named first changed in ${f.changed} of ${f.topics.length} categories, and ${f.onlySometimes} of ${f.tools} tools were named in some answers but not all.` },
+        { t: "list", items: [
+          "**Use a share.** “Named in 4 of 6 answers” says more than “yes”.",
+          "**Do not celebrate a rank.** First today can be third tomorrow. [See how often it moves](/research/chatgpt-first-pick).",
+          "**Keep the questions the same.** New wording is a new test.",
+          "**Leave out questions with your name in them.** You will almost always be mentioned there, and it tells you nothing about new buyers.",
+        ] },
       ],
     },
     {
-      id: "how-to-read-results-honestly",
-      title: "How to read results honestly",
+      id: "visits-and-leads",
+      title: "How to see visits and leads",
       blocks: [
-        {
-          t: "steps",
-          items: [
-            {
-              title: "Start with the question",
-              body: "Every number should sit next to the exact question that produced it. Change the wording and you've changed the test, so keep the question set frozen between checks.",
-            },
-            {
-              title: "Separate mentions from citations",
-              body: "Ask two questions: were we named, and were our pages used? They point to different work.",
-            },
-            {
-              title: "Look at rates over several runs",
-              body: "Use the share of runs that named you, and how that share moves over weeks, not one answer on one day.",
-            },
-            {
-              title: "Check the sources",
-              body: "Inspect cited pages for useful context and check whether they include your brand. A citation alone does not prove why a brand was selected.",
-            },
-            {
-              title: "Connect to visits and leads in your own analytics",
-              body: "A visibility report can't tell you about traffic or revenue. Look at referral traffic from AI tools in your analytics and at how leads say they found you. Report those numbers as their own line, not as part of the visibility score.",
-            },
-          ],
-        },
-        {
-          t: "callout",
-          tone: "warn",
-          title: "Know what the tool actually ran",
-          text: "Prominelle asks the real ChatGPT, Google AI Mode and Gemini apps as a new visitor and records those answers. It does not track Perplexity or Claude yet. Treat its results as what a new visitor sees, not a copy of what one person saw: a signed-in user with memory or past chats can get a different list.",
-        },
+        { t: "steps", items: [
+          { title: "Look for AI traffic", body: "In your analytics, filter the source for `chatgpt.com`, `gemini.google.com` and `perplexity.ai`." },
+          { title: "Ask new customers", body: "Add “How did you hear about us?” to your sign-up. Many people read an AI answer and then type your name into Google, so analytics misses them." },
+          { title: "Keep the numbers apart", body: "Put mentions, visits and leads on three lines. Do not turn a mention into a dollar figure." },
+        ] },
       ],
     },
     {
       id: "questions",
       title: "Common questions",
       blocks: [
-        {
-          t: "qa",
-          items: [
-            {
-              q: "Which matters more, a mention or a citation?",
-              a: "For being recommended, the mention, because that's what the buyer reads. A citation helps when the buyer clicks the source. Track both, and don't add them into one number.",
-            },
-            {
-              q: "Can an AI visibility tool tell me how many customers AI sent me?",
-              a: "No. It can show what answers say. Visits and leads live in your analytics and CRM. Be wary of any report that turns mentions into revenue without that data.",
-            },
-            {
-              q: "How many runs are enough?",
-              a: "There is no magic number. More runs give a steadier rate. At minimum, ask each question a few times, and re-check the same questions over weeks before calling something a trend.",
-            },
-          ],
-        },
-        {
-          t: "p",
-          text: "See your own mentions and citations side by side: [Check your ChatGPT visibility free](/tools/chatgpt-visibility-checker), then read [how the Sources page works](/docs/sources).",
-        },
+        { t: "qa", items: [
+          { q: "Which matters more, a mention or a citation?", a: "For being chosen, the mention, because that is what the buyer reads. A citation can bring a click. Track both, and keep them as two numbers." },
+          { q: "Can a tool tell me how many customers AI sent me?", a: "No. It shows what the answers say. Visits and customers are in your own analytics and sign-ups." },
+          { q: "How many answers do I need?", a: "At least three per question to start. More is better, because a rate from two answers can only be 0%, 50% or 100%." },
+          { q: "Does a mention always help?", a: "No. Read the sentence. Being named as “expensive” or with an old price is a mention too. Here is [how to fix wrong facts](/blog/fix-wrong-chatgpt-facts)." },
+        ] },
       ],
     },
   ],
-  related: ["how-ai-picks-brands", "get-on-the-pages-ai-cites"],
+  sources: [
+    { label: "First named tool in 88 ChatGPT answers", href: "/research/chatgpt-first-pick", note: "our data" },
+    { label: "OpenAI: setting up your business on ChatGPT", href: "https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt", note: "read December 31, 2026" },
+    { label: "How Prominelle collects answers", href: "/method" },
+  ],
+  related: ["claim-your-business-on-chatgpt", "how-ai-picks-brands", "see-which-websites-chatgpt-cites"],
 };

@@ -1,199 +1,115 @@
 import type { Guide } from "@/lib/docs/types";
+import { shot } from "./shots";
+import { firstPick } from "@/lib/shortlists/first-pick";
+
+const f = firstPick();
+const READ = "read December 31, 2026";
 
 export const guide: Guide = {
   slug: "how-ai-picks-brands",
   title: "How AI decides which brands to recommend",
-  excerpt:
-    "See how AI search can use web pages to answer buyer questions, and how to check which sources appear for your brand.",
+  seoTitle: "How ChatGPT Picks Brands to Recommend: 88 Answers Checked",
+  description: `We read ${f.answers} ChatGPT answers about software. What stayed the same, what changed, which sites it used, and what you can do about it.`,
+  excerpt: `Nobody outside OpenAI or Google can see the full recipe. But you can watch the results. We read ${f.answers} ChatGPT answers in ${f.topics.length} software categories, and some clear patterns came out.`,
   category: "Explainer",
   cover: "answer",
   featured: true,
   published: "2026-10-01",
-  updated: "2026-12-14",
+  updated: "2026-12-31",
   author: { name: "Prominelle team", role: "Research & product" },
-  basis:
-    "Based on the real ChatGPT answers Prominelle's scans collect and on public documentation from [Google](https://developers.google.com/search/docs/appearance/ai-features) and [OpenAI](https://developers.openai.com/api/docs/bots). We don't see inside other companies' systems, so we describe the general pattern, not their exact rules.",
+  basis: `${f.answers} answers from the real ChatGPT app, asked logged out from the United States, December 15 to 26, 2026, plus public guides from Google and OpenAI. We say what we saw. We cannot see inside these systems, so we do not claim to know why.`,
+  verdict: [
+    { label: "In short", text: "AI looks things up, reads a small set of pages, and names a few brands. It also seems to know the big names already." },
+    { label: "Steady", text: "The well-known tools. In every category, at least three tools were in all the answers." },
+    { label: "Not steady", text: `The order. The tool named first changed in **${f.changed} of ${f.topics.length}** categories.` },
+    { label: "What you control", text: "A clear website, and being on the pages AI reads for your buyers' questions." },
+  ],
   sections: [
     {
-      id: "the-short-version",
-      title: "The short version",
+      id: "how-it-works",
+      title: "What happens when someone asks",
       blocks: [
-        { t: "image", src: "/images/research/chatgpt-tools-answer.webp", w: 1600, h: 2647, alt: "A ChatGPT response comparing AI visibility tools", caption: "A ChatGPT answer captured for Prominelle's launch research. One answer is a snapshot and results can change." },
-        {
-          t: "p",
-          text: "When someone asks an AI search tool for the best email marketing software, it may search the web and use relevant pages to support its answer. Here's a simplified way to think about the process.",
-        },
-        {
-          t: "steps",
-          items: [
-            {
-              title: "Search",
-              body: "The tool turns the question into one or more web searches.",
-            },
-            {
-              title: "Read a short list",
-              body: "It reads a handful of the pages those searches return: often review sites, “best of” roundups, directories and forum threads.",
-            },
-            {
-              title: "Answer",
-              body: "It generates an answer and may link to pages that support it. The brands and links can change between runs.",
-            },
-          ],
-        },
-        {
-          t: "p",
-          text: "So the real question is not “Does the AI like us?” It is **“Are we on the pages the AI reads for our buyers' questions?”** The rest of this guide explains each step.",
-        },
+        { t: "steps", items: [
+          { title: "It may search the web", body: "Google says AI Overviews and AI Mode can use “query fan-out”: several related searches for one question. OpenAI says ChatGPT search can also rewrite a question into one or more searches." },
+          { title: "It reads a few pages", body: "Not the whole web. Usually a handful of pages for each answer, and often different ones the next time." },
+          { title: "It writes a short list", body: `In our answers, ChatGPT named about ${Math.round(f.mentions / f.answers)} tools each time. If you are not one of them, the buyer does not see you.` },
+        ] },
+        shot("openai-search-help", "OpenAI help page explaining how ChatGPT search rewrites a question into searches", "OpenAI's own help page on ChatGPT search, December 30, 2026."),
       ],
     },
     {
-      id: "step-1-search",
-      title: "Step 1: the AI searches first",
+      id: "what-we-saw",
+      title: `What ${f.answers} real answers showed`,
       blocks: [
-        {
-          t: "p",
-          text: "AI models are trained on old data, so for questions about products, prices and “best” lists, many AI search tools look things up on the live web before they answer.",
-        },
-        {
-          t: "p",
-          text: "Google says this openly. Its [guide to AI features](https://developers.google.com/search/docs/appearance/ai-features) explains that AI Overviews and AI Mode may use **query fan-out**: running several related searches across subtopics before writing one answer. The same guide says a page must be indexed and eligible to show in Google Search with a snippet to be shown as a supporting link.",
-        },
-        {
-          t: "p",
-          text: "OpenAI's [crawler documentation](https://developers.openai.com/api/docs/bots) says sites that block its `OAI-SearchBot` crawler will not be shown in ChatGPT search answers. In other words, if the search step can't reach a page, the answer can't use it.",
-        },
-        {
-          t: "callout",
-          tone: "note",
-          title: "One question becomes many searches",
-          text: "A buyer asking “best email tool for a small online shop” might trigger searches like `best email marketing tools 2026`, `email marketing for ecommerce` and `Mailchimp alternatives`. Each search returns its own pages. That is why the same brand can show up for one question and vanish for a close cousin of it.",
-        },
+        { t: "stats", items: [
+          { value: `${f.changed} of ${f.topics.length}`, label: "categories where a different tool was named first when we asked again" },
+          { value: `${f.onlySometimes} of ${f.tools}`, label: "tools that were in some answers to a question but not all" },
+          { value: `${f.ownShare}%`, label: "of the times a tool was named, its own website was also linked or found" },
+        ] },
+        { t: "p", text: "Three things follow from this." },
+        { t: "list", items: [
+          "**The top of the list is not a fixed rank.** We asked about affiliate software six times. Rewardful came first three times, FirstPromoter twice and PartnerStack once. [See all 17 categories](/research/chatgpt-first-pick).",
+          "**There is an edge, and you can be on it.** Four in ten tools came and went between answers. That edge is where a newer product has a chance.",
+          "**Your own site is part of the picture.** ChatGPT often shows a brand's website next to its name. If your site is blocked or unclear, you make that harder. This does not prove the site is why the brand was picked.",
+        ] },
       ],
     },
     {
-      id: "step-2-short-list",
-      title: "Step 2: it reads a short list of pages",
+      id: "which-pages",
+      title: "Which pages does it read?",
       blocks: [
-        {
-          t: "p",
-          text: "When an AI tool searches, it can use relevant pages to inform an answer. The pages and brands it selects can change between runs.",
-        },
-        {
-          t: "p",
-          text: "Think about what a search for “best email marketing tools” returns. Mostly pages whose whole job is to compare several tools. That's why these kinds of pages matter so much:",
-        },
-        {
-          t: "table",
-          head: ["Page type", "Example (fictional brand Acme Email)", "Why AI leans on it"],
-          rows: [
-            ["Review profile", "Acme Email's listing on a software review site", "Real user ratings, side-by-side comparisons"],
-            ["Roundup article", "“The 8 best email marketing apps” on a tech blog", "Already answers the exact “best X” question"],
-            ["Directory or category page", "An “Email marketing software” category with filters", "Lists many options in one place"],
-            ["Community thread", "A forum post: “What do you use for newsletters?”", "Real people sharing first-hand experience"],
-            ["Brand's own site", "acmeemail.com", "Good for facts about one brand, not for comparing"],
-          ],
-        },
-        {
-          t: "figure",
-          fragment: "sources",
-          caption: "Sample illustration for the fictional brand Acme Email: the pages an answer was built from. Not real data.",
-        },
-        {
-          t: "p",
-          text: "A roundup may introduce competing tools to an AI search system. Being absent from one cited page is a reason to investigate, though it does not explain every recommendation.",
-        },
+        { t: "p", text: "Mostly “best tools” lists. What surprised us is whose lists. Many were on small, new sites, and not on the famous review sites." },
+        { t: "table", head: ["Site", "Answers that used it", "Categories"], rows: f.sites.slice(0, 7).map((s) => [s.domain, `${s.answers} of ${f.answers}`, String(s.topics)]) },
+        { t: "p", text: "In [our study of 83 of these answers](/research/chatgpt-software-picks), **Reddit, G2 and Capterra were used in none**. That is for software questions, asked logged out in the US in December. Other topics and other AI apps can look very different, so check your own questions before you decide where to spend time." },
+        shot("chatgpt-sources-panel", "The Sources panel in ChatGPT listing the pages used for an answer", "You can see this yourself: the Sources panel under a ChatGPT answer, December 30, 2026."),
       ],
     },
     {
-      id: "why-your-site-is-rarely-the-source",
-      title: "How your own site can help",
+      id: "why-a-rival",
+      title: "Why a rival gets named and you do not",
       blocks: [
-        {
-          t: "p",
-          text: "For buyer questions that do not name a brand, answers may cite third-party comparisons as well as companies' own pages. Review the sources for your actual questions.",
-        },
-        {
-          t: "list",
-          items: [
-            "**Your site talks about you, not the market.** A buyer question like “best email tool for a small shop” is a comparison. Search tends to return pages that compare, not one vendor's homepage.",
-            "**Your site is not neutral.** Every brand says it is the best. A third-party page that compares five tools is more useful for answering a “which one” question.",
-            "**Your site wins different questions.** When someone asks “What does Acme Email cost?” or “Is Acme Email good for Shopify?”, your own pages are a natural source. That's useful, but those buyers already know your name.",
-          ],
-        },
-        {
-          t: "callout",
-          tone: "tip",
-          title: "Your site still matters",
-          text: "Keep your pages crawlable, clear and accurate so search tools and people can find your product facts. Free checks: [AI crawler check](/tools/ai-crawler-check) and [robots.txt check](/tools/robots-txt).",
-        },
-        {
-          t: "p",
-          text: "A note on quick fixes: Google's [AI features guide](https://developers.google.com/search/docs/appearance/ai-features) says you don't need new machine-readable files, AI text files or special schema markup to appear in its AI features. Files like `llms.txt` are cheap to add, but don't expect them to change who gets recommended.",
-        },
+        { t: "p", text: "One answer cannot tell you why. But these are the reasons you can check:" },
+        { t: "table", head: ["Possible reason", "How to check", "What to do"], rows: [
+          ["You are not on the pages it reads", "Open the sources for your buyer questions. Search each page for your name.", "Ask to be added, with real facts. [Here is how](/blog/get-on-the-pages-ai-cites)."],
+          ["AI cannot reach your site", "Run the [AI crawler check](/tools/ai-crawler-check).", "Let in `OAI-SearchBot` and Googlebot."],
+          ["Your site does not say who it is for", "Can a stranger tell in ten seconds what you sell and to whom?", "Say it in one plain sentence near the top."],
+          ["The rival is simply better known", "It is named in every answer, whatever pages were used.", "Go for a narrower question first, like “for agencies” or “with a free plan”."],
+        ] },
+        { t: "callout", tone: "note", title: "What does not help much", text: "Google says you do not need special AI files or special markup to appear in its AI features. An `llms.txt` file is cheap to add, but we would not expect it to change who gets recommended." },
       ],
     },
     {
-      id: "what-it-means-for-you",
-      title: "What this means for you",
+      id: "what-to-do",
+      title: "What to do this week",
       blocks: [
-        {
-          t: "p",
-          text: "If AI answers are built from a short list of pages, the work becomes concrete. You don't need to “optimize for AI” in the abstract. You need to know which pages AI reads for your buyers' questions, and whether you're on them.",
-        },
-        {
-          t: "steps",
-          items: [
-            {
-              title: "Write down the questions your buyers ask",
-              body: "Use their words, not your keywords. For Acme Email: “best email tool for a small online shop”, “cheaper Mailchimp alternative”, “email tool with simple automation”.",
-            },
-            {
-              title: "See which pages the answers come from",
-              body: "Ask each question and note the source links. Ask more than once, because answers change between runs.",
-            },
-            {
-              title: "Find the gaps",
-              body: "List the pages that name your competitors but not you. These are your best targets.",
-            },
-            {
-              title: "Get listed, honestly",
-              body: "Ask customers for reviews, pitch roundup writers with real facts, complete directory profiles, and join forum threads where you can genuinely help. Our guide [Get on the pages AI cites](/blog/get-on-the-pages-ai-cites) walks through each type.",
-            },
-          ],
-        },
-        {
-          t: "p",
-          text: "Prominelle does steps 2 and 3 for you. It asks your buyer questions in the real ChatGPT, Google AI Mode and Gemini apps as a new visitor, and shows every page each answer cites. One answer is a sample, so read the trend over weekly scans.",
-        },
+        { t: "steps", items: [
+          { title: "Write down five questions", time: "10 minutes", body: "Use your buyers' words. Leave your brand name out." },
+          { title: "Ask each one three times", time: "20 minutes", body: "New chat each time, logged out. Note who is named and open the sources." },
+          { title: "Pick one page", time: "10 minutes", body: "Find a page that was used more than once and leaves you out." },
+          { title: "Fix that one gap", time: "1 hour", body: "Send the author a short, honest email, or write the page that answers the question better. Then ask again in a few weeks." },
+        ] },
+        { t: "p", text: "Prominelle does the asking and the noting for you in ChatGPT, Google AI Mode and Gemini, and drafts the fix. The [first scan is free](/tools/chatgpt-visibility-checker)." },
       ],
     },
     {
       id: "questions",
       title: "Common questions",
       blocks: [
-        {
-          t: "qa",
-          items: [
-            {
-              q: "Does AI always search the web before answering?",
-              a: "No. Some answers come only from what the model learned in training, and each tool decides when to search. For questions about products, prices and “best” lists, AI search tools often do search, which is why the pages they find matter.",
-            },
-            {
-              q: "Why does a competitor with a worse product get recommended?",
-              a: "A competitor may appear in sources used for the question, but one answer cannot establish why it was selected. Check the cited pages and repeat the question before drawing conclusions.",
-            },
-            {
-              q: "If I'm on a page AI cites, will I be recommended?",
-              a: "Not guaranteed. Being on the page makes it possible, not certain. Answers vary between runs and between tools, so measure over several runs and over time.",
-            },
-          ],
-        },
-        {
-          t: "p",
-          text: "Want to see which pages shape answers in your category? [Check your ChatGPT visibility free](/tools/chatgpt-visibility-checker), then read [how the Sources page works](/docs/sources).",
-        },
+        { t: "qa", items: [
+          { q: "Does AI always search the web before answering?", a: "No. Each app decides. For questions about products and prices it often does. All 88 of our software answers came with web pages." },
+          { q: "Can I pay ChatGPT to recommend me?", a: "Ads are separate from answers. OpenAI also says that claiming your business profile does not guarantee a higher place." },
+          { q: "If I get on a page AI reads, will I be named?", a: "Not always. It makes it possible. Pages change from answer to answer, so being on several is safer than being on one." },
+          { q: "Do ChatGPT and Google AI Mode pick the same brands?", a: "Not always. They search in different ways and read different pages. Check each one on the same questions." },
+        ] },
       ],
     },
   ],
-  related: ["mentions-vs-citations", "get-on-the-pages-ai-cites"],
+  sources: [
+    { label: "First named tool in 88 ChatGPT answers", href: "/research/chatgpt-first-pick", note: "our data" },
+    { label: "Which sites ChatGPT uses to recommend software", href: "/research/chatgpt-software-picks", note: "our data, 83 answers" },
+    { label: "Google: AI features and your website", href: "https://developers.google.com/search/docs/appearance/ai-features", note: "official guide" },
+    { label: "OpenAI: ChatGPT search", href: "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt", note: "official help page" },
+    { label: "OpenAI: claiming a business", href: "https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt", note: READ },
+  ],
+  related: ["get-on-the-pages-ai-cites", "mentions-vs-citations", "see-which-websites-chatgpt-cites"],
 };

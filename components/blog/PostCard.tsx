@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Cover from "@/components/blog/Cover";
 import ProminelleMark from "@/components/chrome/ProminelleMark";
-import { formatDate, readingMinutes } from "@/lib/docs/meta";
+import { formatDate, guideHref, readingMinutes } from "@/lib/docs/meta";
 import type { Guide } from "@/lib/docs/types";
 
 /* Blog card (Peec + Trakkr): product cover on top, then "CATEGORY · date ·
@@ -10,7 +10,7 @@ import type { Guide } from "@/lib/docs/types";
 export default function PostCard({ post }: { post: Guide }) {
   return (
     <Link
-      href={`/blog/${post.slug}`}
+      href={guideHref(post)}
       className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0d0d0d] transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/[0.16]"
     >
       {post.cover && <Cover name={post.cover} slug={post.slug} className="border-b border-white/[0.06]" />}

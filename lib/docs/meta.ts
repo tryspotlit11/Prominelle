@@ -26,6 +26,20 @@ function blockText(b: Block): string {
     case "figure":
     case "image":
       return b.caption;
+    case "h3":
+      return b.text;
+    case "stats":
+      return b.items.map((x) => `${x.value} ${x.label}`).join(" ");
+    case "bars":
+      return `${b.title} ${b.items.map((x) => `${x.label} ${x.value}%`).join(" ")} ${b.caption}`;
+    case "proscons":
+      return [...b.pros, ...b.cons].join(" ");
+    case "copy":
+      return `${b.title} ${b.text}`;
+    case "tool":
+      return [b.name, b.bestFor, ...b.facts.flat(), ...b.body, ...b.pros, ...b.cons].join(" ");
+    case "choose":
+      return b.items.map((x) => `${x.name} ${x.points.join(" ")}`).join(" ");
     case "kv":
       return b.rows.map(([k, v]) => `${k} ${v}`).join(" ");
   }
@@ -67,11 +81,16 @@ export function docEntry(page: DocPage, groupLabel: string): SearchEntry {
   };
 }
 
+/** where a guide lives: /blog/… or, for head-to-heads, /compare/… */
+export function guideHref(g: Guide): string {
+  return `${g.base ?? "/blog"}/${g.slug}`;
+}
+
 export function guideEntry(g: Guide): SearchEntry {
   return {
     kind: "Blog",
     title: g.title,
-    href: `/blog/${g.slug}`,
+    href: guideHref(g),
     label: g.category,
     summary: stripInline(g.excerpt),
     headings: g.sections.map((s) => ({ id: s.id, title: s.title })),

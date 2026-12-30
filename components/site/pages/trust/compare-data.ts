@@ -10,13 +10,13 @@ import type { MarkKind } from "./ui";
    because its live site blocks automated visits). Each cell's `src` names
    the file and section. Prices are USD per month on monthly billing unless
    the cell says otherwise. Plans, prices, trials and engines were read again on
-   26 Dec 2026 from each pricing page; the other rows keep the October reading.
+   30 Dec 2026 from each pricing page; the other rows keep the October reading.
    Paraphrased, never quoted at length.
 
    Prominelle facts come from lib/site-data.ts FACTS, lib/plans.ts and
-   docs/PRODUCT_CONTEXT.md §5. */
+   docs/context/PRODUCT_CONTEXT.md §5. */
 
-export const LAST_CHECKED = "26 Dec 2026";
+export const LAST_CHECKED = "30 Dec 2026";
 
 export type Cell = { text: string; mark?: MarkKind; src?: string };
 
@@ -31,7 +31,7 @@ export type Product = {
 };
 
 export const PRODUCTS: Product[] = [
-  { id: "reachradar", name: "Prominelle", domain: "reachradar", us: true },
+  { id: "prominelle", name: "Prominelle", domain: "prominelle", us: true },
   { id: "profound", name: "Profound", domain: "tryprofound.com", pricingUrl: "https://www.tryprofound.com/pricing" },
   { id: "peec", name: "Peec AI", domain: "peec.ai", pricingUrl: "https://peec.ai/pricing" },
   {
@@ -39,7 +39,7 @@ export const PRODUCTS: Product[] = [
     name: "Otterly.AI",
     domain: "otterly.ai",
     pricingUrl: "https://otterly.ai/pricing",
-    sourceNote: "Prices were shown in euros on our visit.",
+    sourceNote: "Prices are shown in dollars or euros, depending on where you are.",
   },
   { id: "trakkr", name: "Trakkr", domain: "trakkr.ai", pricingUrl: "https://trakkr.ai/pricing" },
   { id: "radarkit", name: "RadarKit", domain: "radarkit.ai", pricingUrl: "https://radarkit.ai/pricing" },
@@ -61,7 +61,7 @@ export const ROWS: Row[] = [
     id: "best-for",
     label: "Best for",
     cells: {
-      reachradar: { text: "SaaS, web apps, and online businesses that want fixes with proof, not only charts" },
+      prominelle: { text: "Founders and in-house marketers at SaaS, web apps, and online businesses who want fixes with proof, not only charts" },
       profound: { text: "Enterprise brands and large agencies, with a sales-led setup", src: T("profound", "§1") },
       peec: { text: "In-house marketing teams and SEO/GEO agencies", src: T("peec", "§1") },
       otterly: { text: "SME and mid-market marketing teams; agencies on higher plans", src: T("otterly", "§1") },
@@ -74,13 +74,13 @@ export const ROWS: Row[] = [
     label: "Cheapest paid plan",
     hint: "Per month, billed monthly",
     cells: {
-      reachradar: { text: `${PRO_PRICE} (Pro)` },
+      prominelle: { text: `$${PRO_PRICE} (Pro)` },
       profound: {
         text: "No public price. Enterprise only, custom quote",
         src: T("profound", "§1, §6 Pricing"),
       },
       peec: { text: "$95 Starter (15% off billed yearly)", src: T("peec", "§6 Pricing for brands") },
-      otterly: { text: "€29 Lite (15% off billed yearly)", src: T("otterly", "§6 Pricing") },
+      otterly: { text: "$29 Lite (15% off billed yearly)", src: T("otterly", "§6 Pricing") },
       trakkr: { text: "$100 Growth ($1,000 a year)", src: T("trakkr", "§6 Pricing") },
       radarkit: { text: "$29 Lite ($290 a year)", src: T("radarkit", "§6 Pricing") },
     },
@@ -90,7 +90,7 @@ export const ROWS: Row[] = [
     label: "Free use",
     hint: "Ongoing, not a trial",
     cells: {
-      reachradar: {
+      prominelle: {
         text: "First scan free, no card. Tracking is paid",
         mark: "partial",
       },
@@ -105,7 +105,7 @@ export const ROWS: Row[] = [
     id: "trial",
     label: "Trial",
     cells: {
-      reachradar: { text: "Not needed. The scan is free" },
+      prominelle: { text: "Not needed. The scan is free" },
       profound: { text: "None stated on its pricing page", src: T("profound", "§6 Pricing, §9") },
       peec: {
         text: "Free trial; its pricing page gives no length or card terms",
@@ -124,7 +124,7 @@ export const ROWS: Row[] = [
     label: "How answers are collected",
     hint: "Where they are stronger today",
     cells: {
-      reachradar: {
+      prominelle: {
         text: "Real ChatGPT, Google AI Mode and Gemini apps, collected live",
         mark: "partial",
       },
@@ -139,7 +139,7 @@ export const ROWS: Row[] = [
         src: T("peec", "§6 Pricing for brands"),
       },
       otterly: {
-        text: "Says it uses real web-scraped data. 4 of 12 engines on Lite",
+        text: "Says it uses real web-scraped data. 12 engines; Lite credits fit 3 or 4 basic ones",
         mark: "yes",
         src: T("otterly", "§6 Pricing, alternatives page"),
       },
@@ -156,7 +156,7 @@ export const ROWS: Row[] = [
     label: "Value before sign-up",
     hint: "What you see without an account. Checked 1 Oct 2026",
     cells: {
-      reachradar: { text: "A real first finding for your site, no login", mark: "yes" },
+      prominelle: { text: "Look up any product in our saved ChatGPT answers, no login", mark: "yes" },
       profound: { text: "None; its AEO report asks for details first", mark: "no", src: "00-synthesis.md §1" },
       peec: { text: "None; its GEO report asks for an email first", mark: "no", src: T("peec", "§9") },
       otterly: { text: "Free tools with shareable results; no brand scan", mark: "partial", src: T("otterly", "§6, §9") },
@@ -168,10 +168,10 @@ export const ROWS: Row[] = [
     id: "fix",
     label: "Fix help + before/after proof",
     cells: {
-      reachradar: { text: "Ranked fix list, playbooks and a dated before/after record per fix", mark: "yes" },
+      prominelle: { text: "Ranked fix list, playbooks and a dated before/after record per fix", mark: "yes" },
       profound: { text: "AI agents that find, draft and measure work", mark: "yes", src: T("profound", "§1") },
       peec: { text: "Action suggestions on every plan", mark: "partial", src: T("peec", "§6 Pricing for brands") },
-      otterly: { text: "Recommendations and content audits", mark: "partial", src: T("otterly", "§1, §6") },
+      otterly: { text: "Suggestions and content audits", mark: "partial", src: T("otterly", "§1, §6") },
       trakkr: { text: "Ready-to-run actions; links AI visits to revenue via GA4", mark: "yes", src: T("trakkr", "§1, §5") },
       radarkit: { text: "Content, outreach and Reddit agents", mark: "yes", src: T("radarkit", "§6 Pricing") },
     },
@@ -181,7 +181,7 @@ export const ROWS: Row[] = [
 /* "Choose them if…" — written to be fair: each one names where that tool
    is the better pick. */
 export const CHOOSE: Record<string, string> = {
-  reachradar:
+  prominelle:
     "You want to start free with no card, see every page behind the answers, and work through a ranked fix list with before/after proof. ChatGPT, Google AI Mode and Gemini are the AIs you care about.",
   profound:
     "You're an enterprise brand that needs many engines, SSO and SOC 2 with a sales-led setup, or an agency that wants prospect audit workspaces.",

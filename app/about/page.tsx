@@ -73,6 +73,11 @@ const AUDIENCES = [
     title: "Online businesses",
     body: "See which brands and pages AI recommends when customers compare products, marketplaces, or online services.",
   },
+  {
+    icon: <TargetIcon />,
+    title: "In-house marketers and small teams",
+    body: "Work from one ranked list of pages to write, sites to get on, and facts to fix. Then show what each fix changed.",
+  },
 ];
 
 /* Live = in the code today (docs/PRODUCT_CONTEXT.md §5). Planned = not built. */
@@ -176,10 +181,10 @@ export default async function AboutPage() {
 
       <Section index="04" label="Who it's for" note="in-house teams">
         <SectionHeader
-          title="Built for founders and growth teams."
+          title="Built for founders and in-house marketers."
           aside="Start with the questions your customers ask when deciding what to buy or use."
         />
-        <Reveal delay={80} className="mt-14 grid gap-4 lg:grid-cols-2">
+        <Reveal delay={80} className="mt-14 grid gap-4 lg:grid-cols-3">
           {AUDIENCES.map((a) => (
             <div
               key={a.title}

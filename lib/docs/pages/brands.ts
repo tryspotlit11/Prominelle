@@ -47,7 +47,7 @@ export const page: DocPage = {
       ],
     },
     {
-      id: "for-agencies",
+      id: "separate-reports",
       title: "Keep brand reports separate",
       blocks: [
         {

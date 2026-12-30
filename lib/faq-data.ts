@@ -29,7 +29,7 @@ export const FAQ_DATA = [
   },
   {
     q: "Who is Prominelle for?",
-    a: "Founders and in-house marketers at SaaS companies, B2B product businesses, web apps, and online businesses. We track the questions their buyers ask and draft fixes based on the answers.",
+    a: "Founders, in-house marketers and small marketing teams at SaaS companies, B2B product businesses, web apps, and online businesses. It is not built for agencies that manage client accounts.",
   },
   {
     q: "My product is new. Will I show up?",
