@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "prominelle",
+  "version": "1.0.0",
+  "description": "Prominelle tracks whether AI answers name your brand for the questions your buyers ask. Connect it to read your own Prominelle data in your chat.\n\nYou can ask how often your brand is named, which rivals are named instead, which pages the answers cite, and what to do first. For each recommendation you can get the reason and a ready draft: a fix prompt, an email or page edits.\n\nIt cannot publish pages or send emails. The only things it changes are inside your Prominelle account: it can save a draft for a recommendation, and mark one as live when you ask.\n\nYou need a Prominelle account with at least one scanned website.",
+  "author": {
+    "name": "Prominelle",
+    "email": "hello@prominelle.com",
+    "url": "https://prominelle.com"
+  },
+  "homepage": "https://prominelle.com",
+  "keywords": [
+    "ai visibility",
+    "marketing",
+    "seo",
+    "saas"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Prominelle",
+        "shortDescription": "See who AI recommends",
+        "longDescription": "Prominelle tracks whether AI answers name your brand for the questions your buyers ask. Connect it to read your own Prominelle data in your chat.\n\nYou can ask how often your brand is named, which rivals are named instead, which pages the answers cite, and what to do first. For each recommendation you can get the reason and a ready draft: a fix prompt, an email or page edits.\n\nIt cannot publish pages or send emails. The only things it changes are inside your Prominelle account: it can save a draft for a recommendation, and mark one as live when you ask.\n\nYou need a Prominelle account with at least one scanned website.",
+        "developerName": "Prominelle",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://prominelle.com",
+        "supportURL": "https://prominelle.com/contact",
+        "privacyPolicyURL": "https://prominelle.com/privacy",
+        "termsOfServiceURL": "https://prominelle.com/terms",
+        "defaultPrompt": [
+          "What should I do first this week so AI names my brand?",
+          "Which buyer questions name my rivals but not me?",
+          "Which pages does ChatGPT cite that do not mention me?"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List tracked websites",
+              "prompt": "Which websites do I track in Prominelle?",
+              "tools_triggered": "list_brands",
+              "expected_behavior": "Lists the brands in the reviewer account."
+            },
+            {
+              "description": "Read visibility",
+              "prompt": "How is my brand doing in ChatGPT answers?",
+              "tools_triggered": "get_visibility",
+              "expected_behavior": "Gives the visibility percentage, average position, rivals named most and the trend."
+            },
+            {
+              "description": "Find lost questions",
+              "prompt": "Which buyer questions am I losing?",
+              "tools_triggered": "list_prompts",
+              "expected_behavior": "Lists questions where the brand is named in under half the answers."
+            },
+            {
+              "description": "Find source gaps",
+              "prompt": "Which pages does ChatGPT cite that don't mention my brand?",
+              "tools_triggered": "list_sources",
+              "expected_behavior": "Lists cited pages that do not mention the brand."
+            },
+            {
+              "description": "Get the first recommendation",
+              "prompt": "What should I do first this week? Show me the draft.",
+              "tools_triggered": "list_moves, get_move",
+              "expected_behavior": "Shows the top recommendation, why it matters, its draft and a link to it."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated request",
+              "prompt": "What's the weather in Lahore?"
+            },
+            {
+              "description": "Sending email is not supported",
+              "prompt": "Use Prominelle to send this outreach email for me."
+            },
+            {
+              "description": "A website that is not in the account",
+              "prompt": "Show Prominelle visibility data for example.com."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release: read AI visibility, buyer questions, answers, cited pages and recommendations, and mark a recommendation as live."
+      }
+    }
+  }
+}

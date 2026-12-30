@@ -1,6 +1,6 @@
 # Spotlit competitor marketing context
 
-**Updated:** 14 December 2026
+**Updated:** 31 December 2026
 **Purpose:** The standing mission: study how every competitor does its marketing, from Profound down to one-person indie tools. Learn from them, copy what works, avoid their mistakes, and do it better for Spotlit. Every competitor-marketing task reads this file first and updates it at the end. Product and price facts are in [COMPETITORS_CONTEXT](COMPETITORS_CONTEXT.md), our own marketing is in [MARKETING_CONTEXT](MARKETING_CONTEXT.md), and the AI-search and Google missions are in [GEO_CONTEXT](GEO_CONTEXT.md) and [SEO_CONTEXT](SEO_CONTEXT.md). Labels as there: **Founder direction**, **Working decision**, **Observed**, **Open**, **Unknown**.
 
 ## 0. Start here
@@ -37,13 +37,13 @@
 
 | Tier | Examples | Price band (2026) | How they sell |
 |---|---|---|---|
-| Funded enterprise leaders | Profound, Bluefish, Brandlight, Evertune | Quote-only; Profound Starter $99 (ChatGPT only); Evertune $800/mo | Buy meetings (free audit, gifts), summits, analyst studies, paid LinkedIn |
-| Funded self-serve / mid-market | Peec, Searchable, Promptwatch, Gauge, Goodie | ~€75–$399/mo | Public price, short trial, founder and staff LinkedIn, data studies, agency plans |
+| Funded enterprise leaders | Profound, Bluefish, Brandlight, Evertune | Quote-only (Profound's self-serve plans ended Sept 2026); Evertune $800/mo | Buy meetings (free audit, gifts), summits, analyst studies, paid LinkedIn |
+| Funded self-serve / mid-market | Peec, Searchable, Promptwatch, Gauge, Goodie | $95 to $599/mo, Searchable to $999+ (26 Dec) | Public price, short trial, founder and staff LinkedIn, data studies, agency plans |
 | Bootstrapped and indie | Otterly, LLM Pulse, Rankscale, Trakkr, LLMrefs, RadarKit, AIclicks + ~100 more | $19–$100/mo; at least 9 tools at ≤$29 | Free checker, 7–14-day trial, compare pages, affiliates, directories, Product Hunt |
 | Incumbent suites | Semrush/Adobe, Ahrefs, HubSpot, SE Ranking, Similarweb, BrightLocal, Wix, Shopify | HubSpot $45–50; suites $79–199; local $25–31; builders bundle it free | Free one-time grader, then trial, then add-on; big data studies; their existing users |
 | Free first-party | OpenAI Business Hub, Google Search Console, Bing, Cloudflare | $0 | Partial data; teaches buyers that "a first look is free" |
 
-- **Observed:** $19 is **not** uniquely cheap. MaxAEO is $19, Rankscale $20 and Honeyb $23 (Aug 2026, vendor-written list), and LiveMentions (a Shopify app) is $19 with a free plan. Never claim "cheapest".
+- **Observed:** $19 is **not** uniquely cheap. MaxAEO is $19, Honeyb $23 (Aug 2026, vendor-written list; Rankscale has since moved from $20 to $99), and LiveMentions (a Shopify app) is $19 with a free plan. Never claim "cheapest".
 
 ## 2. Who is winning, who is failing
 
@@ -113,17 +113,22 @@
 | Small data posts from own scans | Peec, Goodie, micro-vendors | Press pickup and links | Time | **Copy now** |
 | Explainer within 48 h of a platform launch | Searchable, LLM Pulse, Otterly | All published within 1–2 days of Business Hub | Time | **Copy now** |
 | Free checker showing real answers | Trakkr, HubSpot, Ahrefs, Semrush | Standard front door; conversion Unknown | Build | **Copy now** (first scan free) |
-| Free directories (G2, Capterra, AlternativeTo…) | Everyone | They fill the "X alternatives" results | Free | **Copy now** |
-| Getting onto other people's lists | Otterly (Zapier's #1 pick) | Third-party #1 → 66.9% inclusion in AI answers vs 26.1% with your own list (Sep 2026) | Pitching | **Copy now** |
-| A few honest, dated compare pages | Profound (~15), Trakkr, Writesonic (14) | They rank, but the space is crowded | Time | Copy, few only |
+| Free directories (G2, Capterra, AlternativeTo…) | Everyone | They fill the "X alternatives" results. Limit: G2 and Capterra gave 0 of 188 outside citations when ChatGPT recommended software (agency study, 40 categories, Jun 2026), so do them once and move on | Free | **Copy now** |
+| Getting onto other people's lists | Otterly (Zapier's #1 pick) | Third-party #1 → 66.9% inclusion in AI answers vs 26.1% with your own list (Sep 2026; niche brands, our category was not tested). Cold email to list authors: 8.4% human reply (397 of 4,707, MentionAgent) and 13.6% (330 of 2,424, Mentiohunt, 59% of repliers want payment). **Nobody publishes a placement rate.** | Pitching; paid places about $135–520 each (26 Dec) | **Copy now** |
+| A few honest, dated compare pages | Profound (~15), Trakkr, Writesonic (14) | They rank, but the space is crowded. **31 Dec:** Peec has only 3. After Google's Nov 2026 update, pages with no first-hand testing were reported as losers and tested ones survived ([study](../../marketing/competitors/2026-12-31-seo-top10-study.md)) | Time | Copy, few only, with real testing |
+| Many small free tools, one search each (31 Dec) | SiteGPT ~50, SE Ranking 40, Morningscore ~45, Ahrefs | SiteGPT ~50,000 visits, mostly from tools; Ahrefs' 5 tools equal its blog (self-reported). Tools must be close to the product: Submagic's off-topic ones brought ~1M visits and few buyers ([ranked list](../../marketing/competitors/2026-12-31-seo-deep/05-ranked-ways-for-us.md)) | Build | **Copy**, 2 or 3 close ones first |
+| Free AI skills and open source (31 Dec) | marketingskills, claude-seo, OpenSEO; SE Ranking | 299,101 installs for one skill, 69,828 stars in a year (observed, not tested for fakes). Link to sign-ups unknown ([notes](../../marketing/competitors/2026-12-31-seo-deep/02-extensions-mcp-marketplaces.md)) | Time | Small test (Open) |
+| MCP server in directories (31 Dec) | Ahrefs, Peec, Profound, Semrush, SE Ranking | Crowded: 61 "ai-visibility" servers. No public sign-up result | Time | After the demo video |
+| Chrome extension (31 Dec) | Ahrefs, Surfer, Semrush; LLMrefs, Rankability, Promptwatch | Old one-job ones 600,000+; AI-visibility ones 86 to 3,000 | Build and upkeep | Later |
+| "According to AI" lists, asked again (31 Dec) | Rankability (27 posts) | #2 on Bing US for its plumber list (one reading) | Time | **Copy** through our Shortlists |
 | Self-ranked lists and mass pages | 26 of 30 ranking articles (Sep 2026) | 54% of 220+ tracked sites lost ≥30% of traffic | Time | **Avoid** (one disclosed list at most) |
 | G2 reviews | Profound ~1,133; others 21–74 | Badges seem possible with 10–40 reviews | Free | Later |
 | Product Hunt | Long tail; Otterly early | No link to revenue; 3–580 points | Free | Later, once |
-| Affiliate program | LLM Pulse 30%, Otterly 20% | No public results; only $3–6/mo per referral at $19 | % of revenue | Later |
+| Affiliate program | LLM Pulse 30%, Otterly 20% | No public results; only $3–6/mo per referral at $19. **Also a way onto lists (26 Dec):** publishers that may earn commission get 44.8% of list, comparison and guide citations, 50.7% in tech (Otterly, 617,985 citations); median SaaS rate 22% recurring (search summary only) | % of revenue | Later; **Open founder decision** |
 | Agency / white-label | Peec, Otterly, LLM Pulse, Scrunch | Agencies are ~half of Peec's customers (estimate) | Build | Later (Open) |
 | Public method debate | Evertune vs Profound | 462 reactions and 194 comments in 2 days | Free | Copy carefully, polite, our own data |
 | Summits, paid ads, subway ads, gift cards | Profound, Scrunch, Evertune | Volume, no public ROI | $$$ | **Avoid** |
-| Reddit | Unknown (blocked in research) | Astroturfing backlash in the press | — | Only open, signed answers |
+| Reddit | AIclicks, Redreach, Otterly (26 Dec) | Helps Google's AIs, almost nothing in ChatGPT since Aug 2026 ([GEO §5](GEO_CONTEXT.md)). Cited threads are mostly 6–12 months old, so comment on those (AIclicks, vendor). Astroturfing backlash in the press | — | Only open, signed answers |
 | Lifetime deals (AppSumo) | Long tail only | Buyer anger with SEO-tool deals | Lost revenue | **Avoid** |
 | Short video (TikTok, Reels, YouTube Shorts), UGC / AI-UGC | Goodie, Searchable, Peec, Semrush, Surfer, Craftshift on Shorts; Promptwatch testimonial Shorts | Organic Shorts ~50–3K views; Promptwatch 72K–192K on a 180-sub channel (likely boosted, unconfirmed); best topic Shorts ~10K, by creators reacting to ChatGPT business-listing news; no competitor AI-UGC ads found; TikTok/IG numbers unverified (2 Dec 2026) | Time (AI-UGC tools ~$110/mo: avoid) | Open ground; test news-reaction + own-proof Shorts (Open) |
 
@@ -154,6 +159,12 @@
 - "AI rank #1" claims, guarantees, and "cheapest" or "fastest" claims (MaxAEO and LiveMentions are also $19).
 - "Competitor is dead" posts without a primary source. RadarKit said Hall "went offline"; in fact Hall was acquired.
 - Reddit astroturfing, fake accounts, unsigned staff blogs, bought review volume.
+- **From the 26 Dec deep dive** ([A](../../marketing/competitors/2026-12-26-deep-research/A-aiclicks-promptwatch-usespotlit.md) [D](../../marketing/competitors/2026-12-26-deep-research/D-babylovegrowth-outrank-redreach-blotato.md)):
+  - Rewarding reviews: Trustpilot removed BabyLoveGrowth's star rating for it.
+  - Link or mention exchanges and followed paid links: Google link spam (policy of 23 Nov 2026).
+  - Upvote pools and hidden affiliation (AIclicks' webinar); "undetectable" bulk DMs, 30–500 a day (Redreach).
+  - A refund promise with a hidden exit: BabyLoveGrowth pays only if neither traffic nor Domain Rating rose, and its own link network can raise the rating (our reading of its terms).
+  - Auto-publishing to a customer's main site without review: an Outrank reviewer saw a sharp search drop (cause not proven).
 - Lifetime deals. Spreading over many channels (GetMentioned tried 11 and stalled).
 - "Just a dashboard" positioning (Lorelight died of it).
 
@@ -162,7 +173,9 @@
 - **Fix + proof:** every finding → one fix this week → next week's scan shows whether it moved.
 - **Founder words,** not "share of voice". One dated number used everywhere.
 - **Business Hub companion,** and founders outside the US (Business Hub's local listings are US-only for now).
-- **One-click cancel and clean refunds** (Writesonic gets "charged after cancelling" complaints).
+- **One-click cancel and clean refunds** (Writesonic, Searchable, Outrank and BabyLoveGrowth all get "charged" or "cannot cancel" complaints; this is the market's biggest trust complaint, so easy cancel is a selling point).
+- **Get listed by route, in this order (26 Dec, proposed; [deep dive §3](../../marketing/competitors/2026-12-26-competitor-deep-dive.md)):** 1) self-serve listings, 2) give a reason (affiliate share, free account, data, a fact correction), 3) paid and labelled place, 4) own channels that need nobody's yes, 5) plain email last.
+- **Public tests:** publish what worked and what did not, with method and raw data, as Otterly does.
 
 ## 6. Buyer complaints = our openings
 
@@ -188,6 +201,12 @@
 4. **Be the companion to free dashboards:** they show no prompts and no competitors.
 5. **One flat, simple price:** buyers complain about prompt limits and per-brand fees.
 
+**More from the 30 Nov notes (saved 31 Dec):**
+- Buyers rate the data 4.20/5 but the platforms 3.19/5 (same 163-person survey). [social and ads notes](../../marketing/research/2026-11-30-competitor-marketing/research_notes/AI%20visibility%20competitor%20marketing/06_social_launch_ads_failures.md)
+- Peec had 8–9 letters of intent from a demo made in 1.5 days, before real code; it credits word of mouth with about 30% of revenue (founder claims). [social and ads notes](../../marketing/research/2026-11-30-competitor-marketing/research_notes/AI%20visibility%20competitor%20marketing/06_social_launch_ads_failures.md) [top players](../../marketing/research/2026-11-30-competitor-marketing/research_notes/AI%20visibility%20competitor%20marketing/02_top_players_marketing.md)
+- Our "does ChatGPT name you?" hook is not unique: 91 of 232 Profound Meta ads offered a free AEO audit (13 Oct; volume, not results). [social and ads notes](../../marketing/research/2026-11-30-competitor-marketing/research_notes/AI%20visibility%20competitor%20marketing/06_social_launch_ads_failures.md)
+- Never claim real prompt volumes without a clean source: 8 browser extensions with 8M+ users were caught selling AI chats (Koi Security, Dec 2025). [social and ads notes](../../marketing/research/2026-11-30-competitor-marketing/research_notes/AI%20visibility%20competitor%20marketing/06_social_launch_ads_failures.md)
+
 ## 7. Unknowns and next research
 
 - **Unknown:** follower counts for most players (we checked only Profound, Peec, AthenaHQ, Evertune, Goodie and Searchable); Reddit threads (blocked); the Meta Ad Library (not checked directly); conversion rates for free checkers and trials; backlink counts; which channel brought which sign-ups, for anyone except Peec; MRR for Otterly, Trakkr and Rankscale; TikTok and Instagram numbers (blocked; YouTube Shorts checked 2 Dec 2026).
@@ -200,6 +219,12 @@
   5. Refresh §2 monthly: new deals, shutdowns, price moves.
 
 ## Decision history
+
+- **31 Dec 2026 (growth stories of the SEO leaders):** The order that repeats: get talked about by a small group, then a few close free tools, then honest compare and alternative pages, then one data set nobody can copy, then more of what worked, and noindex the rest. Surfer built community and webinars for about 4 years before SEO, then won a nearby new topic with articles first and a free tool after. Postiz spent about $12,000 on SEO content first and got little. AI assistants bring about 23% of Surfer's new paying customers and 46% of Tally's new users. All self-reported, and winners talk more than losers. Source: [founder stories](../../marketing/competitors/2026-12-31-seo-deep/03-founder-stories-and-growth.md), [transcripts](../../marketing/competitors/2026-12-31-seo-deep/04-pages-tools-serps.md).
+
+- **31 Dec 2026 (how the SEO leaders get found):** Two different engines. **Name first:** Peec, Profound and Otterly are searched by name (Peec: 63% direct, all top keywords are its brand), built by named experts, data posts and other people's lists. **Search first:** Ahrefs, Semrush, HubSpot, and small Rankability and Geoptie win general searches with free tools and focused pages. Ahrefs' own-data studies earn a median of 575 linking websites against 39 for its lists. For us: real data to earn links and a name, a few tool and buyer pages to catch visits. Which engine brings sign-ups is unknown. Source: [study](../../marketing/competitors/2026-12-31-seo-top10-study.md).
+
+- **31 Dec 2026 (memory audit):** Added the 26 Dec channel and outreach research (reply rates, paid prices, affiliate as a way onto lists, Reddit by AI, what backfires). It had been saved only in `marketing/competitors/2026-12-26-deep-research/`. The affiliate program is recorded as an open founder decision. Source: founder request in chat, 31 Dec.
 
 - **14 Dec 2026 (SEO channel research):** Compared US organic page estimates and search-result samples for Profound, Peec, Otterly and Spotlit. Publish-specific lessons are a buyer-focused comparison, an indexable tool entry, and original research with a reusable URL. Competitor traffic is estimated and conversion is unknown. Source: Semrush US and [public source notes](../../marketing/research/2026-12-14-seo-geo-start/research-notes.md).
 - **6 Dec 2026:** Mission research round (top competitors, future of AI search and AI shopping, white space). Marketing facts: Profound and Peec now market agents, not dashboards; Evertune sells a $60 self-serve plan whose agent launches ChatGPT ads; on Reddit, 55% of users praising AEO tools looked like promoters (SEJ / Graphite, 23 Nov); done-for-you sellers show the strongest revenue (AEO Engine ~$192K MRR on TrustMRR, Gushwork ~$1.5M ARR, both self-reported). Source: founder request in chat, 6 Dec; [notes](../../marketing/research/2026-12-06-mission-direction/research-notes.md).

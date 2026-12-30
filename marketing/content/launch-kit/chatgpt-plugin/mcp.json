@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "prominelle": {
+      "type": "streamable-http",
+      "url": "https://prominelle.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://prominelle.com/oauth/authorize",
+            "tokenUrl": "https://prominelle.com/oauth/token",
+            "registrationUrl": "https://prominelle.com/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -20,6 +20,9 @@ The numbers and signals behind [PRODUCT_CONTEXT §0](../context/PRODUCT_CONTEXT.
 | P7 | 14 Dec | Delete a brand from Manage brands | Founder couldn't remove brands they no longer work on and asked for an in-app confirmation | A test brand disappears from the switcher and tracking stops; another brand stays accessible | 18 Dec | Migration applied; SQL checks passed; in-app confirmation and Cancel verified locally | Actual deletion through UI untested |
 | P8 | 14 Dec | Recover from malformed Content outlines | The Peec alternatives draft showed a JSON error after choosing sources | Existing draft reaches the outline with all 6 selected sources | 18 Dec | Built and verified locally | Peec draft reached the editor with 14 outline sections and 6 selected sources |
 | P9 | 14 Dec | Verify article URL and start its linked Improve move | The editor showed Live for an unpublished Peec alternatives URL | A wrong URL leaves tracking idle; the actual URL starts the original receipt with a frozen baseline | 18 Dec | Deployed; checked the public article, rejected the old 404 and verified the receipt | Original Peec move measuring, 0 of 3 before, after pending |
+| P10 | 30 Dec | Publish to the same ten apps as Outrank, plus GitHub, with easier connect | Founder request; no customer has asked yet | Someone connects without help and a draft arrives in their app | 13 Jan | Built; 18 of 18 simulated checks pass; migration 033 applied 30 Dec | No real account tested yet |
+| P11 | 31 Dec | Name founders, marketers and small marketing teams on the site | Founder direction; no customer signal yet | Free scans per visitor before and after deploy | 14 days after deploy | Built, not live | Unknown |
+| P12 | 31 Dec | "Approve once": weekly article placed in the site by itself, one Approve button publishes it; opt-in auto-publish later | Founder direction (people hate manual work); 0 of 9 scanning sign-ups since 27 Oct scanned on a second day | Sign-ups who come back in week 2; articles published per account | Set when built | Proposed, founder decides | — |
 
 ## Parked (failed the build rule for now)
 
@@ -43,6 +46,7 @@ Real users only. No personal emails or phone numbers.
 | W3 | 7–13 Nov | | | | | | | |
 | W4 | 14–20 Nov | | | | | | | |
 | W5 | 21–25 Nov | | | | | | | |
+| Dec | 1–31 Dec | 5 (all 1–4 Dec) | 5 | 0 scanned on a second day | ? | not checked in Polar | ? | ? |
 
 Baseline note (Supabase, 26 Oct): 5 accounts in total, all created before launch (founder/test). 2 profiles are marked `pro`, which is not proof of payment. Check Polar for real orders.
 
