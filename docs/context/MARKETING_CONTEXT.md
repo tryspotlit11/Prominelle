@@ -13,7 +13,7 @@
 - **Comments:** [engagement system](../../marketing/research/2026-11-13-social-engagement-system/system.md): 10–15 a day per platform, never name the product in public. The older "30 a day" and "name it in 1 of 5" are replaced. X stays paused until the founder restarts it.
 - **LinkedIn posts, articles and profile:** [LinkedIn system](../../marketing/research/2026-12-31-linkedin-post-system/system.md) (founder, 31 Dec). Read it before writing anything for LinkedIn; it replaces the posting plans of 2, 5 and 6 Dec.
 
-**Founder preference, 31 Dec:** plans must be concrete: many different things, counted, then built. A short general plan disappointed him. **New material for posts and outreach (in code, not live yet):** first-pick study (first name changed in 10 of 17 categories), two calculators, Claude skill, Business Hub guide. [Build log](../../marketing/research/2026-12-31-seo-geo-master-plan/build-log.md). Do not link them before the release.
+**Founder preference, 31 Dec:** plans must be concrete: many different things, counted, then built. A short general plan disappointed him. **New material for posts and outreach (live 31 Dec):** first-pick study (first name changed in 10 of 17 categories), two calculators, Claude skill, Business Hub guide. [Build log](../../marketing/research/2026-12-31-seo-geo-master-plan/build-log.md).
 
 **Claude proposal, 31 Dec (Open, founder decides):** use Shortlists as a sales reason. In each software category, message the small SaaS companies ChatGPT leaves out, with their own true number and their rival's, at the outreach v7 pace. Part of the [SEO and GEO master plan](../../marketing/research/2026-12-31-seo-geo-master-plan/plan.md). Not started, result unknown.
 
