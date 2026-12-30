@@ -47,7 +47,7 @@ export default async function SharedReportPage({ params }: Props) {
   const brand = report.model.you.name;
 
   return (
-    <div className="min-h-dvh bg-bg">
+    <div className="min-h-dvh bg-bg" data-clarity-mask="true">
       <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-bg/90 backdrop-blur">
         <div className="mx-auto flex min-h-14 w-full max-w-[1180px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
           <Wordmark size="text-[18px]" />

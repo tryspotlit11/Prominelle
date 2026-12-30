@@ -49,18 +49,23 @@ const COLLECTED: [string, React.ReactNode][] = [
     "Standard request logs from Vercel, our host: IP address, browser type and pages visited.",
   ],
   [
+    "how the website is used",
+    "Google Analytics counts visits and key steps, such as starting a scan or a checkout. Microsoft Clarity shows how public pages are used: clicks, scrolling and replays of visits. It runs without cookies, hides what you type, and is not loaded on sign-in, scan, report or dashboard pages. If you move from a public page into a scan, report or dashboard, the text there is hidden from Clarity.",
+  ],
+  [
     "cookies",
-    "One session cookie, to keep you signed in. No advertising cookies, no third-party tracking cookies.",
+    "One session cookie, to keep you signed in. Google Analytics also sets its own cookies to count visits, except for visitors from the EEA, the UK and Switzerland, where they stay off. No advertising cookies.",
   ],
   [
     "what we never collect",
-    "Card numbers. Polar takes the payment; we only receive your plan, its status and a customer ID. Also nothing from tracking pixels or third-party analytics — we run none.",
+    "Card numbers. Polar takes the payment; we only receive your plan, its status and a customer ID. We run no advertising pixels.",
   ],
 ];
 
 const SHARED: [string, React.ReactNode][] = [
   ["Supabase", "Stores your account and scan data"],
-  ["Google", "Sign-in via OAuth; Gemini API to read and summarise AI answers; Search Console and Analytics, only if you connect them"],
+  ["Google", "Sign-in via OAuth; Gemini API to read and summarise AI answers; your Search Console and Analytics, only if you connect them; Google Analytics on our own website"],
+  ["Microsoft Clarity", "Shows us how public pages of our website are used, without cookies"],
   ["Groq · GitHub Models", "Fallback AI providers when Gemini is unavailable"],
   ["Bright Data", "Asks ChatGPT your tracked questions and returns its answers and sources"],
   ["Polar", "Payments and subscriptions, as our merchant of record"],
@@ -113,7 +118,7 @@ export default function PrivacyPage() {
       planet={false}
       closing={false}
     >
-      <LegalLayout updated="Last updated · 9 November 2026" toc={TOC}>
+      <LegalLayout updated="Last updated · 30 December 2026" toc={TOC}>
         {/* Not a section — this is the one thing on the page that can catch
             somebody out, so it sits above the numbered list rather than
             waiting its turn inside it. */}

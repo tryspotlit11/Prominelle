@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Providers from "./providers";
 import GoogleAnalytics from "@/components/site/GoogleAnalytics";
+import Clarity from "@/components/site/Clarity";
 import { VIEWER_HINT_SCRIPT } from "@/lib/viewer-hint";
 import { siteOrigin } from "@/lib/site-url";
 import { siteSchema } from "@/lib/org-schema";
@@ -45,6 +46,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   /* let Google show long text and large images from our pages */
+  /* proves to Ahrefs (free site audit and backlinks) that the site is ours */
+  verification: { other: { "ahrefs-site-verification": "5775d367c3c08fc5034a9d6f231a089607e80b42d45df4a2c3044a144831973d" } },
   robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   openGraph: { type: "website", siteName: "Prominelle", title: TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
@@ -66,6 +69,7 @@ export default function RootLayout({
       <body className="bg-bg text-ink antialiased">
         <Providers>{children}</Providers>
         <GoogleAnalytics />
+        <Clarity />
       </body>
     </html>
   );

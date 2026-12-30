@@ -16,7 +16,9 @@ export default async function ScanPage() {
 
   return (
     <Suspense fallback={null}>
-      <ScanFlow signedIn={Boolean(claims?.sub)} />
+      <div className="contents" data-clarity-mask="true">
+        <ScanFlow signedIn={Boolean(claims?.sub)} />
+      </div>
     </Suspense>
   );
 }

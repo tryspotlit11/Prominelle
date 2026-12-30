@@ -38,6 +38,7 @@ export default async function AppLayout({
   }));
 
   return (
+    <div className="contents" data-clarity-mask="true">
     <AppChrome
       email={viewer.user.email ?? "Account"}
       fullName={viewer.profile?.full_name ?? null}
@@ -54,5 +55,6 @@ export default async function AppLayout({
     >
       {children}
     </AppChrome>
+    </div>
   );
 }
