@@ -4,8 +4,11 @@ import type { ToolId } from "@/lib/tools";
    behaviour lives in lib/tools.ts and app/api/tools — this file is copy
    only, so the index, each tool page and the "more tools" row all say the
    same thing about the same tool. */
+/* the file checks, plus the calculators and the finder, which run in their own pages */
+export type FreeToolId = ToolId | "visibility-checker" | "question-finder" | "claude-skill" | "cost-calculator" | "fee-calculator";
+
 export type ToolMeta = {
-  id: ToolId;
+  id: FreeToolId;
   href: string;
   name: string;
   /** One line: the value, in the reader's words. */
@@ -18,6 +21,14 @@ export type ToolMeta = {
 };
 
 export const TOOLS: ToolMeta[] = [
+  {
+    id: "visibility-checker",
+    href: "/tools/chatgpt-visibility-checker",
+    name: "ChatGPT checker",
+    line: "Look up any software in real ChatGPT answers we saved.",
+    category: "Visibility",
+    verb: "Look it up",
+  },
   {
     id: "ai-crawler-check",
     href: "/tools/ai-crawler-check",
@@ -50,5 +61,37 @@ export const TOOLS: ToolMeta[] = [
     line: "Generate valid JSON-LD that tells machines who you are.",
     category: "Describe",
     verb: "Generate schema",
+  },
+  {
+    id: "question-finder",
+    href: "/tools/buyer-question-finder",
+    name: "Buyer question finder",
+    line: "Get the questions buyers may ask AI about a product like yours.",
+    category: "Questions",
+    verb: "Find questions",
+  },
+  {
+    id: "claude-skill",
+    href: "/tools/claude-seo-skill",
+    name: "Claude SEO skill",
+    line: "Teach Claude to audit your site for AI search. One small file.",
+    category: "Audit",
+    verb: "Get the skill",
+  },
+  {
+    id: "cost-calculator",
+    href: "/tools/ai-visibility-cost-calculator",
+    name: "AI visibility cost calculator",
+    line: "Compare what 16 AI visibility tools charge for what you need.",
+    category: "Budget",
+    verb: "Compare prices",
+  },
+  {
+    id: "fee-calculator",
+    href: "/tools/saas-payment-fee-calculator",
+    name: "SaaS payment fee calculator",
+    line: "See what Stripe, Paddle, Polar and others take from your sales.",
+    category: "Budget",
+    verb: "Compare fees",
   },
 ];

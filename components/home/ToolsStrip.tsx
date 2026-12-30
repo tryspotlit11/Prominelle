@@ -7,16 +7,16 @@ import { CrawlerFragment } from "@/components/site/fragments";
 /* Free tools as the low-commitment door (every competitor runs one). */
 const TOOLS = [
   { href: "/tools/ai-crawler-check", t: "AI crawler check", d: "Can GPTBot, ClaudeBot and others reach your site?" },
-  { href: "/tools/robots-txt", t: "robots.txt check", d: "Find rules that block AI crawlers by accident." },
+  { href: "/tools/buyer-question-finder", t: "Buyer question finder", d: "Find what buyers may ask AI about a product like yours." },
   { href: "/tools/llms-txt", t: "llms.txt checker", d: "Check your llms.txt and draft a new one." },
-  { href: "/tools/schema-generator", t: "Schema generator", d: "Structured data that describes your brand clearly." },
+  { href: "/tools/ai-visibility-cost-calculator", t: "Cost calculator", d: "Compare what AI visibility tools charge for your need." },
 ];
 
 export default function ToolsStrip() {
   return (
     <div className="grid items-center gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
       <div>
-        <SectionHeader title="Start with a free check." sub="Four quick tools. No account, results in seconds." />
+        <SectionHeader title="Start with a free check." sub="Quick tools. No account, results in seconds." />
         <div className="mt-10 grid gap-2 sm:grid-cols-2">
           {TOOLS.map((tool, k) => (
             <Reveal key={tool.href} delay={k * 60}>

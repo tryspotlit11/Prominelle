@@ -46,7 +46,7 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
         <Reveal load className="flex justify-center">
           <span className="mb-[var(--hero-s1)] inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pl-2.5 pr-3.5 text-body-13 text-ink-secondary backdrop-blur-sm">
             <AiLogoStack size={16} />
-            For SaaS, web apps &amp; online businesses
+            For SaaS, online brands &amp; marketers
           </span>
         </Reveal>
 

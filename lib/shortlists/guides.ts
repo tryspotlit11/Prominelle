@@ -44,6 +44,8 @@ export interface CheckedFacts {
 export interface Guide {
   /** page H1 and the start of the title tag */
   h1: string;
+  /** own title tag and meta description, when the default ones do not answer the search */
+  seo?: { title: string; description: string };
   group: "AI tools" | "Marketing" | "Product" | "Sales & support" | "Run the business";
   /** one plain sentence under the H1 */
   lede: string;
@@ -197,8 +199,12 @@ export const GUIDES: Record<string, Guide> = {
 
   "best-subscription-billing-software-for-saas": {
     h1: "Best subscription billing software for SaaS",
+    seo: {
+      title: "Best Subscription Billing Software (2026): 8 Tools & Prices",
+      description: "Stripe Billing, Chargebee, Paddle, Recurly and 4 more platforms: what each one costs, who it suits, and which ones ChatGPT recommends. Prices checked December 30, 2026.",
+    },
     group: "Run the business",
-    lede: "The recurring billing platforms ChatGPT recommends to SaaS companies, and which one fits your pricing model.",
+    lede: "The subscription billing platforms ChatGPT recommends to SaaS companies, what each one costs, and which one fits your pricing model.",
     keywords: "recurring billing payments invoicing usage based merchant of record stripe alternatives chargebee alternatives tax vat",
     tools: {
       "Stripe Billing": ["stripe.com", "Startups that want payments and subscriptions in one place"],
@@ -227,6 +233,37 @@ export const GUIDES: Record<string, Guide> = {
     faq: [
       { q: "What is a merchant of record, and who offers it?", a: "A merchant of record sells to your customer on your behalf and takes care of sales tax and VAT. In these answers ChatGPT described Paddle that way, while Stripe, Chargebee and Maxio generally leave the tax to you." },
       { q: "What is the best billing software for AI SaaS with usage-based pricing?", a: "ChatGPT named Metronome or Chargebee in one answer, Orb in another, and Stripe Billing with a separate metering tool in a third. It did not agree with itself here, so compare them on your own usage." },
+    ],
+    facts: [
+      {
+        id: "prices",
+        title: "Subscription billing prices compared",
+        checked: "2026-12-30",
+        text: "Published US prices for the billing tool. Except for Paddle, card processing is usually a separate cost, so ask about it before you compare totals.",
+        rows: [
+          { label: "Stripe Billing", value: "0.7% of billing volume, no monthly fee. Or $620 a month for up to $100,000 of monthly volume", url: "https://stripe.com/billing/pricing" },
+          { label: "Chargebee", value: "0.80% of invoicing with no monthly fee, or $99 a month + 0.65%", url: "https://www.chargebee.com/pricing/" },
+          { label: "Paddle", value: "5% + 50¢ per sale, no monthly fee. Paddle is the merchant of record and handles sales tax and VAT", url: "https://www.paddle.com/pricing" },
+          { label: "Recurly", value: "$249 a month + 0.9% of billing volume. The first $40,000 each month has no extra charge", url: "https://recurly.com/pricing/" },
+          { label: "Maxio", value: "$599 a month for up to $100,000 of monthly billings, on a yearly agreement by default", url: "https://www.maxio.com/pricing" },
+          { label: "Zuora", value: "No public price", url: "https://www.zuora.com/pricing/" },
+          { label: "Orb", value: "About 0.60% of billing volume, plus event usage", url: "https://www.withorb.com/pricing" },
+          { label: "Metronome", value: "0.8% of billing volume, plus $0.04 per 1,000 events. Now part of Stripe", url: "https://metronome.com/pricing" },
+        ],
+      },
+      {
+        id: "cost-example",
+        title: "What it costs at $10,000 and $100,000 a month",
+        checked: "2026-12-30",
+        text: "Our own math from the prices above, on the cheapest published plan. Card processing, usage events and add-ons are left out.",
+        rows: [
+          { label: "Stripe Billing", value: "$70 at $10,000. $620 at $100,000", url: "https://stripe.com/billing/pricing" },
+          { label: "Chargebee", value: "$80 at $10,000. $749 at $100,000", url: "https://www.chargebee.com/pricing/" },
+          { label: "Recurly", value: "$249 at $10,000. $789 at $100,000", url: "https://recurly.com/pricing/" },
+          { label: "Maxio", value: "$599 at both sizes", url: "https://www.maxio.com/pricing" },
+          { label: "Paddle", value: "$600 at $10,000. $6,000 at $100,000. This assumes $50 sales, and includes the tax work the others leave to you", url: "https://www.paddle.com/pricing" },
+        ],
+      },
     ],
   },
 
@@ -385,6 +422,7 @@ export const GUIDES: Record<string, Guide> = {
     h1: "Best AI visibility tools for SaaS",
     group: "AI tools",
     lede: "The AI visibility, GEO and AEO tools ChatGPT recommends for tracking your brand in AI answers.",
+    seo: { title: "Best AI Visibility Tools for SaaS (2026): Picks and Prices", description: "The AI visibility tools ChatGPT recommends to SaaS teams, who each one suits, and their real prices checked on December 30, 2026. From $29 a month to custom." },
     keywords: "ai visibility geo aeo generative engine optimization ai search tracking brand mentions chatgpt monitoring startups free",
     tools: {
       "Peec AI": ["peec.ai", "B2B SaaS marketing teams"],
@@ -412,6 +450,25 @@ export const GUIDES: Record<string, Guide> = {
     faq: [
       { q: "What is the best AI visibility tool for a small budget?", a: "ChatGPT named Otterly.AI as the budget option in its answers. It did not name Prominelle, which we make (it was called Spotlit then). Prominelle's first scan is free, so you can check your own brand before paying for anything." },
       { q: "What does an AI visibility tool do?", a: "It checks how often AI apps like ChatGPT name your brand, which competitors they name instead, and which web pages they use as sources." },
+      { q: "How much do AI visibility tools cost?", a: "Self-serve plans run from $29 a month (OtterlyAI Lite, and Prominelle Pro, which we make) to $295 (AthenaHQ Starter). Profound has no public price for brands. We read these on December 30, 2026. They are not from ChatGPT." },
+    ],
+    facts: [
+      {
+        id: "prices",
+        title: "AI visibility tool prices compared",
+        checked: "2026-12-30",
+        text: "The cheapest paid plan of each tool above, billed monthly unless it says so. We could not confirm a price for Sona, so it is not here.",
+        rows: [
+          { label: "Otterly.AI", value: "$29 a month. About 20 questions, checked daily on three basic engines", url: "https://otterly.ai/pricing" },
+          { label: "Ahrefs Brand Radar", value: "$50 a month for 2,500 checks of your own prompts. The prompt index starts at $199", url: "https://ahrefs.com/brand-radar" },
+          { label: "Peec AI", value: "$95 a month. 50 questions, daily, three AI engines you choose, unlimited users", url: "https://peec.ai/pricing" },
+          { label: "Semrush AI Visibility Toolkit", value: "$99 a month per domain, billed yearly. 25 tracked prompts, daily", url: "https://www.semrush.com/pricing/ai/" },
+          { label: "Scrunch AI", value: "$250 a month. 15,000 AI responses, 8 engines, one brand, 5 seats", url: "https://scrunch.com/pricing/" },
+          { label: "AthenaHQ", value: "$295 a month for 3,600 AI answers. A free plan includes 300", url: "https://athenahq.ai/plans" },
+          { label: "Profound", value: "No public price for brands", url: "https://www.tryprofound.com/pricing" },
+          { label: "Prominelle (ours, not named by ChatGPT)", value: "$29 a month. 25 questions, weekly, in ChatGPT, Google AI Mode and Gemini", url: "https://www.prominelle.com/pricing" },
+        ],
+      },
     ],
   },
 

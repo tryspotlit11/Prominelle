@@ -15,21 +15,21 @@ import { CTA, FACTS } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "Free AI visibility tools — Prominelle",
   description:
-    "Four free tools for AI visibility: check AI crawler access, fix robots.txt rules, and generate llms.txt and Organization schema. No signup, results in seconds.",
+    "Free tools for AI visibility: find buyer questions, compare tool prices, check AI crawler access, fix robots.txt, and create llms.txt and schema. No signup.",
 };
 
-/* The index is a shop window (Trakkr's free-tools hub): four real outputs
+/* The index is a shop window (Trakkr's free-tools hub): the outputs
    as cards, the order to use them in, and then the one question no file on
    your own site can answer, which is what the scan is for. */
 
 const FAQ: FaqItem[] = [
   {
     q: "Are the tools really free?",
-    a: "Yes. No account, no email and no card. Each check only reads public files on your own site, so it costs us almost nothing to run.",
+    a: "Yes. No account, no email and no card. They cost us very little to run, and some visitors later try the full scan.",
   },
   {
     q: "What do the tools read?",
-    a: "Your robots.txt and your homepage, the same public files any crawler can see. Nothing is installed on your site.",
+    a: "The site checks read your robots.txt, llms.txt and homepage, the same public files any crawler can see. The calculators only use the numbers you type. Nothing is installed on your site.",
   },
   {
     q: "Will fixing these get me named by AI?",
@@ -45,8 +45,8 @@ export default function ToolsIndex() {
   return (
     <PageShell
       eyebrow="Free tools"
-      title="Make your site easy for AI to read."
-      subtitle="Four free tools that check whether AI crawlers can reach your site and write the files that help machines understand your brand. No account, results in seconds."
+      title="Free tools to get found by AI."
+      subtitle="Check if AI can read your site, find the questions your buyers ask, and compare what tools cost. No account needed."
       actions={
         <>
           <PrimaryButton href="/tools/ai-crawler-check">Start with the crawler check</PrimaryButton>
@@ -54,7 +54,7 @@ export default function ToolsIndex() {
         </>
       }
       visual={
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {TOOLS.map((t) => (
             <li key={t.id} className="rounded-[20px] bg-bg">
               <Link

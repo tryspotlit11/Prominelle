@@ -143,6 +143,10 @@ export default function ShortlistsHub() {
             <Link href="/research/chatgpt-software-picks" className="text-accent underline underline-offset-4 hover:text-accent-hover">
               See which sites ChatGPT used
             </Link>
+            {" "}and{" "}
+            <Link href="/research/chatgpt-first-pick" className="text-accent underline underline-offset-4 hover:text-accent-hover">
+              who it names first
+            </Link>
             , with the data to download.
           </p>
 

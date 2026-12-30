@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
 import type { ToolId } from "@/lib/tools";
+import type { FreeToolId } from "@/components/resources/tools";
+import { compare, money } from "@/lib/calc/visibility";
+import { feeRows } from "@/lib/calc/fees";
+import { instantTopics } from "@/lib/shortlists/instant";
 import InView from "@/components/site/InView";
 import { Window } from "@/components/site/fragments";
 import { DEMO_SCAN } from "@/lib/demo-data";
@@ -80,9 +84,56 @@ const BOTS: [string, boolean][] = [
   ["OAI-SearchBot", true],
 ];
 
+/* The newer tools show a real result (prices) or sample questions as rows. */
+const ROWS: Partial<Record<FreeToolId, { title: string; tag: string; rows: [string, string][] }>> = {
+  "visibility-checker": {
+    title: "Help desk for SaaS",
+    tag: "Real answers",
+    rows: (() => {
+      const t = instantTopics().find((x) => x.slug === "best-help-desk-software-for-saas")!;
+      return t.tools.slice(0, 4).map((x): [string, string] => [x.name, `${x.runs} of ${t.answers}`]);
+    })(),
+  },
+  "question-finder": {
+    title: D,
+    tag: "Sample · fictional brand",
+    rows: [
+      ["Best email tool for small teams", "Best"],
+      ["Cheapest email tool that is good", "Price"],
+      ["Mailchimp alternatives", "Switching"],
+      ["Email tool for online shops", "Buyer"],
+    ],
+  },
+  "claude-skill": {
+    title: "SKILL.md",
+    tag: "What it does",
+    rows: [
+      ["Learn the product", "Step 1"],
+      ["Write 10 buyer questions", "Step 2"],
+      ["Check AI can read the site", "Step 3"],
+      ["Find the pages behind answers", "Step 4"],
+    ],
+  },
+  "cost-calculator": {
+    title: "50 questions, daily, 3 apps",
+    tag: "Real prices",
+    rows: compare({ questions: 50, daily: true, apps: ["chatgpt", "aimode", "gemini"] })
+      .fits.slice(0, 4)
+      .map((f) => [f.tool.name, money(f.price)]),
+  },
+  "fee-calculator": {
+    title: "$10,000 a month",
+    tag: "Real fees",
+    rows: feeRows({ volume: 10000, average: 50, foreign: 0 })
+      .slice(0, 4)
+      .map((r) => [r.name, `$${Math.round(r.month)}`]),
+  },
+};
+
 /* Small card preview for the tools index. */
-export default function ToolPreview({ id }: { id: ToolId }) {
-  const code = TOOL_CODE[id];
+export default function ToolPreview({ id }: { id: FreeToolId }) {
+  const simple = ROWS[id];
+  const code = TOOL_CODE[id as ToolId];
 
   return (
     <div
@@ -90,11 +141,20 @@ export default function ToolPreview({ id }: { id: ToolId }) {
       className="relative h-[184px] overflow-hidden rounded-[14px] bg-[#070707] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)]"
     >
       <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2">
-        <span className="font-mono text-[11.5px] text-ink-muted">{code ? code.file : D}</span>
-        <span className="text-[11px] text-ink-muted">Sample · fictional brand</span>
+        <span className="font-mono text-[11.5px] text-ink-muted">{simple ? simple.title : code ? code.file : D}</span>
+        <span className="text-[11px] text-ink-muted">{simple ? simple.tag : "Sample · fictional brand"}</span>
       </div>
 
-      {code ? (
+      {simple ? (
+        <ul className="px-3 py-2">
+          {simple.rows.map(([name, value]) => (
+            <li key={name} className="flex items-center justify-between gap-3 border-b border-white/[0.05] px-1 py-[7px] last:border-0">
+              <span className="truncate text-[12.5px] text-ink">{name}</span>
+              <span className="numeric shrink-0 text-[12px] text-ink-secondary">{value}</span>
+            </li>
+          ))}
+        </ul>
+      ) : code ? (
         <pre className="px-4 py-3 font-mono text-[11.5px] leading-[1.7]">
           {code.lines.map(([k, t], n) => (
             <span key={n} className="flex">

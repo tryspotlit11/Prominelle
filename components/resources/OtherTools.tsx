@@ -1,13 +1,12 @@
 import Link from "next/link";
-import type { ToolId } from "@/lib/tools";
 import Reveal from "@/components/motion/Reveal";
-import { TOOLS } from "@/components/resources/tools";
+import { TOOLS, type FreeToolId } from "@/components/resources/tools";
 import { ToolIconTile } from "@/components/resources/ToolIcon";
 import { TextLink } from "@/components/site/pages/existing/kit";
 
-/* The quiet row at the foot of each tool page: the other three tools, so a
+/* The quiet row at the foot of each tool page: the other tools, so a
    visitor who arrived from search for one file finds the rest of the set. */
-export default function OtherTools({ current }: { current: ToolId }) {
+export default function OtherTools({ current }: { current: FreeToolId }) {
   const others = TOOLS.filter((t) => t.id !== current);
 
   return (

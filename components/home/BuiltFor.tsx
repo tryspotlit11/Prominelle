@@ -27,6 +27,15 @@ const FOR: { who: string; question: string; line: string }[] = [
   },
 ];
 
+/* Who opens it (founder, 31 Dec: name marketers and marketing teams next to
+   the business types; agencies stay out). Each line is something the app does
+   today. Team seats are not built, so nothing here promises them. */
+const USERS: { who: string; line: string }[] = [
+  { who: "Founders", line: "No SEO person? Start with the top fix. We draft it for you." },
+  { who: "Marketers", line: "See who AI picks over you, and what changed after each fix." },
+  { who: "Small marketing teams", line: "One list of what to write and fix, and a report link to share." },
+];
+
 export default function BuiltFor() {
   return (
     <section id="built-for" aria-labelledby="built-for-title" className="px-4 sm:px-6">
@@ -60,6 +69,17 @@ export default function BuiltFor() {
           ))}
         </ul>
         <p className="mt-6 text-center text-[12px] text-ink-faint">Example buyer questions. Your scan writes the ones for your business.</p>
+
+        <Reveal className="mt-14">
+          <ul className="grid gap-8 border-t border-white/[0.07] pt-10 md:grid-cols-3 md:gap-6">
+            {USERS.map((u) => (
+              <li key={u.who}>
+                <h3 className="text-title-20 text-ink">{u.who}</h3>
+                <p className="mt-2 max-w-[34ch] text-body-15 text-ink-secondary">{u.line}</p>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );

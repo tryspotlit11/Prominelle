@@ -6,6 +6,7 @@ import CountUp from "@/components/motion/CountUp";
 import Section, { SectionHeader } from "@/components/site/Section";
 import { getResearchAggregate, type ResearchAggregate } from "@/lib/research";
 import VarianceCharts from "@/components/research/VarianceCharts";
+import { FIRST_PICK_PATH, firstPick } from "@/lib/shortlists/first-pick";
 import { STUDY_PATH, study } from "@/lib/shortlists/study";
 import MethodFlow from "@/components/research/MethodFlow";
 
@@ -159,6 +160,7 @@ function Finding({
 
 export default async function ResearchPage() {
   const picks = study();
+  const first = firstPick();
   const data = await getResearchAggregate();
   const s = data ? summarise(data) : null;
 
@@ -274,7 +276,16 @@ export default async function ResearchPage() {
       closingId="domain-research"
       wide
     >
-      <Section id="chatgpt-software-picks" label="New study" note="26 December 2026" className="scroll-mt-16">
+      <Section id="chatgpt-first-pick" label="New study" note="31 December 2026" className="scroll-mt-16">
+        <SectionHeader
+          title="ChatGPT’s first pick changes when you ask again."
+          sub={`We asked the same questions more than once. The tool named first changed in ${first.changed} of ${first.topics.length} categories.`}
+        />
+        <Link href={FIRST_PICK_PATH} className="btn-primary mt-8 inline-flex min-h-11 items-center rounded-[10px] px-5 text-body-15 font-[500]">
+          See every category
+        </Link>
+      </Section>
+      <Section id="chatgpt-software-picks" label="Study" note="26 December 2026" className="scroll-mt-16">
         <SectionHeader
           title="Which sites does ChatGPT use to recommend software?"
           sub={`We saved ${picks.answers} answers in ${picks.topics.length} categories. ${picks.fresh} of the ${picks.dated} source sites we could date were registered in 2026.`}

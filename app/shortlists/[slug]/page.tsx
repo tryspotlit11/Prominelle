@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/chrome/Footer";
 import Navbar from "@/components/chrome/Navbar";
+import PaymentFees from "@/components/calc/PaymentFees";
 import Faq from "@/components/marketing/Faq";
 import { AnswerDots, Block, Chevron, ToolLogo } from "@/components/shortlists/parts";
 import ClosingBand from "@/components/site/ClosingBand";
@@ -33,6 +34,28 @@ const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1
 const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 const year = (s: Shortlist) => s.updated.slice(0, 4);
 
+/* the fee calculator helps on the two pages about taking payments */
+const FEE_PAGES = new Set(["best-subscription-billing-software-for-saas", "best-merchant-of-record-for-saas"]);
+
+/* Answer by answer, oldest first: who came first, who joined, who dropped out. */
+function changesBetween(s: Shortlist) {
+  const runs = [...s.runs].sort((a, b) => a.at.localeCompare(b.at));
+  return {
+    firsts: new Set(runs.map((r) => r.named[0])).size,
+    rows: runs.map((r, i) => {
+      const before = i ? runs[i - 1].named : r.named;
+      return {
+        run: r.run,
+        at: r.at,
+        first: r.named[0],
+        total: r.named.length,
+        added: r.named.filter((x) => !before.includes(x)),
+        gone: before.filter((x) => !r.named.includes(x)),
+      };
+    }),
+  };
+}
+
 export function generateStaticParams() {
   return SHORTLISTS.map((s) => ({ slug: s.slug }));
 }
@@ -41,8 +64,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const s = getShortlist(slug);
   if (!s) return {};
-  const title = `${s.guide.h1} (${year(s)}): ChatGPT's Picks`;
-  const description = `ChatGPT names ${list(s.brands.slice(0, 3).map((b) => b.name))} most often. See all ${s.brands.length} tools, who each one suits, and side-by-side comparisons from ${s.runs.length} real answers.`;
+  const title = s.guide.seo?.title ?? `${s.guide.h1} (${year(s)}): ChatGPT's Picks`;
+  const description = s.guide.seo?.description ?? `ChatGPT names ${list(s.brands.slice(0, 3).map((b) => b.name))} most often. See all ${s.brands.length} tools, who each one suits, and side-by-side comparisons from ${s.runs.length} real answers.`;
   const path = `/shortlists/${s.slug}`;
   return {
     title,
@@ -74,6 +97,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
   const org = { "@id": orgId(siteOrigin()) };
   const domain = (name: string) => g.tools[name][0];
   const topDomains = s.domains.slice(0, 8);
+  const changes = changesBetween(s);
   /* same group first, then the rest */
   const others = SHORTLISTS.filter((o) => o.slug !== s.slug)
     .sort((a, b) => Number(b.guide.group === g.group) - Number(a.guide.group === g.group))
@@ -87,7 +111,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
         headline: `${g.h1}, according to ChatGPT`,
         description: summary(s),
         datePublished: s.runs.map((r) => r.at.slice(0, 10)).sort()[0],
-        dateModified: s.updated,
+        dateModified: s.modified,
         author: org,
         publisher: org,
         mainEntityOfPage: url,
@@ -113,8 +137,10 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
   const jumps = [
     ["fit", "Which one fits you"],
     ["tools", "All tools"],
-    ["compare", "Compare"],
     ...(g.facts ?? []).map((f) => [f.id, f.title]),
+    ...(FEE_PAGES.has(s.slug) ? [["fee-calculator", "Fee calculator"]] : []),
+    ["compare", "Compare"],
+    ["changes", "What changed"],
     ["faq", "Questions"],
     ["answers", "Full answers"],
   ];
@@ -140,7 +166,8 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
             <h1 className="text-display-64">{g.h1}, according to ChatGPT</h1>
             <p className="mt-5 max-w-[58ch] text-body-17 text-ink-secondary">{g.lede}</p>
             <p className="mt-4 text-body-13 text-ink-muted">
-              From {n} real ChatGPT answers. Updated <time dateTime={s.updated}>{longDate(s.updated)}</time>.
+              From {n} real ChatGPT answers{s.modified !== s.updated && <>, last asked <time dateTime={s.updated}>{longDate(s.updated)}</time></>}. Page updated{" "}
+              <time dateTime={s.modified}>{longDate(s.modified)}</time>.
             </p>
           </header>
 
@@ -223,6 +250,32 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
             </table>
           </Block>
 
+          {g.facts?.map((f) => (
+            <Block key={f.id} id={f.id} title={f.title} sub={f.text}>
+              <dl>
+                {f.rows.map((r) => (
+                  <div key={r.label} className="grid gap-1 border-t border-white/[0.07] py-4 sm:grid-cols-[34%_1fr_auto] sm:gap-6">
+                    <dt className="text-body-15 font-[500] text-ink">{r.label}</dt>
+                    <dd className="text-body-15 text-ink-secondary">{r.value}</dd>
+                    <dd className="text-body-13 text-ink-muted">
+                      <a href={r.url} rel="nofollow noopener" target="_blank" aria-label={`Source for ${r.label}`} className={`inline-flex min-h-6 items-center ${link}`}>Source</a>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-body-13 text-ink-muted">Checked by Prominelle on the companies’ own pages, <time dateTime={f.checked}>{longDate(f.checked)}</time>. This part is not from ChatGPT.</p>
+            </Block>
+          ))}
+
+          {FEE_PAGES.has(s.slug) && (
+            <Block id="fee-calculator" title="What would it cost you?" sub="Type your own numbers. Fees are from each company’s own price page, for a US company selling subscriptions. This part is not from ChatGPT.">
+              <PaymentFees />
+              <p className="mt-5 text-body-15 text-ink-secondary">
+                <Link href="/tools/saas-payment-fee-calculator" className={link}>See how we count and what is left out</Link>
+              </p>
+            </Block>
+          )}
+
           <Block id="compare" title="Side by side" sub="When ChatGPT’s answers point to one tool over the other.">
             <div className="grid gap-4">
               {g.vs.map((v) => (
@@ -243,22 +296,27 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
             </div>
           </Block>
 
-          {g.facts?.map((f) => (
-            <Block key={f.id} id={f.id} title={f.title} sub={f.text}>
-              <dl>
-                {f.rows.map((r) => (
-                  <div key={r.label} className="grid gap-1 border-t border-white/[0.07] py-4 sm:grid-cols-[34%_1fr_auto] sm:gap-6">
-                    <dt className="text-body-15 font-[500] text-ink">{r.label}</dt>
-                    <dd className="text-body-15 text-ink-secondary">{r.value}</dd>
-                    <dd className="text-body-13 text-ink-muted">
-                      <a href={r.url} rel="nofollow noopener" target="_blank" aria-label={`Source for ${r.label}`} className={`inline-flex min-h-6 items-center ${link}`}>Source</a>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-4 text-body-13 text-ink-muted">Checked by Prominelle on the companies’ own pages, <time dateTime={f.checked}>{longDate(f.checked)}</time>. This part is not from ChatGPT.</p>
-            </Block>
-          ))}
+          <Block id="changes" title="What changed between answers" sub={`${changes.firsts === 1 ? `${changes.rows[0].first} was named first every time.` : `${changes.firsts} different tools were named first.`} The same question, asked in a new chat each time.`}>
+            <ol>
+              {changes.rows.map((r, i) => (
+                <li key={r.at} className="grid gap-1 border-t border-white/[0.07] py-4 sm:grid-cols-[9.5rem_12rem_1fr] sm:gap-6">
+                  <span className="text-body-15 text-ink-muted"><time dateTime={r.at}>{longDate(r.at)}</time></span>
+                  <span className="flex items-center gap-2.5 text-body-15 font-[500] text-ink">
+                    <ToolLogo domain={domain(r.first)} name={r.first} size={24} />
+                    {r.first} <span className="font-[400] text-ink-muted">first</span>
+                  </span>
+                  <span className="text-body-15 text-ink-secondary">
+                    {i === 0
+                      ? `${r.total} tools named`
+                      : [r.added.length && `New: ${r.added.join(", ")}`, r.gone.length && `Left out: ${r.gone.join(", ")}`].filter(Boolean).join(". ") || "The same tools as before"}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-body-15 text-ink-secondary">
+              See this for all categories in <Link href="/research/chatgpt-first-pick" className={link}>who ChatGPT names first</Link>.
+            </p>
+          </Block>
 
           <Block id="faq" title="Questions people ask">
             <div className="max-w-3xl"><Faq items={g.faq} schema /></div>
@@ -308,7 +366,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
           <Block id="answers" title={`Read all ${n} answers`} sub={`We asked “${s.question}” in a new chat each time. Nothing is edited, only the formatting is removed.`}>
             <div className="grid gap-3">
               {s.runs.map((r, i) => (
-                <details key={r.run} className="group rounded-2xl border border-white/[0.08] bg-surface">
+                <details key={r.at} className="group rounded-2xl border border-white/[0.08] bg-surface">
                   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-body-15 text-ink [&::-webkit-details-marker]:hidden">
                     <span>
                       Answer {i + 1}

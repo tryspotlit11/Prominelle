@@ -61,6 +61,8 @@ export interface ShortlistRun {
   /** pages ChatGPT showed as sources, or the pages its search read */
   pages: Page[];
   named: string[];
+  /** named tools whose own website was also linked in the answer or read by its search */
+  ownSite: string[];
   answer: string;
 }
 
@@ -88,6 +90,8 @@ export interface Shortlist {
   question: string;
   /** ISO date of the latest run shown */
   updated: string;
+  /** ISO date the page last changed: the latest run or price check */
+  modified: string;
   runs: ShortlistRun[];
   brands: BrandCount[];
   domains: DomainCount[];
@@ -131,6 +135,12 @@ function thirdParty(r: RawRun): Page[] {
   return cited.length ? cited : pick(r.searchSources);
 }
 
+/** Every website the answer linked, cited or found: the tools' own sites included. */
+function allHosts(r: RawRun): string[] {
+  const inAnswer = [...r.answer.matchAll(/\]\((https?:[^)\s]+)\)/g)].map((m) => m[1]);
+  return [...new Set([...inAnswer, ...r.citations.map((p) => p.url), ...r.searchSources.map((p) => p.url)].map(domainOf))];
+}
+
 function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
   const raw = RAW.find((r) => r.slug === q.slug);
   const checked = CHECKED[q.slug];
@@ -145,6 +155,10 @@ function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
       searches: r.searches,
       pages: thirdParty(r),
       named: checked.runs[r.run],
+      ownSite: checked.runs[r.run].filter((name) => {
+        const own = guide.tools[name]?.[0];
+        return Boolean(own) && allHosts(r).some((h) => h === own || h.endsWith(`.${own}`));
+      }),
       answer: r.answer,
     }));
   if (runs.length === 0) return null;
@@ -184,6 +198,7 @@ function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
     kind: q.kind,
     question: q.question,
     updated,
+    modified: [updated, ...(guide.facts ?? []).map((f) => f.checked)].sort().at(-1)!,
     runs,
     brands,
     domains,

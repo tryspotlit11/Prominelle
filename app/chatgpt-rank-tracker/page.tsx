@@ -4,7 +4,8 @@ import PageShell from "@/components/page/PageShell";
 import { BreadcrumbSchema } from "@/components/site/Breadcrumbs";
 import Section, { SectionHeader } from "@/components/site/Section";
 import Faq, { type FaqItem } from "@/components/marketing/Faq";
-import { GhostButton, HeroActions } from "@/components/site/pages/existing/kit";
+import ScanForm from "@/components/sections/ScanForm";
+import { GhostButton } from "@/components/site/pages/existing/kit";
 import { HeroStage } from "@/components/site/pages/product/ProductTemplate";
 import { VisibilityBoard } from "@/components/site/pages/product/minis";
 import { RankFragment } from "@/components/site/fragments";
@@ -17,8 +18,8 @@ const s = study();
 const PATH = "/chatgpt-rank-tracker";
 
 export const metadata: Metadata = {
-  title: "ChatGPT rank tracker for SaaS: weekly checks, first scan free",
-  description: `Track whether ChatGPT names your product, where in the answer, and who it names instead. Weekly checks from $${PLAN_PRICING.pro.monthly} a month. First scan free, no card.`,
+  title: "ChatGPT Rank Tracker: Free First Check, Then Weekly",
+  description: `See where ChatGPT ranks your product and who it names instead. The first check of up to ${getPlan("free").questions} questions is free, no card. Weekly tracking from $${PLAN_PRICING.pro.monthly} a month.`,
   alternates: { canonical: PATH },
 };
 
@@ -32,10 +33,27 @@ const TRACKS = [
   ["The pages behind it", "Every page the answer cites, and whether it mentions you."],
 ];
 
+const SIGNALS = [
+  ["How often you are named", "The main number. Named in 6 of 25 answers is easier to trust than one good position."],
+  ["Your order in the answer", "Useful as a second signal. The order can change between two chats on the same day."],
+  ["Whether you are cited", "ChatGPT may link to your page, or to a page about you. These are the pages you can work on."],
+];
+
+const PICK = [
+  ["Category", "best help desk software for a small SaaS team"],
+  ["Alternatives", "alternatives to [a competitor]"],
+  ["Comparison", "[competitor A] vs [competitor B] for startups"],
+  ["Problem", "how do I cut support tickets without hiring"],
+];
+
 const FAQ: FaqItem[] = [
   {
+    q: "What is ChatGPT rank tracking?",
+    a: "Asking ChatGPT the same buyer questions again and again, and saving whether you are named, where, and who else is. Over time you see if your work changes the answers.",
+  },
+  {
     q: "Is there a free ChatGPT rank tracker?",
-    a: `Your first Prominelle scan is free, with no card. It shows today's answers. Repeat checks need Pro ($${PLAN_PRICING.pro.monthly} a month) or Growth ($${PLAN_PRICING.growth.monthly} a month).`,
+    a: `Your first Prominelle check is free, with no card, for up to ${getPlan("free").questions} questions. You need a free account. It shows today's answers, not a history. Repeat checks need Pro ($${PLAN_PRICING.pro.monthly} a month) or Growth ($${PLAN_PRICING.growth.monthly} a month).`,
     link: { href: "/pricing", label: "See pricing" },
   },
   {
@@ -53,6 +71,10 @@ const FAQ: FaqItem[] = [
     link: { href: "/method", label: "How we collect answers" },
   },
   {
+    q: "Can I read the exact answers?",
+    a: "Yes. Every answer is saved in full with the pages it cited, so you can check any number yourself. Answers come from the real ChatGPT app, not the API.",
+  },
+  {
     q: "Do you see what real people ask ChatGPT?",
     a: "No. We ask the questions you choose and save the answers. Nobody outside OpenAI can show you other people's chats.",
   },
@@ -61,10 +83,10 @@ const FAQ: FaqItem[] = [
 export default function RankTrackerPage() {
   return (
     <PageShell
-      eyebrow="ChatGPT rank tracker"
-      title="Track your rank in ChatGPT"
+      eyebrow="First check free"
+      title="ChatGPT rank tracker"
       subtitle={`Pick the questions your buyers ask. Prominelle asks them in the real ChatGPT app, shows if you are named and where, and on Pro checks again every week. The first scan is free.`}
-      actions={<HeroActions />}
+      actions={<div className="w-full max-w-[480px] text-left"><ScanForm inputId="domain-tracker" /></div>}
       visual={<HeroStage main={<VisibilityBoard />} side={<RankFragment />} />}
       wide
       closingTitle="See where ChatGPT ranks you."
@@ -83,7 +105,19 @@ export default function RankTrackerPage() {
         </ul>
       </Section>
 
-      <Section index="02" label="Why repeat checks matter" note="our own data">
+      <Section index="02" label="What rank means">
+        <SectionHeader title="ChatGPT has no fixed ranking." sub="It writes a new answer each time, so there is no single position to track. These three signals together show where you stand." />
+        <dl className="mt-10 max-w-3xl">
+          {SIGNALS.map(([k, v]) => (
+            <div key={k} className="grid gap-1 border-t border-white/[0.07] py-4 sm:grid-cols-[34%_1fr] sm:gap-6">
+              <dt className="text-body-15 font-[500] text-ink">{k}</dt>
+              <dd className="text-body-15 text-ink-secondary">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section index="03" label="Why repeat checks matter" note="our own data">
         <SectionHeader
           title="One answer is not your rank."
           sub={`We asked ${s.topics.length} software questions again and again and saved ${s.answers} answers. Two answers to the same question shared about ${s.toolOverlap}% of the tools, but only ${s.pageOverlap}% of the source pages. The best-known tools stay. Smaller ones come and go, so you need several checks to know where you stand.`}
@@ -91,7 +125,19 @@ export default function RankTrackerPage() {
         <div className="mt-8"><GhostButton href="/research/chatgpt-software-picks">Read the study</GhostButton></div>
       </Section>
 
-      <Section index="03" label="Plans">
+      <Section index="04" label="Questions to track">
+        <SectionHeader title="Track what buyers ask before they know you." sub="Leave your own brand name out. We suggest questions from your website, and you can change them." />
+        <dl className="mt-10 max-w-3xl">
+          {PICK.map(([k, v]) => (
+            <div key={k} className="grid gap-1 border-t border-white/[0.07] py-4 sm:grid-cols-[34%_1fr] sm:gap-6">
+              <dt className="text-body-15 font-[500] text-ink">{k}</dt>
+              <dd className="text-body-15 text-ink-secondary">“{v}”</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section index="05" label="Plans">
         <SectionHeader title="Weekly or daily." />
         <div className="mt-10 overflow-x-auto rounded-2xl border border-white/[0.08]">
           <table className="w-full text-left text-[13px] sm:text-body-15">
@@ -120,7 +166,9 @@ export default function RankTrackerPage() {
           </table>
         </div>
         <p className="mt-5 max-w-[64ch] text-body-15 text-ink-secondary">
-          Want to check by hand first? Read{" "}
+          Only need one check? Use the{" "}
+          <Link href="/tools/chatgpt-visibility-checker" className="text-accent underline underline-offset-4 hover:text-accent-hover">free ChatGPT visibility checker</Link>
+          . Want to do it by hand? Read{" "}
           <Link href="/blog/check-if-chatgpt-recommends-your-saas" className="text-accent underline underline-offset-4 hover:text-accent-hover">
             how to check if ChatGPT recommends your SaaS
           </Link>
@@ -132,7 +180,7 @@ export default function RankTrackerPage() {
         </p>
       </Section>
 
-      <Section index="04" label="Questions">
+      <Section index="06" label="Questions">
         <SectionHeader title="Before you start." />
         <div className="mt-10 max-w-3xl"><Faq items={FAQ} schema /></div>
       </Section>
