@@ -10,7 +10,8 @@ import AuthStatusMessage from "./AuthStatusMessage";
 import GoogleAuthButton, { AuthDivider } from "./GoogleAuthButton";
 import PasswordField from "./PasswordField";
 import SubmitButton from "./SubmitButton";
-import TextField from "./TextField";
+import TextField, { FIELD_INPUT, FIELD_LABEL } from "./TextField";
+import { HEARD_FROM } from "@/lib/heard-from";
 
 export default function SignUpForm({
   next,
@@ -74,6 +75,19 @@ export default function SignUpForm({
           hint="At least 8 characters."
           describedBy="sign-up-status"
         />
+
+        {/* optional: the only way to see visits that AI apps hide from analytics */}
+        <div>
+          <label htmlFor="heardFrom" className={FIELD_LABEL}>
+            How did you hear about us? <span className="font-[400] text-ink-muted">Optional</span>
+          </label>
+          <select id="heardFrom" name="heardFrom" defaultValue="" className={FIELD_INPUT}>
+            <option value="" className="bg-surface">Choose one</option>
+            {HEARD_FROM.map((x) => (
+              <option key={x} value={x} className="bg-surface">{x}</option>
+            ))}
+          </select>
+        </div>
 
         <AuthStatusMessage state={state} id="sign-up-status" />
 

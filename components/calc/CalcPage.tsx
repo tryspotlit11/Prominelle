@@ -4,6 +4,8 @@ import PageShell from "@/components/page/PageShell";
 import Section, { SectionHeader } from "@/components/site/Section";
 import { type FaqItem } from "@/components/marketing/Faq";
 import { BreadcrumbSchema } from "@/components/site/Breadcrumbs";
+import { HandGuide, handFaq } from "@/components/free-tools/Guide";
+import { HAND_GUIDES } from "@/lib/free-tools/guides/hand";
 import OtherTools from "@/components/resources/OtherTools";
 import type { FreeToolId } from "@/components/resources/tools";
 import { FaqBlock } from "@/components/site/pages/existing/kit";
@@ -41,6 +43,7 @@ export default function CalcPage({
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
+  const slug = path.split("/").pop()!;
   return (
     <PageShell
       eyebrow="Free tool"
@@ -82,10 +85,15 @@ export default function CalcPage({
           </p>
         )}
       </Section>
-      <Section index="02" label="Questions">
-        <FaqBlock id={`${tool}-faq`} title="Common questions" items={faq} schema />
+      {HAND_GUIDES[slug] && (
+        <Section index="02" label="Good to know">
+          <HandGuide slug={slug} />
+        </Section>
+      )}
+      <Section index={HAND_GUIDES[slug] ? "03" : "02"} label="Questions">
+        <FaqBlock id={`${tool}-faq`} title="Common questions" items={[...faq, ...handFaq(slug)]} schema />
       </Section>
-      <Section index="03" label="Read next">
+      <Section index={HAND_GUIDES[slug] ? "04" : "03"} label="Read next">
         <ul className="grid gap-x-10 sm:grid-cols-2">
           {reading.map(([label, href]) => (
             <li key={href} className="border-b border-white/[0.07]">

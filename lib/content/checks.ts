@@ -9,6 +9,7 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { plainText, splitBlocks, splitSections, wordCount, extractFaq } from "./markdown";
+import { focusSubject, subjectPhrase } from "./honest";
 import type { ContentFormat, ContentSettings, Research } from "./types";
 
 export type CheckStatus = "pass" | "warn" | "fail";
@@ -73,7 +74,10 @@ export function checkContent(input: {
   /** scoring a page we learn from: its brand and links aren't ours */
   forBaseline?: boolean;
 }): { score: number; checks: ContentCheck[] } {
-  const { body, prompt, format, settings, research } = input;
+  const { body, format, settings } = input;
+  const research = focusSubject(input.research);
+  /* a page about "X alternatives" opens with that, not with the wider question */
+  const prompt = research?.subject && !input.forBaseline ? subjectPhrase(research.subject, research.brand.name) : input.prompt;
   const text = plainText(body);
   const lower = text.toLowerCase();
   const words = new Set(contentWords(text).flatMap((w) => [w, w.replace(/s$/, "")]));
@@ -309,7 +313,8 @@ function countPhrase(text: string, phrase: string): number {
   return (text.match(re) ?? []).length;
 }
 
-export function coverage(body: string, research: Research | null): Coverage {
+export function coverage(body: string, all: Research | null): Coverage {
+  const research = focusSubject(all);
   const text = plainText(body).toLowerCase();
   const words = new Set(contentWords(text).flatMap((w) => [w, w.replace(/s$/, "")]));
   const terms = (research?.terms ?? []).filter((t) => !isGenericTerm(t.term)).map((t) => {

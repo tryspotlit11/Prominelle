@@ -62,7 +62,7 @@ export const guide: Guide = {
       title: "What it cannot show you",
       blocks: [
         { t: "p", text: "Say you sell help desk software. A buyer asks ChatGPT for the best help desk for a small team. It names five tools and not yours. Nothing happens in your Business Hub. You were not there, so there is nothing to count." },
-        shot("prominelle-who-gets-named", "Prominelle report with each buyer question and the brands named", "Prominelle: each question, and who was named. Sample data for a fictional brand."),
+        shot("prominelle-who-gets-named", "Prominelle report with each buyer question and the brands named", "Prominelle: each buyer question, and who was named. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "That missing answer is what a tracker is for. You see the question, the five names and the pages behind them. Then you know what to work on. **Better at this:** Prominelle, or [any other tracker](/blog/affordable-ai-visibility-tools)." },
       ],
     },

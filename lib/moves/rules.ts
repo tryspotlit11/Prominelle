@@ -324,7 +324,7 @@ function candidates(input: RuleInput): MoveCandidate[] {
       evidence: {
         targets: targetsOf(prompts, 12),
         rivals,
-        page: { url: c.url, title: c.title, domain: c.domain, cited: c.cited, kind: c.kind },
+        page: { url: c.url, title: c.title, domain: c.domain, cited: c.cited, kind: c.kind, readers },
         facts: [
           `${aiNames(readers)} cited this page ${c.cited} ${c.cited === 1 ? "time" : "times"} in your tracked answers.`,
           `It doesn't mention ${you} yet.`,

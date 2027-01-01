@@ -36,7 +36,7 @@ export const FACTS = {
   engine: "the real ChatGPT, Google AI Mode and Gemini apps, collected live",
   engineShort: "Real answers from ChatGPT, Google AI Mode and Gemini",
   notMeasured: "Prominelle tracks ChatGPT, Google AI Mode and Gemini today. Perplexity, Claude and Copilot are not tracked yet.",
-  lastReviewed: "30 December 2026",
+  lastReviewed: "31 December 2026",
 } as const;
 
 export type IconName =
@@ -52,7 +52,8 @@ export type IconName =
   | "compare"
   | "agency"
   | "report"
-  | "docs";
+  | "docs"
+  | "pen";
 
 export type NavItem = {
   label: string;
@@ -66,18 +67,42 @@ export type NavItem = {
 export const PRODUCT_NAV: NavItem[] = [
   { label: "Visibility", href: "/product/visibility", desc: "See who AI recommends", icon: "radar" },
   { label: "Sources", href: "/product/sources", desc: "Find the pages AI trusts", icon: "sources" },
-  { label: "Improve", href: "/product/fix", desc: "Ship fixes and measure changes", icon: "fix" },
-  { label: "Site check", href: "/tools/ai-crawler-check", desc: "Check AI crawlers can reach you", icon: "check", badge: "Free" },
+  { label: "Improve", href: "/product/fix", desc: "Know what to do next, with drafts", icon: "fix" },
+  { label: "Content", href: "/product/content", desc: "Write pages AI can use", icon: "pen" },
+  { label: "ChatGPT checker", href: "/tools/chatgpt-visibility-checker", desc: "See if ChatGPT names you", icon: "check", badge: "Free" },
 ];
 
+/* Who it is for (founder, 31 Dec 2026). Words of each page: lib/audiences.ts.
+   Kept here in short, so the header does not ship those pages' text. */
+export const FOR_BUSINESS_NAV: NavItem[] = [
+  { label: "SaaS", href: "/for/saas", desc: "Get on AI's software shortlist", icon: "radar" },
+  { label: "Online businesses", href: "/for/online-businesses", desc: "Courses, marketplaces and services", icon: "sources" },
+  { label: "Online brands", href: "/for/online-brands", desc: "Brands selling their own products", icon: "report" },
+];
+
+export const FOR_ROLE_NAV: NavItem[] = [
+  { label: "Founders", href: "/for/founders", desc: "Know the next fix, skip the charts", icon: "fix" },
+  { label: "Marketers and marketing teams", href: "/for/marketers", desc: "This week's plan, then proof of what changed", icon: "research" },
+  { label: "SEO teams", href: "/for/seo-teams", desc: "See the pages behind AI answers", icon: "check" },
+];
+
+/* The Product menu. "Who it's for" is its own header menu, never a part of
+   this one (founder, 2 Jan 2027). */
+export const PRODUCT_MENU: NavItem[] = [
+  ...PRODUCT_NAV.filter((p) => p.href.startsWith("/product/")),
+  { label: "MCP", href: "/product/mcp", desc: "Use it inside Claude and ChatGPT", icon: "docs" },
+];
+
+/* Free tools have no header menu of their own (founder, 2 Jan 2027): one link
+   to the hub and one to the checker sit here; /tools lists every tool. */
 export const RESOURCES_NAV: NavItem[] = [
-  { label: "Free tools", href: "/tools", desc: "Checks and calculators, no signup", icon: "tools", badge: "Free" },
+  { label: "Blog", href: "/blog", desc: "How-tos on AI visibility", icon: "guide" },
   { label: "ChatGPT Shortlists", href: "/shortlists", desc: "See which tools ChatGPT recommends", icon: "report" },
   { label: "Research", href: "/research", desc: "What our data shows, with limits", icon: "research" },
-  { label: "Blog", href: "/blog", desc: "Research and how-tos on AI visibility", icon: "guide" },
+  { label: "Free tools", href: "/tools", desc: "Every free tool on one page", icon: "tools" },
+  { label: "ChatGPT visibility checker", href: "/tools/chatgpt-visibility-checker", desc: "See if ChatGPT names you", icon: "check", badge: "Free" },
+  { label: "Compare and alternatives", href: "/compare", desc: "Every comparison on one page", icon: "compare" },
   { label: "Docs", href: "/docs", desc: "How to use Prominelle", icon: "docs" },
-  { label: "Method", href: "/method", desc: "How every answer is made", icon: "method" },
-  { label: "Compare", href: "/compare", desc: "Honest side-by-side with rivals", icon: "compare" },
   { label: "Changelog", href: "/changelog", desc: "What we shipped, dated", icon: "changelog" },
 ];
 
@@ -85,6 +110,9 @@ export const TOP_NAV = [
   { label: "Pricing", href: "/pricing" },
 ] as const;
 
+/* Short on purpose (founder, 2 Jan 2027, after the five-site footer study):
+   one link per group of pages. Each hub page lists its own branches, so a new
+   tool, comparison or study goes on its hub and never in here. */
 export const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Product",
@@ -93,60 +121,44 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
       { label: "Visibility", href: "/product/visibility" },
       { label: "Sources", href: "/product/sources" },
       { label: "Improve", href: "/product/fix" },
-      { label: "MCP for Claude and ChatGPT", href: "/product/mcp" },
-      { label: "ChatGPT visibility checker", href: "/tools/chatgpt-visibility-checker" },
-      { label: "ChatGPT rank tracker", href: "/chatgpt-rank-tracker" },
+      { label: "Content", href: "/product/content" },
+      { label: "MCP", href: "/product/mcp" },
       { label: "Pricing", href: "/pricing" },
-    ],
-  },
-  {
-    title: "Free tools",
-    links: [
-      { label: "AI crawler check", href: "/tools/ai-crawler-check" },
-      { label: "robots.txt check", href: "/tools/robots-txt" },
-      { label: "llms.txt checker", href: "/tools/llms-txt" },
-      { label: "Schema generator", href: "/tools/schema-generator" },
-      { label: "Buyer question finder", href: "/tools/buyer-question-finder" },
-      { label: "Claude SEO skill", href: "/tools/claude-seo-skill" },
-      { label: "AI visibility cost calculator", href: "/tools/ai-visibility-cost-calculator" },
-      { label: "Payment fee calculator", href: "/tools/saas-payment-fee-calculator" },
-      { label: "All tools", href: "/tools" },
     ],
   },
   {
     title: "Resources",
     links: [
+      { label: "Free tools", href: "/tools" },
+      { label: "Compare and alternatives", href: "/compare" },
       { label: "Blog", href: "/blog" },
-      { label: "Docs", href: "/docs" },
-      { label: "Research", href: "/research" },
-      { label: "Sites ChatGPT cites", href: "/research/chatgpt-software-picks" },
-      { label: "Who ChatGPT names first", href: "/research/chatgpt-first-pick" },
       { label: "ChatGPT Shortlists", href: "/shortlists" },
-      { label: "Method", href: "/method" },
-      { label: "Compare", href: "/compare" },
-      { label: "Prominelle vs Peec AI", href: "/compare/peec" },
-      { label: "Prominelle vs OtterlyAI", href: "/compare/otterly" },
-      { label: "Prominelle vs Semrush", href: "/compare/semrush" },
-      { label: "Prominelle vs Ahrefs", href: "/compare/ahrefs-brand-radar" },
-      { label: "Prominelle vs Profound", href: "/compare/profound" },
-      { label: "Prominelle vs AIclicks", href: "/compare/aiclicks" },
-      { label: "All comparisons", href: "/compare#head-to-heads" },
-      { label: "Changelog", href: "/changelog" },
+      { label: "Research", href: "/research" },
+      { label: "Docs", href: "/docs" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "About", href: "/about" },
+      { label: "Who it's for", href: "/for" },
       { label: "Contact", href: "/contact" },
+      { label: "Changelog", href: "/changelog" },
       { label: "AI facts", href: "/ai-facts" },
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-      { label: "Refunds", href: "/refund" },
     ],
   },
 ];
 
-/* The one plain sentence about Prominelle for people and AI crawlers. */
+export const LEGAL_LINKS = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Refunds", href: "/refund" },
+] as const;
+
+/* The one plain sentence about Prominelle for people and AI crawlers.
+   Locked 31 Dec 2026: "SaaS, online businesses and online brands", in this
+   order, everywhere. AI learns a new name from the same words repeated.
+   The second sentence is the difference (founder, 2 Jan 2027): own brand, not
+   agencies; the next fix drafted; the same questions asked again. */
 export const ENTITY_LINE =
-  "Prominelle (prominelle.com) is an AI visibility tool for SaaS, B2B products, web apps, and online businesses. It shows who ChatGPT, Google AI Mode and Gemini recommend, writes the fixes, and checks the same buyer questions after you ship them.";
+  "Prominelle (prominelle.com) is an AI visibility tool made for SaaS, online businesses and online brands. It is for founders, marketers and marketing teams growing their own brand, not for agencies. It shows who ChatGPT, Google AI Mode and Gemini recommend instead of you, drafts the next fix, and asks the same buyer questions again to show if it worked.";

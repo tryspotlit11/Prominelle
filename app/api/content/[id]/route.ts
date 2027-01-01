@@ -2,11 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { cleanOutline } from "@/lib/content/ai";
 import { extractFaq } from "@/lib/content/markdown";
-import { findPublicationMove, PublicationError, verifyPublishedArticle } from "@/lib/content/publication";
-import { MoveInputError, startMove } from "@/lib/moves/actions";
-import { findClient } from "@/lib/clients";
-import { trackQuestions } from "@/lib/tracking";
-import { listConnections, ownHosts } from "@/lib/publish";
+import { goLive } from "@/lib/content/golive";
+import { PublicationError } from "@/lib/content/publication";
+import { MoveInputError } from "@/lib/moves/actions";
 import { deletePiece, getPiece, updatePiece } from "@/lib/content/store";
 import type { ContentMeta, FaqItem } from "@/lib/content/types";
 
@@ -102,19 +100,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (b.status === "published") {
       if (piece.stage !== "ready" || !piece.body) return NextResponse.json({ error: "Finish the draft first." }, { status: 400 });
       try {
-        const extraHosts = ownHosts(await listConnections(uid).catch(() => []));
-        const article = await verifyPublishedArticle(str(b.publishedUrl, 500), piece.domain, patch.title ?? piece.title, { linkedin: piece.format === "linkedin", extraHosts });
-        const move = await findPublicationMove(piece);
-        const started = move ? await startMove(move.id, uid, article.url, article) : null;
-        if (move && !started) return NextResponse.json({ error: "The linked move is no longer available." }, { status: 409 });
-        const samePage = piece.status === "published" && piece.publishedUrl === article.url && piece.settings.verifiedLiveAt;
-        patch.status = "published";
-        patch.publishedUrl = article.url;
-        patch.publishedAt = samePage ? piece.publishedAt ?? article.checkedAt : started?.startedAt ?? article.checkedAt;
-        patch.settings = { ...piece.settings, moveId: started?.id, verifiedLiveAt: article.checkedAt };
-        /* the page's own question joins the next scans, or it never gets a result */
-        const client = await findClient(uid, piece.domain).catch(() => null);
-        if (client) await trackQuestions(client, [{ question: piece.prompt }]).catch((err) => console.error("[content] track", err));
+        Object.assign(patch, await goLive(piece, uid, str(b.publishedUrl, 500), patch.title ?? piece.title));
       } catch (err) {
         if (err instanceof PublicationError || err instanceof MoveInputError) {
           return NextResponse.json({ error: err.message }, { status: 400 });

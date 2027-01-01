@@ -2,17 +2,17 @@
 
 import * as m from "motion/react-m";
 import Favicon from "@/components/home/Favicon";
-import { DEMO_SCAN } from "@/lib/demo-data";
+import { DEMO_SCAN, RIVAL_NAMES } from "@/lib/demo-data";
 
 /* The whole argument for Prominelle in one picture: a question goes in, a
    short list of other people's pages is read, and the answer names whoever
-   those pages named. Built from the fictional sample brand's first question
+   those pages named. Built from a real answer that leaves Tally out
    (lib/demo-data.ts) so every name matches the other fragments. It draws itself
    once, left to right, then stays still. */
 
-const Q = DEMO_SCAN.questions[0];
+const Q = DEMO_SCAN.questions[1];
 const BRAND = DEMO_SCAN.brandName;
-const NAMES = [...DEMO_SCAN.competitors, "Brevo"];
+const NAMES = RIVAL_NAMES;
 const NAME_RE = new RegExp(`(${NAMES.join("|")})`, "g");
 const OWN_READ = Q.citations.some((c) => c.domain === DEMO_SCAN.domain);
 
@@ -101,7 +101,7 @@ export default function AnswerAnatomy() {
                   className="flex items-center gap-3 rounded-xl border border-dashed border-white/[0.1] px-3 py-2.5"
                 >
                   <span aria-hidden className="h-5 w-5 shrink-0" />
-                  <Favicon domain={DEMO_SCAN.domain} size={18} letter tone="accent" />
+                  <Favicon domain={DEMO_SCAN.domain} size={18} />
                   <span className="min-w-0 flex-1 truncate text-body-15 text-ink-muted">
                     {DEMO_SCAN.domain}
                   </span>
@@ -117,7 +117,7 @@ export default function AnswerAnatomy() {
           <m.div variants={col} custom={2} className="flex min-w-0 flex-col">
             <Step n={3} label="It answers from them" />
             <div className="mt-3 flex flex-1 flex-col justify-between gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 sm:p-5">
-              <p className="text-body-15 text-ink-secondary">
+              <p className="whitespace-pre-line text-body-15 text-ink-secondary">
                 {Q.text.split(NAME_RE).map((part, i) =>
                   NAMES.includes(part) ? (
                     <span key={i} className="rounded-[5px] bg-white/[0.08] px-1 font-[500] text-ink">
@@ -146,8 +146,8 @@ export default function AnswerAnatomy() {
         </div>
       </m.div>
       <figcaption className="mt-4 text-center text-body-13 text-ink-muted">
-        Sample answer for {BRAND}, a fictional brand. The pages named its
-        competitors, so the answer did too.
+        A real ChatGPT answer from January 2027, shortened. Every page it cited
+        belongs to another form builder, and {BRAND} is left out.
       </figcaption>
     </figure>
   );

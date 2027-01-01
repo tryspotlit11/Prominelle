@@ -54,7 +54,7 @@ export const page: DocPage = {
             ["Training", "Collects text to train AI models. Blocking these is a legitimate choice and doesn't block search crawlers."],
           ],
         },
-        { t: "figure", fragment: "crawler", caption: "Sample only: AI crawler results for the fictional brand Acme Email's site." },
+        { t: "figure", fragment: "crawler", caption: "Example: a site that blocks one AI crawler, and the fix." },
       ],
     },
     {

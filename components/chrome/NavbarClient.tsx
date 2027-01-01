@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import Wordmark from "@/components/chrome/Wordmark";
 import AvatarMenu from "@/components/chrome/AvatarMenu";
 import SiteIcon from "@/components/site/SiteIcon";
-import { CTA, PRODUCT_NAV, RESOURCES_NAV, TOP_NAV, type NavItem } from "@/lib/site-data";
+import { CTA, FOR_BUSINESS_NAV, FOR_ROLE_NAV, PRODUCT_MENU, RESOURCES_NAV, TOP_NAV, type NavItem } from "@/lib/site-data";
 import { clearViewerHint, readViewerHint, saveViewerHint } from "@/lib/viewer-hint";
 
 type Viewer = { isAuthenticated: boolean; profileName: string | null; email: string | null };
-type MenuId = "product" | "resources";
+type MenuId = "product" | "for" | "resources";
 
 /* Marketing pages are served static from the CDN, so the signed-in state
    can't be baked into their HTML. When the parent doesn't pass it (see
@@ -60,7 +60,7 @@ function useViewer(known: boolean | undefined, name?: string | null, email?: str
 }
 
 /* The header learned from five competitor sites (see the 1 Oct website
-   teardown): a small bar, two quiet mega menus whose items carry a 3–6 word
+   teardown): a small bar, three quiet mega menus whose items carry a 3–6 word
    description, one featured card each, Sign in + one primary action.
    Menus open on hover (with intent delay), on click and from the keyboard;
    Escape closes and returns focus to the trigger. */
@@ -86,7 +86,7 @@ export default function NavbarClient({
   const [open, setOpen] = useState<MenuId | null>(null);
   const [sheet, setSheet] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
-  const triggers = useRef<Record<MenuId, HTMLButtonElement | null>>({ product: null, resources: null });
+  const triggers = useRef<Record<MenuId, HTMLButtonElement | null>>({ product: null, for: null, resources: null });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -179,6 +179,7 @@ export default function NavbarClient({
               {(
                 [
                   ["product", "Product"],
+                  ["for", "Who it's for"],
                   ["resources", "Resources"],
                 ] as const
               ).map(([id, label]) => (
@@ -305,16 +306,24 @@ export default function NavbarClient({
             id="product"
             open={open === "product"}
             onEnter={() => hoverOpen("product")}
-            items={PRODUCT_NAV}
-            heading="Product"
+            groups={[{ heading: "Product", items: PRODUCT_MENU }]}
             featured={<FeaturedReport />}
+          />
+          <MegaPanel
+            id="for"
+            open={open === "for"}
+            onEnter={() => hoverOpen("for")}
+            groups={[
+              { heading: "By business", items: FOR_BUSINESS_NAV },
+              { heading: "By role", items: FOR_ROLE_NAV },
+            ]}
+            featured={<FeaturedFor />}
           />
           <MegaPanel
             id="resources"
             open={open === "resources"}
             onEnter={() => hoverOpen("resources")}
-            items={RESOURCES_NAV}
-            heading="Learn and check"
+            groups={[{ heading: "Learn and compare", items: RESOURCES_NAV }]}
             featured={<FeaturedScan />}
           />
         </div>
@@ -329,15 +338,14 @@ function MegaPanel({
   id,
   open,
   onEnter,
-  items,
-  heading,
+  groups,
   featured,
 }: {
   id: MenuId;
   open: boolean;
   onEnter: () => void;
-  items: NavItem[];
-  heading: string;
+  /** one group = two columns of items; two groups = one column each */
+  groups: { heading: string; items: NavItem[] }[];
   featured: React.ReactNode;
 }) {
   return (
@@ -350,10 +358,12 @@ function MegaPanel({
       }`}
     >
       <div className="mx-auto grid max-w-[54rem] grid-cols-[1fr_16rem] items-start gap-2 rounded-2xl border border-white/[0.1] bg-[#0d0d0d] p-2 shadow-[0_40px_90px_-30px_rgb(0_0_0/0.95),inset_0_1px_0_rgb(255_255_255/0.05)]">
-        <div className="p-3">
-          <p className="px-2 pb-2 text-[12px] font-[500] text-ink-muted">{heading}</p>
-          <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5">
-            {items.map((it) => (
+        <div className={`p-3 ${groups.length > 1 ? "grid grid-cols-2 gap-x-2" : ""}`}>
+          {groups.map((g) => (
+          <div key={g.heading}>
+          <p className="px-2 pb-2 text-[12px] font-[500] text-ink-muted">{g.heading}</p>
+          <ul className={`grid gap-x-2 gap-y-0.5 ${groups.length > 1 ? "" : "grid-cols-2"}`}>
+            {g.items.map((it) => (
               <li key={it.href}>
                 <Link
                   href={it.href}
@@ -373,6 +383,8 @@ function MegaPanel({
               </li>
             ))}
           </ul>
+          </div>
+          ))}
         </div>
         {featured}
       </div>
@@ -410,6 +422,25 @@ function FeaturedReport() {
       </div>
       <span className="mt-3 inline-flex items-center gap-1 text-body-13 font-[500] text-ink group-hover:text-accent">
         See how it works <span aria-hidden>→</span>
+      </span>
+    </Link>
+  );
+}
+
+/* Featured card in the "Who it's for" menu: the position in one line. */
+function FeaturedFor() {
+  return (
+    <Link
+      href="/for"
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-white/[0.08] bg-gradient-to-b from-accent/[0.12] to-transparent p-4"
+    >
+      <div>
+        <p className="text-[12px] font-[500] text-accent">Made for one company</p>
+        <p className="mt-1 text-body-15 font-[500] text-ink">For people growing their own brand online</p>
+        <p className="mt-2 text-body-13 text-ink-muted">One list of fixes. No client dashboards.</p>
+      </div>
+      <span className="mt-4 inline-flex items-center gap-1 text-body-13 font-[500] text-ink group-hover:text-accent">
+        See who it fits <span aria-hidden>→</span>
       </span>
     </Link>
   );
@@ -480,7 +511,8 @@ function MobileSheet({
       <div className="flex-1 overflow-y-auto px-5 pb-8">
         {(
           [
-            ["Product", PRODUCT_NAV],
+            ["Product", PRODUCT_MENU],
+            ["Who it's for", [...FOR_BUSINESS_NAV, ...FOR_ROLE_NAV]],
             ["Resources", RESOURCES_NAV],
           ] as const
         ).map(([label, items]) => (

@@ -90,14 +90,14 @@ export function SpecRows({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-/* Small label that marks every coded visual as fictional sample data. */
-export function SampleTag({ className = "" }: { className?: string }) {
+/* Says what a drawing is made of: a real scan, or an example situation. */
+export function SampleTag({ className = "", example = false }: { className?: string; example?: boolean }) {
   return (
     <span
       className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.08] bg-black/30 px-2 py-0.5 text-[11px] text-ink-muted ${className}`}
     >
-      <span className="h-1 w-1 rounded-full bg-ink-faint" aria-hidden />
-      Sample · fictional brand
+      <span className={`h-1 w-1 rounded-full ${example ? "bg-ink-faint" : "bg-[#4fd1a5]"}`} aria-hidden />
+      {example ? "Example" : "Real scan · Jan 2027"}
     </span>
   );
 }

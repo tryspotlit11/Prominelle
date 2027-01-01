@@ -25,11 +25,11 @@ export const FAQ_DATA = [
   },
   {
     q: "What is Prominelle?",
-    a: "Prominelle is an AI visibility tool for SaaS, web apps, and online businesses at prominelle.com.",
+    a: "Prominelle is an AI visibility tool made for SaaS, online businesses and online brands. It shows who ChatGPT, Google AI Mode and Gemini recommend, drafts the fixes, and checks if they worked.",
   },
   {
     q: "Who is Prominelle for?",
-    a: "Founders, in-house marketers and small marketing teams at SaaS companies, B2B product businesses, web apps, and online businesses. It is not built for agencies that manage client accounts.",
+    a: "SaaS companies, online businesses and online brands. Founders, entrepreneurs, marketers, marketing teams and SEO teams use it for their own brand. It is not built for agencies that manage client accounts.",
   },
   {
     q: "My product is new. Will I show up?",

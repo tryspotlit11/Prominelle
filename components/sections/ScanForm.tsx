@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 const toHost = (v: string) =>
   v.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
 
-const TRUST = ["Free, no card", "A few minutes", "Every source linked"];
+const TRUST = ["Free, no card", "A few minutes", "Real AI answers"];
 
 export default function ScanForm({
   autoFocus = false,

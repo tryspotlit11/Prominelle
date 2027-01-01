@@ -2,8 +2,10 @@
    Improve · Content (18 Dec). The research says one targeted, answer-first
    page on your own site is the move behind every published win, and the
    step founders skip is the copy-paste into their CMS. So a finished
-   article goes to the CMS in one click, always as a DRAFT: the founder
-   reads it there and presses Publish (no auto-publish, by design).
+   article goes to the CMS in one click, as a DRAFT the founder publishes
+   there. On WordPress they can also turn on "publish from here" (31 Dec):
+   off by default, one press per article, undo for 30 days. Nothing is
+   ever published on its own.
 
    Supported (30 Dec): WordPress, WordPress.com, Webflow, Framer, Wix, Ghost,
    Shopify, Next.js Blog, GitHub (a pull request), Notion, and a webhook
@@ -492,6 +494,74 @@ function webhookHeaders(body: string, secret: string): Record<string, string> {
 }
 
 /** Sends the article as a draft. The founder publishes it in the CMS. */
+/* ── WordPress: publish from here, and undo (31 Dec) ───── */
+const wpHeaders = (c: PublishConnection, secret: string) => ({ Authorization: `Basic ${Buffer.from(`${c.config.username}:${secret.replace(/\s+/g, "")}`).toString("base64")}`, "Content-Type": "application/json" });
+const wpEdit = (c: PublishConnection, id: string) => `${c.siteUrl}/wp-admin/post.php?post=${id}&action=edit`;
+
+async function wordpressOf(ownerId: string, connectionId: string) {
+  const found = await getWithSecret(ownerId, connectionId);
+  if (!found) throw new PublishError("That connection is gone. Connect your site again in Settings → Connections, or change the post in WordPress.");
+  if (found.conn.kind !== "wordpress") throw new PublishError("Publishing from here works with WordPress for now. Send it as a draft instead.");
+  return found;
+}
+
+/** The founder's own switch, per site. Turning it on checks that this user may publish. */
+export async function setAllowPublish(ownerId: string, connectionId: string, on: boolean): Promise<PublishConnection> {
+  const { conn: c, secret } = await wordpressOf(ownerId, connectionId);
+  if (on) {
+    const r = await call(`${c.siteUrl}/wp-json/wp/v2/users/me?context=edit`, { headers: wpHeaders(c, secret) }, "WordPress");
+    if (!r.ok) throw authError(r.status, "WordPress");
+    const caps = (r.json?.capabilities ?? {}) as Record<string, boolean>;
+    if (caps.publish_posts !== true) throw new PublishError("This WordPress user can write drafts but not publish. Connect with an Author, Editor or Admin user.");
+  }
+  const config = { ...c.config, allowPublish: on };
+  const { error } = await createAdminClient().from("publish_connections").update({ config }).eq("id", c.id).eq("owner_id", ownerId);
+  if (error) throw new PublishError("Couldn't save that. Try again.");
+  return { ...c, config };
+}
+
+export interface LivePost { postId: string; url: string; title: string; modified: string; label: string; /** changed in WordPress after we sent it: their version went live */ kept: boolean }
+
+/** Makes one existing draft public. Null when the draft is no longer there. */
+export async function publishPost(ownerId: string, connectionId: string, postId: string, a: Article, sentModified?: string): Promise<LivePost | null> {
+  const { conn: c, secret } = await wordpressOf(ownerId, connectionId);
+  if (!c.config.allowPublish) throw new PublishError("Turn on publishing for this site first.");
+  const at = `${c.siteUrl}/wp-json/wp/v2/posts/${encodeURIComponent(postId)}`;
+  const now = await call(`${at}?context=edit`, { headers: wpHeaders(c, secret) }, "WordPress");
+  if (now.status === 404 || now.status === 410 || now.json?.status === "trash") return null;
+  if (!now.ok) throw authError(now.status, "WordPress");
+  const read = (j: Record<string, unknown> | null, kept: boolean): LivePost => {
+    const t = j?.title as { raw?: string; rendered?: string } | undefined;
+    return { postId, url: String(j?.link ?? ""), title: t?.raw || t?.rendered || a.title, modified: String(j?.modified_gmt ?? ""), label: c.label, kept };
+  };
+  /* they already pressed Publish in WordPress: nothing to change */
+  if (now.json?.status === "publish") return read(now.json, true);
+  /* edited in WordPress since we sent it: their words win */
+  const kept = !sentModified || String(now.json?.modified_gmt ?? "") !== sentModified;
+  const r = await call(
+    at,
+    { method: "POST", headers: wpHeaders(c, secret), body: JSON.stringify({ status: "publish", ...(kept ? {} : { title: a.title, content: a.html, excerpt: a.description, slug: a.slug }) }) },
+    "WordPress",
+  );
+  if (!r.ok) throw authError(r.status, "WordPress");
+  if (r.json?.status !== "publish" || !r.json?.link) throw new PublishError("WordPress saved the post but didn't publish it. A plugin or this user's role holds it for review. Check it there.");
+  await createAdminClient().from("publish_connections").update({ last_used_at: new Date().toISOString() }).eq("id", c.id).eq("owner_id", ownerId);
+  return read(r.json, kept);
+}
+
+/** Back to a draft. Null when the post is already gone. Works even after
+    the switch was turned off: taking a page down must never be blocked. */
+export async function unpublishPost(ownerId: string, connectionId: string, postId: string): Promise<string | null> {
+  const { conn: c, secret } = await wordpressOf(ownerId, connectionId);
+  const at = `${c.siteUrl}/wp-json/wp/v2/posts/${encodeURIComponent(postId)}`;
+  const now = await call(`${at}?context=edit`, { headers: wpHeaders(c, secret) }, "WordPress");
+  if (now.status === 404 || now.status === 410 || now.json?.status === "trash") return null;
+  if (!now.ok) throw authError(now.status, "WordPress");
+  const r = await call(at, { method: "POST", headers: wpHeaders(c, secret), body: JSON.stringify({ status: "draft" }) }, "WordPress");
+  if (!r.ok) throw authError(r.status, "WordPress");
+  return String(r.json?.modified_gmt ?? "");
+}
+
 export async function sendDraft(ownerId: string, connectionId: string, a: Article): Promise<SentDraft & { label: string; kind: PublishKind }> {
   const found = await getWithSecret(ownerId, connectionId);
   if (!found) throw new PublishError("That connection is gone. Connect again in Settings → Connections.");
@@ -504,14 +574,14 @@ export async function sendDraft(ownerId: string, connectionId: string, a: Articl
         `${c.siteUrl}/wp-json/wp/v2/posts`,
         {
           method: "POST",
-          headers: { Authorization: `Basic ${Buffer.from(`${c.config.username}:${secret.replace(/\s+/g, "")}`).toString("base64")}`, "Content-Type": "application/json" },
+          headers: wpHeaders(c, secret),
           body: JSON.stringify({ title: a.title, content: a.html, excerpt: a.description, slug: a.slug, status: "draft" }),
         },
         "WordPress",
       );
       if (!r.ok) throw authError(r.status, "WordPress");
       const id = r.json?.id;
-      out = { editUrl: id ? `${c.siteUrl}/wp-admin/post.php?post=${id}&action=edit` : `${c.siteUrl}/wp-admin/edit.php?post_status=draft`, url: null };
+      out = { editUrl: id ? wpEdit(c, String(id)) : `${c.siteUrl}/wp-admin/edit.php?post_status=draft`, url: null, ...(id ? { postId: String(id), modified: String(r.json?.modified_gmt ?? "") } : {}) };
       break;
     }
     case "ghost": {

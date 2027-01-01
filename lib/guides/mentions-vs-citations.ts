@@ -62,7 +62,7 @@ export const guide: Guide = {
           ["Which questions", "Everything people ask. You only see themes, never the questions.", "The questions you picked, with the full answer"],
           ["Who was named instead", "Not listed among its insights", "Shown"],
         ] },
-        { t: "p", text: "So the two numbers will not match, and neither is wrong. [Claim your profile](/blog/claim-your-business-on-chatgpt) to get OpenAI's number, and use tracked questions to see where you lose." },
+        { t: "p", text: "So the two numbers will not match, and neither is wrong. [Claim your profile](/blog/claim-your-business-on-chatgpt) to get OpenAI's number, and use tracked questions to see where you lose. [What each one shows](/compare/chatgpt-business-hub), side by side." },
       ],
     },
     {

@@ -4,6 +4,8 @@ import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import Wordmark from "@/components/chrome/Wordmark";
 import { FOCUS } from "@/components/app/features/ui";
+import { SparkIcon } from "@/components/app/features/icons";
+import { openAskAi } from "@/components/app/agent/AskPanel";
 
 /* Content works in focus mode: the app's sidebar and header go away and
    the page fills the window, like a new tab (RadarKit's article builder
@@ -70,6 +72,10 @@ export default function Focus({
             </span>
           </div>
         )}
+        <button type="button" onClick={openAskAi} aria-label="Ask AI" className={`inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[500] text-ink-secondary transition-colors hover:bg-white/[0.05] hover:text-ink ${FOCUS}`}>
+          <span className="text-[#ffd68c]"><SparkIcon size={13} /></span>
+          <span className="hidden md:inline">Ask AI</span>
+        </button>
         {right}
       </header>
 

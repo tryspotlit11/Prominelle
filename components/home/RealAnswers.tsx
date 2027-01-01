@@ -15,13 +15,13 @@ const POINTS = [
   },
   {
     mark: <SiteIcon name="sources" size={20} className="text-ink" />,
-    title: "Every source linked",
+    title: "Sources you can open",
     body: "Open any page AI cited in its answer. Check it yourself.",
   },
   {
     mark: <SiteIcon name="changelog" size={20} className="text-ink" />,
     title: "Same questions, every check",
-    body: "Your questions stay fixed, so when your rank moves, it really moved.",
+    body: "Your questions stay the same, so every check compares like with like.",
   },
 ];
 

@@ -58,7 +58,7 @@ export const guide: Guide = {
       id: "which-pages",
       title: "Which pages does it read?",
       blocks: [
-        { t: "p", text: "Mostly “best tools” lists. What surprised us is whose lists. Many were on small, new sites, and not on the famous review sites." },
+        { t: "p", text: "Mostly “best tools” lists. What surprised us is whose lists. Many were on small, new sites, and not on the famous review sites. More numbers, each with its original source, are in our [AI visibility statistics](/research/ai-visibility-statistics)." },
         { t: "table", head: ["Site", "Answers that used it", "Categories"], rows: f.sites.slice(0, 7).map((s) => [s.domain, `${s.answers} of ${f.answers}`, String(s.topics)]) },
         { t: "p", text: "In [our study of 83 of these answers](/research/chatgpt-software-picks), **Reddit, G2 and Capterra were used in none**. That is for software questions, asked logged out in the US in December. Other topics and other AI apps can look very different, so check your own questions before you decide where to spend time." },
         shot("chatgpt-sources-panel", "The Sources panel in ChatGPT listing the pages used for an answer", "You can see this yourself: the Sources panel under a ChatGPT answer, December 30, 2026."),
@@ -88,7 +88,7 @@ export const guide: Guide = {
           { title: "Pick one page", time: "10 minutes", body: "Find a page that was used more than once and leaves you out." },
           { title: "Fix that one gap", time: "1 hour", body: "Send the author a short, honest email, or write the page that answers the question better. Then ask again in a few weeks." },
         ] },
-        { t: "p", text: "Prominelle does the asking and the noting for you in ChatGPT, Google AI Mode and Gemini, and drafts the fix. The [first scan is free](/tools/chatgpt-visibility-checker)." },
+        { t: "p", text: "Prominelle does the asking and the noting for you in ChatGPT, Google AI Mode and Gemini, and drafts the fix. The [first scan is free](/tools/chatgpt-visibility-checker). You can also [connect it to Claude or ChatGPT](/product/mcp) and let your own assistant do the fix." },
       ],
     },
     {

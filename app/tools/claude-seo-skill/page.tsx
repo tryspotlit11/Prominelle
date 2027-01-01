@@ -53,6 +53,7 @@ export default function Page() {
       ]}
       reading={[
         ["Use Prominelle inside Claude and ChatGPT", "/product/mcp"],
+        ["How to connect your AI, step by step", "/docs/connect-ai"],
         ["Buyer question finder", "/tools/buyer-question-finder"],
         ["Get on the pages AI cites", "/blog/get-on-the-pages-ai-cites"],
         ["Why ChatGPT is not recommending your software", "/blog/why-chatgpt-is-not-recommending-your-software"],

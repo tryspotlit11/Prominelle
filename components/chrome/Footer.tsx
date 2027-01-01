@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Wordmark from "@/components/chrome/Wordmark";
-import { CTA, ENTITY_LINE, FOOTER_COLUMNS } from "@/lib/site-data";
+import { CTA, ENTITY_LINE, FOOTER_COLUMNS, LEGAL_LINKS } from "@/lib/site-data";
 
 /* "Ask AI about us" (borrowed from Otterly): each link opens an assistant
    with a neutral question. It asks; it never tells the model what to say. */
@@ -15,11 +15,11 @@ export default function Footer() {
   return (
     <footer className="relative border-t border-white/[0.06]">
       <div className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="grid gap-12 lg:grid-cols-[1.6fr_repeat(3,1fr)] lg:gap-10">
           <div>
             <Wordmark />
             <p className="mt-4 max-w-[30ch] text-body-15 text-ink-secondary">
-              AI visibility for SaaS, web apps and online businesses.
+              AI visibility for SaaS, online businesses and online brands.
             </p>
             <Link
               href={CTA.primaryHref}
@@ -47,14 +47,14 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:contents">
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:contents">
             {FOOTER_COLUMNS.map((col) => (
               <nav key={col.title} aria-label={col.title}>
-                <p className="text-body-13 font-[500] text-ink">{col.title}</p>
-                <ul className="mt-4 space-y-2.5">
+                <p className="text-body-15 font-[500] text-ink">{col.title}</p>
+                <ul className="mt-3">
                   {col.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="text-body-13 text-ink-muted transition-colors hover:text-ink">
+                      <Link href={l.href} className="inline-flex min-h-9 items-center text-body-15 text-ink-secondary transition-colors hover:text-ink">
                         {l.label}
                       </Link>
                     </li>
@@ -68,8 +68,16 @@ export default function Footer() {
         <p className="mt-14 max-w-[90ch] text-[12px] leading-relaxed text-ink-faint">{ENTITY_LINE}</p>
 
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-white/[0.06] pt-6 text-body-13 text-ink-faint sm:flex-row sm:items-center">
-          <p>© 2026 Prominelle · prominelle.com · Part of the ReachFlow ecosystem</p>
-          <p>AI visibility, measured with sources</p>
+          <p>© 2027 Prominelle · prominelle.com · Part of the ReachFlow ecosystem</p>
+          <ul className="flex flex-wrap gap-x-5">
+            {LEGAL_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-flex min-h-9 items-center transition-colors hover:text-ink">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>

@@ -10,6 +10,7 @@ export const SAME_AS = [
   "https://www.producthunt.com/products/hafiz",
   "https://www.g2.com/products/spotlit/reviews",
   "https://x.com/tryspotlit11",
+  "https://dev.to/prominelle11",
 ];
 
 export function orgId(base: string) {
@@ -25,9 +26,11 @@ export function siteSchema(base: string) {
         "@type": "Organization",
         "@id": orgId(base),
         name: "Prominelle",
-        alternateName: ["Prominelle AI visibility", "Spotlit"],
+        /* Not "Spotlit": on 2 Jan 2027 ChatGPT took "Prominelle, formerly
+           Spotlit" to mean usespotlit.ai, another company. */
+        alternateName: ["Prominelle AI visibility", "prominelle.com"],
         disambiguatingDescription:
-          "Prominelle (prominelle.com), called Spotlit until December 2026. Not related to Prominara (prominara.com) or usespotlit.ai, which are separate companies.",
+          "Prominelle (prominelle.com) is not related to Prominence AI (prominenceai.io), Prominara (prominara.com) or Spotlit by Dhatri AI (usespotlit.ai). Those are separate companies.",
         url: `${base}/`,
         logo: `${base}/apple-icon.png`,
         description: ENTITY_LINE,

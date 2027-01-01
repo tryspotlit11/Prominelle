@@ -19,7 +19,7 @@ export const page: DocPage = {
       title: "Why sources matter",
       blocks: [
         { t: "p", text: "AI answers repeat what the pages they read say. If the pages behind an answer don't mention you, the answer is unlikely to either. Sources shows those pages, so you know where to show up." },
-        { t: "figure", fragment: "sources", caption: "Sample only: the pages AI read for the fictional brand Acme Email, and whether each one mentions it." },
+        { t: "figure", fragment: "sources", caption: "The sites ChatGPT cited most in our scan of Tally, and what each one is." },
       ],
     },
     {

@@ -9,6 +9,8 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { cleanDomain } from "@/lib/derive";
+import robotsParser from "robots-parser";
+import { load } from "@/lib/free-tools/http";
 import { assertPublicHost, safeFetch } from "@/lib/net-guard";
 import {
   generateJsonLd,
@@ -35,21 +37,12 @@ const AI_BOTS: { name: string; ua: string }[] = [
 
 const ROBOTS_BOTS = [...AI_BOTS.map(b => b.name), "Google-Extended"];
 
-async function headAs(
-  url: string,
-  ua: string,
-): Promise<{ status: number; blocked: boolean }> {
+/* load() re-checks every redirect, so a public site cannot send us to a
+   private address. */
+async function visitAs(url: string, ua: string): Promise<{ status: number; blocked: boolean }> {
   try {
-    const res = await fetch(url, {
-      method: "HEAD",
-      headers: { "User-Agent": ua },
-      redirect: "follow",
-      signal: AbortSignal.timeout(6000),
-    });
-    return {
-      status: res.status,
-      blocked: res.status === 403 || res.status === 401 || res.status === 451,
-    };
+    const { status } = await load(new URL(url), { ua, max: 50_000, timeoutMs: 8000 });
+    return { status, blocked: status === 403 || status === 401 || status === 451 };
   } catch {
     return { status: 0, blocked: false };
   }
@@ -58,26 +51,19 @@ async function headAs(
 async function readRobots(domain: string): Promise<{
   exists: boolean;
   blockedBots: string[];
-  raw: string;
 }> {
+  const none = { exists: false, blockedBots: [] };
   try {
-    const res = await fetch(`https://${domain}/robots.txt`, {
-      signal: AbortSignal.timeout(6000),
-    });
-    if (!res.ok) return { exists: false, blockedBots: [], raw: "" };
-    const text = await res.text();
-
-    const blockedBots: string[] = [];
-    for (const bot of ROBOTS_BOTS) {
-      const pattern = new RegExp(
-        `User-agent:\\s*${bot}[\\s\\S]*?Disallow:\\s*/`,
-        "i",
-      );
-      if (pattern.test(text)) blockedBots.push(bot);
-    }
-    return { exists: true, blockedBots, raw: text.slice(0, 4000) };
+    const url = new URL(`https://${domain}/robots.txt`);
+    const opts = { max: 500_000, timeoutMs: 6000 };
+    const res = await load(url, opts).catch(() => load(url, opts));
+    /* a site that answers every address with its HTML page has no robots.txt */
+    if (!res.ok || /^\s*<(!doctype|html)/i.test(res.html)) return none;
+    /* a real parser: groups, wildcards and longest-match as the bots do it */
+    const rules = robotsParser(url.href, res.html);
+    return { exists: true, blockedBots: ROBOTS_BOTS.filter((bot) => rules.isAllowed(`https://${domain}/`, bot) === false) };
   } catch {
-    return { exists: false, blockedBots: [], raw: "" };
+    return none;
   }
 }
 
@@ -100,7 +86,7 @@ export async function runCrawlerCheck(
 
   const results = await Promise.all(
     AI_BOTS.map(async bot => {
-      const r = await headAs(url, bot.ua);
+      const r = await visitAs(url, bot.ua);
       return {
         name: bot.name,
         httpStatus: r.status,
@@ -109,6 +95,9 @@ export async function runCrawlerCheck(
       } satisfies BotCrawlResult;
     }),
   );
+
+  /* nothing answered at all: say so, never report it as "no robots.txt" */
+  if (!robots.exists && results.every(b => b.httpStatus === 0)) throw new Error("no answer from the site");
 
   const blocked = results.filter(b => b.httpBlocked || b.robotsBlocked);
 
@@ -133,12 +122,9 @@ async function readBrandBasics(domain: string): Promise<{
   };
 
   try {
-    const res = await fetch(`https://${domain}`, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; Prominelle/1.0)" },
-      signal: AbortSignal.timeout(6000),
-    });
+    const res = await load(new URL(`https://${domain}`), { max: 400_000, timeoutMs: 8000 });
     if (!res.ok) return fallback;
-    const html = (await res.text()).slice(0, 200_000);
+    const html = res.html;
 
     const title = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1]?.trim();
     const desc = html

@@ -5,6 +5,7 @@ import Section, { SectionHeader } from "@/components/site/Section";
 import Reveal from "@/components/motion/Reveal";
 import Faq, { type FaqItem } from "@/components/marketing/Faq";
 import Favicon from "@/components/home/Favicon";
+import MoreList from "@/components/site/MoreList";
 import { FACTS } from "@/lib/site-data";
 import CompareTable, { ExtIcon, ProductMark } from "@/components/site/pages/trust/CompareTable";
 import { LAST_CHECKED, PRODUCTS, THEY_LEAD, WE_DIFFER } from "@/components/site/pages/trust/compare-data";
@@ -13,7 +14,7 @@ import { DateStamp, Mark } from "@/components/site/pages/trust/ui";
 export const metadata: Metadata = {
   title: "Compare AI Visibility Tools: Prices and Limits (Dec 2026)",
   description:
-    "Six AI visibility tools in one table, plus 15 one-on-one comparisons with Peec, Otterly, Profound, Semrush, Ahrefs and more. Real prices, limits and where each one wins.",
+    "Every AI visibility comparison and alternatives page in one place: Peec, Otterly, Profound, Semrush and more. Real prices and limits.",
   alternates: { canonical: "/compare" },
 };
 
@@ -62,6 +63,35 @@ const ONE_ON_ONE = [
   { href: "/blog/peec-vs-otterly-vs-profound", label: "Peec vs Otterly vs Profound", domain: "peec.ai" },
 ];
 
+const ALTERNATIVES = [
+  { href: "/blog/peec-alternatives", label: "Peec AI alternatives", domain: "peec.ai" },
+  { href: "/blog/otterly-ai-alternatives", label: "OtterlyAI alternatives", domain: "otterly.ai" },
+  { href: "/blog/profound-alternatives", label: "Profound alternatives", domain: "tryprofound.com" },
+  { href: "/blog/semrush-ai-toolkit-alternatives", label: "Semrush AI Toolkit alternatives", domain: "semrush.com" },
+  { href: "/blog/ahrefs-brand-radar-alternatives", label: "Ahrefs Brand Radar alternatives", domain: "ahrefs.com" },
+  { href: "/blog/scrunch-alternatives", label: "Scrunch alternatives", domain: "scrunch.com" },
+  { href: "/blog/searchable-alternatives", label: "Searchable alternatives", domain: "searchable.com" },
+];
+
+const BUYER_GUIDES = [
+  { href: "/blog/ai-visibility-tool-pricing", label: "What AI visibility tools cost" },
+  { href: "/blog/affordable-ai-visibility-tools", label: "Affordable AI visibility tools" },
+  { href: "/blog/ai-visibility-tools-for-small-businesses", label: "Tools for small businesses" },
+  { href: "/blog/ai-visibility-tools-that-give-fixes", label: "Tools that give you the fixes" },
+  { href: "/blog/profound-pricing", label: "Profound pricing" },
+  { href: "/blog/track-gemini-and-perplexity-mentions", label: "Tools that track Gemini and Perplexity" },
+];
+
+/* One row in a list of pages: big enough to tap, logo where there is one. */
+function PageRow({ href, label, domain }: { href: string; label: string; domain?: string }) {
+  return (
+    <Link href={href} className="flex min-h-14 items-center gap-3 text-body-15 text-ink-secondary transition-colors hover:text-ink">
+      {domain && <Favicon domain={domain} size={22} />}
+      <span className="min-w-0">{label}</span>
+    </Link>
+  );
+}
+
 const HOW: string[] = [
   "Public pages only: pricing, product and FAQ pages. No sign-ups, no sales calls.",
   "Prices per month, billed monthly, in the currency each page showed us.",
@@ -76,13 +106,43 @@ export default function ComparePage() {
     <PageShell
       eyebrow="compare"
       title="Compare AI visibility tools, honestly."
-      subtitle="Prominelle is built for in-house teams that want to track AI answers, get drafts for what to fix, and see if it worked. Compare that workflow with five alternatives. Prices were checked on December 30, 2026."
+      subtitle="Prominelle is made for SaaS, online businesses and online brands that want drafts for what to fix, and proof it worked. Compare that workflow with five alternatives. Prices were checked on December 30, 2026."
       actions={<DateStamp label="Last checked" date={LAST_CHECKED} />}
       wide
       closingTitle="See where you stand before you pick a tool."
       closingSub={`Free scan of one website, ${FACTS.scanTime}. No card.`}
     >
-      <Section id="table" index="01" label="Side by side" note={`checked ${LAST_CHECKED}`} flush>
+      <Section id="all" index="01" label="All pages" note="every comparison and alternative" flush>
+        <SectionHeader title="Find the tool you are looking at." sub="Every comparison and alternatives page we have, in one place." />
+        <div className="mt-12 grid gap-x-12 gap-y-14 lg:grid-cols-2">
+          <div id="head-to-heads" className="scroll-mt-28">
+            <h3 className="text-title-24 text-ink">One against one</h3>
+            <p className="mt-2 text-body-15 text-ink-secondary">With screenshots, real monthly costs, and where the other tool is the better buy.</p>
+            <div className="mt-5">
+              <MoreList first={7} noun="comparisons" itemClassName="border-b border-white/[0.07]" items={ONE_ON_ONE.map((l) => <PageRow key={l.href} {...l} />)} />
+            </div>
+          </div>
+          <div id="alternatives" className="scroll-mt-28">
+            <h3 className="text-title-24 text-ink">Alternatives</h3>
+            <p className="mt-2 text-body-15 text-ink-secondary">Leaving a tool, or it costs too much? What people move to, and why.</p>
+            <div className="mt-5">
+              <MoreList first={7} noun="alternatives" itemClassName="border-b border-white/[0.07]" items={ALTERNATIVES.map((l) => <PageRow key={l.href} {...l} />)} />
+            </div>
+          </div>
+        </div>
+        <div id="buyer-guides" className="mt-14 scroll-mt-28">
+          <h3 className="text-title-24 text-ink">Prices and buyer guides</h3>
+          <ul className="mt-5 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+            {BUYER_GUIDES.map((l) => (
+              <li key={l.href} className="border-b border-white/[0.07]">
+                <PageRow {...l} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      <Section id="table" index="02" label="Side by side" note={`checked ${LAST_CHECKED}`}>
         <SectionHeader
           title="Six tools, one table."
           aside={
@@ -94,20 +154,6 @@ export default function ComparePage() {
         />
         <div className="mt-12">
           <CompareTable />
-        </div>
-        <div id="head-to-heads" className="mt-14 scroll-mt-28">
-          <h3 className="text-title-24 text-ink">One against one</h3>
-          <p className="mt-2 max-w-[60ch] text-body-15 text-ink-secondary">Longer reads with screenshots, real monthly costs, and where the other tool is the better buy.</p>
-          <ul className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-            {ONE_ON_ONE.map((l) => (
-              <li key={l.href} className="border-b border-white/[0.07]">
-                <Link href={l.href} className="flex min-h-14 items-center gap-3 text-body-15 text-ink-secondary transition-colors hover:text-ink">
-                  <Favicon domain={l.domain} size={22} />
-                  <span className="min-w-0">{l.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
         <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
@@ -122,7 +168,7 @@ export default function ComparePage() {
         </p>
       </Section>
 
-      <Section index="02" label="Plain trade-offs" note="what to weigh">
+      <Section index="03" label="Plain trade-offs" note="what to weigh">
         <SectionHeader title="Where they lead. Where we differ." sub="The short version, without spin." />
         <div className="mt-12 grid gap-4 lg:grid-cols-2">
           <TradeCard title="Where the paid tools are ahead" tone="them" items={THEY_LEAD} />
@@ -130,7 +176,7 @@ export default function ComparePage() {
         </div>
       </Section>
 
-      <Section index="03" label="Sources" note="dated, linked">
+      <Section index="04" label="Sources" note="dated, linked">
         <SectionHeader
           title="Where every fact comes from."
           aside="Each tool's own pricing page, read on the date shown. Prices and trials change, so check before you buy."
@@ -174,7 +220,7 @@ export default function ComparePage() {
         </Reveal>
       </Section>
 
-      <Section index="04" label="Questions" note="about this page">
+      <Section index="05" label="Questions" note="about this page">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
           <SectionHeader title="Fair questions." sub={<>Anything else? <Link href="/contact" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">Ask us</Link>.</>} />
           <Reveal>

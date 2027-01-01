@@ -68,7 +68,7 @@ function Toggle({ on }: { on: boolean }) {
 export function PortfolioBoard() {
   return (
     <InView>
-      <Window title={<>Brands<span className="hidden sm:inline"> · needs attention first</span></>} bodyClassName="p-0">
+      <Window tag="example" title={<>Brands<span className="hidden sm:inline"> · needs attention first</span></>} bodyClassName="p-0">
         <div className="grid grid-cols-[minmax(0,1fr)_auto_3.5rem] gap-3 border-b border-white/[0.06] px-4 py-2.5 text-[11px] text-ink-muted sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem_3rem_4.5rem_4rem] sm:px-5">
           <span>Brand</span>
           <span>Status</span>
@@ -152,7 +152,7 @@ export function LoopStrip() {
 export function ScheduleBoard() {
   return (
     <InView>
-      <Window title="Weekly re-checks">
+      <Window tag="example" title="Weekly re-checks">
         <ul className="divide-y divide-white/[0.06]">
           {CLIENTS.map((c, k) => (
             <li key={c.name} className="fx-rise flex items-center gap-3 py-2.5" style={i(k)}>
@@ -175,7 +175,7 @@ export function ScheduleBoard() {
 export function ShareBoard() {
   return (
     <InView>
-      <Window title={<>Share<span className="hidden sm:inline"> · Acme Email</span></>}>
+      <Window tag="example" title={<>Share<span className="hidden sm:inline"> · Acme Email</span></>}>
         <p className="fx-rise text-[11px] font-[500] uppercase tracking-[0.06em] text-ink-muted" style={i(0)}>
           Export
         </p>

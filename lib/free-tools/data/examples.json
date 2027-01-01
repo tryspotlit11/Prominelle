@@ -1,0 +1,3156 @@
+{
+ "agent-readiness-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "AI readiness of prominelle.com",
+   "sub": "No blocking problem found at any level.",
+   "score": 100,
+   "stats": [
+    {
+     "label": "Reachable",
+     "value": "100%"
+    },
+    {
+     "label": "Findable",
+     "value": "100%"
+    },
+    {
+     "label": "Readable",
+     "value": "100%"
+    },
+    {
+     "label": "Understandable",
+     "value": "100%"
+    },
+    {
+     "label": "Usable",
+     "value": "100%"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "1. Reachable",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "Your server answers the AI search bots",
+       "detail": "OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Googlebot, Bingbot"
+      },
+      {
+       "tone": "pass",
+       "label": "robots.txt lets them in"
+      },
+      {
+       "tone": "pass",
+       "label": "Uses HTTPS"
+      },
+      {
+       "tone": "pass",
+       "label": "Answers in 876 ms"
+      },
+      {
+       "tone": "pass",
+       "label": "Missing pages say 404",
+       "detail": "A made-up address returned 404."
+      }
+     ]
+    },
+    {
+     "kind": "checks",
+     "title": "2. Findable",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "robots.txt exists"
+      },
+      {
+       "tone": "pass",
+       "label": "Sitemap found",
+       "detail": "https://prominelle.com/sitemap.xml"
+      },
+      {
+       "tone": "pass",
+       "label": "The homepage may be indexed"
+      },
+      {
+       "tone": "pass",
+       "label": "88 normal links to your pages"
+      },
+      {
+       "tone": "pass",
+       "label": "Canonical address set"
+      }
+     ],
+     "more": 1
+    },
+    {
+     "kind": "checks",
+     "title": "3. Readable",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "1,991 words without running JavaScript"
+      },
+      {
+       "tone": "pass",
+       "label": "Has an H1",
+       "detail": "Get AI to recommend your SaaS, web app or online business."
+      },
+      {
+       "tone": "pass",
+       "label": "Main content is marked"
+      },
+      {
+       "tone": "pass",
+       "label": "The page may be quoted"
+      },
+      {
+       "tone": "pass",
+       "label": "100 of 100 images have an alt attribute"
+      }
+     ],
+     "more": 1
+    }
+   ]
+  }
+ },
+ "ai-brand-authority-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Ahrefs is easy to recognise",
+   "sub": "How many public signs tell a machine who you are. It is not a score from ChatGPT or Google.",
+   "score": 92,
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "On your own site",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "Your homepage title or heading says your name"
+      },
+      {
+       "tone": "pass",
+       "label": "Organization data is on the homepage"
+      },
+      {
+       "tone": "pass",
+       "label": "It lists 8 profiles (sameAs)"
+      },
+      {
+       "tone": "pass",
+       "label": "Profiles we found: LinkedIn, X, YouTube, Wikipedia, Wikidata, Crunchbase, G2, Capterra, Facebook, Instagram"
+      }
+     ]
+    },
+    {
+     "kind": "checks",
+     "title": "In public knowledge bases",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "Wikidata knows you: Q107533769",
+       "detail": "search engine optimization company"
+      },
+      {
+       "tone": "info",
+       "label": "No English Wikipedia article",
+       "fix": "Most companies don't have one. Don't write your own. It follows press coverage."
+      },
+      {
+       "tone": "pass",
+       "label": "4 Wikipedia articles link to your site",
+       "detail": "Blog, Google Penguin, Blikk, YouTube in education"
+      }
+     ]
+    },
+    {
+     "kind": "checks",
+     "title": "Links and mentions",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "Link authority 69 of 100",
+       "detail": "About #330 of 126 million domains"
+      },
+      {
+       "tone": "pass",
+       "label": "Top 50,000 website in Chrome"
+      },
+      {
+       "tone": "pass",
+       "label": "72 Hacker News posts link to you",
+       "detail": "Best one: Google Search Operators: A Complete List (2018) (587 points)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ai-content-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "How easy this page is to quote",
+   "sub": "prominelle.com, 1,414 words of main text.",
+   "score": 100,
+   "stats": [
+    {
+     "label": "Direct answers",
+     "value": "100%"
+    },
+    {
+     "label": "Facts and sources",
+     "value": "100%"
+    },
+    {
+     "label": "Trust",
+     "value": "100%"
+    },
+    {
+     "label": "Easy to read",
+     "value": "100%"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "Direct answers",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "The first paragraph has 31 words",
+       "detail": "\"Nobody outside OpenAI or Google can see the full recipe. But you can watch the results. We read 88 ChatGPT answers in 17 software categories, and some clear pat…\""
+      },
+      {
+       "tone": "pass",
+       "label": "8 headings written as a question",
+       "detail": "What happens when someone asks# · What 88 real answers showed# · Which pages does it read?# · Why a rival gets named and you do not#"
+      },
+      {
+       "tone": "pass",
+       "label": "One subheading for every 109 words"
+      },
+      {
+       "tone": "pass",
+       "label": "2 tables on the page"
+      }
+     ]
+    },
+    {
+     "kind": "checks",
+     "title": "Facts and sources",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "6 exact figures (prices, percents, times)"
+      },
+      {
+       "tone": "pass",
+       "label": "6 links to outside sources"
+      },
+      {
+       "tone": "pass",
+       "label": "No empty sales words"
+      }
+     ]
+    },
+    {
+     "kind": "checks",
+     "title": "Trust",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "Author is named"
+      },
+      {
+       "tone": "pass",
+       "label": "Dated 2026-12-31"
+      },
+      {
+       "tone": "pass",
+       "label": "Structured data found",
+       "detail": "Organization, SoftwareApplication, Offer, WebSite, BlogPosting, FAQPage"
+      },
+      {
+       "tone": "pass",
+       "label": "The page may be indexed and quoted"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ai-content-detector": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Many signs of AI writing",
+   "sub": "In your text. These are habits, not proof. People write this way too.",
+   "stats": [
+    {
+     "label": "Words",
+     "value": "128"
+    },
+    {
+     "label": "Signs found",
+     "value": "4 of 7"
+    },
+    {
+     "label": "Stock phrases",
+     "value": "22"
+    },
+    {
+     "label": "Words in a sentence",
+     "value": "14"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "What we looked at",
+     "items": [
+      {
+       "tone": "fail",
+       "label": "22 stock phrases",
+       "detail": "in today's fast-paced, ever-changing landscape, navigate the complexities, unlock the full potential, game-changer, plays a crucial role, seamlessly, elevate your, empower you, to the next level",
+       "fix": "Cut them. The sentence nearly always works better without."
+      },
+      {
+       "tone": "fail",
+       "label": "Sentences are nearly all the same length",
+       "detail": "About 14 words each.",
+       "fix": "Mix short sentences with long ones. Read it aloud to hear it."
+      },
+      {
+       "tone": "warn",
+       "label": "2 lists of three",
+       "detail": "\"thrive, grow, and succeed\"  \"collaboration, innovation, and efficiency\"",
+       "fix": "Keep the one thing that matters in each."
+      },
+      {
+       "tone": "warn",
+       "label": "No numbers and no first-hand words",
+       "fix": "Add what only you know: a price, a date, a test, a mistake, a customer."
+      },
+      {
+       "tone": "pass",
+       "label": "No long dashes"
+      }
+     ],
+     "more": 2
+    },
+    {
+     "kind": "list",
+     "title": "Sentences to rewrite first",
+     "items": [
+      "Furthermore, our holistic approach plays a crucial role in fostering collaboration, innovation, and efficiency.",
+      "In today's fast-paced digital world, businesses must leverage robust solutions to stay ahead.",
+      "Whether you're a small startup or a large enterprise, we empower you to unlock the full potential of your data.",
+      "In conclusion, look no further for a partner that understands the ever-changing landscape of modern business.",
+      "Together, we can navigate the complexities of growth and embark on a transformative journey.",
+      "Our platform is a game-changer that seamlessly integrates with your workflow."
+     ],
+     "more": 2
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "Never use this, or any detector, to accuse a student or a writer. All of them are wrong at times, most often about people who write in a second language."
+    }
+   ]
+  }
+ },
+ "ai-crawler-simulator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "OAI-SearchBot can read this page",
+   "sub": "We sent its name to your server and ran no JavaScript. Most AI bots don't run any.",
+   "stats": [
+    {
+     "label": "HTTP status",
+     "value": "200"
+    },
+    {
+     "label": "Words",
+     "value": "1,991"
+    },
+    {
+     "label": "Answer time",
+     "value": "1093 ms"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "What happened",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "robots.txt lets OAI-SearchBot read this page"
+      },
+      {
+       "tone": "pass",
+       "label": "1,991 words arrive"
+      },
+      {
+       "tone": "pass",
+       "label": "The page may be indexed"
+      },
+      {
+       "tone": "pass",
+       "label": "The page may be quoted"
+      },
+      {
+       "tone": "info",
+       "label": "91 links and 100 images seen"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "title": "Headings it sees",
+     "items": [
+      "H1  Get AI to recommend your SaaS, web app or online business.",
+      "H2  Buyers ask AI what to choose. It gives them a shortlist. Is your business on it?",
+      "H2  Made for businesses that sell online.",
+      "H3  SaaS",
+      "H3  Web apps",
+      "H3  B2B products"
+     ],
+     "more": 32
+    },
+    {
+     "kind": "text",
+     "title": "Text it sees",
+     "note": "The first 6,000 characters of the main text. If something important is missing here, a bot misses it too.",
+     "content": "For SaaS, online brands & marketers Get AI to recommend your SaaS, web app or online business. Prominelle (prominelle.com) shows what ChatGPT, Google AI Mode and Gemini tell your buyers, writes the fixes, and checks if they worked. Your website domain Scan free Free, no card A few minutes Every source linked Want to look first? See how it works Click to explore the real dashboard The real Prominelle dashboard · sample data for a fictional brand. Why it matters Buyers ask AI what to choose. It gives them a shortlist. Is your business on it? Questions buyers ask AI Best CRM for a 10-person sales team? Mailchimp alternatives that are cheaper Linear vs Jira for a startup Best product analytics tool for B2B SaaS Which help desk software integrates with Slack? Best CRM for a 10-person sales team? Mailchimp alternatives that are cheaper Linear vs Jira for a startup Best product analytics tool for B2B SaaS Which help desk software integrates with Slack? Best invoicing app for freelancers Best online coding courses for career changers Cheapest SOC 2 compliance software Best standing desks for small home offices Which marketplace is best for buying refurbished laptops? Best invoicing app for freelancers Best online coding courses for career changers Cheapest SOC 2 compliance software Best standing desks for small home offices Which marketplace is best for buying refurbished laptops? Who …"
+    }
+   ]
+  }
+ },
+ "ai-humanizer": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Natural version ready",
+   "sub": "36 words in, 28 words out. Check that the meaning is still right.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Natural version",
+     "content": "Work moves fast now, and talking clearly helps teams work together. Our solid tool lets your team easily clean up their daily tasks and do their best work."
+    }
+   ]
+  }
+ },
+ "amazon-keyword-tool": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "281 keyword ideas for \"water bottle\"",
+   "sub": "Read live from Amazon's own suggestions.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Shopping searches (281)",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "owala water bottle 24 oz",
+       "5"
+      ],
+      [
+       "owala water bottle 32oz",
+       "4"
+      ],
+      [
+       "owala water bottle",
+       "3"
+      ],
+      [
+       "water bottles 24 pack",
+       "4"
+      ],
+      [
+       "copper water bottle",
+       "3"
+      ],
+      [
+       "water bottle insulated",
+       "3"
+      ]
+     ],
+     "more": 275
+    }
+   ]
+  }
+ },
+ "backlink-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "2 of 2 links are live",
+   "sub": "This is not a full list of backlinks. We show only links we can prove.",
+   "stats": [
+    {
+     "label": "Link authority",
+     "value": "58 of 100"
+    },
+    {
+     "label": "Wikipedia articles",
+     "value": "0"
+    },
+    {
+     "label": "Hacker News posts",
+     "value": "42"
+    },
+    {
+     "label": "Follow links",
+     "value": "2"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "The pages you gave us",
+     "note": "We opened each page just now and looked for a link to you.",
+     "columns": [
+      "Page",
+      "Result",
+      "Link text",
+      "Type",
+      "Authority"
+     ],
+     "rows": [
+      [
+       "https://react.email",
+       "Live",
+       "Resend",
+       "Follow",
+       "48"
+      ],
+      [
+       "https://news.ycombinator.com/item?id=36309120",
+       "Live",
+       "Launch HN: Resend (YC W23) – Email API for developers using React",
+       "Follow",
+       "65"
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Hacker News posts that link to you",
+     "columns": [
+      "Post",
+      "Title",
+      "Points",
+      "Date"
+     ],
+     "rows": [
+      [
+       "https://news.ycombinator.com/item?id=36309120",
+       "Launch HN: Resend (YC W23) – Email API for developers using React",
+       "432",
+       "2023-06-13"
+      ],
+      [
+       "https://news.ycombinator.com/item?id=37263708",
+       "Email Authentication: A Developer's Guide",
+       "209",
+       "2023-08-25"
+      ],
+      [
+       "https://news.ycombinator.com/item?id=39476446",
+       "Incident report for February 21st, 2024",
+       "73",
+       "2024-02-23"
+      ],
+      [
+       "https://news.ycombinator.com/item?id=37049376",
+       "Why SMTP still matters today",
+       "33",
+       "2023-08-08"
+      ],
+      [
+       "https://news.ycombinator.com/item?id=38944146",
+       "Resend Security Incident",
+       "33",
+       "2024-01-10"
+      ],
+      [
+       "https://news.ycombinator.com/item?id=41292103",
+       "Schedule Email API",
+       "22",
+       "2024-08-19"
+      ]
+     ],
+     "more": 36
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "For the full list of links to your own site, use Google Search Console: open \"Links\", then export. It is free and comes from Google."
+    }
+   ]
+  }
+ },
+ "bing-keyword-tool": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "344 keyword ideas for \"invoice template\"",
+   "sub": "Read live from Bing's own suggestions.",
+   "stats": [
+    {
+     "label": "Questions",
+     "value": "7"
+    },
+    {
+     "label": "Buying words",
+     "value": "22"
+    },
+    {
+     "label": "Other ideas",
+     "value": "315"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "People who may buy (22)",
+     "note": "They compare, ask for a price or look for the best.",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "invoice template app",
+       "3"
+      ],
+      [
+       "invoice template app for ios",
+       "5"
+      ],
+      [
+       "invoice template builder app",
+       "4"
+      ],
+      [
+       "invoice template builder software",
+       "4"
+      ],
+      [
+       "invoice template consulting services",
+       "4"
+      ],
+      [
+       "invoice template cleaning services",
+       "4"
+      ]
+     ],
+     "more": 16
+    },
+    {
+     "kind": "table",
+     "title": "Questions (7)",
+     "note": "Good subjects for articles and FAQs.",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "how to edit invoice template quickbooks",
+       "6"
+      ],
+      [
+       "how to change invoice template quickbooks",
+       "6"
+      ],
+      [
+       "how to edit invoice template in xero",
+       "7"
+      ],
+      [
+       "how to change invoice template in xero",
+       "7"
+      ],
+      [
+       "what invoice template to use",
+       "5"
+      ],
+      [
+       "where is invoice template in quickbooks",
+       "6"
+      ]
+     ],
+     "more": 1
+    },
+    {
+     "kind": "table",
+     "title": "More ideas (315)",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "invoice template free",
+       "3"
+      ],
+      [
+       "invoice template word",
+       "3"
+      ],
+      [
+       "invoice template excel",
+       "3"
+      ],
+      [
+       "invoice template pdf",
+       "3"
+      ],
+      [
+       "invoice template google docs",
+       "4"
+      ],
+      [
+       "invoice template free download",
+       "4"
+      ]
+     ],
+     "more": 309
+    }
+   ]
+  }
+ },
+ "blog-post-ideas-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "10 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "Which low light indoor plants actually survive in windowless bathrooms\nFor: Flat dwellers with dark bathrooms who want green plants\nCover: Best humidity loving species, care tips for zero window spaces, signs your plant is dying"
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "How to water small potted plants without rotting the roots\nFor: Beginners in small apartments prone to overwatering their indoor greenery\nCover: Finger check method, drainage solutions for tiny pots, frequency guide by plant type"
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Best trailing plants for hanging above your kitchen sink\nFor: Apartment renters with limited floor space and moderate natural light\nCover: Top trailing varieties, mounting hooks that do not damage walls, simple pruning steps"
+    }
+   ]
+  }
+ },
+ "blog-title-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "10 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "How an eight-person team cut weekly meetings to three",
+     "note": "53 characters"
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "7 ways our global team reduced meetings from 11 to 3",
+     "note": "52 characters"
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Why are your remote team meetings failing so often?",
+     "note": "51 characters"
+    }
+   ]
+  }
+ },
+ "broken-link-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "No broken links on this page",
+   "sub": "69 different links tested.",
+   "stats": [
+    {
+     "label": "Working",
+     "value": "67"
+    },
+    {
+     "label": "Broken",
+     "value": "0"
+    },
+    {
+     "label": "Redirected",
+     "value": "1"
+    },
+    {
+     "label": "Could not tell",
+     "value": "2"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Links that redirect",
+     "note": "They work. Linking to the final address is a little faster.",
+     "columns": [
+      "Link text",
+      "You link to",
+      "It ends at"
+     ],
+     "rows": [
+      [
+       "Dashboard",
+       "https://prominelle.com/app",
+       "https://prominelle.com/auth/sign-in?next=/app"
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Open these yourself",
+     "note": "These sites were slow or turned our checker away. Most of them work fine in a browser.",
+     "columns": [
+      "Link text",
+      "Address",
+      "Status",
+      "Where"
+     ],
+     "rows": [
+      [
+       "Claude (opens in a new tab)",
+       "https://claude.ai/new?q=What%20is%20Prominelle%20and%20what%20does%20it%20do%20for%20AI%20visibility%3F",
+       "403",
+       "Other site"
+      ],
+      [
+       "Perplexity (opens in a new tab)",
+       "https://www.perplexity.ai/search?q=What%20is%20Prominelle%20and%20what%20does%20it%20do%20for%20AI%20visibility%3F",
+       "403",
+       "Other site"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "cms-detector": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "www.allbirds.com is built with Shopify",
+   "sub": "Found from the code of the page.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Tools found in the page",
+     "columns": [
+      "Type",
+      "Name"
+     ],
+     "rows": [
+      [
+       "Store",
+       "Shopify"
+      ],
+      [
+       "Analytics",
+       "Google Tag Manager"
+      ],
+      [
+       "Consent",
+       "OneTrust"
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Said by the server",
+     "columns": [
+      "",
+      ""
+     ],
+     "rows": [
+      [
+       "Web server",
+       "cloudflare"
+      ],
+      [
+       "Delivery network",
+       "Cloudflare"
+      ]
+     ]
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "We read one page and do not run its scripts, so tools that load later can be missing."
+    }
+   ]
+  }
+ },
+ "conclusion-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "3 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "Small businesses rely heavily on digital files, making data loss a critical threat. To protect your work, always maintain three distinct data versions, store one away from your physical office, and run monthly restoration checks. Waiting until a crisis hits to find out your files are corrupted can destroy your operations. Your immediate next step is to check your calendar and schedule your very first monthly restoration test for this week.",
+     "note": "71 words"
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "Protecting company data does not have to be complicated, but it does require strict routine. Make sure you hold three copies of your files, keep a single copy off-site, and verify monthly that your data actually restores correctly. Discovering a faulty archive during an actual emergency is too late. Your next action is to verify where your current off-site copy is stored and confirm its safety today.",
+     "note": "67 words"
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Data security for small enterprises comes down to redundancy and verification. Use the three-copy rule, keep one version at a separate location, and test your ability to recover files every single month. Most companies fail because they never check their archives until disaster strikes. To move forward, review your current setup right now and set a monthly calendar reminder to test a file restoration.",
+     "note": "64 words"
+    }
+   ]
+  }
+ },
+ "content-idea-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "10 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "Article: How to track freelance income in three minutes a day without opening a spreadsheet.\nFreelancers want to spend less time on admin and more time on billable work."
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "Short video: Watch me log a week of client receipts in the time it takes to brew coffee.\nVisual proof makes it easy to see how fast the tool works."
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Free tool: The zero-math invoice generator that calculates taxes automatically.\nUsers save time and avoid manual math errors on client bills."
+    }
+   ]
+  }
+ },
+ "dns-lookup": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "15 DNS records for wikipedia.org",
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "Quick reading",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "The name points to a server"
+      },
+      {
+       "tone": "pass",
+       "label": "Works on IPv6"
+      },
+      {
+       "tone": "pass",
+       "label": "Can receive email"
+      },
+      {
+       "tone": "pass",
+       "label": "SPF is set"
+      },
+      {
+       "tone": "pass",
+       "label": "DMARC is set",
+       "detail": "v=DMARC1; p=reject; rua=mailto:dmarc-rua@wikimedia.org;",
+       "fix": "Move to p=quarantine once your own mail passes."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Records",
+     "columns": [
+      "Type",
+      "Value"
+     ],
+     "rows": [
+      [
+       "A",
+       "103.102.166.224"
+      ],
+      [
+       "AAAA",
+       "2001:df2:e500:ed1a::1"
+      ],
+      [
+       "MX",
+       "10 mx-in1001.wikimedia.org"
+      ],
+      [
+       "MX",
+       "10 mx-in2001.wikimedia.org"
+      ],
+      [
+       "NS",
+       "ns2.wikimedia.org"
+      ],
+      [
+       "NS",
+       "ns1.wikimedia.org"
+      ]
+     ],
+     "more": 9
+    }
+   ]
+  }
+ },
+ "domain-age-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "3 domains checked",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Ages",
+     "columns": [
+      "Domain",
+      "Age",
+      "Registered",
+      "Expires"
+     ],
+     "rows": [
+      [
+       "google.com",
+       "29 years and 3 months",
+       "15 September 1997",
+       "14 September 2028"
+      ],
+      [
+       "openai.com",
+       "19 years and 11 months",
+       "19 January 2007",
+       "19 January 2029"
+      ],
+      [
+       "wikipedia.org",
+       "25 years and 11 months",
+       "13 January 2001",
+       "13 January 2028"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "domain-expiration-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "github.com expires on 9 October 2028",
+   "sub": "That is 1 year and 9 months from today.",
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "Status",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "647 days left"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "What usually happens if nobody renews it",
+     "note": "Typical for .com and similar endings. Country endings have their own rules, and most owners do renew.",
+     "columns": [
+      "Stage",
+      "About when"
+     ],
+     "rows": [
+      [
+       "Owner can still renew",
+       "until about 23 November 2028"
+      ],
+      [
+       "Owner can buy it back for an extra fee",
+       "until about 23 December 2028"
+      ],
+      [
+       "Deleted, anyone can register it",
+       "about 28 December 2028"
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Registration record",
+     "note": "Read live from the registry (RDAP).",
+     "columns": [
+      "",
+      ""
+     ],
+     "rows": [
+      [
+       "Domain",
+       "github.com"
+      ],
+      [
+       "Registrar",
+       "MarkMonitor Inc."
+      ],
+      [
+       "Registered",
+       "9 October 2007"
+      ],
+      [
+       "Last changed",
+       "7 September 2026"
+      ],
+      [
+       "Expires",
+       "9 October 2028"
+      ],
+      [
+       "Name servers",
+       "dns1.p08.nsone.net, dns2.p08.nsone.net, dns3.p08.nsone.net, dns4.p08.nsone.net, ns-1283.awsdns-32.org, ns-1707.awsdns-21.co.uk, ns-421.awsdns-52.com, ns-520.awsdns-01.net"
+      ]
+     ],
+     "more": 2
+    }
+   ]
+  }
+ },
+ "google-cache-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "We found a saved copy",
+   "sub": "example.com/",
+   "blocks": [
+    {
+     "kind": "note",
+     "tone": "pass",
+     "text": "Newest copy: https://web.archive.org/web/20270101040755/https://example.com/"
+    },
+    {
+     "kind": "checks",
+     "title": "Where we looked",
+     "items": [
+      {
+       "tone": "info",
+       "label": "Google's cache: closed",
+       "detail": "Google took away the cached link in 2024. The old cache: search no longer works for any page."
+      },
+      {
+       "tone": "pass",
+       "label": "Wayback Machine: saved on 1 January 2027"
+      },
+      {
+       "tone": "pass",
+       "label": "Common Crawl: read on 2 December 2026",
+       "detail": "In the crawl of December 2026. Many AI models learn from this archive."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Older copies, one for each month",
+     "columns": [
+      "Saved on",
+      "Open"
+     ],
+     "rows": [
+      [
+       "1 January 2027",
+       "https://web.archive.org/web/20270101040755/https://example.com/"
+      ],
+      [
+       "31 December 2026",
+       "https://web.archive.org/web/20261231010405/https://example.com/"
+      ],
+      [
+       "30 November 2026",
+       "https://web.archive.org/web/20261130235814/https://example.com/"
+      ],
+      [
+       "31 October 2026",
+       "https://web.archive.org/web/20261031234705/https://example.com/"
+      ],
+      [
+       "30 September 2026",
+       "https://web.archive.org/web/20260930235048/https://example.com/"
+      ],
+      [
+       "31 August 2026",
+       "https://web.archive.org/web/20260831233500/https://example.com/"
+      ]
+     ],
+     "more": 7
+    }
+   ]
+  }
+ },
+ "grammar-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "8 changes made",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Corrected text",
+     "content": "There are three reasons why we receive so many returns. The customer doesn't read the size table, the photos are too dark and we forgot to write how long the shirt is. We should have changed this last year."
+    },
+    {
+     "kind": "list",
+     "title": "What changed",
+     "items": [
+      "Their → There (homophone error: possessive pronoun vs. adverb/expletive)",
+      "reason → reasons (subject-verb agreement with \"are three\")",
+      "recieve → receive (spelling correction: i-before-e rule)",
+      "customers doesn't → customer doesn't or customers don't (subject-verb agreement). *Note: \"customers doesn't\" corrected to \"customer doesn't\" to match the singular \"table\".*",
+      "photos is → photos are (subject-verb agreement with plural \"photos\")",
+      "to → too (excessive degree)"
+     ],
+     "more": 2
+    }
+   ]
+  }
+ },
+ "hosting-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "basecamp.com is behind Cloudflare, Inc.",
+   "sub": "A delivery network stands in front, so the real host is hidden.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "What we found",
+     "columns": [
+      "",
+      ""
+     ],
+     "rows": [
+      [
+       "Platform",
+       "No clear sign"
+      ],
+      [
+       "Network owner",
+       "Cloudflare, Inc."
+      ],
+      [
+       "IP address",
+       "104.18.14.58, 104.18.15.58"
+      ],
+      [
+       "Country of the network",
+       "Not shared"
+      ],
+      [
+       "Web server",
+       "cloudflare"
+      ],
+      [
+       "DNS run by",
+       "cloudflare.com"
+      ]
+     ],
+     "more": 1
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "The network's country is where the company registered its addresses. The machine itself can stand somewhere else."
+    }
+   ]
+  }
+ },
+ "ip-lookup": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "github.com uses 1 IP address",
+   "sub": "The network belongs to Microsoft Corporation.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Addresses",
+     "columns": [
+      "IP address",
+      "Owner",
+      "Network range",
+      "Country",
+      "Name of the server"
+     ],
+     "rows": [
+      [
+       "20.207.73.82",
+       "Microsoft Corporation",
+       "20.192.0.0 to 20.255.255.255",
+       "Not shared",
+       "-"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "keyword-density-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "16,847 words in en.wikipedia.org/wiki/Coffee",
+   "sub": "The most used word is \"coffee\", 3.6% of the text.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Your keywords",
+     "columns": [
+      "Keyword",
+      "Times",
+      "Density"
+     ],
+     "rows": [
+      [
+       "coffee",
+       "611",
+       "3.6%"
+      ],
+      [
+       "caffeine",
+       "35",
+       "0.2%"
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Single words",
+     "columns": [
+      "Phrase",
+      "Times",
+      "Density"
+     ],
+     "rows": [
+      [
+       "coffee",
+       "611",
+       "3.6%"
+      ],
+      [
+       "retrieved",
+       "118",
+       "0.7%"
+      ],
+      [
+       "original",
+       "84",
+       "0.5%"
+      ],
+      [
+       "archived",
+       "82",
+       "0.5%"
+      ],
+      [
+       "isbn",
+       "56",
+       "0.3%"
+      ],
+      [
+       "may",
+       "42",
+       "0.2%"
+      ]
+     ],
+     "more": 9
+    },
+    {
+     "kind": "table",
+     "title": "Two-word phrases",
+     "columns": [
+      "Phrase",
+      "Times",
+      "Density"
+     ],
+     "rows": [
+      [
+       "1 2",
+       "37",
+       "0.2%"
+      ],
+      [
+       "january 2010",
+       "28",
+       "0.2%"
+      ],
+      [
+       "coffee beans",
+       "18",
+       "0.1%"
+      ],
+      [
+       "retrieved 18",
+       "17",
+       "0.1%"
+      ],
+      [
+       "fair trade",
+       "16",
+       "0.1%"
+      ],
+      [
+       "pendergrast 2001",
+       "15",
+       "0.1%"
+      ]
+     ],
+     "more": 9
+    }
+   ]
+  }
+ },
+ "keyword-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "358 keyword ideas for \"email marketing\"",
+   "sub": "Read live from Google's own suggestions.",
+   "stats": [
+    {
+     "label": "Questions",
+     "value": "39"
+    },
+    {
+     "label": "Buying words",
+     "value": "38"
+    },
+    {
+     "label": "Other ideas",
+     "value": "281"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "People who may buy (38)",
+     "note": "They compare, ask for a price or look for the best.",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "email marketing tools",
+       "3"
+      ],
+      [
+       "email marketing agency",
+       "3"
+      ],
+      [
+       "email marketing companies",
+       "3"
+      ],
+      [
+       "email marketing near me",
+       "4"
+      ],
+      [
+       "email marketing software",
+       "3"
+      ],
+      [
+       "email marketing services",
+       "3"
+      ]
+     ],
+     "more": 32
+    },
+    {
+     "kind": "table",
+     "title": "Questions (39)",
+     "note": "Good subjects for articles and FAQs.",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "what is mailchimp email marketing",
+       "5"
+      ],
+      [
+       "how email marketing works",
+       "4"
+      ],
+      [
+       "how email marketing is done",
+       "5"
+      ],
+      [
+       "how email marketing",
+       "3"
+      ],
+      [
+       "how email marketing is effective",
+       "5"
+      ],
+      [
+       "what's email marketing all about",
+       "5"
+      ]
+     ],
+     "more": 33
+    },
+    {
+     "kind": "table",
+     "title": "More ideas (281)",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "email marketing platforms",
+       "3"
+      ],
+      [
+       "email marketing manager",
+       "3"
+      ],
+      [
+       "email marketing jobs",
+       "3"
+      ],
+      [
+       "email marketing jobs remote",
+       "4"
+      ],
+      [
+       "email marketing manager jobs",
+       "4"
+      ],
+      [
+       "email marketing specialist",
+       "3"
+      ]
+     ],
+     "more": 275
+    }
+   ]
+  }
+ },
+ "landing-page-copy-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Landing page copy ready",
+   "sub": "Edit it before you use it. Check every fact.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Landing page copy",
+     "content": "HEADLINE\nWeekly meal plans and shopping lists for busy families\n\nSUBHEADLINE\nSave time and money on family dinners with plans that adapt to food allergies.\n\nBUTTON\nStart 14-Day Free Trial\n\nPROBLEM\nDeciding what to cook every night takes too much time and energy. Plus, managing picky eaters and food allergies makes grocery shopping harder than it should be.\n\nBENEFITS\nAllergy friendly\nEvery meal plan works around your family's specific food allergies and restrictions.\n\nSave money\nStop wasting food and money with exact grocery lists based on what you plan to cook.\n\nQuick dinners\nCook simple, healthy meals that young children actually enjoy eating.\n\nHOW IT WORKS\n1. Tell us your family size, budget, and any food allergies.\n2. Get a custom weekly meal plan and matching grocery list.\n3. Cook your meals and easily update your list as you shop.\n\nQUESTIONS\nHow much does it cost?\nIt costs $6 a month after your first 14 days are free, and you can cancel anytime.\n\nCan I change meals I do not like?\nYes, you can easily swap out any recipe in your weekly plan before finalizing your grocery list.\n\nWill my kids actually eat the food?\nThe recipes are designed specifically for families with young children, focusing on simple and familiar ingredients.\n\nLAST CALL\nMake dinner planning simple for [add your price or trial details].\nBUTTON\nStart 14-Day Free Trial"
+    }
+   ]
+  }
+ },
+ "meta-description-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "5 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "Order a custom handmade oak desk built to your specifications. Each piece is crafted in three weeks and delivered free anywhere in the UK from £490.",
+     "note": "148 characters, may be cut in Google"
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "Upgrade your home office with a solid oak desk made to order. Enjoy free UK delivery on all custom wooden furniture starting at £490 today.",
+     "note": "139 characters, fits in Google"
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Discover durable craftsmanship with a handmade oak desk tailored to your space. Built in three weeks with free UK delivery starting at £490.",
+     "note": "140 characters, fits in Google"
+    }
+   ]
+  }
+ },
+ "mobile-friendly-test": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "prominelle.com works on phones, with things to fix",
+   "sub": "We read the page as a phone and checked the code behind it.",
+   "score": 91,
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "Phone checks",
+     "items": [
+      {
+       "tone": "warn",
+       "label": "6 places use text under 12 px",
+       "detail": "We read styles inside the HTML, not separate CSS files.",
+       "fix": "Use 16 px for body text."
+      },
+      {
+       "tone": "warn",
+       "label": "Images come in one size only",
+       "fix": "Add srcset, so phones load smaller files."
+      },
+      {
+       "tone": "pass",
+       "label": "The page fits the screen width",
+       "detail": "width=device-width, initial-scale=1"
+      },
+      {
+       "tone": "pass",
+       "label": "Visitors can zoom"
+      },
+      {
+       "tone": "pass",
+       "label": "No fixed wide blocks in the HTML"
+      }
+     ],
+     "more": 2
+    }
+   ]
+  }
+ },
+ "on-page-seo-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "On-page score for \"profound pricing\"",
+   "sub": "prominelle.com/blog/profound-pricing. 60% of the score is the keyword, 40% is the page itself.",
+   "score": 89,
+   "stats": [
+    {
+     "label": "Keyword use",
+     "value": "84%"
+    },
+    {
+     "label": "Exact uses",
+     "value": "2"
+    },
+    {
+     "label": "Main text",
+     "value": "959 words"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "Fix these first",
+     "items": [
+      {
+       "tone": "fail",
+       "label": "Not in the meta description",
+       "detail": "\"Profound has no public price for brands now. The $399 and $499 figures are old. See what …\"",
+       "fix": "Google shows matching words in bold. Use the phrase once."
+      },
+      {
+       "tone": "warn",
+       "label": "Meta description",
+       "detail": "\"Profound has no public price for brands now. The $399 and $499 figures are old. See what its page says, what …\" (158 characters)",
+       "fix": "Google may cut it. Keep it under about 155 characters."
+      },
+      {
+       "tone": "warn",
+       "label": "The words are in the H2 and H3 headings, not as one phrase",
+       "detail": "\"Quick answer . What Profound's pricing page says# . Why you still see $399 and $499# . Ho…\"",
+       "fix": "Use the phrase or a close version in one subheading."
+      }
+     ]
+    },
+    {
+     "kind": "checks",
+     "title": "Where \"profound pricing\" appears",
+     "items": [
+      {
+       "tone": "fail",
+       "label": "Not in the meta description",
+       "detail": "\"Profound has no public price for brands now. The $399 and $499 figures are old. See what …\"",
+       "fix": "Google shows matching words in bold. Use the phrase once."
+      },
+      {
+       "tone": "warn",
+       "label": "The words are in the H2 and H3 headings, not as one phrase",
+       "detail": "\"Quick answer . What Profound's pricing page says# . Why you still see $399 and $499# . Ho…\"",
+       "fix": "Use the phrase or a close version in one subheading."
+      },
+      {
+       "tone": "pass",
+       "label": "In the page title",
+       "detail": "\"Profound Pricing (Dec 2026): No Public Price for Brands\""
+      },
+      {
+       "tone": "pass",
+       "label": "In the H1 heading",
+       "detail": "\"Profound pricing: what it costs and why old prices are wrong\""
+      },
+      {
+       "tone": "pass",
+       "label": "In the first 120 words",
+       "detail": "\"Blog 31 Dec 2026 Buyer's guide Profound pricing what it costs and why old prices are wron…\""
+      }
+     ],
+     "more": 3
+    },
+    {
+     "kind": "snippet",
+     "title": "How it may look in Google",
+     "url": "https://prominelle.com/blog/profound-pricing",
+     "heading": "Profound Pricing (Dec 2026): No Public Price for Brands",
+     "description": "Profound has no public price for brands now. The $399 and $499 figures are old. See what its page says, what to ask on the call, and tools with ..."
+    }
+   ]
+  }
+ },
+ "outline-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Outline ready",
+   "sub": "Edit it before you use it. Check every fact.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Outline",
+     "content": "Suggested Title: How to Choose a Standing Desk for a Small Home Office\n\nH2: Direct Answer: What to Look for in a Small Space Standing Desk\n- Measure your exact floor space and clearance needs before shopping.\n- Choose a desk width between 40 and 48 inches to fit tight areas without sacrificing workspace.\n- Prioritize electric adjustment mechanisms for quick transitions in cramped rooms.\n\nH2: Determining the Right Dimensions\n- H3: Desk Width Options\n- 30 to 40 inches for ultra-tight corners or alcoves.\n- 42 to 48 inches for standard small rooms with a single monitor setup.\n- H3: Depth Constraints\n- Look for shallow depths of 24 inches or less so the desk does not block walkways.\n- Account for monitor arms that clamp on the back edge to save surface area.\n\nH2: Mechanism Types for Compact Workspaces\n- H3: Electric Standing Desks\n- Offer smooth height adjustment at the push of a button.\n- Require proximity to a wall outlet and management of power cords.\n- H3: Manual and Pneumatic Desks\n- Hand-crank or spring-assisted models do not need electricity.\n- Best for placement away from wall outlets in awkward corners.\n\nH2: Frame and Storage Features\n- H3: C-Leg vs. T-Leg Frames\n- C-leg frames provide easier side entry and more legroom in tight spaces.\n- T-leg frames offer slightly better stability at maximum height.\n- H3: Integrated Storage Solutions\n- Choose models with built-in drawers …"
+    }
+   ]
+  }
+ },
+ "paragraph-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "3 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "Cold brew coffee naturally tastes sweeter than hot coffee because the cold water extraction process pulls out less acid from the beans. When you make hot coffee, the high temperature quickly dissolves bitter compounds and acids that dominate the flavor profile. In contrast, the cold brew method relies on time rather than heat to extract the coffee flavors. Because the water stays cold throughout the entire process, it leaves behind most of the acids and bitter oils. This creates a smooth cup with a naturally sweet taste without adding any sugar or other sweeteners.",
+     "note": "94 words"
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "Cold brew coffee tastes sweeter than hot coffee because cold water extracts less acid from the coffee grounds during the brewing process. Hot water acts fast to release harsh acids and bitter elements into the liquid, which requires milk or sugar to balance. When coffee is brewed cold, the reduced acidity lets the natural sugars and smoother flavor notes come forward. This method requires a long steeping time, usually between twelve and eighteen hours, to reach full strength. The result is a naturally mild beverage that tastes much sweeter and smoother than standard hot coffee.",
+     "note": "95 words"
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Cold brew coffee has a naturally sweeter taste than hot coffee because the cold water used for extraction releases less acid. Traditional hot brewing methods use high temperatures that dissolve bitter acids very quickly. By using cold water instead, the brewing process avoids pulling out those harsh elements, leaving a clean flavor profile. This slow method requires twelve to eighteen hours of steeping time to build enough strength. Without the high heat, the natural sweetness of the coffee bean remains intact, creating a remarkably smooth drink that needs no added sugar.",
+     "note": "91 words"
+    }
+   ]
+  }
+ },
+ "paragraph-rewriter": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "3 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "Because many customers are facing delays, management decided to open a new warehouse in Leeds in March to speed up shipping."
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "Management is opening a warehouse in Leeds in March to fix customer delivery delays."
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Since many customers have experienced delivery delays, management decided to open an additional warehouse in Leeds in March to help ship orders faster."
+    }
+   ]
+  }
+ },
+ "paraphrasing-tool": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Paraphrased text ready",
+   "sub": "52 words in, 51 words out. Check that the meaning is still right.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Paraphrased text",
+     "content": "Rest is not an inactive condition. As we slumber, the mind organizes daily happenings, consolidates certain recollections and allows others to dissolve. Individuals who get under six hours of nightly rest across a fortnight score roughly as poorly on focus assessments as those who remained awake for an entire 24-hour stretch."
+    }
+   ]
+  }
+ },
+ "product-description-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "3 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "You get a grey 100% lambswool blanket, measuring 130 x 180 cm. Woven in Portugal and weighing 950 grams, this piece offers natural warmth. Care for it by washing cold by hand.",
+     "note": "32 words"
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "You get a grey wool blanket measuring 130 x 180 cm, made from 100% lambswool. Woven in Portugal with a weight of 950 grams, it provides a warm, natural layer for your home. This blanket is designed for simple use and requires careful maintenance. Wash it cold by hand to keep the wool in good condition over time.",
+     "note": "58 words"
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "You get a grey 100% lambswool blanket, woven in Portugal.\n- Measures 130 x 180 cm\n- Weighs 950 grams\n- Made of 100% lambswool\n- Woven in Portugal\n- Wash cold by hand",
+     "note": "29 words"
+    }
+   ]
+  }
+ },
+ "query-fan-out-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "10 likely searches behind 2 questions",
+   "sub": "Predicted by an AI model. These are not logs from ChatGPT or Google.",
+   "blocks": [
+    {
+     "kind": "list",
+     "title": "What is the best CRM for a small agency?",
+     "items": [
+      "best CRM for small agency 2027",
+      "Hubspot vs Salesforce vs Zoho for small business",
+      "top CRM software reviews for marketing agencies",
+      "affordable CRM pricing comparison small team",
+      "best client management CRM alternatives"
+     ]
+    },
+    {
+     "kind": "list",
+     "title": "How much does a CRM cost?",
+     "items": [
+      "CRM pricing models 2027",
+      "how much does a CRM cost per user",
+      "average cost of enterprise CRM software",
+      "Salesforce pricing tiers vs competitors",
+      "hidden costs of CRM implementation reviews"
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Words that come back most",
+     "note": "Your pages should cover these.",
+     "columns": [
+      "Word",
+      "Searches"
+     ],
+     "rows": [
+      [
+       "small",
+       "3"
+      ],
+      [
+       "pricing",
+       "3"
+      ],
+      [
+       "best",
+       "2"
+      ],
+      [
+       "2027",
+       "2"
+      ],
+      [
+       "salesforce",
+       "2"
+      ],
+      [
+       "software",
+       "2"
+      ]
+     ],
+     "more": 2
+    }
+   ]
+  }
+ },
+ "question-keyword-tool": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "169 questions about \"crm\"",
+   "sub": "From what people type into Google.",
+   "blocks": [
+    {
+     "kind": "list",
+     "title": "How (19)",
+     "items": [
+      "how crm works",
+      "how crm software works",
+      "how crm looks like",
+      "how crm works for business",
+      "how crm tools work",
+      "how crm is used"
+     ],
+     "more": 13
+    },
+    {
+     "kind": "list",
+     "title": "What (32)",
+     "items": [
+      "what crm stand for",
+      "what crm",
+      "what crm systems are there",
+      "what crm means",
+      "what crm does keller williams use",
+      "what crms are there"
+     ],
+     "more": 26
+    },
+    {
+     "kind": "list",
+     "title": "Why (15)",
+     "items": [
+      "why crm is down today",
+      "why crm is down",
+      "why crm stock is down today",
+      "why crm stock is down",
+      "why crml stock is down today",
+      "why crm stock is up today"
+     ],
+     "more": 9
+    }
+   ]
+  }
+ },
+ "redirect-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "2 addresses checked",
+   "sub": "2 of them redirect.",
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "What we found",
+     "items": [
+      {
+       "tone": "warn",
+       "label": "1 chain with more than one step",
+       "detail": "http://www.github.com/",
+       "fix": "Redirect straight to the last address."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Every step",
+     "columns": [
+      "Start",
+      "Steps",
+      "Ends at",
+      "Final status"
+     ],
+     "rows": [
+      [
+       "http://github.com/",
+       "301 Moved for good → 200 OK",
+       "https://github.com/",
+       "200 OK"
+      ],
+      [
+       "http://www.github.com/",
+       "301 Moved for good → 301 Moved for good → 200 OK",
+       "https://github.com/",
+       "200 OK"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "robots-txt-tester": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "1 of 2 tests are blocked",
+   "sub": "prominelle.com.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Who may open what",
+     "columns": [
+      "Page",
+      "Bot",
+      "Result",
+      "Because of"
+     ],
+     "rows": [
+      [
+       "/pricing",
+       "OAI-SearchBot",
+       "Allowed",
+       "Line 2: Allow: /"
+      ],
+      [
+       "/app/settings",
+       "OAI-SearchBot",
+       "Blocked",
+       "Line 3: Disallow: /app/"
+      ]
+     ]
+    },
+    {
+     "kind": "checks",
+     "title": "The file itself",
+     "items": [
+      {
+       "tone": "pass",
+       "label": "Every line is written correctly"
+      },
+      {
+       "tone": "pass",
+       "label": "1 sitemap listed",
+       "detail": "https://prominelle.com/sitemap.xml"
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "title": "Your robots.txt",
+     "content": "User-Agent: *\nAllow: /\nDisallow: /app/\nDisallow: /api/\nDisallow: /auth/\nDisallow: /oauth/\nDisallow: /report/\n\nSitemap: https://prominelle.com/sitemap.xml\n"
+    }
+   ]
+  }
+ },
+ "sentence-rewriter": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "8 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "Our software helps businesses cut invoice processing time significantly."
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "Businesses use our software to process invoices much faster."
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "Invoice processing takes much less time with our software."
+    }
+   ]
+  }
+ },
+ "seo-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "SEO score for prominelle.com",
+   "sub": "Strong page, few things to fix.",
+   "score": 96,
+   "stats": [
+    {
+     "label": "Title and meta tags",
+     "value": "91%"
+    },
+    {
+     "label": "Content",
+     "value": "91%"
+    },
+    {
+     "label": "Structure and links",
+     "value": "100%"
+    },
+    {
+     "label": "Server and technical",
+     "value": "100%"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "Fix these first",
+     "items": [
+      {
+       "tone": "warn",
+       "label": "Meta description",
+       "detail": "\"Get AI to recommend your SaaS, web app or online business. See what ChatGPT, Google AI Mode and Gemini say, f…\" (156 characters)",
+       "fix": "Google may cut it. Keep it under about 155 characters."
+      },
+      {
+       "tone": "warn",
+       "label": "1 long paragraph repeated",
+       "fix": "Keep each paragraph once."
+      }
+     ]
+    },
+    {
+     "kind": "snippet",
+     "title": "How it may look in Google",
+     "url": "https://prominelle.com/",
+     "heading": "Prominelle — AI Visibility for SaaS and Online Businesses",
+     "description": "Get AI to recommend your SaaS, web app or online business. See what ChatGPT, Google AI Mode and Gemini say, fix it, and check if it worked. ..."
+    },
+    {
+     "kind": "checks",
+     "title": "Title and meta tags",
+     "items": [
+      {
+       "tone": "warn",
+       "label": "Meta description",
+       "detail": "\"Get AI to recommend your SaaS, web app or online business. See what ChatGPT, Google AI Mode and Gemini say, f…\" (156 characters)",
+       "fix": "Google may cut it. Keep it under about 155 characters."
+      },
+      {
+       "tone": "pass",
+       "label": "Page title",
+       "detail": "\"Prominelle — AI Visibility for SaaS and Online Businesses\" (57 characters, about 507 px)"
+      },
+      {
+       "tone": "pass",
+       "label": "Canonical address",
+       "detail": "https://prominelle.com/"
+      },
+      {
+       "tone": "pass",
+       "label": "The page may be indexed"
+      },
+      {
+       "tone": "pass",
+       "label": "Language set to \"en\""
+      }
+     ],
+     "more": 2
+    }
+   ]
+  }
+ },
+ "seo-compare": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Both pages score 97",
+   "sub": "prominelle.com: 97. prominelle.com: 97. These are page basics, not rankings.",
+   "stats": [
+    {
+     "label": "Your page",
+     "value": "97/100"
+    },
+    {
+     "label": "Other page",
+     "value": "97/100"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Side by side",
+     "columns": [
+      "",
+      "Your page",
+      "Other page"
+     ],
+     "rows": [
+      [
+       "Title and meta tags",
+       "91%",
+       "91%"
+      ],
+      [
+       "Content",
+       "100%",
+       "100%"
+      ],
+      [
+       "Structure and links",
+       "100%",
+       "100%"
+      ],
+      [
+       "Server and technical",
+       "100%",
+       "100%"
+      ],
+      [
+       "Title",
+       "Profound Pricing (Dec 2026): No Public Price for Brands",
+       "AI visibility tool pricing 2026: 18 tools compared"
+      ],
+      [
+       "Meta description",
+       "Profound has no public price for brands now. The $399 and $499 figures are old. See what its page says, what to ask on the call, and tools with public prices.",
+       "What AI visibility tools really cost in December 2026. 18 prices read from official pages, cost per AI answer, yearly discounts and the limits that change your bill."
+      ]
+     ],
+     "more": 11
+    },
+    {
+     "kind": "table",
+     "title": "Words they use and you don't",
+     "note": "Use the ones that fit your page. Skip brand names.",
+     "columns": [
+      "Word or phrase",
+      "Times on their page"
+     ],
+     "rows": [
+      [
+       "se visible",
+       "10"
+      ],
+      [
+       "tool prices",
+       "4"
+      ],
+      [
+       "prominelle pro",
+       "3"
+      ],
+      [
+       "visible basic",
+       "3"
+      ],
+      [
+       "answer cost",
+       "3"
+      ],
+      [
+       "six limits",
+       "3"
+      ]
+     ],
+     "more": 9
+    },
+    {
+     "kind": "checks",
+     "title": "Your page: what to fix",
+     "items": [
+      {
+       "tone": "warn",
+       "label": "Meta description",
+       "detail": "\"Profound has no public price for brands now. The $399 and $499 figures are old. See what its page says, what …\" (158 characters)",
+       "fix": "Google may cut it. Keep it under about 155 characters."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "seo-title-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "8 options ready",
+   "sub": "Pick one and make it yours. Check every fact before you publish.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "1",
+     "content": "How to clean white shoes with baking soda at home",
+     "note": "49 characters, fits in Google"
+    },
+    {
+     "kind": "text",
+     "title": "2",
+     "content": "How to clean white shoes in 15 minutes easily",
+     "note": "45 characters, fits in Google"
+    },
+    {
+     "kind": "text",
+     "title": "3",
+     "content": "How to clean white shoes fast using baking soda",
+     "note": "47 characters, fits in Google"
+    }
+   ]
+  }
+ },
+ "sitemap-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Sitemap with 1 page of example.com",
+   "sub": "Every page we could reach by links is in the file.",
+   "blocks": [
+    {
+     "kind": "code",
+     "title": "sitemap.xml",
+     "filename": "sitemap.xml",
+     "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://example.com/</loc>\n    <lastmod>2026-12-30</lastmod>\n  </url>\n</urlset>\n",
+     "note": "Upload it to https://example.com/sitemap.xml, then add the line \"Sitemap: https://example.com/sitemap.xml\" to robots.txt."
+    }
+   ]
+  }
+ },
+ "subdomain-finder": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "13 live subdomains of basecamp.com",
+   "sub": "From public certificate logs, then checked in DNS.",
+   "stats": [
+    {
+     "label": "Live",
+     "value": "13"
+    },
+    {
+     "label": "Seen, now off",
+     "value": "0"
+    },
+    {
+     "label": "Wildcards",
+     "value": "6"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Live now",
+     "columns": [
+      "Subdomain",
+      "IP address"
+     ],
+     "rows": [
+      [
+       "3.basecamp.com",
+       "104.18.13.81"
+      ],
+      [
+       "api.basecamp.com",
+       "104.18.15.58"
+      ],
+      [
+       "app.basecamp.com",
+       "104.18.1.105"
+      ],
+      [
+       "help.basecamp.com",
+       "104.18.14.58"
+      ],
+      [
+       "mcp.basecamp.com",
+       "104.18.15.58"
+      ],
+      [
+       "status.basecamp.com",
+       "104.18.15.58"
+      ]
+     ],
+     "more": 7
+    },
+    {
+     "kind": "list",
+     "title": "Wildcard certificates",
+     "note": "These cover any name, so more subdomains may exist.",
+     "items": [
+      "*.upload.3.basecamp.com",
+      "*.upload.basecamp.com",
+      "*.basecamp.com",
+      "*.3.basecamp.com",
+      "*.storage.basecamp.com",
+      "*.app.basecamp.com"
+     ]
+    }
+   ]
+  }
+ },
+ "summarizer": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Summary ready",
+   "sub": "131 words in, 53 words out. Check that the meaning is still right.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Summary",
+     "content": "- Summer colonies have up to 60,000 bees, mostly female workers.\n- Workers clean, feed young, build wax, guard, and finally collect nectar.\n- Making one pound of honey requires visiting two million flowers.\n- The queen lays up to 2,000 eggs a day.\n- Workers push non-working male drones out of the hive in autumn."
+    }
+   ]
+  }
+ },
+ "tf-idf-tool": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "25 words the other pages share and yours lacks",
+   "sub": "Compared with 2 pages. Words that only one page uses are left out.",
+   "stats": [
+    {
+     "label": "Your main text",
+     "value": "2,591 words"
+    },
+    {
+     "label": "Their average",
+     "value": "2,701 words"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Missing from your page",
+     "note": "Each one is a topic to think about, not a word to force in.",
+     "columns": [
+      "Word or phrase",
+      "Pages using it",
+      "Their use per 1,000 words",
+      "Yours"
+     ],
+     "rows": [
+      [
+       "ziptie",
+       "2 of 2",
+       "3.4",
+       "0.0"
+      ],
+      [
+       "aiclicks",
+       "2 of 2",
+       "2.6",
+       "0.0"
+      ],
+      [
+       "writing",
+       "2 of 2",
+       "1.5",
+       "0.0"
+      ],
+      [
+       "costs",
+       "2 of 2",
+       "1.1",
+       "0.0"
+      ],
+      [
+       "daily checks",
+       "2 of 2",
+       "0.9",
+       "0.0"
+      ],
+      [
+       "add-ons",
+       "2 of 2",
+       "0.8",
+       "0.0"
+      ]
+     ],
+     "more": 19
+    },
+    {
+     "kind": "table",
+     "title": "Used much less than theirs",
+     "columns": [
+      "Word or phrase",
+      "Pages using it",
+      "Their use per 1,000 words",
+      "Yours"
+     ],
+     "rows": [
+      [
+       "peec",
+       "2 of 2",
+       "10.8",
+       "5.0"
+      ],
+      [
+       "peec ai",
+       "2 of 2",
+       "6.2",
+       "3.1"
+      ],
+      [
+       "otterly",
+       "2 of 2",
+       "3.2",
+       "1.5"
+      ],
+      [
+       "choose",
+       "2 of 2",
+       "2.8",
+       "1.2"
+      ],
+      [
+       "credits",
+       "2 of 2",
+       "2.2",
+       "0.8"
+      ],
+      [
+       "articles",
+       "2 of 2",
+       "2.2",
+       "0.4"
+      ]
+     ],
+     "more": 9
+    },
+    {
+     "kind": "table",
+     "title": "Most important shared words",
+     "columns": [
+      "Word or phrase",
+      "Pages using it",
+      "Their use per 1,000 words",
+      "Yours"
+     ],
+     "rows": [
+      [
+       "questions",
+       "2 of 2",
+       "14.5",
+       "8.5"
+      ],
+      [
+       "engines",
+       "2 of 2",
+       "11.9",
+       "8.1"
+      ],
+      [
+       "peec",
+       "2 of 2",
+       "10.8",
+       "5.0"
+      ],
+      [
+       "prominelle",
+       "2 of 2",
+       "10.2",
+       "8.9"
+      ],
+      [
+       "daily",
+       "2 of 2",
+       "9.4",
+       "7.7"
+      ],
+      [
+       "december",
+       "2 of 2",
+       "8.0",
+       "8.5"
+      ]
+     ],
+     "more": 14
+    }
+   ]
+  }
+ },
+ "title-description-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "3 pages checked",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Titles and descriptions",
+     "note": "A title fits in about 580 px and a description in about 920 px on a computer.",
+     "columns": [
+      "Page",
+      "Title",
+      "Title length",
+      "Description",
+      "Description length"
+     ],
+     "rows": [
+      [
+       "prominelle.com",
+       "Prominelle — AI Visibility for SaaS and Online Businesses",
+       "57 · Good",
+       "Get AI to recommend your SaaS, web app or online business. See what ChatGPT, Google AI Mode and Gemini say, fix it, and check if it worked. First scan free.",
+       "156 · Too long"
+      ],
+      [
+       "prominelle.com/pricing",
+       "Prominelle pricing: AI visibility tracking from $29 a month",
+       "59 · Good",
+       "Pro $29: 25 buyer questions, checked weekly. Growth $99: 50 questions, 3 brands, checked daily. Both cover ChatGPT, Google AI Mode and Gemini. First scan free.",
+       "159 · Too long"
+      ],
+      [
+       "prominelle.com/blog",
+       "AI visibility guides for SaaS teams and founders · Prominelle",
+       "61 · Good",
+       "Research and how-tos on AI visibility: how AI picks which brands to recommend, what a visibility report really measures, and how to get listed on the pages AI cites.",
+       "165 · Too long"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "website-authority-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "ahrefs.com has the most authority",
+   "sub": "From links between websites, measured by Common Crawl, October to December 2026.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Side by side",
+     "columns": [
+      "Domain",
+      "Authority",
+      "Level",
+      "Place by links",
+      "Popularity in Chrome"
+     ],
+     "rows": [
+      [
+       "ahrefs.com",
+       "69",
+       "Very strong",
+       "About #330",
+       "Top 50,000"
+      ],
+      [
+       "semrush.com",
+       "66",
+       "Very strong",
+       "About #610",
+       "Top 50,000"
+      ],
+      [
+       "moz.com",
+       "63",
+       "Very strong",
+       "About #1,000",
+       "Top 500,000"
+      ],
+      [
+       "seranking.com",
+       "55",
+       "Strong",
+       "About #4,800",
+       "Top 500,000"
+      ]
+     ]
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "Use the score to compare, not as a goal. To judge ahrefs.com, add three or four sites that show up for the same searches."
+    }
+   ]
+  }
+ },
+ "website-content-generator": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Website text ready",
+   "sub": "Edit it before you use it. Check every fact.",
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Website text",
+     "content": "H1: Bookkeeping service for freelance designers in Canada\n\nBrightleaf is a bookkeeping service for freelance designers in Canada, providing fixed-price monthly bookkeeping and tax-ready books at year end.\n\nH2: Who it is for\n\nThis service is for freelance designers based in Canada who want to outsource their bookkeeping.\n\nH2: What is included\n\nThe service includes two dedicated bookkeepers, answers within one working day, a monthly report, and tax-ready books at year end.\n\nH2: How it works\n\nYou sign up for the service, your two bookkeepers handle your monthly records and answer your questions within one working day, and you receive a monthly report plus tax-ready books at year end.\n\nH2: Price\n\nFixed price of $149 a month.\n\nH2: Questions\n\nHow much does the service cost? The price is a fixed $149 a month.\nWho will handle my books? Two bookkeepers are assigned to you.\nWhen do I get my financial reports? You receive a monthly report and tax-ready books at year end.\nHow fast do you answer questions? Answers are provided within one working day."
+    }
+   ]
+  }
+ },
+ "website-crawler": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "30 pages of prominelle.com checked",
+   "sub": "5 kinds of problem found. We saw 79 more pages and stopped at the free limit.",
+   "stats": [
+    {
+     "label": "Pages read",
+     "value": "30"
+    },
+    {
+     "label": "Broken",
+     "value": "0"
+    },
+    {
+     "label": "Without description",
+     "value": "0"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "Problems across the site",
+     "items": [
+      {
+       "tone": "warn",
+       "label": "Same title on several pages: 2",
+       "detail": "/, /auth/sign-in?next=/app",
+       "fix": "Write one title per page."
+      },
+      {
+       "tone": "warn",
+       "label": "Same description on several pages: 3",
+       "detail": "/, /auth/sign-in?next=/app, /scan",
+       "fix": "Write one description per page."
+      },
+      {
+       "tone": "warn",
+       "label": "Pages with noindex: 1",
+       "detail": "/scan",
+       "fix": "Fine for login or cart pages. Remove it from pages you want found."
+      },
+      {
+       "tone": "warn",
+       "label": "Pages with under 150 words: 2",
+       "detail": "/app, /scan",
+       "fix": "Add useful text, or check that it does not need JavaScript."
+      },
+      {
+       "tone": "warn",
+       "label": "Slow pages (over 1.5 s): 1",
+       "detail": "/scan",
+       "fix": "Add caching or a CDN."
+      }
+     ],
+     "more": 4
+    },
+    {
+     "kind": "table",
+     "title": "Every page we read",
+     "columns": [
+      "Page",
+      "Status",
+      "Title",
+      "Words",
+      "Internal links"
+     ],
+     "rows": [
+      [
+       "/",
+       "200",
+       "Prominelle — AI Visibility for SaaS and Online Businesses",
+       "2036",
+       "89"
+      ],
+      [
+       "/pricing",
+       "200",
+       "Prominelle pricing: AI visibility tracking from $29 a month",
+       "1322",
+       "89"
+      ],
+      [
+       "/app",
+       "200",
+       "Prominelle — AI Visibility for SaaS and Online Businesses",
+       "52",
+       "5"
+      ],
+      [
+       "/scan",
+       "200",
+       "Free AI visibility scan — Prominelle",
+       "47",
+       "2"
+      ],
+      [
+       "/product/visibility",
+       "200",
+       "AI visibility tracking for ChatGPT, AI Mode and Gemini — Prominelle",
+       "1155",
+       "87"
+      ],
+      [
+       "/product/sources",
+       "200",
+       "AI citation and source tracking — Prominelle",
+       "1031",
+       "87"
+      ]
+     ],
+     "more": 24
+    }
+   ]
+  }
+ },
+ "website-speed-test": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Speed basics for prominelle.com",
+   "sub": "Light and quick to answer.",
+   "score": 93,
+   "stats": [
+    {
+     "label": "First answer",
+     "value": "131 ms"
+    },
+    {
+     "label": "Weight",
+     "value": "987 KB"
+    },
+    {
+     "label": "Scripts",
+     "value": "15"
+    },
+    {
+     "label": "Images",
+     "value": "112"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "checks",
+     "title": "What slows it down",
+     "items": [
+      {
+       "tone": "warn",
+       "label": "1 scripts hold up the page",
+       "fix": "Add defer or async to scripts in the head."
+      },
+      {
+       "tone": "pass",
+       "label": "First answer in 131 ms",
+       "detail": "Best of two visits from our server."
+      },
+      {
+       "tone": "pass",
+       "label": "About 987 KB to load",
+       "detail": "The HTML and 40 files named in it. Files added later by scripts are not counted."
+      },
+      {
+       "tone": "pass",
+       "label": "No very large images"
+      },
+      {
+       "tone": "pass",
+       "label": "Images have a set size"
+      }
+     ],
+     "more": 4
+    },
+    {
+     "kind": "table",
+     "title": "Largest files",
+     "columns": [
+      "File",
+      "Type",
+      "Size"
+     ],
+     "rows": [
+      [
+       "https://prominelle.com/_next/static/chunks/1255-60d8dc7c8c9309a1.js",
+       "application/javascript",
+       "171 KB"
+      ],
+      [
+       "https://prominelle.com/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+       "application/javascript",
+       "169 KB"
+      ],
+      [
+       "https://prominelle.com/_next/static/chunks/polyfills-42372ed130431b0a.js",
+       "application/javascript",
+       "110 KB"
+      ],
+      [
+       "https://prominelle.com/_next/static/chunks/5382-4db4a5c79ee66995.js",
+       "application/javascript",
+       "32 KB"
+      ],
+      [
+       "https://prominelle.com/_next/static/chunks/app/page-889b326d55bb7306.js",
+       "application/javascript",
+       "19 KB"
+      ],
+      [
+       "https://prominelle.com/_next/static/chunks/4965-5fba350779c0d359.js",
+       "application/javascript",
+       "17 KB"
+      ]
+     ],
+     "more": 6
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "This is a check from a server, not from a phone. For Google's own Core Web Vitals, open https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fprominelle.com%2F"
+    }
+   ]
+  }
+ },
+ "website-traffic-checker": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "Who gets more visitors",
+   "sub": "From Google's Chrome UX Report and the Tranco list.",
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Side by side",
+     "note": "Smaller numbers mean more visitors.",
+     "columns": [
+      "Website",
+      "People in Chrome",
+      "Daily rank",
+      "Last month"
+     ],
+     "rows": [
+      [
+       "resend.com",
+       "Top 50,000",
+       "#9,067",
+       "Up 27%"
+      ],
+      [
+       "postmarkapp.com",
+       "Top 100,000",
+       "#19,709",
+       "Down 7%"
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "title": "Daily rank of resend.com",
+     "note": "1 is the most visited site in the world. So a falling number is good news.",
+     "columns": [
+      "Date",
+      "Rank"
+     ],
+     "rows": [
+      [
+       "31 Dec",
+       "#9,067"
+      ],
+      [
+       "25 Dec",
+       "#9,872"
+      ],
+      [
+       "19 Dec",
+       "#10,398"
+      ],
+      [
+       "13 Dec",
+       "#10,692"
+      ],
+      [
+       "7 Dec",
+       "#11,177"
+      ],
+      [
+       "1 Dec",
+       "#11,670"
+      ]
+     ],
+     "more": 1
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "We show places, not visits. Nobody outside the company knows its real visits, and tools that show an exact number are guessing it."
+    }
+   ]
+  }
+ },
+ "whois-lookup": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "wikipedia.org is registered",
+   "sub": "Managed by MarkMonitor Inc.",
+   "stats": [
+    {
+     "label": "Age",
+     "value": "25 years and 11 months"
+    },
+    {
+     "label": "Expires in",
+     "value": "1 year"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "Registration record",
+     "note": "Read live from the registry (RDAP).",
+     "columns": [
+      "",
+      ""
+     ],
+     "rows": [
+      [
+       "Domain",
+       "wikipedia.org"
+      ],
+      [
+       "Registrar",
+       "MarkMonitor Inc."
+      ],
+      [
+       "Registered",
+       "13 January 2001"
+      ],
+      [
+       "Last changed",
+       "17 December 2026"
+      ],
+      [
+       "Expires",
+       "13 January 2028"
+      ],
+      [
+       "Name servers",
+       "ns0.wikimedia.org, ns1.wikimedia.org, ns2.wikimedia.org"
+      ]
+     ],
+     "more": 2
+    },
+    {
+     "kind": "note",
+     "tone": "info",
+     "text": "Owner names are usually hidden. Privacy law and registrar privacy services keep them out of public records."
+    }
+   ]
+  }
+ },
+ "youtube-keyword-tool": {
+  "date": "2027-01-01",
+  "result": {
+   "headline": "253 keyword ideas for \"notion template\"",
+   "sub": "Read live from YouTube's own suggestions.",
+   "stats": [
+    {
+     "label": "Questions",
+     "value": "13"
+    },
+    {
+     "label": "Buying words",
+     "value": "16"
+    },
+    {
+     "label": "Other ideas",
+     "value": "224"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "table",
+     "title": "People who may buy (16)",
+     "note": "They compare, ask for a price or look for the best.",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "notion template alternative",
+       "3"
+      ],
+      [
+       "notion agency template",
+       "3"
+      ],
+      [
+       "notion best template",
+       "3"
+      ],
+      [
+       "best notion journal template",
+       "4"
+      ],
+      [
+       "notion review template",
+       "3"
+      ],
+      [
+       "notion literature review template",
+       "4"
+      ]
+     ],
+     "more": 10
+    },
+    {
+     "kind": "table",
+     "title": "Questions (13)",
+     "note": "Good subjects for articles and FAQs.",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "how to notion template",
+       "4"
+      ],
+      [
+       "how to make notion template",
+       "5"
+      ],
+      [
+       "how to sell notion templates",
+       "5"
+      ],
+      [
+       "how to create notion template",
+       "5"
+      ],
+      [
+       "how to create notion template to sell",
+       "7"
+      ],
+      [
+       "how to use notion templates",
+       "5"
+      ]
+     ],
+     "more": 7
+    },
+    {
+     "kind": "table",
+     "title": "More ideas (224)",
+     "columns": [
+      "Keyword",
+      "Words"
+     ],
+     "rows": [
+      [
+       "notion templates",
+       "2"
+      ],
+      [
+       "notion templates for students aesthetic",
+       "5"
+      ],
+      [
+       "notion templates for productivity",
+       "4"
+      ],
+      [
+       "notion template tutorial",
+       "3"
+      ],
+      [
+       "notion templates free",
+       "3"
+      ],
+      [
+       "notion templates aesthetic",
+       "3"
+      ]
+     ],
+     "more": 218
+    }
+   ]
+  }
+ }
+}

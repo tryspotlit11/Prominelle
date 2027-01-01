@@ -6,6 +6,12 @@ export const guide: Guide = {
   seoTitle: "How to Get Listed on the Pages AI Cites",
   excerpt:
     "Find pages cited in AI answers, identify relevant opportunities and check the results of your outreach over time.",
+  verdict: [
+    { label: "Start with", text: "The lists AI already reads for your buyer questions, where a rival is named and you are not." },
+    { label: "Send", text: "A short note to the writer: who you are, where you fit, a free account to test." },
+    { label: "Skip", text: "Fake reviews, hidden paid posts and big review sites that never show up in your answers." },
+    { label: "Then", text: "Ask the same questions again after a few weeks and compare." },
+  ],
   category: "How-to",
   cover: "fix",
   published: "2026-10-01",
@@ -89,7 +95,7 @@ export const guide: Guide = {
         {
           t: "figure",
           fragment: "sources",
-          caption: "Sample illustration for the fictional brand Acme Email: cited pages grouped by site. Not real data.",
+          caption: "What the list looks like with real data: the sites ChatGPT cited most when we scanned Tally, a form builder.",
         },
       ],
     },
@@ -221,5 +227,5 @@ export const guide: Guide = {
       ],
     },
   ],
-  related: ["how-ai-picks-brands", "mentions-vs-citations"],
+  related: ["see-which-websites-chatgpt-cites", "how-ai-picks-brands", "ai-visibility-tools-that-give-fixes"],
 };

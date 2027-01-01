@@ -6,7 +6,7 @@ import Faq, { type FaqItem } from "@/components/marketing/Faq";
 import { BreadcrumbSchema } from "@/components/site/Breadcrumbs";
 import ScanForm from "@/components/sections/ScanForm";
 import { PRICING, getPlan } from "@/lib/plans";
-import { shotFile } from "@/lib/guides/shots";
+import { ShotCard, ShotNote } from "@/components/site/Shot";
 import InstantCheck from "@/components/shortlists/InstantCheck";
 import { instantTopics } from "@/lib/shortlists/instant";
 
@@ -28,8 +28,6 @@ const FREE_SCAN = [
   ["Not included", `Repeat checks. Weekly tracking is on Pro, $${PRICING.monthly} a month.`],
 ];
 
-const EXAMPLE = shotFile("prominelle-who-gets-named", "", "");
-const SOURCES = shotFile("prominelle-sources", "", "");
 
 /* Other free ways to check. Facts read on each page, 30 December 2026. */
 const OTHER_WAYS = [
@@ -131,22 +129,18 @@ export default function ChatGPTVisibilityChecker() {
         </dl>
       </Section>
       <Section index="04" label="What you see">
-        <SectionHeader title="Who gets named, and why." sub="Every number opens the saved answer behind it. These screens use sample data for a fictional brand." />
+        <SectionHeader title="Who gets named, and why." sub="Every number opens the saved answer behind it." />
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
-          {[
-            [EXAMPLE, "Prominelle report showing which brands AI names for each buyer question", "Each question, and the brands named in the answer."],
-            [SOURCES, "Prominelle sources report with cited pages and ranked gaps", "The pages behind the answers, and the ones that leave you out."],
-          ].map(([img, alt, caption]) => {
-            const i = img as typeof EXAMPLE;
-            return (
-              <figure key={i.src}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={i.src} width={i.w} height={i.h} alt={alt as string} loading="lazy" className="h-auto w-full rounded-2xl border border-white/[0.09]" />
-                <figcaption className="mt-3 text-body-13 text-ink-muted">{caption as string}</figcaption>
-              </figure>
-            );
-          })}
+          <figure>
+            <ShotCard name="card-ranking" />
+            <figcaption className="mt-3 text-center text-body-15 text-ink-secondary">The brands AI names, in order.</figcaption>
+          </figure>
+          <figure>
+            <ShotCard name="card-reads" />
+            <figcaption className="mt-3 text-center text-body-15 text-ink-secondary">The pages behind the answers.</figcaption>
+          </figure>
         </div>
+        <ShotNote className="mt-8 text-center" />
         <h3 className="mt-14 text-title-24 text-ink">Other free ways to check</h3>
         <dl className="mt-5 max-w-3xl">
           {OTHER_WAYS.map(([k, v]) => (
@@ -157,7 +151,7 @@ export default function ChatGPTVisibilityChecker() {
           ))}
         </dl>
       </Section>
-      <Section index="04" label="Reading the result">
+      <Section index="05" label="Reading the result">
         <SectionHeader
           title="A mention is not a citation."
           sub="A mention means ChatGPT names your brand in its answer. A citation means it links to a page as a source. You can have one without the other, so the scan shows both."
@@ -182,7 +176,7 @@ export default function ChatGPTVisibilityChecker() {
           <Link href="/chatgpt-rank-tracker" className="text-accent underline underline-offset-4 hover:text-accent-hover">ChatGPT rank tracker</Link>.
         </p>
       </Section>
-      <Section index="05" label="Questions">
+      <Section index="06" label="Questions">
         <SectionHeader title="Before you check." />
         <div className="mt-10 max-w-3xl">
           <Faq items={QUESTIONS} schema />

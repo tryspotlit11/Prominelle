@@ -67,8 +67,8 @@ const LIMITS: { title: string; body: string; means: string }[] = [
     means: "Open the answer behind any number. Every one is saved in full, with its pages.",
   },
   {
-    title: "Fan-outs are predicted",
-    body: "The searches shown behind a prompt on the Fan-outs page are predicted by our model, not captured from an AI app.",
+    title: "AI searches are predicted",
+    body: "The searches shown behind a prompt on the AI searches page are predicted by our model, not captured from an AI app.",
     means: "They are labelled “Predicted” everywhere in the app.",
   },
 ];

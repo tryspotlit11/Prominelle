@@ -31,7 +31,9 @@ const PER_PROMPT = 5;
 
 /* ── Predict ───────────────────────────────────────────────────────── */
 
-export async function predictSearches(questions: string[]): Promise<string[][]> {
+/** `strict` is for the public tool: an error instead of our stand-in list,
+    because that page says the searches come from an AI model. */
+export async function predictSearches(questions: string[], strict = false): Promise<string[][]> {
   const year = new Date().getFullYear();
   const list = questions.map((q, i) => `Q${i + 1}: ${q}`).join("\n");
   const prompt = `AI assistants such as ChatGPT, Perplexity and Google AI Mode answer a question by first running several short web searches of their own (query fan-out), then reading the pages those searches return.
@@ -58,8 +60,9 @@ Q1: search one | search two | search three | search four | search five`;
         .filter((s) => s.length > 2)
         .slice(0, PER_PROMPT);
     }
-    return out.map((s, i) => (s.length ? s : fallback(questions[i], year)));
+    return strict ? out : out.map((s, i) => (s.length ? s : fallback(questions[i], year)));
   } catch (err) {
+    if (strict) throw err;
     console.warn("[fan-outs] prediction failed, using fallback:", err instanceof Error ? err.message : err);
     return questions.map((q) => fallback(q, year));
   }

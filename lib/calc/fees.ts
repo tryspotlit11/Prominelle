@@ -1,6 +1,6 @@
 /* What a SaaS pays to take payments: card fee, billing fee and merchant of
-   record fee together. Used by /tools/saas-payment-fee-calculator and inside
-   two shortlists. Published US prices, read December 31, 2026. Pure arithmetic. */
+   record fee together. Used inside two
+   shortlists. Published US prices, read December 31, 2026. Pure arithmetic. */
 
 export const FEES_READ = "2026-12-31";
 

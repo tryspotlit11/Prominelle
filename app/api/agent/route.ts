@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { returnAgentMessage, takeAgentMessage } from "@/lib/ai-usage";
-import { brandAgentReply, type AgentTurn } from "@/lib/moves/brand-agent";
+import { agentMessagesUsed, returnAgentMessage, takeAgentMessage } from "@/lib/ai-usage";
+import { getPlanId } from "@/lib/entitlements";
+import { getPlan } from "@/lib/plans";
+import { agentMeta, brandAgentReply, type AgentTurn } from "@/lib/moves/brand-agent";
 
-/* POST { messages: [{ role, text }] } → { reply }
+/* GET → { brand, domain, ready, starters, left }   what the panel opens with
+   POST { messages: [{ role, text }], page? } → { reply, action? }
+   An action is only an offer: the card runs it after a Yes.
    Ask AI (Improve). The conversation lives in the browser; each call
    sends the last turns and the server adds the brand's tracking data. */
 
@@ -19,10 +23,18 @@ function allowed(userId: string): boolean {
   return true;
 }
 
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const [meta, planId, used] = await Promise.all([agentMeta(user.id).catch(() => null), getPlanId(user.id), agentMessagesUsed(user.id).catch(() => 0)]);
+  const limit = getPlan(planId).agentMessages;
+  return NextResponse.json({ ...(meta ?? { brand: "", domain: "", ready: false, starters: [] }), left: limit === null ? null : Math.max(0, limit - used) });
+}
+
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
-  const b = (await req.json().catch(() => null)) as { messages?: unknown } | null;
+  const b = (await req.json().catch(() => null)) as { messages?: unknown; page?: unknown } | null;
   const messages = (Array.isArray(b?.messages) ? b.messages : [])
     .filter((m): m is AgentTurn => Boolean(m) && typeof m === "object" && (m.role === "user" || m.role === "assistant") && typeof m.text === "string")
     .slice(-14)
@@ -34,7 +46,7 @@ export async function POST(req: NextRequest) {
   const allowance = await takeAgentMessage(user.id);
   if (!allowance.ok) return NextResponse.json({ error: allowance.message, upgradeUrl: "/app/settings/plan" }, { status: 402 });
   try {
-    return NextResponse.json({ reply: await brandAgentReply(user.id, messages), left: allowance.left });
+    return NextResponse.json({ ...(await brandAgentReply(user.id, messages, typeof b?.page === "string" ? b.page.slice(0, 400) : undefined)), left: allowance.left });
   } catch (err) {
     await returnAgentMessage(user.id);
     console.error("[agent] reply failed:", err);

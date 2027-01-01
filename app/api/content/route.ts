@@ -3,7 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { loadBrandReport } from "@/lib/brand-report";
 import { findClient } from "@/lib/clients";
 import { assertCan } from "@/lib/entitlements";
-import { createPiece, listPieces } from "@/lib/content/store";
+import { promptOptions } from "@/lib/content/options";
+import { createPiece, findMovePiece, getPiece, listPieces } from "@/lib/content/store";
 import { runResearch } from "@/lib/content/run";
 import { matchesContentMove } from "@/lib/content/publication";
 import { getMove } from "@/lib/moves/store";
@@ -31,6 +32,16 @@ export async function POST(req: NextRequest) {
   const mode = body.mode === "optimize" ? "optimize" : "write";
   if (!promptKey) return NextResponse.json({ error: "Pick the question this page should win." }, { status: 400 });
 
+  const moveId = typeof body.moveId === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.moveId) ? body.moveId : null;
+  /* one click, one page: a second click opens the page already started */
+  if (body.once === true && moveId) {
+    const move = await getMove(moveId, user.id);
+    const started = move ? await findMovePiece(user.id, move.domain, moveId) : undefined;
+    const piece = started ? await getPiece(started, user.id) : null;
+    /* one that failed before it read anything is started afresh */
+    if (piece && !(piece.stage === "failed" && !piece.research)) return NextResponse.json({ id: piece.id, existing: true });
+  }
+
   const gate = await assertCan(user.id, "content");
   if (!gate.ok) return NextResponse.json({ error: gate.reason, upgradeUrl: gate.upgradeUrl }, { status: 402 });
 
@@ -42,7 +53,8 @@ export async function POST(req: NextRequest) {
   const domain = report.model.you.domain ?? report.history[0]?.domain ?? "";
 
   /* improving a page: the research reads its type; "page" until then */
-  const format = mode === "optimize" ? "page" : isFormat(body.format) && body.format !== "page" ? body.format : "listicle";
+  const suggested = () => promptOptions(report).find((o) => o.key === promptKey)?.format ?? "listicle";
+  const format = mode === "optimize" ? "page" : isFormat(body.format) && body.format !== "page" ? body.format : suggested();
   const raw = (body.settings ?? {}) as Partial<ContentSettings>;
   const base = defaultSettings(format);
   const settings: ContentSettings = {
@@ -54,8 +66,8 @@ export async function POST(req: NextRequest) {
     ...(body.auto === true ? { auto: true } : {}),
   };
 
-  if (typeof body.moveId === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.moveId)) {
-    const move = await getMove(body.moveId, user.id);
+  if (moveId) {
+    const move = await getMove(moveId, user.id);
     if (matchesContentMove(move, domain, prompt.key)) settings.moveId = move.id;
   }
 

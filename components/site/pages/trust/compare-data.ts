@@ -61,7 +61,7 @@ export const ROWS: Row[] = [
     id: "best-for",
     label: "Best for",
     cells: {
-      prominelle: { text: "Founders and in-house marketers at SaaS, web apps, and online businesses who want fixes with proof, not only charts" },
+      prominelle: { text: "SaaS, online businesses and online brands whose founders or marketers want fixes with proof, not only charts" },
       profound: { text: "Enterprise brands and large agencies, with a sales-led setup", src: T("profound", "§1") },
       peec: { text: "In-house marketing teams and SEO/GEO agencies", src: T("peec", "§1") },
       otterly: { text: "SME and mid-market marketing teams; agencies on higher plans", src: T("otterly", "§1") },

@@ -32,7 +32,16 @@ const plain = (md: string) =>
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 /* "You want" → "you want", but "B2B" and "AI" stay as they are */
 const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-const year = (s: Shortlist) => s.updated.slice(0, 4);
+/* The year is shown only when the page was checked in the year we build it,
+   so a title never claims a new year, or shows an old one. */
+const year = (s: Shortlist) => (s.modified.startsWith(String(new Date().getFullYear())) ? ` (${s.modified.slice(0, 4)})` : "");
+/* The longest ending that still fits in a Google result (60 characters). */
+const titleOf = (s: Shortlist) => {
+  const start = `${s.guide.h1}${year(s)}`;
+  const ends = s.from ? [": Prices & Picks", ": Prices", ""] : [": ChatGPT's Picks", ""];
+  return start + (ends.find((e) => (start + e).length <= 60) ?? "");
+};
+const priceLine = (s: Shortlist) => s.from && `${list(s.from.prices.map((p) => `${p.name}: ${p.price}`))}.`;
 
 /* the fee calculator helps on the two pages about taking payments */
 const FEE_PAGES = new Set(["best-subscription-billing-software-for-saas", "best-merchant-of-record-for-saas"]);
@@ -64,8 +73,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const s = getShortlist(slug);
   if (!s) return {};
-  const title = s.guide.seo?.title ?? `${s.guide.h1} (${year(s)}): ChatGPT's Picks`;
-  const description = s.guide.seo?.description ?? `ChatGPT names ${list(s.brands.slice(0, 3).map((b) => b.name))} most often. See all ${s.brands.length} tools, who each one suits, and side-by-side comparisons from ${s.runs.length} real answers.`;
+  const title = s.guide.seo?.title ?? titleOf(s);
+  const description = s.guide.seo?.description ?? `ChatGPT names ${list(s.brands.slice(0, 3).map((b) => b.name))} most often. See all ${s.brands.length} tools, ${s.from ? "what they cost" : "side-by-side comparisons"} and who each one suits.`;
   const path = `/shortlists/${s.slug}`;
   return {
     title,
@@ -99,7 +108,8 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
   const topDomains = s.domains.slice(0, 8);
   const changes = changesBetween(s);
   /* same group first, then the rest */
-  const others = SHORTLISTS.filter((o) => o.slug !== s.slug)
+  /* lists already under Read next are not repeated */
+  const others = SHORTLISTS.filter((o) => o.slug !== s.slug && !s.next.some(([href]) => href === `/shortlists/${o.slug}`))
     .sort((a, b) => Number(b.guide.group === g.group) - Number(a.guide.group === g.group))
     .slice(0, 6);
 
@@ -176,6 +186,12 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
             <div className="p-6 sm:p-8">
               <h2 id="short-answer" className="text-title-24 text-ink">{s.question}</h2>
               <p className="mt-3 max-w-[66ch] text-body-17 text-ink-secondary">{summary(s)}</p>
+              {s.from && (
+                <p className="mt-3 max-w-[66ch] text-body-15 text-ink-secondary">
+                  <strong className="font-[500] text-ink">What they cost.</strong> {priceLine(s)}{" "}
+                  <a href={`#${g.facts?.[0].id ?? "tools"}`} className={link}>See all prices</a>, checked by us on <time dateTime={s.from.checked}>{longDate(s.from.checked)}</time>.
+                </p>
+              )}
             </div>
             <ul className="grid gap-px border-t border-white/[0.08] bg-white/[0.08] sm:grid-cols-3">
               {s.brands.slice(0, 3).map((b) => (
@@ -270,9 +286,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
           {FEE_PAGES.has(s.slug) && (
             <Block id="fee-calculator" title="What would it cost you?" sub="Type your own numbers. Fees are from each company’s own price page, for a US company selling subscriptions. This part is not from ChatGPT.">
               <PaymentFees />
-              <p className="mt-5 text-body-15 text-ink-secondary">
-                <Link href="/tools/saas-payment-fee-calculator" className={link}>See how we count and what is left out</Link>
-              </p>
+              <p className="mt-5 text-body-15 text-ink-secondary">Not included: currency conversion, refunds, chargebacks, payout fees, custom prices and your own work on sales tax.</p>
             </Block>
           )}
 
@@ -323,7 +337,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
             {s.faq && (
               <div className="mt-10 max-w-3xl">
                 <h3 className="text-title-20 text-ink">Choosing one</h3>
-                <p className="mt-2 text-body-13 text-ink-muted">Our view, not ChatGPT’s. Prominelle is our product.</p>
+                <p className="mt-2 text-body-13 text-ink-muted">Our view, not ChatGPT’s.{s.note && " Prominelle is our product."}</p>
                 <dl className="mt-5 space-y-5">
                   {s.faq.map((f) => (
                     <div key={f.q}>
@@ -389,6 +403,21 @@ export default async function ShortlistPage({ params }: { params: Promise<{ slug
               <p>These are ChatGPT’s suggestions, not our reviews. No brand pays to be listed. Prominelle (prominelle.com) makes an AI visibility tool. {s.note}</p>
             </div>
           </Block>
+
+          {s.next.length > 0 && (
+            <Block id="next" title="Read next">
+              <ul className="max-w-3xl">
+                {s.next.map(([href, label]) => (
+                  <li key={href} className="border-b border-white/[0.07]">
+                    <Link href={href} className="group flex min-h-14 items-center justify-between gap-4 py-3 text-body-15 text-ink-secondary transition-colors hover:text-ink">
+                      {label}
+                      <Chevron className="shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          )}
 
           <Block id="more" title="More shortlists">
             <ul className="grid gap-x-10 sm:grid-cols-2">

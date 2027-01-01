@@ -6,7 +6,7 @@ export const guide: Guide = {
   base: "/compare",
   slug: "semrush",
   title: "Prominelle vs Semrush AI Visibility Toolkit: do you need the SEO giant?",
-  seoTitle: "Prominelle vs Semrush AI Visibility Toolkit (2026)",
+  seoTitle: "Prominelle vs Semrush AI Visibility Toolkit",
   description: "Semrush's AI toolkit costs $99 a month per domain, billed yearly. Prominelle starts at $29 monthly. See limits, AI engines, extra costs and screenshots side by side.",
   excerpt: "Semrush sells AI visibility as one more toolkit for SEO teams. Prominelle is a small tool for one job. Both track 25 questions on the entry plan, so the difference is everything around them.",
   category: "Comparison",
@@ -70,7 +70,7 @@ export const guide: Guide = {
       blocks: [
         { t: "p", text: "Semrush was built for people whose job is search. You get reports, and you decide what they mean. Prominelle was built for people whose job is something else." },
         { t: "p", text: "Each week it gives you a list in order. The first item might be “get on this list, AI cited it 20 times and you are not on it”, with the email written. When you finish, we ask the same questions again and show if AI names you more often." },
-        shot("prominelle-fixes", "Prominelle ranked worklist with a drafted pitch, fix status and a before and after result", "Prominelle: from the list to the result. Sample data for a fictional brand."),
+        shot("prominelle-fixes", "Prominelle ranked worklist with a drafted pitch, fix status and a before and after result", "Prominelle: what to do next, best first, with a finished page waiting for approval. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "It also flags wrong facts. If ChatGPT gives an old price for your product, that shows up as something to fix. Read [how to correct wrong facts in ChatGPT](/blog/fix-wrong-chatgpt-facts) to see what that work looks like." },
       ],
     },

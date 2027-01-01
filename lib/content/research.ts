@@ -120,6 +120,8 @@ export interface ResearchInput {
   rivals: string[];
   /** optimize mode: the page to improve */
   sourceUrl?: string;
+  /** the page's own subject, when the recommendation set one */
+  keyword?: string;
   language?: string;
   country?: string;
 }
@@ -207,7 +209,7 @@ export async function researchPrompt(input: ResearchInput): Promise<{ research: 
     .filter((s, i, all) => all.findIndex((x) => norm(x) === norm(s)) === i)
     .slice(0, 8);
 
-  const keyword = keywordFor(prompt, searches);
+  const keyword = input.keyword || keywordFor(prompt, searches);
   const questions = await peopleAsk(keyword, input.brand?.nounPhrase || report.category || "", language, country).catch(() => []);
   const { format, reason } = suggestFormat(prompt, baselines);
 

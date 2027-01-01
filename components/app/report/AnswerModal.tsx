@@ -96,7 +96,7 @@ export default function AnswerModal({
             ) : (
               <>
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ink-faint" />
-                {sample ? "Sample answer · fictional brand" : "Older answer · simulated"}
+                {sample ? "Saved example answer" : "Older answer · simulated"}
               </>
             )}
           </span>

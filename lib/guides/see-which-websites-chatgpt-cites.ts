@@ -6,7 +6,7 @@ export const guide: Guide = {
   slug: "see-which-websites-chatgpt-cites",
   title: "How to see which websites ChatGPT cites",
   seoTitle: "How to see which websites ChatGPT cites (4 ways)",
-  description: "Open the sources behind any ChatGPT answer in two clicks, then find the sites it uses for your whole category. Four methods, real screenshots and data from 83 answers.",
+  description: "Open the sources behind any ChatGPT answer in two clicks, then find the sites it uses for your whole category. Four methods and data from 83 answers.",
   excerpt: "Two clicks show the sources of one answer. One answer is not enough, though, because the pages change each time. Here is how to find the sites that keep coming back.",
   category: "How-to",
   cover: "sources",
@@ -74,8 +74,8 @@ export const guide: Guide = {
           { value: "0", label: "answers cited Reddit, G2, Capterra or Trustpilot" },
         ] },
         shot("prominelle-source-study", "Prominelle research page about which sites ChatGPT uses to pick software", "The full study, with the list of sites to download: [which sites ChatGPT uses to pick software](/research/chatgpt-software-picks)."),
-        { t: "p", text: "Two things to take from it. First, lists win for “best” questions. Ahrefs found the same at a larger scale: “best X” lists were 43.8% of the pages ChatGPT used across 750 questions. Second, many sites are not famous. 42% of the sites we could date were registered in 2026." },
-        { t: "p", text: "This was software, in the US, in December. Your category can look different. And other AI apps do: Gemini and Google AI Mode did cite Reddit in our own tracking." },
+        { t: "p", text: "Two things to take from it. First, lists win for “best” questions. Ahrefs found the same at a larger scale: “best X” lists were 43.8% of the pages ChatGPT used across 750 questions. Second, many sites are not famous. 42% of the sites we could date were registered in 2026. See more [numbers on AI citations](/research/ai-visibility-statistics#citations)." },
+        { t: "p", text: "This was software, in the US, in December. Your category can look different. And other AI apps do: Gemini and Google AI Mode did cite Reddit in our own tracking. Here is [how to check Gemini and Perplexity](/blog/track-gemini-and-perplexity-mentions)." },
       ],
     },
     {
@@ -99,7 +99,7 @@ export const guide: Guide = {
       time: "A few minutes",
       blocks: [
         { t: "p", text: "Most AI visibility tools save cited pages. Check for three things: does it read the real app, can you open the full answer, and does it tell you which pages leave you out?" },
-        shot("prominelle-sources", "Prominelle sources view with cited pages, citation counts and labels showing which pages miss the brand", "Prominelle: each cited page, how often it was used, and if you are on it. Sample data for a fictional brand."),
+        shot("prominelle-sources", "Prominelle sources view with cited pages, citation counts and labels showing which pages miss the brand", "Prominelle: every page AI cited, how often, and where you are missing. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "Prominelle does this for ChatGPT, Google AI Mode and Gemini. The [first scan is free](/scan) and shows the sources for 25 questions. [Peec AI](https://peec.ai), [OtterlyAI](https://otterly.ai) and [Profound](https://www.tryprofound.com) also report sources, and cover more AI apps." },
       ],
     },

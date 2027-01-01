@@ -77,7 +77,7 @@ export const page: DocPage = {
             "**Average position**: where you usually appear in a list. Lower is better.",
           ],
         },
-        { t: "figure", fragment: "answer", caption: "Sample only: an AI answer for the fictional brand Acme Email, with the brands it named." },
+        { t: "figure", fragment: "answer", caption: "A real ChatGPT answer from our scan of Tally, shortened, with the brands it named." },
         { t: "p", text: "The **Start here** checklist in the sidebar walks you through the first steps: see where you stand, read a real AI answer, see where AI gets its answers, connect Google (optional) and open your first recommendation." },
       ],
     },

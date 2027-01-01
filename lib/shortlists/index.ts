@@ -15,6 +15,7 @@
 
 import QUESTIONS from "./questions.json";
 import { CHECKED } from "./checked";
+import { FROM, NEXT, OWN_FAQ, PRICES, PRICES_CHECKED } from "./extras";
 import { GUIDES, type Guide } from "./guides";
 import aiVisibility from "./runs/best-ai-visibility-tools-for-saas.json";
 import crm from "./runs/best-crm-for-startups.json";
@@ -102,6 +103,21 @@ export interface Shortlist {
   guide: Guide;
   /** Buyer questions answered by us, labelled as ours, apart from ChatGPT's data. */
   faq?: { q: string; a: string }[];
+  /** short published prices for the most named tools, in that order */
+  from?: { checked: string; prices: { name: string; price: string }[] };
+  /** the next pages worth reading */
+  next: [href: string, label: string][];
+}
+
+/* The three most named tools whose price we could read. */
+function fromPrices(slug: string, brands: BrandCount[]): Shortlist["from"] {
+  const own = PRICES[slug];
+  const short = own
+    ? { checked: own.checked ?? PRICES_CHECKED, prices: Object.fromEntries(own.rows.flatMap((r) => (r.from ? [[r.label, r.from]] : []))) as Record<string, string> }
+    : FROM[slug];
+  if (!short) return undefined;
+  const prices = brands.filter((b) => short.prices[b.name]).slice(0, 4).map((b) => ({ name: b.name, price: short.prices[b.name] }));
+  return prices.length ? { checked: short.checked, prices } : undefined;
 }
 
 const domainOf = (url: string) => {
@@ -144,8 +160,13 @@ function allHosts(r: RawRun): string[] {
 function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
   const raw = RAW.find((r) => r.slug === q.slug);
   const checked = CHECKED[q.slug];
-  const guide = GUIDES[q.slug];
-  if (!raw || !checked || !guide) return null;
+  const base = GUIDES[q.slug];
+  if (!raw || !checked || !base) return null;
+  const prices = PRICES[q.slug];
+  /* our own price check joins the facts written in guides.ts */
+  const guide: Guide = prices
+    ? { ...base, facts: [{ id: "prices", title: "Prices compared", checked: prices.checked ?? PRICES_CHECKED, text: prices.text, rows: prices.rows }, ...(base.facts ?? [])] }
+    : base;
   const runs: ShortlistRun[] = raw.runs
     .filter((r) => checked.runs[r.run])
     .map((r) => ({
@@ -205,7 +226,9 @@ function build(q: (typeof QUESTIONS)[number]): Shortlist | null {
     searches: [...new Set(runs.flatMap((r) => r.searches))],
     note: checked.note,
     guide,
-    faq: checked.faq,
+    faq: checked.faq ?? OWN_FAQ[q.slug],
+    from: fromPrices(q.slug, brands),
+    next: NEXT[q.slug] ?? [],
   };
 }
 

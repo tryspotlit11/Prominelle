@@ -8,11 +8,11 @@ import {
   RankFragment,
   SearchMapFragment,
   SourcesFragment,
-  TrendFragment,
 } from "@/components/site/fragments";
+import Shot from "@/components/site/Shot";
 import type { FragmentName } from "@/lib/docs/types";
 
-/* Name → coded product fragment (fictional, labelled sample data). Shared by
+/* Name → coded product fragment (one real scan, lib/demo-data.ts). Shared by
    docs figures and blog covers so both always show the real product UI. */
 const FRAGMENTS: Record<FragmentName, () => ReactNode> = {
   answer: () => <AnswerFragment />,
@@ -20,7 +20,7 @@ const FRAGMENTS: Record<FragmentName, () => ReactNode> = {
   sources: () => <SourcesFragment />,
   fix: () => <FixFragment />,
   prove: () => <ProveFragment />,
-  trend: () => <TrendFragment />,
+  trend: () => <Shot name="card-trend" look="card" />,
   crawler: () => <CrawlerFragment />,
   searchmap: () => <SearchMapFragment />,
   chips: () => <MetricChips />,

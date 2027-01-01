@@ -22,7 +22,7 @@ export default async function AgentPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Ask AI" description="Ask what to do, or let it write for you. It already knows your data." />
+      <PageHeader title="Ask AI" description="Ask what to do, or let it start the work. It asks you first." />
       {!meta?.ready ? (
         <EmptyState title="Run your first scan" action={<Link href="/scan" className={BTN_PRIMARY}>Scan your site</Link>}>
           The AI works from your real ChatGPT answers, so it needs one scan of your brand first.

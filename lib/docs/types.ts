@@ -10,7 +10,7 @@ import type { IconName } from "@/lib/site-data";
 export type Inline = string;
 
 /* Coded product fragments from components/site/fragments.tsx, rendered as
-   live, labelled sample illustrations (fictional brand "Acme Email"). */
+   live illustrations from one real scan (lib/demo-data.ts). */
 export type FragmentName =
   | "answer"
   | "rank"

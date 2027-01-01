@@ -4,23 +4,22 @@ import ProminelleMark from "@/components/chrome/ProminelleMark";
 import { formatDate, guideHref, readingMinutes } from "@/lib/docs/meta";
 import type { Guide } from "@/lib/docs/types";
 
-/* Blog card (Peec + Trakkr): product cover on top, then "CATEGORY · date ·
-   N min", a bold title, a two-line excerpt and the author. The whole card
-   is one link. */
+/* Blog card: the picture, then topic, date and reading time, the title and
+   two lines of summary. The whole card is one link. */
 export default function PostCard({ post }: { post: Guide }) {
   return (
-    <Link
-      href={guideHref(post)}
-      className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0d0d0d] transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/[0.16]"
-    >
-      {post.cover && <Cover name={post.cover} slug={post.slug} className="border-b border-white/[0.06]" />}
-      <div className="flex flex-1 flex-col p-6">
+    <Link href={guideHref(post)} className="group block">
+      {post.cover && (
+        <Cover
+          name={post.cover}
+          slug={post.slug}
+          className="rounded-[16px] border border-white/[0.08] transition-colors duration-300 group-hover:border-white/[0.2]"
+        />
+      )}
+      <div className="pt-5">
         <PostMeta post={post} />
-        <h3 className="mt-3 text-title-20 leading-snug text-ink">{post.title}</h3>
-        <p className="mt-2.5 line-clamp-2 text-body-15 leading-[1.6] text-ink-muted">{post.excerpt}</p>
-        <div className="mt-auto pt-6">
-          <Author post={post} />
-        </div>
+        <h3 className="mt-2.5 text-balance text-title-20 leading-snug text-ink underline-offset-4 group-hover:underline">{post.title}</h3>
+        <p className="mt-2 line-clamp-2 text-body-15 text-ink-secondary">{post.excerpt}</p>
       </div>
     </Link>
   );

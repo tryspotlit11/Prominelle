@@ -9,7 +9,7 @@ export const guide: Guide = {
   slug: "profound",
   title: "Prominelle vs Profound: a $29 fix list or an enterprise platform?",
   seoTitle: "Prominelle vs Profound: price and features (Dec 2026)",
-  description: "Profound no longer has a public price for brands: one custom Enterprise plan, up to 11 AI engines. Prominelle starts at $29 for 3 apps and drafted fixes. Compare both.",
+  description: "Profound has no public price for brands: one custom Enterprise plan, up to 11 AI engines. Prominelle starts at $29 for 3 apps and drafted fixes. Compare both.",
   excerpt: "These two are rarely right for the same company. Profound is a large platform sold by contract. Prominelle is a small tool you can start tonight. This page helps you see quickly which side you are on.",
   category: "Comparison",
   cover: "prove",
@@ -74,7 +74,7 @@ export const guide: Guide = {
       id: "prominelle-better",
       title: "Where Prominelle fits better",
       blocks: [
-        shot("prominelle-dashboard", "Prominelle overview with visibility rate, share of voice, average position and the next page to work on", "Prominelle's overview. Sample data for a fictional brand."),
+        shot("prominelle-dashboard", "Prominelle overview with visibility rate, share of voice, average position and the next page to work on", "Prominelle's overview: your place, your rivals and what to do next. A real scan of Tally, a public brand that is not our customer."),
         { t: "list", items: [
           "**You can know tonight.** Type your website, check the questions, read the answers. No meeting.",
           "**One list.** A big platform needs somebody to run it. We rank the work and draft the first item.",

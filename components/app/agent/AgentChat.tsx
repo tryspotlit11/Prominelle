@@ -5,17 +5,24 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { AgentStarter } from "@/lib/moves/brand-agent";
 import { ArrowRightIcon, CheckIcon, SparkIcon } from "@/components/app/features/icons";
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS } from "@/components/app/features/ui";
+import type { AgentAction } from "@/lib/moves/agent-actions";
+import ActionCard, { type ActionResult } from "./ActionCard";
 
 /* Ask AI (Improve, 18 Dec). One chat that already knows the brand's
    tracking data. Starters come from that data; replies link to the move
    or page where the work is done; anything written has a Copy button.
-   The conversation stays in this browser (localStorage, per brand). */
+   The conversation stays in this browser (localStorage, per brand).
+   31 Dec: also beside every page (compact, AskPanel). It can offer to start
+   one thing; the card runs only when they press Yes. */
 
 const FOLLOW_UPS = ["Make it shorter", "Explain it more simply", "What else should I do?"];
 
-type Turn = { role: "user" | "assistant"; text: string };
+type Turn = { role: "user" | "assistant"; text: string; action?: AgentAction; result?: ActionResult };
 
-export default function AgentChat({ brand, domain, starters, left: leftAtLoad }: { brand: string; domain: string; starters: AgentStarter[]; /** agent messages left this month; null = no limit */ left: number | null }) {
+/** What the AI reads back: a started action is part of the conversation. */
+const forServer = (t: Turn) => ({ role: t.role, text: t.action ? `${t.text}\n(You offered: ${t.action.title}. ${t.result ? (t.result.ok ? "The founder said yes and it is started." : "The founder said no.") : "No answer yet."})` : t.text });
+
+export default function AgentChat({ brand, domain, starters, left: leftAtLoad, compact = false, page, onNavigate }: { brand: string; domain: string; starters: AgentStarter[]; /** beside a page, not a page of its own */ compact?: boolean; /** the page that is open */ page?: string; onNavigate?: () => void; /** agent messages left this month; null = no limit */ left: number | null }) {
   const [left, setLeft] = useState(leftAtLoad);
   const store = `spotlit-agent:${domain}`;
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -56,8 +63,8 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
     setText("");
     setBusy(true);
     setErr(null);
-    const res = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) }).catch(() => null);
-    const data = (res ? await res.json().catch(() => ({})) : {}) as { reply?: string; error?: string; left?: number | null };
+    const res = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.map(forServer), page }) }).catch(() => null);
+    const data = (res ? await res.json().catch(() => ({})) : {}) as { reply?: string; action?: AgentAction | null; error?: string; left?: number | null };
     setBusy(false);
     if (res?.status === 402) setLeft(0);
     if (!res?.ok || !data.reply) {
@@ -65,15 +72,15 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
       return;
     }
     if (typeof data.left === "number") setLeft(data.left);
-    setTurns([...next, { role: "assistant", text: data.reply }]);
+    setTurns([...next, { role: "assistant", text: data.reply, ...(data.action ? { action: data.action } : {}) }]);
     box.current?.focus();
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-220px)] flex-col rounded-[20px] border border-white/[0.08] bg-[linear-gradient(180deg,rgb(255_255_255/0.03),rgb(255_255_255/0.008))]">
-      <div className="flex-1 px-4 py-5 sm:px-7">
+    <div className={compact ? "flex min-h-0 flex-1 flex-col" : "flex min-h-[calc(100dvh-220px)] flex-col rounded-[20px] border border-white/[0.08] bg-[linear-gradient(180deg,rgb(255_255_255/0.03),rgb(255_255_255/0.008))]"}>
+      <div className={compact ? "min-h-0 flex-1 overflow-y-auto px-5 py-4" : "flex-1 px-4 py-5 sm:px-7"}>
         {turns.length === 0 ? (
-          <div className="mx-auto flex max-w-[640px] flex-col items-center gap-5 py-8 text-center">
+          <div className={`mx-auto flex max-w-[640px] flex-col items-center gap-5 text-center ${compact ? "py-2" : "py-8"}`}>
             <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-[#ffd68c]">
               <SparkIcon size={18} />
             </span>
@@ -81,7 +88,7 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
               <h2 className="text-[20px] font-[550] tracking-[-0.01em] text-ink">How can I help {brand}?</h2>
               <p className="text-body-13 text-ink-secondary">I&apos;ve read your AI answers, rivals and pages. Pick one, or type your own.</p>
             </div>
-            <div className="grid w-full gap-2 sm:grid-cols-2">
+            <div className={`grid w-full gap-2 ${compact ? "" : "sm:grid-cols-2"}`}>
               {starters.map((s) => (
                 <button key={s.title} type="button" onClick={() => ask(s.ask)} className={`flex cursor-pointer flex-col gap-1 rounded-[14px] border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 text-left transition-colors hover:border-white/[0.18] hover:bg-white/[0.04] ${FOCUS}`}>
                   <span className="text-body-13 font-[550] text-ink">{s.title}</span>
@@ -97,7 +104,10 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
                 {t.role === "user" ? (
                   <p className="max-w-[85%] rounded-[16px] rounded-br-[6px] bg-white/[0.07] px-4 py-2.5 text-body-13 whitespace-pre-wrap text-ink">{t.text}</p>
                 ) : (
-                  <Answer text={t.text} />
+                  <div className="flex w-full max-w-[92%] flex-col gap-3">
+                    <Answer text={t.text} onNavigate={onNavigate} />
+                    {t.action && <ActionCard action={t.action} result={t.result} onNavigate={onNavigate} onResult={(result) => setTurns((all) => all.map((x, j) => (j === i ? { ...x, result } : x)))} />}
+                  </div>
                 )}
               </li>
             ))}
@@ -132,7 +142,7 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
           e.preventDefault();
           void ask(text);
         }}
-        className="sticky bottom-0 border-t border-white/[0.07] bg-[#121212]/90 px-4 py-3 backdrop-blur sm:px-7"
+        className={`border-t border-white/[0.07] bg-[#121212]/90 px-4 py-3 ${compact ? "shrink-0" : "sticky bottom-0 backdrop-blur sm:px-7"}`}
       >
         {err && <p className="mx-auto mb-2 max-w-[760px] text-[13px] text-danger">{err}</p>}
         <div className="mx-auto flex max-w-[760px] items-end gap-2">
@@ -158,7 +168,7 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
         </div>
         <div className="mx-auto mt-1.5 flex max-w-[760px] items-center justify-between text-[11.5px] text-ink-muted">
           <span>
-            Drafts only: you send, post and publish.
+            It asks before it starts anything.
             {left !== null && (
               <>
                 {" "}
@@ -184,15 +194,15 @@ export default function AgentChat({ brand, domain, starters, left: leftAtLoad }:
 /** The answer's last line, "Next: [label](/app/…)", becomes a button. */
 const NEXT = /\n*\s*(?:\*\*)?Next:?(?:\*\*)?:?\s*\[([^\]]+)\]\((\/app\/[^)\s]+)\)\.?\s*$/i;
 
-function Answer({ text }: { text: string }) {
+function Answer({ text, onNavigate }: { text: string; onNavigate?: () => void }) {
   const next = NEXT.exec(text);
   const body = next ? text.slice(0, next.index).trim() : text;
   const [copied, setCopied] = useState(false);
   return (
-    <div className="group flex w-full max-w-[92%] flex-col gap-2">
+    <div className="group flex w-full flex-col gap-2">
       <div className="flex flex-col gap-2.5 text-body-13 leading-6 text-ink-secondary">{blocks(body)}</div>
       {next && (
-        <Link href={next[2]} className={`${BTN_SECONDARY} min-h-9 self-start`}>
+        <Link href={next[2]} onClick={onNavigate} className={`${BTN_SECONDARY} min-h-9 self-start`}>
           {next[1]}
           <ArrowRightIcon size={13} />
         </Link>

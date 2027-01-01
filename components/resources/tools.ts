@@ -5,7 +5,7 @@ import type { ToolId } from "@/lib/tools";
    only, so the index, each tool page and the "more tools" row all say the
    same thing about the same tool. */
 /* the file checks, plus the calculators and the finder, which run in their own pages */
-export type FreeToolId = ToolId | "visibility-checker" | "question-finder" | "claude-skill" | "cost-calculator" | "fee-calculator";
+export type FreeToolId = ToolId | "visibility-checker" | "question-finder" | "claude-skill" | "cost-calculator";
 
 export type ToolMeta = {
   id: FreeToolId;
@@ -85,13 +85,5 @@ export const TOOLS: ToolMeta[] = [
     line: "Compare what 16 AI visibility tools charge for what you need.",
     category: "Budget",
     verb: "Compare prices",
-  },
-  {
-    id: "fee-calculator",
-    href: "/tools/saas-payment-fee-calculator",
-    name: "SaaS payment fee calculator",
-    line: "See what Stripe, Paddle, Polar and others take from your sales.",
-    category: "Budget",
-    verb: "Compare fees",
   },
 ];

@@ -13,7 +13,8 @@ import VisibilityRadar from "@/components/app/report/charts/VisibilityRadar";
 import { pct } from "@/components/app/report/format";
 import { colorMap } from "@/components/app/report/palette";
 import { ArrowRightIcon } from "@/components/app/features/icons";
-import { LINK } from "@/components/app/features/ui";
+import { BTN_SECONDARY, LINK } from "@/components/app/features/ui";
+import WriteButton from "@/components/app/content/WriteButton";
 import type { BrandReport } from "@/lib/brand-report";
 import { isGap, latestChange, placeOf, rankBy, type TrendPoint } from "@/lib/report-metrics";
 
@@ -33,6 +34,7 @@ export default function OverviewReport({
   headerActions,
   shared = false,
   moves,
+  waiting = 0,
   moveMarkers = [],
 }: {
   report: BrandReport;
@@ -44,6 +46,8 @@ export default function OverviewReport({
   headerActions?: ReactNode;
   /** This week's moves (Improve · This week), owner only. Replaces "Your next page" when present. */
   moves?: { id: string; title: string; typeLabel: string; effortMin: number }[];
+  /** Finished work that needs the founder's yes. */
+  waiting?: number;
   /** When moves started, for the markers on the visibility chart. */
   moveMarkers?: { date: string; label: string }[];
   /** The public, read-only share page: no owner-only controls or app links. */
@@ -217,6 +221,12 @@ export default function OverviewReport({
         <div className="flex flex-col gap-4">
           {!shared && moves && moves.length > 0 ? (
             <Card id="this-week" title="Do this next" hint="Recommendations picked from your own answers, each with a ready draft and a receipt." bodyClassName="px-5 pb-5 sm:px-6">
+              {waiting > 0 && (
+                <Link href="/app/moves#waiting" className="mb-1.5 flex items-center justify-between gap-3 rounded-[12px] border border-spot/25 bg-spot/[0.05] px-3.5 py-2.5 text-body-13 text-ink hover:border-spot/45">
+                  <span><span className="numeric text-spot">{waiting}</span> waiting for you</span>
+                  <ArrowRightIcon size={13} />
+                </Link>
+              )}
               <ul className="flex flex-col">
                 {moves.map((m) => (
                   <li key={m.id} className="border-t border-white/[0.06] first:border-t-0">
@@ -245,10 +255,7 @@ export default function OverviewReport({
               <div className="flex flex-col gap-3">
                 <p className="text-body-15 font-[550] text-ink">&ldquo;{nextPage.question}&rdquo;</p>
                 <p className="line-clamp-3 text-body-13 text-ink-secondary">{nextPage.why}</p>
-                <Link href={`/app/content/new?prompt=${encodeURIComponent(nextPage.key)}`} className={`inline-flex min-h-9 items-center gap-1.5 text-body-13 ${LINK}`}>
-                  Write this page
-                  <ArrowRightIcon size={13} />
-                </Link>
+                <WriteButton href={`/app/content/new?prompt=${encodeURIComponent(nextPage.key)}`} label="Write this page" className={BTN_SECONDARY} change={false} />
               </div>
             ) : gap ? (
               <div className="flex flex-col gap-3">

@@ -69,7 +69,7 @@ export const page: DocPage = {
           ],
         },
         { t: "p", text: "With two or more scans, **Score over time** draws the score for each scan, oldest on the left." },
-        { t: "figure", fragment: "trend", caption: "Sample only: a visibility trend for the fictional brand Acme Email over several scans." },
+        { t: "figure", fragment: "trend", caption: "A real trend over two scans: Tally and five other form builders." },
       ],
     },
     {

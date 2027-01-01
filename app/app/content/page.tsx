@@ -16,7 +16,8 @@ import { getEntitlements } from "@/lib/entitlements";
 import PackList from "@/components/app/packs/PackList";
 import { loadPacks } from "@/lib/packs/build";
 import { listVersions } from "@/lib/packs/store";
-import { contentHref, isPageEdit } from "@/lib/moves/links";
+import { actionLabel, contentHref, isPageEdit } from "@/lib/moves/links";
+import WriteButton from "@/components/app/content/WriteButton";
 import { loadImprove } from "@/lib/moves/load";
 import { goalOf } from "@/lib/moves/types";
 
@@ -67,7 +68,7 @@ export default async function ContentPage() {
       id: m.id,
       title: m.title,
       why: m.why,
-      button: isPageEdit(m) ? "Improve" : "Write",
+      button: actionLabel(m),
       href: isPageEdit(m) ? `/app/moves/${m.id}` : (contentHref(m) ?? `/app/moves/${m.id}`),
       rivals: m.evidence.rivals,
     })),
@@ -75,7 +76,7 @@ export default async function ContentPage() {
       id: o.key,
       title: `Write a page for “${o.question}”`,
       why: o.why,
-      button: "Write",
+      button: "Write article",
       href: `/app/content/new?prompt=${encodeURIComponent(o.key)}`,
       rivals: o.rivals,
     })),
@@ -123,7 +124,7 @@ export default async function ContentPage() {
                       </span>
                     ))}
                   </span>
-                  <Link href={n.href} aria-label={`${n.button}: ${n.title}`} className={i === 0 ? BTN_PRIMARY : BTN_SECONDARY}>{n.button}</Link>
+                  <WriteButton href={n.href} label={n.button} about={n.title} className={i === 0 ? BTN_PRIMARY : BTN_SECONDARY} />
                 </div>
               </li>
             ))}

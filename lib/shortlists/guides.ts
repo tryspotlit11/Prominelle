@@ -200,8 +200,8 @@ export const GUIDES: Record<string, Guide> = {
   "best-subscription-billing-software-for-saas": {
     h1: "Best subscription billing software for SaaS",
     seo: {
-      title: "Best Subscription Billing Software (2026): 8 Tools & Prices",
-      description: "Stripe Billing, Chargebee, Paddle, Recurly and 4 more platforms: what each one costs, who it suits, and which ones ChatGPT recommends. Prices checked December 30, 2026.",
+      title: "Best Subscription Billing Software (2027): 8 Tools & Prices",
+      description: "Stripe Billing, Chargebee, Paddle, Recurly and 4 more platforms: what each one costs, who it suits, and which ones ChatGPT picks. Checked January 2027.",
     },
     group: "Run the business",
     lede: "The subscription billing platforms ChatGPT recommends to SaaS companies, what each one costs, and which one fits your pricing model.",
@@ -238,7 +238,7 @@ export const GUIDES: Record<string, Guide> = {
       {
         id: "prices",
         title: "Subscription billing prices compared",
-        checked: "2026-12-30",
+        checked: "2027-01-01",
         text: "Published US prices for the billing tool. Except for Paddle, card processing is usually a separate cost, so ask about it before you compare totals.",
         rows: [
           { label: "Stripe Billing", value: "0.7% of billing volume, no monthly fee. Or $620 a month for up to $100,000 of monthly volume", url: "https://stripe.com/billing/pricing" },
@@ -254,7 +254,7 @@ export const GUIDES: Record<string, Guide> = {
       {
         id: "cost-example",
         title: "What it costs at $10,000 and $100,000 a month",
-        checked: "2026-12-30",
+        checked: "2027-01-01",
         text: "Our own math from the prices above, on the cheapest published plan. Card processing, usage events and add-ons are left out.",
         rows: [
           { label: "Stripe Billing", value: "$70 at $10,000. $620 at $100,000", url: "https://stripe.com/billing/pricing" },
@@ -422,7 +422,7 @@ export const GUIDES: Record<string, Guide> = {
     h1: "Best AI visibility tools for SaaS",
     group: "AI tools",
     lede: "The AI visibility, GEO and AEO tools ChatGPT recommends for tracking your brand in AI answers.",
-    seo: { title: "Best AI Visibility Tools for SaaS (2026): Picks and Prices", description: "The AI visibility tools ChatGPT recommends to SaaS teams, who each one suits, and their real prices checked on December 30, 2026. From $29 a month to custom." },
+    seo: { title: "Best AI Visibility Tools for SaaS: Picks and Prices", description: "The AI visibility tools ChatGPT recommends to SaaS teams, who each one suits, and their real prices checked on December 30, 2026. From $29 a month to custom." },
     keywords: "ai visibility geo aeo generative engine optimization ai search tracking brand mentions chatgpt monitoring startups free",
     tools: {
       "Peec AI": ["peec.ai", "B2B SaaS marketing teams"],
@@ -474,6 +474,10 @@ export const GUIDES: Record<string, Guide> = {
 
   "best-ai-coding-tools": {
     h1: "Best AI coding tools",
+    seo: {
+      title: "Best AI for Coding (2027): Top AI Coding Tools & Prices",
+      description: "Cursor, Claude Code, Codex, Copilot, Replit and 6 more: which AI is best for coding, what each one costs, and who it suits. From 5 real ChatGPT answers.",
+    },
     group: "AI tools",
     lede: "The AI coding tools and agents ChatGPT recommends to developers, founders and beginners.",
     keywords: "ai coding assistant agent ide vibe coding app builder developers cursor alternatives copilot alternatives free",
@@ -545,6 +549,10 @@ export const GUIDES: Record<string, Guide> = {
 
   "best-ai-customer-support-software": {
     h1: "Best AI customer support software",
+    seo: {
+      title: "Best AI Customer Service Software (2027): 9 Tools & Prices",
+      description: "Intercom, Zendesk, Freshdesk, Gorgias, Tidio and 4 more AI customer service platforms: what each one costs and who it suits, from small shops to big teams.",
+    },
     group: "AI tools",
     lede: "The AI customer service agents and chatbots ChatGPT recommends, for small businesses, online stores and large teams.",
     keywords: "ai customer service agent chatbot help desk automation small business ecommerce shopify zendesk alternatives intercom alternatives",
@@ -610,6 +618,10 @@ export const GUIDES: Record<string, Guide> = {
 
   "best-project-management-software-for-small-teams": {
     h1: "Best project management software for small teams",
+    seo: {
+      title: "Best Project Management Tools for Small Teams (2027)",
+      description: "The easiest and cheapest project management tools for a small team, with prices for 5 people: Asana, ClickUp, monday.com, Trello, Basecamp and Zoho.",
+    },
     group: "Run the business",
     lede: "The project management tools ChatGPT recommends to small teams and small businesses.",
     keywords: "project management task tracking kanban free small business asana alternatives trello alternatives notion jira",
@@ -711,12 +723,12 @@ export const GUIDES: Record<string, Guide> = {
       {
         id: "fees",
         title: "Merchant of record fees compared",
-        checked: "2026-12-26",
+        checked: "2027-01-01",
         text: "Standard prices for one sale. Ask about extra fees for foreign cards, subscriptions and payouts before you choose.",
         rows: [
           { label: "Paddle", value: "5% + 50¢", url: "https://www.paddle.com/pricing" },
           { label: "Stripe Managed Payments", value: "3.5%, plus the normal Stripe fees", url: "https://stripe.com/managed-payments" },
-          { label: "Creem", value: "3.9% + 40¢", url: "https://www.creem.io/pricing" },
+          { label: "Creem", value: "3.9% + 40¢, with no extra fee for foreign cards", url: "https://www.creem.io/pricing" },
           { label: "Dodo Payments", value: "4% + 40¢ for US cards; international +1.5%, subscriptions +0.5%", url: "https://dodopayments.com/pricing" },
           { label: "Polar", value: "5% + 50¢ on the free plan; non-US cards +1.5%", url: "https://polar.sh/resources/pricing" },
           { label: "FastSpring", value: "Custom quote", url: "https://fastspring.com/pricing/" },
@@ -725,15 +737,28 @@ export const GUIDES: Record<string, Guide> = {
       },
       {
         id: "lemon-squeezy-alternatives",
-        title: "Lemon Squeezy alternatives",
-        checked: "2026-12-26",
-        text: "Lemon Squeezy is closing, so do not start a new SaaS on it. Four of the five ChatGPT answers warned about this too. If you sell there today, compare the tools on this page and check that yours supports your country.",
+        title: "Lemon Squeezy is closing: the dates",
+        checked: "2027-01-01",
+        text: "Lemon Squeezy is closing, so do not start a new SaaS on it. Four of the five ChatGPT answers warned about this too. If you sell there today, the move can take up to 8 weeks, so start this month.",
         rows: [
           { label: "New sign-ups", value: "Closed since November 16, 2026", url: "https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy" },
           { label: "Payments stop", value: "March 31, 2027, renewals included", url: "https://docs.lemonsqueezy.com/migration" },
           { label: "Start moving by", value: "Mid-January 2027, says Lemon Squeezy", url: "https://docs.lemonsqueezy.com/migration" },
           { label: "Your subscriptions", value: "Most card subscriptions can move. PayPal ones cannot, so those customers must subscribe again", url: "https://docs.lemonsqueezy.com/migration" },
-          { label: "Where it sends you", value: "Stripe Managed Payments, if your country is supported", url: "https://docs.lemonsqueezy.com/migration" },
+          { label: "Where it sends you", value: "Stripe Managed Payments, if your country is supported. Stores that move pay 1.5% until December 1, 2027, plus the normal Stripe fees", url: "https://docs.lemonsqueezy.com/migration" },
+        ],
+      },
+      {
+        id: "move-from-lemon-squeezy",
+        title: "Lemon Squeezy alternatives: what moves with you",
+        checked: "2027-01-01",
+        text: "The main question is whether your customers must enter their card again. PayPal subscriptions can’t move to any of these, so those customers always have to subscribe again.",
+        rows: [
+          { label: "Stripe Managed Payments", value: "Products, customers and most card subscriptions. No file delivery, licence keys, affiliates or PayPal", url: "https://docs.lemonsqueezy.com/migration" },
+          { label: "Polar", value: "Subscriptions, customers, licence keys and files. Lemon Squeezy copies saved cards to Polar if you ask", url: "https://polar.sh/docs/migrate-lemon-squeezy.md" },
+          { label: "Creem", value: "Products, prices, discount codes, customers and licence keys. Saved cards don’t move yet, so subscribers enter their card once", url: "https://docs.creem.io/getting-started/migrate/lemon-squeezy" },
+          { label: "Dodo Payments", value: "Products, prices, customers, discount codes and licence keys. Not subscriptions or saved cards", url: "https://docs.dodopayments.com/migrate-to-dodo" },
+          { label: "Paddle", value: "No public Lemon Squeezy guide that we could find. Its price page lists a migration service at no cost, so ask", url: "https://www.paddle.com/pricing" },
         ],
       },
     ],

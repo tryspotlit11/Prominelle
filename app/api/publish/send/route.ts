@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { articleHtml } from "@/lib/content/markdown";
+import { articleOf } from "@/lib/content/golive";
 import { getPiece, updatePiece } from "@/lib/content/store";
 import { PublishError, sendDraft } from "@/lib/publish";
 
@@ -8,9 +8,6 @@ import { PublishError, sendDraft } from "@/lib/publish";
    Sends a finished article to the founder's CMS as a draft. */
 
 export const maxDuration = 30;
-
-const slugify = (t: string) =>
-  t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "article";
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
@@ -20,20 +17,10 @@ export async function POST(req: NextRequest) {
   const piece = await getPiece(b.pieceId, user.id);
   if (!piece) return NextResponse.json({ error: "Article not found." }, { status: 404 });
   if (piece.stage !== "ready" || !piece.body) return NextResponse.json({ error: "Finish the draft first." }, { status: 400 });
-  const title = piece.title || piece.prompt;
-  const description = piece.meta?.description ?? "";
   try {
-    const sent = await sendDraft(user.id, b.connectionId, {
-      title,
-      slug: piece.meta?.slug || slugify(title),
-      /* the CMS shows its own title, so the body starts after the H1 */
-      html: articleHtml(title, piece.body, piece.faq, "").replace(/^<h1>[\s\S]*?<\/h1>\s*/, ""),
-      markdown: piece.body,
-      description,
-      question: piece.prompt,
-    });
+    const sent = await sendDraft(user.id, b.connectionId, articleOf(piece));
     await updatePiece(piece.id, user.id, {
-      settings: { ...piece.settings, sentTo: { label: sent.label, kind: sent.kind, editUrl: sent.editUrl, at: new Date().toISOString() } },
+      settings: { ...piece.settings, sentTo: { label: sent.label, kind: sent.kind, editUrl: sent.editUrl, at: new Date().toISOString(), connectionId: b.connectionId, postId: sent.postId, modified: sent.modified } },
     }).catch(() => null);
     return NextResponse.json(sent);
   } catch (err) {

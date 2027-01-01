@@ -767,14 +767,19 @@ export function OutlinePanel({
 
 /* Send the finished article to the founder's CMS as a draft (18 Dec):
    WordPress, Webflow, Wix, Next.js or any other app, connected once in
-   Settings → Connections. Always a draft: they publish it there. */
-type CmsConn = { id: string; label: string };
-function SendToCms({ piece }: { piece: ContentPiece }) {
+   Settings → Connections. On WordPress the founder can turn on publishing
+   from here (31 Dec): off by default, asked once more before each page. */
+type CmsConn = { id: string; label: string; kind: string; siteUrl: string; config?: { allowPublish?: boolean } };
+const hostOf = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/.*$/, "");
+
+function SendToCms({ piece, onFlush, onPiece }: { piece: ContentPiece; onFlush: () => Promise<boolean>; onPiece: (p: ContentPiece) => void }) {
   const [conns, setConns] = useState<CmsConn[] | null>(null);
   const [pick, setPick] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [msg, setMsg] = useState<string | null>(null);
   const [edit, setEdit] = useState<string | null>(piece.settings.sentTo?.editUrl ?? null);
+  const [step, setStep] = useState<"closed" | "allow" | "confirm">("closed");
+  const [busy, setBusy] = useState<"allow" | "publish" | null>(null);
   useEffect(() => {
     let live = true;
     fetch("/api/publish")
@@ -782,16 +787,27 @@ function SendToCms({ piece }: { piece: ContentPiece }) {
       .then((d: { connections?: CmsConn[] }) => {
         if (!live) return;
         setConns(d.connections ?? []);
-        setPick(d.connections?.[0]?.id ?? "");
+        /* the brand's own site first, so a page never goes to the wrong one */
+        const own = d.connections?.find((c) => piece.settings.sentTo?.connectionId === c.id) ?? d.connections?.find((c) => c.siteUrl && (hostOf(c.siteUrl) === piece.domain || hostOf(c.siteUrl).endsWith(`.${piece.domain}`)));
+        setPick((own ?? d.connections?.[0])?.id ?? "");
       })
       .catch(() => live && setConns([]));
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  /** what is on the screen is what goes out */
+  async function saved() {
+    if (await onFlush()) return true;
+    setState("error");
+    setMsg("Couldn't save your last edits. Check your connection.");
+    return false;
+  }
   async function send() {
     setState("sending");
     setMsg(null);
+    if (!(await saved())) return;
     const res = await fetch("/api/publish/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pieceId: piece.id, connectionId: pick }) }).catch(() => null);
     const d = (res ? await res.json().catch(() => ({})) : {}) as { error?: string; editUrl?: string | null; label?: string; kind?: string };
     if (!res?.ok) {
@@ -802,6 +818,37 @@ function SendToCms({ piece }: { piece: ContentPiece }) {
     setState("sent");
     setEdit(d.editUrl ?? null);
     setMsg(d.kind === "github" || d.kind === "nextjs" ? "Pull request opened. Read it on GitHub, then merge to publish." : `Draft sent to ${d.label ?? "your CMS"}. Review it there and press Publish.`);
+  }
+  const conn = conns?.find((c) => c.id === pick);
+  async function allow() {
+    setBusy("allow");
+    setMsg(null);
+    const res = await fetch("/api/publish", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: pick, allowPublish: true }) }).catch(() => null);
+    const d = (res ? await res.json().catch(() => ({})) : {}) as { connection?: CmsConn; error?: string };
+    setBusy(null);
+    if (!res?.ok || !d.connection) {
+      setState("error");
+      setMsg(d.error ?? "Couldn't turn it on. Try again.");
+      return;
+    }
+    setState("idle");
+    setConns((l) => (l ?? []).map((c) => (c.id === d.connection!.id ? d.connection! : c)));
+    setStep("confirm");
+  }
+  async function publish() {
+    setBusy("publish");
+    setMsg(null);
+    if (!(await saved())) return setBusy(null);
+    const res = await fetch("/api/publish/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pieceId: piece.id, connectionId: pick }) }).catch(() => null);
+    const d = (res ? await res.json().catch(() => ({})) : {}) as { piece?: ContentPiece; error?: string };
+    setBusy(null);
+    if (!res?.ok || !d.piece) {
+      setState("error");
+      setStep("closed");
+      setMsg(d.error ?? "We lost the connection. Reload this page to see if it went live before trying again.");
+      return;
+    }
+    onPiece(d.piece);
   }
   if (conns === null) return <p className="text-[12px] text-ink-muted">Checking your connections…</p>;
   if (conns.length === 0) {
@@ -814,20 +861,53 @@ function SendToCms({ piece }: { piece: ContentPiece }) {
     );
   }
   const sentBefore = piece.settings.sentTo && state === "idle";
+  /* an improved page would go up as a second copy, so it stays a draft */
+  const canPublish = conn?.kind === "wordpress" && piece.mode === "write";
+  const on = canPublish && Boolean(conn?.config?.allowPublish);
+  const site = conn ? hostOf(conn.siteUrl) : "";
+  if (step !== "closed" && conn) {
+    return (
+      <div role="group" aria-label="Publish this page" className="flex flex-col gap-2.5 rounded-[12px] border border-spot/30 bg-spot/[0.05] p-3.5">
+        <p className="text-body-13 font-[550] text-ink">{step === "allow" ? `Let Prominelle publish on ${site}?` : `Publish this page on ${site} now?`}</p>
+        <p className="text-[12px] leading-5 text-ink-secondary">
+          {step === "allow"
+            ? "It stays off until you say yes. Even then, a page goes out only when you press Publish on it. Turn it off any time in Settings → Connections."
+            : "Anyone can read it as soon as it's up. We check that it opens, then start measuring. You can undo it for 30 days."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={step === "allow" ? allow : publish} disabled={busy !== null} className={`${BTN_PRIMARY} min-h-9 disabled:opacity-60`}>
+            {busy === "allow" ? "Checking…" : busy === "publish" ? "Publishing and checking…" : step === "allow" ? "Yes, turn it on" : "Yes, publish it"}
+          </button>
+          <button type="button" onClick={() => setStep("closed")} disabled={busy !== null} className={`${BTN_QUIET} min-h-9`}>Cancel</button>
+        </div>
+        {msg && <p role="alert" className="text-[12px] text-danger">{msg}</p>}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         {conns.length > 1 && (
-          <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Where to send" className={`h-9 rounded-[10px] border border-white/[0.09] bg-[#161616] px-2 text-[12px] text-ink ${FOCUS}`}>
+          <select value={pick} onChange={(e) => { setPick(e.target.value); setMsg(null); setState("idle"); }} aria-label="Where to send" className={`h-9 rounded-[10px] border border-white/[0.09] bg-[#161616] px-2 text-[12px] text-ink ${FOCUS}`}>
             {conns.map((c) => (
               <option key={c.id} value={c.id}>{c.label}</option>
             ))}
           </select>
         )}
-        <button type="button" onClick={send} disabled={state === "sending" || !pick} className={`${BTN_PRIMARY} disabled:opacity-50`}>
+        {on && (
+          <button type="button" onClick={() => { setMsg(null); setState("idle"); setStep("confirm"); }} disabled={state === "sending"} className={`${BTN_PRIMARY} disabled:opacity-50`}>
+            Approve and publish
+          </button>
+        )}
+        <button type="button" onClick={send} disabled={state === "sending" || !pick} className={`${on ? BTN_SECONDARY : BTN_PRIMARY} disabled:opacity-50`}>
           {state === "sending" ? "Sending…" : `Send as draft${conns.length === 1 ? ` to ${conns[0].label.split(" · ")[0]}` : ""}`}
         </button>
       </div>
+      {canPublish && !on && (
+        <button type="button" onClick={() => { setMsg(null); setState("idle"); setStep("allow"); }} className={`self-start rounded text-left text-[12px] text-accent hover:underline ${FOCUS}`}>
+          Or publish it from here, without opening WordPress
+        </button>
+      )}
       {sentBefore && <p className="text-[12px] text-ink-muted">Sent to {piece.settings.sentTo!.label} {formatDate(piece.settings.sentTo!.at)}.</p>}
       {msg && <p role="status" className={`text-[12px] ${state === "error" ? "text-danger" : "text-[#4fd1a5]"}`}>{msg}</p>}
       {edit && (state === "sent" || sentBefore) && (
@@ -846,6 +926,8 @@ export function PublishPanel({
   onUnpublish,
   onCopyPage,
   onCopyPrBrief,
+  onFlush,
+  onPiece,
 }: {
   piece: ContentPiece;
   proof: PageProof | null;
@@ -855,9 +937,26 @@ export function PublishPanel({
   onUnpublish: () => void;
   onCopyPage: () => void;
   onCopyPrBrief?: () => void;
+  /** saves what was typed; false when it couldn't */
+  onFlush: () => Promise<boolean>;
+  onPiece: (p: ContentPiece) => void;
 }) {
+  const live = piece.settings.live;
   const [url, setUrl] = useState(piece.publishedUrl ?? "");
   const linkedin = piece.format === "linkedin";
+  if (live && !piece.settings.verifiedLiveAt) {
+    return (
+      <div className={`${BOX} flex flex-col gap-3`}>
+        <p className="text-body-15 font-[600] text-ink">It&apos;s on your site. Our check didn&apos;t pass yet.</p>
+        <p className="text-body-13 text-ink-secondary">Open it and look. A cache can need a few minutes. Measuring starts once the check passes.</p>
+        <a href={live.url} target="_blank" rel="noopener noreferrer" className="truncate text-body-13 text-accent hover:underline">{live.url} ↗</a>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => onPublish(live.url)} disabled={Boolean(busy)} className={`${BTN_PRIMARY} disabled:opacity-50`}>{busy === "meta" ? "Checking…" : "Check again"}</button>
+          <UndoPublish piece={piece} onPiece={onPiece} />
+        </div>
+      </div>
+    );
+  }
   if (piece.status !== "published" || !piece.settings.verifiedLiveAt) {
     return (
       <div className={`${BOX} flex flex-col gap-3`}>
@@ -867,7 +966,7 @@ export function PublishPanel({
             ? "Verify the public article to start tracking."
             : linkedin
               ? "1. Copy the article. 2. Paste it in LinkedIn's article editor on your personal profile and publish. 3. Paste the article link here."
-              : "Send it to your site as a draft, publish it there, then paste the public link here."}
+              : "Send it to your site. Once it's public, we check it and start measuring. Published it yourself? Paste the link below."}
         </p>
         {linkedin ? (
           <div className="flex flex-wrap gap-2">
@@ -875,7 +974,7 @@ export function PublishPanel({
             <a href="https://www.linkedin.com/article/new/" target="_blank" rel="noopener noreferrer" className={BTN_SECONDARY}>Open LinkedIn editor ↗</a>
           </div>
         ) : (
-          <SendToCms piece={piece} />
+          <SendToCms piece={piece} onFlush={onFlush} onPiece={onPiece} />
         )}
         <div className="flex flex-wrap gap-2">
           {!linkedin && <button type="button" onClick={onCopyPage} className={BTN_SECONDARY}>Copy draft</button>}
@@ -919,9 +1018,51 @@ export function PublishPanel({
       {piece.settings.moveId && (
         <Link href={"/app/moves/" + piece.settings.moveId} className={`${BTN_SECONDARY} self-start`}>View tracked move</Link>
       )}
-      <button type="button" onClick={onUnpublish} disabled={Boolean(busy)} className={`${BTN_QUIET} self-start`}>
-        Mark as draft again
+      {live ? (
+        <UndoPublish piece={piece} onPiece={onPiece} />
+      ) : (
+        <button type="button" onClick={onUnpublish} disabled={Boolean(busy)} className={`${BTN_QUIET} self-start`}>
+          Mark as draft again
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* Takes a page we published back to a draft on their site (30 days). */
+function UndoPublish({ piece, onPiece }: { piece: ContentPiece; onPiece: (p: ContentPiece) => void }) {
+  const [state, setState] = useState<"idle" | "ask" | "busy">("idle");
+  const [err, setErr] = useState<string | null>(null);
+  const live = piece.settings.live!;
+  const left = 30 - Math.floor((Date.now() - Date.parse(live.at)) / 86_400_000);
+  if (left <= 0) return <p className="text-[12px] text-ink-muted">Published from here {formatDate(live.at)}. To take it down now, use WordPress.</p>;
+  async function undo() {
+    setState("busy");
+    setErr(null);
+    const res = await fetch("/api/publish/live", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pieceId: piece.id }) }).catch(() => null);
+    const d = (res ? await res.json().catch(() => ({})) : {}) as { piece?: ContentPiece; error?: string };
+    if (!res?.ok || !d.piece) {
+      setState("ask");
+      setErr(d.error ?? "Couldn't undo it. Try again.");
+      return;
+    }
+    onPiece(d.piece);
+  }
+  if (state === "idle") {
+    return (
+      <button type="button" onClick={() => setState("ask")} className={`${BTN_QUIET} self-start`}>
+        Undo publishing <span className="text-ink-faint">· {left} {left === 1 ? "day" : "days"} left</span>
       </button>
+    );
+  }
+  return (
+    <div className="flex w-full flex-col gap-2 rounded-[12px] border border-white/[0.09] p-3">
+      <p className="text-[12px] leading-5 text-ink-secondary">Take it off {hostOf(live.url)}? It goes back to a draft there, and measuring stops. Your text is kept.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={undo} disabled={state === "busy"} className={`${BTN_SECONDARY} min-h-9 disabled:opacity-60`}>{state === "busy" ? "Undoing…" : "Yes, take it down"}</button>
+        <button type="button" onClick={() => setState("idle")} disabled={state === "busy"} className={`${BTN_QUIET} min-h-9`}>Keep it live</button>
+      </div>
+      {err && <p role="alert" className="text-[12px] text-danger">{err}</p>}
     </div>
   );
 }

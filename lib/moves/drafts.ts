@@ -6,7 +6,7 @@ import { editsWorkOrder, suggestEdits } from "./improve";
 import { identityGaps } from "./verify";
 import { writeReply } from "./reply";
 import { reviewHome } from "./rules";
-import { DRAFT_VERSION, factsKey, type BrandFacts, type Move, type MoveDraft } from "./types";
+import { aiNames, DRAFT_VERSION, factsKey, type BrandFacts, type Move, type MoveDraft } from "./types";
 
 const ROBOTS: Record<string, string> = {
   "ChatGPT search": "OAI-SearchBot",
@@ -17,6 +17,12 @@ const ROBOTS: Record<string, string> = {
   "Google AI Overviews": "Googlebot",
   "Copilot (Bing)": "Bingbot",
 };
+
+/** A page title short enough for a subject line: whole words, no "(2026)". */
+function shortTitle(title: string): string {
+  const t = title.replace(/\s*[([][^)\]]*[)\]]\s*$/, "").trim();
+  return t.length <= 60 ? t : `${t.slice(0, 60).replace(/\s+\S*$/, "").replace(/[\s:,(|–-]+$/, "")}…`;
+}
 
 function month(): string {
   return new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -250,9 +256,11 @@ async function compose(m: Move, brand: string, domain: string, f: BrandFacts): P
       const asked = m.evidence.targets.map((t) => t.question);
       const example = asked.find((x) => /^(what|which|how|is|are|who)\b/i.test(x)) ?? target;
       const times = `${page.cited} ${page.cited === 1 ? "time" : "times"}`;
+      const readers = page.readers?.length ? aiNames(page.readers) : "AI";
+      const uses = `${readers} ${(page.readers?.length ?? 1) > 1 ? "use" : "uses"}`;
       const why = example
-        ? `ChatGPT uses your page "${page.title}" as a source. In our tracking it read it ${times}${asked.length > 1 ? `, across ${asked.length} buyer questions like` : " for the question"} “${example}”`
-        : `ChatGPT uses your page "${page.title}" as a source. In our tracking it read it ${times}`;
+        ? `${uses} your page "${page.title}" as a source. In our tracking it read it ${times}${asked.length > 1 ? `, across ${asked.length} buyer questions like` : " for the question"} “${example}”`
+        : `${uses} your page "${page.title}" as a source. In our tracking it read it ${times}`;
       /* the entry is in the email: the editor can paste it, no round trip */
       const entry = [f.what || `${brand}.`, f.who && `Best for: ${f.who}.`, f.price && `Price: ${f.price}.`, f.freePlan && `Try it: ${f.freePlan.replace(/\.$/, "")}.`, f.proof && `Proof: ${f.proof}.`].filter(Boolean).join("\n");
       const message =
@@ -260,7 +268,7 @@ async function compose(m: Move, brand: string, domain: string, f: BrandFacts): P
         `I'm with ${brand}, which isn't on the page yet. If it fits, here is an entry you can paste or edit:\n\n` +
         `${brand} (https://${domain})\n${entry}\n\n` +
         `Please check it yourself before adding it. I'm happy to answer questions or correct anything.`;
-      const { selfListed, ...pitch } = source ? await outreachDraft(source, `${brand} for your "${page.title.slice(0, 60)}" page`, message, sender) : { selfListed: null };
+      const { selfListed, ...pitch } = source ? await outreachDraft(source, `${brand} for your "${shortTitle(page.title)}" page`, message, sender) : { selfListed: null };
       const vendor = owner ?? selfListed;
       return {
         ...pitch,

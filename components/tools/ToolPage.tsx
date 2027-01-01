@@ -5,6 +5,7 @@ import Reveal from "@/components/motion/Reveal";
 import Section, { SectionHeader } from "@/components/site/Section";
 import { type FaqItem } from "@/components/marketing/Faq";
 import { BreadcrumbSchema } from "@/components/site/Breadcrumbs";
+import { HandGuide, handFaq } from "@/components/free-tools/Guide";
 import OtherTools from "@/components/resources/OtherTools";
 import { CodeSample, CrawlerSample } from "@/components/resources/ToolPreview";
 import { FaqBlock, PrimaryButton } from "@/components/site/pages/existing/kit";
@@ -150,11 +151,15 @@ export default function ToolPage({
         </div>
       </Section>
 
-      <Section index="03" label="Questions" note="about this tool">
-        <FaqBlock id={`${tool}-faq`} title="Good to know" items={faq} schema />
+      <Section index="03" label="Good to know">
+        <HandGuide slug={tool} />
       </Section>
 
-      <Section index="04" label="More tools" note="free, no signup">
+      <Section index="04" label="Questions" note="about this tool">
+        <FaqBlock id={`${tool}-faq`} title="Questions people ask" items={[...faq, ...handFaq(tool)]} schema />
+      </Section>
+
+      <Section index="05" label="More tools" note="free, no signup">
         <OtherTools current={tool} />
       </Section>
     </PageShell>

@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import * as m from "motion/react-m";
 import { useReducedMotion, useScroll, useTransform } from "motion/react";
 
 /* The hero's product window: the real signed-in Overview, not a mock-up.
-   /demo renders the app's own shell and OverviewReport from eight weekly
-   scans of a fictional brand (lib/demo-report.ts), and this window shows it
+   /demo renders the app's own shell and OverviewReport from two real scans of
+   a public brand, Tally (lib/demo-report.ts), and this window shows it
    in an iframe, laid out at desktop size and scaled to fit, so every chart,
    number and label is exactly what a customer sees after signing in.
 
    Performance: the iframe only loads when the window nears the viewport
-   (never before the hero has painted), and fades in over a quiet skeleton.
+   (never before the hero has painted), and fades in over a still of the same page.
    Interaction: the sample is clickable but asleep until clicked, so page
    scrolling never gets caught inside it. */
 
@@ -91,12 +92,12 @@ export default function AppDemo() {
 
           {/* the app */}
           <div ref={stage} className="relative overflow-hidden bg-bg" style={{ height: width ? vh * k : undefined, aspectRatio: width ? undefined : `${DESK_W} / ${DESK_H}` }}>
-            <Skeleton hidden={ready} />
+            <Poster />
             {near && idle && width > 0 && (
               <iframe
                 key={phone ? "phone" : "desk"}
                 src="/demo"
-                title="Prominelle sample dashboard: the Overview of a fictional brand"
+                title="The Prominelle Overview with a real scan of Tally, a form builder"
                 tabIndex={live ? 0 : -1}
                 onLoad={() => setReady(true)}
                 className={`absolute left-0 top-0 origin-top-left border-0 bg-bg transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
@@ -108,7 +109,7 @@ export default function AppDemo() {
               <button
                 type="button"
                 onClick={() => setLive(true)}
-                aria-label="Explore the sample dashboard"
+                aria-label="Explore the live dashboard"
                 className="group absolute inset-0 flex cursor-pointer items-end justify-center pb-8"
               >
                 <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg via-bg/70 to-transparent" />
@@ -116,7 +117,7 @@ export default function AppDemo() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-accent">
                     <path d="M9 3.5v10.2l2.6-2.4 1.9 4.4 1.8-.8-1.9-4.3 3.6-.3z" />
                   </svg>
-                  Click to explore the real dashboard
+                  Click to explore it
                 </span>
               </button>
             )}
@@ -127,29 +128,14 @@ export default function AppDemo() {
   );
 }
 
-/* What shows for the half-second before the app paints: the app's own
-   outline (sidebar column, header, four cards, a chart), barely there. */
-function Skeleton({ hidden }: { hidden: boolean }) {
+/* What shows until the live app is ready: a still of the same page
+   (scripts/make-demo-poster.mjs), so the switch can't be seen and the
+   product is there from the first second. */
+function Poster() {
   return (
-    <div aria-hidden className={`absolute inset-0 flex transition-opacity duration-500 ${hidden ? "opacity-0" : "opacity-100"}`}>
-      <div className="hidden w-[18%] border-r border-white/[0.05] p-[1.6%] sm:block">
-        <div className="h-[3%] w-2/3 rounded bg-white/[0.05]" />
-        <div className="mt-[18%] space-y-[10%]">
-          {Array.from({ length: 9 }, (_, i) => (
-            <div key={i} className="h-2 rounded bg-white/[0.035]" style={{ width: `${55 + ((i * 17) % 35)}%` }} />
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col gap-[2.2%] p-[2.8%]">
-        <div className="h-[6%] w-1/3 rounded-lg bg-white/[0.05]" />
-        <div className="h-[9%] rounded-xl bg-white/[0.03]" />
-        <div className="grid h-[17%] grid-cols-2 gap-[1.5%] sm:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="rounded-xl bg-white/[0.03]" />
-          ))}
-        </div>
-        <div className="flex-1 rounded-xl bg-white/[0.025]" />
-      </div>
+    <div aria-hidden className="absolute inset-0">
+      <Image src="/images/app/demo-desktop.webp" alt="" width={2000} height={1306} sizes="(min-width: 1200px) 1120px, 100vw" className="hidden h-auto w-full sm:block" />
+      <Image src="/images/app/demo-phone.webp" alt="" width={780} height={1560} sizes="100vw" className="h-auto w-full sm:hidden" />
     </div>
   );
 }

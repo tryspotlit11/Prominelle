@@ -87,7 +87,7 @@ export const guide: Guide = {
         }),
         tool("prominelle", {
           bestFor: "a SaaS team without an AI search specialist",
-          image: shotFile("prominelle-dashboard", "Prominelle overview with visibility rate, answers naming you, share of voice, average position and the next page to work on", "Prominelle's overview: your place in the category and the next page to get on. Sample data for a fictional brand."),
+          image: shotFile("prominelle-dashboard", "Prominelle overview with visibility rate, answers naming you, share of voice, average position and the next page to work on", "Prominelle's overview: your place, your rivals and what to do next. A real scan of Tally, a public brand that is not our customer."),
           body: [
             "Profound gives a big team many tools. Prominelle gives a small team one list. It asks 25 buyer questions a week in ChatGPT, Google AI Mode and Gemini, shows who gets named and which pages were used, and writes the draft for the next fix.",
             "We have a separate page that puts the two side by side: [Prominelle vs Profound](/compare/profound). For the price story, read [Profound pricing](/blog/profound-pricing).",

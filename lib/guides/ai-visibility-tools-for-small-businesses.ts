@@ -26,10 +26,10 @@ export const guide: Guide = {
       id: "do-you-need-one",
       title: "Do you need one at all?",
       blocks: [
-        { t: "p", text: "Let us start with the answer that sells nothing. Many small businesses do not need a paid AI visibility tool today. Use this table." },
+        { t: "p", text: "Let us start with the answer that sells nothing. Many small businesses do not need a paid AI visibility tool today. [Claiming your business on ChatGPT](/blog/claim-your-business-on-chatgpt) is free, and its [Business Hub](/compare/chatgpt-business-hub) may be enough. Use this table." },
         { t: "table", head: ["Your business", "Do this first"], rows: [
           ["Restaurant, salon, plumber, clinic", "Complete your Google Business Profile and get reviews. AI trackers are mostly built for online products"],
-          ["Online shop with well-known brands", "Fix product pages and feeds first. Then check what AI says"],
+          ["Online shop with well-known brands", "Run [five free store checks](/blog/check-if-chatgpt-can-find-your-online-store) first. Then see what AI says"],
           ["Software, online course, web app", "Run a check now. Buyers compare these by asking AI"],
           ["Agency, consultant or B2B service", "Run a check for “best [service] for [customer]”"],
           ["Brand new, no live website", "Wait. There is nothing for AI to read yet"],
@@ -123,7 +123,7 @@ export const guide: Guide = {
           { title: "Do one thing", time: "40 minutes", body: "Write one page, send one email to a list, or correct one old price. **One.** Not a plan for ten." },
           { title: "Write it down", time: "5 minutes", body: "Note the date and what you changed. In four weeks, check the same questions again." },
         ] },
-        shot("prominelle-fixes", "Prominelle worklist ranked by impact with a drafted email and a before and after result", "The same routine inside Prominelle. Sample data for a fictional brand."),
+        shot("prominelle-fixes", "Prominelle worklist ranked by impact with a drafted email and a before and after result", "The same routine inside Prominelle. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "For ideas on the “one thing”, read [how to get your SaaS recommended by ChatGPT](/blog/get-your-saas-recommended-by-chatgpt). Most of it works for services too." },
       ],
     },

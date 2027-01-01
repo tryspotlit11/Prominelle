@@ -17,6 +17,9 @@ export interface SentDraft {
   editUrl: string | null;
   /** The future public address, when the CMS knows it. */
   url: string | null;
+  /** The post itself and when it last changed there (WordPress). */
+  postId?: string;
+  modified?: string;
 }
 
 export interface PublishConfig {
@@ -46,6 +49,8 @@ export interface PublishConfig {
   memberId?: string;
   /** Connected by signing in: the saved secret is { t: token, r?: refresh }. */
   oauth?: boolean;
+  /** The founder turned on publishing from here (WordPress, off by default). */
+  allowPublish?: boolean;
 }
 
 export type Choice = { id: string; label: string };

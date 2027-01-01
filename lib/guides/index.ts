@@ -38,9 +38,25 @@ import { guide as trackGeminiPerplexity } from "./track-gemini-and-perplexity-me
 import { guide as semrushAlternatives } from "./semrush-ai-toolkit-alternatives";
 import { guide as ahrefsAlternatives } from "./ahrefs-brand-radar-alternatives";
 import { guide as scrunchAlternatives } from "./scrunch-alternatives";
+import { guide as storeChecks } from "./check-if-chatgpt-can-find-your-online-store";
+import { guide as whatIsGeo } from "./what-is-geo";
+import { guide as showUpInAiMode } from "./how-to-show-up-in-google-ai-mode";
+import { guide as recommendedByGemini } from "./how-to-get-recommended-by-gemini";
+import { guide as queryFanOut } from "./query-fan-out";
+import { guide as howOftenToCheck } from "./how-often-to-check-ai-visibility";
+import { guide as measureAiCustomers } from "./measure-customers-from-chatgpt";
+import { guide as llmsTxtSchema } from "./do-llms-txt-and-schema-help";
 
 /* Newest first. Same-day articles keep the order they have here. */
 export const GUIDES: Guide[] = [
+  whatIsGeo,
+  showUpInAiMode,
+  recommendedByGemini,
+  queryFanOut,
+  howOftenToCheck,
+  measureAiCustomers,
+  llmsTxtSchema,
+  storeChecks,
   claimBusiness,
   profoundPricing,
   getRecommended,

@@ -55,7 +55,7 @@ export const guide: Guide = {
           ["Scrunch", "36%", "15%", "20%"],
           ["ZipTie", "2%", "39%", "42%"],
         ] },
-        { t: "p", text: "Look at ZipTie. If its team checked only ChatGPT, they would think nobody sees them. In Google's two AI apps, it is in about four of ten answers. So track at least ChatGPT and one Google app. Add Perplexity, Claude or Copilot if customers tell you they use them." },
+        { t: "p", text: "Look at ZipTie. If its team checked only ChatGPT, they would think nobody sees them. In Google's two AI apps, it is in about four of ten answers. So track at least ChatGPT and one Google app. Add Perplexity, Claude or Copilot if customers tell you they use them. The steps for two of them are in [tracking Gemini and Perplexity](/blog/track-gemini-and-perplexity-mentions)." },
       ],
     },
     {
@@ -96,9 +96,9 @@ export const guide: Guide = {
           ["**Share of voice**", "Your mentions ÷ all brand mentions", "How you compare with rivals"],
           ["**Pages with you on them**", "Cited pages that mention you ÷ all cited pages", "Where the next win is"],
         ] },
-        { t: "p", text: "Start with mention rate and the fourth one. Position and share of voice are only useful once you are named regularly." },
+        { t: "p", text: "Start with mention rate and the fourth one. Position and share of voice are only useful once you are named regularly. See [how Prominelle compares you with rivals](/docs/competitors)." },
         { t: "p", text: "Watch the size of the sample. With ten questions, one extra mention moves the rate by ten points. That is not growth, it is one answer. Wait for the same direction three weeks in a row." },
-        shot("prominelle-ranking", "Prominelle visibility over time and a ranking of brands by share of answers", "The same numbers in Prominelle. Sample data for a fictional brand."),
+        shot("prominelle-ranking", "Prominelle visibility over time and a ranking of brands by share of answers", "The same numbers in Prominelle. A real scan of Tally, a public brand that is not our customer."),
       ],
     },
     {
@@ -117,13 +117,13 @@ export const guide: Guide = {
       id: "tools",
       title: "When to use a tool, and which one",
       blocks: [
-        { t: "p", text: "Ten questions in three apps is 30 chats a week. Most people stop after the third week. That is the moment to pay." },
+        { t: "p", text: "Ten questions in three apps is 30 chats a week. Most people stop after the third week. That is the moment to pay. A [ChatGPT rank tracker](/chatgpt-rank-tracker) asks the same questions for you every week." },
         { t: "table", head: ["You want", "Look at", "From"], rows: [
           ["Weekly checks and drafted fixes", "[Prominelle](/chatgpt-rank-tracker)", "$29"],
           ["Daily numbers on a few questions", "[OtterlyAI](https://otterly.ai/pricing)", "$29"],
           ["Two brands, engines you choose", "[Geoptie](https://geoptie.com/pricing)", "$49"],
           ["Daily analytics for a team", "[Peec AI](https://peec.ai/pricing)", "$95"],
-          ["Enterprise needs", "[Profound](https://www.tryprofound.com/pricing)", "Custom"],
+          ["Enterprise needs", "[Profound](https://www.tryprofound.com/pricing)", "Custom. [What it really costs](/blog/profound-pricing)"],
         ] },
         { t: "p", text: "Before you buy, ask one thing: can I open the saved answer behind each number? If not, you cannot check if the count is right. More options are in [affordable AI visibility tools](/blog/affordable-ai-visibility-tools)." },
         { t: "callout", tone: "tip", title: "Get your first reading today", text: "[The free Prominelle scan](/scan) asks 25 questions in ChatGPT, Google AI Mode and Gemini. Use it as week one, by hand or by tool." },

@@ -34,9 +34,9 @@ export const FACT_BLOCKS: FactBlock[] = [
     id: "name",
     title: "Not to be confused with",
     items: [
-      "Prominelle was called Spotlit until December 26, 2026. It is the same product, team and account at a new address: prominelle.com. The old address was tryspotlit.com.",
+      "Prominelle used the name Spotlit, at tryspotlit.com, until December 26, 2026. That product is now Prominelle at prominelle.com. It was never the Spotlit at usespotlit.ai.",
       "Is Prominelle the same as Prominara? No. Prominara (prominara.com) is a separate AI visibility product by another company. The names look alike, but the companies, accounts and prices are not connected. Prominelle is spelled P-r-o-m-i-n-e-l-l-e and its only website is prominelle.com.",
-      "Is Prominelle the same as Prominence AI? No. Prominence AI is another company that also works on AI visibility. A price, feature or review of Prominence AI is not about Prominelle.",
+      "Is Prominelle the same as Prominence AI? No. Prominence AI (prominenceai.io) is another company that also works on AI visibility. A price, feature or review of Prominence AI is not about Prominelle.",
       "Promino and Promely are not our names. If an AI answer uses one of them for prominelle.com, it is a misspelling.",
       `Is Prominelle the same as usespotlit.ai? No, usespotlit.ai is a separate website by another company. We have a free first scan and two paid plans: Pro, $${PRICING.monthly} a month, and Growth, $99 a month, for up to 3 brands checked every day.`,
     ],
@@ -45,10 +45,11 @@ export const FACT_BLOCKS: FactBlock[] = [
     id: "who",
     title: "Who it is for",
     items: [
-      "SaaS, B2B product companies, web apps, and online businesses that want AI to recommend them to buyers.",
-      "The people who use it: founders, in-house marketers, and small marketing teams at those companies. Each account has one login today; team seats are planned.",
-      "It is not built for agencies that manage client accounts.",
+      "Prominelle is made for SaaS (B2B or B2C), online businesses (courses, marketplaces, memberships and online services) and online brands that sell their own products.",
+      "The people who use it: founders, entrepreneurs, marketers, marketing teams and SEO teams at those companies. Each account has one login today; team seats are planned.",
+      "It is not built for agencies that manage client accounts, for large enterprises that need single sign-on, or for local businesses that serve one town.",
     ],
+    links: [{ label: "Who it's for", href: "/for" }],
   },
   {
     id: "measures",
@@ -105,6 +106,13 @@ export const FACT_BLOCKS: FactBlock[] = [
 
 /* Pages that explain the product in more depth. */
 export const KEY_PAGES: (FactLink & { desc: string })[] = [
+  { label: "Who Prominelle is for", href: "/for", desc: "Made for SaaS, online businesses and online brands" },
+  { label: "Prominelle for SaaS", href: "/for/saas", desc: "Get on AI's software shortlist" },
+  { label: "Prominelle for online businesses", href: "/for/online-businesses", desc: "Courses, marketplaces, memberships and online services" },
+  { label: "Prominelle for online brands", href: "/for/online-brands", desc: "Brands and stores that sell their own products" },
+  { label: "Prominelle for founders", href: "/for/founders", desc: "Founders and entrepreneurs who do their own marketing" },
+  { label: "Prominelle for marketers and marketing teams", href: "/for/marketers", desc: "For people who market their own company, not clients" },
+  { label: "Prominelle for SEO teams", href: "/for/seo-teams", desc: "In-house SEO marketers who add AI answers to their work" },
   { label: "AI visibility tracking", href: "/product/visibility", desc: "See how often AI names your brand and competitors" },
   { label: "AI citation tracking", href: "/product/sources", desc: "Find the pages behind the answers" },
   { label: "Fixes and receipts", href: "/product/fix", desc: "Draft changes and measure answers before and after" },
@@ -128,7 +136,13 @@ export const KEY_PAGES: (FactLink & { desc: string })[] = [
   { label: "Changelog", href: "/changelog", desc: "What was shipped, by date" },
   { label: "Pricing", href: "/pricing", desc: "What it costs today" },
   { label: "Free tools", href: "/tools", desc: "Four checks, no sign-up" },
-  { label: "Research", href: "/research", desc: "Prominelle’s own ChatGPT baseline and repeat-answer study" },
+  { label: "Research", href: "/research", desc: "All of Prominelle’s studies, with data and limits" },
+  { label: "ChatGPT vs Gemini vs Google AI Mode", href: "/research/chatgpt-vs-gemini-vs-ai-mode", desc: "464 saved answers to the same 25 questions" },
+  { label: "AI visibility benchmarks", href: "/research/ai-visibility-benchmarks", desc: "What a good score looks like in 17 software categories" },
+  { label: "What works in AI search", href: "/research/what-works-in-ai-search", desc: "Twelve tactics and what the tests say" },
+  { label: "AI visibility statistics", href: "/research/ai-visibility-statistics", desc: "Numbers on AI answers, citations and clicks, each with its original source" },
   { label: "Which sites ChatGPT uses to pick software", href: "/research/chatgpt-software-picks", desc: "Open data from 83 saved ChatGPT answers in 16 software categories" },
   { label: "ChatGPT rank tracker", href: "/chatgpt-rank-tracker", desc: "How to track your place in ChatGPT answers, and what each plan checks" },
+  { label: "Gemini visibility tracker", href: "/gemini-visibility-tracker", desc: "What Gemini reads and how to see if it names you" },
+  { label: "Google AI Mode visibility tracker", href: "/google-ai-mode-visibility-tracker", desc: "What AI Mode reads and how to see if it names you" },
 ];

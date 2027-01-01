@@ -34,7 +34,7 @@ export default function ArticleEditor({ piece, setPiece, proof, tracking }: { pi
   const editor = useRef<RichEditorHandle>(null);
   const [md, setMd] = useState(piece.body ?? "");
   const [title, setTitle] = useState(piece.title ?? "");
-  const [panel, setPanel] = useState<Panel>(piece.status === "published" ? "publish" : "optimize");
+  const [panel, setPanel] = useState<Panel>(piece.status === "published" || piece.settings.live ? "publish" : "optimize");
   const [review, setReview] = useState<Review>({ kind: "idle" });
   const [reviewBase, setReviewBase] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -371,7 +371,7 @@ export default function ArticleEditor({ piece, setPiece, proof, tracking }: { pi
             onClick={() => setPanel("publish")}
             className={`${piece.settings.verifiedLiveAt ? "inline-flex items-center border border-white/[0.12] text-ink" : BTN_PRIMARY} ml-1 !min-h-8 rounded-[9px] px-3 text-[12px] font-[600] ${FOCUS}`}
           >
-            {piece.settings.verifiedLiveAt ? "● Live" : piece.status === "published" ? "Verify link" : "Publish"}
+            {piece.settings.verifiedLiveAt ? "● Live" : piece.status === "published" ? "Verify link" : piece.settings.live ? "Check it" : "Publish"}
           </button>
         </div>
       }
@@ -486,6 +486,13 @@ export default function ArticleEditor({ piece, setPiece, proof, tracking }: { pi
                 router.refresh();
               }}
               onUnpublish={() => patchMeta({ status: "draft" }, "Back to draft.")}
+              onFlush={flush}
+              onPiece={(p) => {
+                /* publishing never rewrites the text: only its state changes */
+                setPiece(p);
+                ok(p.settings.verifiedLiveAt ? "It's live and checked. Measuring started." : p.settings.live ? "Published. Our check runs again when you press Check again." : "Back to a draft on your site.");
+                router.refresh();
+              }}
             />
           )}
         </aside>

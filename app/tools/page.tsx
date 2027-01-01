@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import PageShell from "@/components/page/PageShell";
 import Reveal from "@/components/motion/Reveal";
 import Section, { SectionHeader } from "@/components/site/Section";
 import { AnswerFragment } from "@/components/site/fragments";
 import { type FaqItem } from "@/components/marketing/Faq";
 import ToolPath from "@/components/resources/ToolPath";
-import ToolPreview from "@/components/resources/ToolPreview";
-import { ToolIconTile } from "@/components/resources/ToolIcon";
-import { TOOLS } from "@/components/resources/tools";
-import { Arrow, FaqBlock, GhostButton, PrimaryButton } from "@/components/site/pages/existing/kit";
-import { CTA, FACTS } from "@/lib/site-data";
+import ToolsHub from "@/components/free-tools/ToolsHub";
+import { ALL_TOOLS, CATEGORIES } from "@/lib/free-tools/catalog";
+import { FaqBlock, PrimaryButton } from "@/components/site/pages/existing/kit";
+import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Free AI visibility tools — Prominelle",
-  description:
-    "Free tools for AI visibility: find buyer questions, compare tool prices, check AI crawler access, fix robots.txt, and create llms.txt and schema. No signup.",
+  title: { absolute: `${ALL_TOOLS.length} Free SEO and AI Visibility Tools, No Signup | Prominelle` },
+  description: "Free tools for SEO, AI visibility, keywords, content and domains. Check a page, its authority, its links and its AI bots. No signup and no card.",
+  alternates: { canonical: "/tools" },
 };
 
-/* The index is a shop window (Trakkr's free-tools hub): the outputs
-   as cards, the order to use them in, and then the one question no file on
-   your own site can answer, which is what the scan is for. */
+/* Every free tool on one page (the only tools link in the footer): search,
+   groups with "Show all", then the order to use them in and the one question
+   no tool here can answer, which is what the scan is for. */
 
 const FAQ: FaqItem[] = [
   {
@@ -29,7 +27,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "What do the tools read?",
-    a: "The site checks read your robots.txt, llms.txt and homepage, the same public files any crawler can see. The calculators only use the numbers you type. Nothing is installed on your site.",
+    a: "The site checks open public pages and files, as any visitor could, and ask open sources such as Wikipedia and Common Crawl. The writing tools send your text to an AI service, normally Google's Gemini, and we don't save it. The calculators and counters work on your own device.",
   },
   {
     q: "Will fixing these get me named by AI?",
@@ -45,50 +43,10 @@ export default function ToolsIndex() {
   return (
     <PageShell
       eyebrow="Free tools"
-      title="Free tools to get found by AI."
-      subtitle="Check if AI can read your site, find the questions your buyers ask, and compare what tools cost. No account needed."
-      actions={
-        <>
-          <PrimaryButton href="/tools/ai-crawler-check">Start with the crawler check</PrimaryButton>
-          <GhostButton href="/tools/chatgpt-visibility-checker">Check ChatGPT visibility</GhostButton>
-        </>
-      }
-      visual={
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {TOOLS.map((t) => (
-            <li key={t.id} className="rounded-[20px] bg-bg">
-              <Link
-                href={t.href}
-                className="surface-premium group flex h-full flex-col rounded-[20px] p-2 transition-transform duration-300 ease-signal hover:-translate-y-1"
-              >
-                <ToolPreview id={t.id} />
-                <div className="flex flex-1 flex-col px-4 pb-4 pt-5 sm:px-5 sm:pb-5">
-                  <div className="flex items-center gap-3.5">
-                    <ToolIconTile name={t.id} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-[500] uppercase tracking-[0.08em] text-ink-muted">{t.category}</p>
-                      <h2 className="mt-0.5 text-title-20 text-ink">{t.name}</h2>
-                    </div>
-                    {t.badge && (
-                      <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-0.5 text-[12px] font-[550] text-accent">
-                        {t.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-3 text-body-15 text-ink-secondary">{t.line}</p>
-                  <div className="mt-auto flex items-center justify-between gap-3 pt-6">
-                    <span className="text-body-13 text-ink-muted">Free · No signup</span>
-                    <span className="inline-flex items-center gap-1.5 text-body-13 font-[500] text-ink transition-colors group-hover:text-accent">
-                      {t.verb}
-                      <Arrow />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      }
+      title="Free tools to get found."
+      subtitle="Check your site, find keywords, write better pages and see if AI can read them. No account needed."
+      planet={false}
+      visual={<ToolsHub tools={ALL_TOOLS} groups={CATEGORIES} />}
       closingTitle="Fixed the basics? See if AI names you."
       closingId="domain-tools"
       wide

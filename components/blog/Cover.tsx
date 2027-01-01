@@ -2,6 +2,50 @@ import Favicon from "@/components/home/Favicon";
 import Fragment from "@/components/docs/Fragment";
 import type { FragmentName } from "@/lib/docs/types";
 
+/* Newer posts: the tools' logos and a real screenshot from the article. */
+export const COVER_SHOTS: Record<string, { image: string; title: string; label: string; brands?: string[] }> = {
+  "what-is-geo": { image: "geo-how-ai-answers", title: "What is GEO?", label: "A simple guide" },
+  "how-to-show-up-in-google-ai-mode": { image: "ai-mode-top-sites", title: "Show up in Google AI Mode", label: "145 answers studied", brands: ["google.com"] },
+  "how-to-get-recommended-by-gemini": { image: "gemini-top-sites", title: "Get recommended by Gemini", label: "148 answers studied", brands: ["gemini.google.com"] },
+  "query-fan-out": { image: "query-fan-out", title: "What is query fan-out?", label: "With real examples" },
+  "how-often-to-check-ai-visibility": { image: "same-question-again", title: "How often to check AI visibility", label: "464 answers compared" },
+  "measure-customers-from-chatgpt": { image: "measure-two-ways", title: "See customers from ChatGPT", label: "Free, 30 minutes" },
+  "do-llms-txt-and-schema-help": { image: "google-on-llms-txt", title: "Do llms.txt and schema help?", label: "What the tests found" },
+  "searchable-alternatives": { image: "searchable-dashboard", title: "Searchable alternatives", label: "7 tools compared", brands: ["searchable.com", "prominelle.com", "otterly.ai", "peec.ai"] },
+  "profound-alternatives": { image: "profound-dashboard", title: "Profound alternatives", label: "7 tools with public prices", brands: ["tryprofound.com", "prominelle.com", "peec.ai", "scrunch.com"] },
+  "peec-vs-otterly-vs-profound": { image: "peec-dashboard", title: "Peec vs Otterly vs Profound", label: "Three-way comparison", brands: ["peec.ai", "otterly.ai", "tryprofound.com"] },
+  "affordable-ai-visibility-tools": { image: "chatgpt-budget-tools", title: "AI visibility tools for startups", label: "From $0 to $100 a month" },
+  "ai-visibility-tool-pricing": { image: "otterly-pricing", title: "AI visibility tool prices", label: "18 tools, one table", brands: ["peec.ai", "otterly.ai", "searchable.com", "semrush.com"] },
+  "fix-wrong-chatgpt-facts": { image: "chatgpt-about-prominelle", title: "Fix wrong facts in ChatGPT", label: "Step by step" },
+  "why-chatgpt-is-not-recommending-your-software": { image: "chatgpt-why-not-recommended", title: "Why ChatGPT skips your software", label: "Find the real reason" },
+  "track-brand-mentions-in-ai-search": { image: "prominelle-ranking", title: "Track brand mentions in AI search", label: "By hand or with a tool" },
+  "see-which-websites-chatgpt-cites": { image: "chatgpt-sources-panel", title: "See which websites ChatGPT cites", label: "Four ways to check" },
+  "get-your-saas-recommended-by-chatgpt": { image: "chatgpt-b2b-saas-tools", title: "Get your SaaS recommended by ChatGPT", label: "A 30-day plan" },
+  "check-if-chatgpt-recommends-your-saas": { image: "chatgpt-peec-otterly-profound", title: "Does ChatGPT recommend your SaaS?", label: "A repeatable check" },
+  "how-ai-picks-brands": { image: "prominelle-who-gets-named", title: "How AI picks brands", label: "Who gets named, and why" },
+  "mentions-vs-citations": { image: "openai-search-ranking", title: "Mentions and citations", label: "Understand your visibility" },
+  "get-on-the-pages-ai-cites": { image: "prominelle-sources", title: "Get on the pages AI cites", label: "Find your next opportunity" },
+  peec: { image: "peec-dashboard", title: "Prominelle vs Peec AI", label: "Head to head", brands: ["prominelle.com", "peec.ai"] },
+  otterly: { image: "otterly-dashboard", title: "Prominelle vs OtterlyAI", label: "Head to head", brands: ["prominelle.com", "otterly.ai"] },
+  "ai-visibility-tools-for-small-businesses": { image: "prominelle-dashboard", title: "AI visibility tools for small businesses", label: "6 tools, one hour a week" },
+  "ai-visibility-tools-that-give-fixes": { image: "prominelle-fixes", title: "Tools that tell you what to fix", label: "7 fix lists compared" },
+  "track-gemini-and-perplexity-mentions": { image: "gemini-sources-help", title: "Track mentions in Gemini and Perplexity", label: "A free weekly method", brands: ["gemini.google.com", "perplexity.ai"] },
+  "semrush-ai-toolkit-alternatives": { image: "semrush-visibility", title: "Semrush AI Toolkit alternatives", label: "7 tools compared", brands: ["semrush.com", "prominelle.com", "ahrefs.com", "peec.ai"] },
+  "ahrefs-brand-radar-alternatives": { image: "ahrefs-brand-radar", title: "Ahrefs Brand Radar alternatives", label: "Sorted by reason", brands: ["ahrefs.com", "prominelle.com", "ziptie.ai", "semrush.com"] },
+  "scrunch-alternatives": { image: "scrunch-monitoring", title: "Scrunch alternatives", label: "7 tools compared", brands: ["scrunch.com", "prominelle.com", "peec.ai", "rankscale.ai"] },
+  "otterly-ai-alternatives": { image: "otterly-dashboard", title: "OtterlyAI alternatives", label: "8 tools compared", brands: ["otterly.ai", "prominelle.com", "peec.ai", "ziptie.ai"] },
+  "peec-alternatives": { image: "peec-dashboard", title: "Peec AI alternatives", label: "8 tools compared", brands: ["peec.ai", "prominelle.com", "otterly.ai", "rankscale.ai"] },
+  searchable: { image: "searchable-dashboard", title: "Prominelle vs Searchable", label: "Head to head", brands: ["prominelle.com", "searchable.com"] },
+  semrush: { image: "semrush-competitors", title: "Prominelle vs Semrush", label: "Head to head", brands: ["prominelle.com", "semrush.com"] },
+  "ahrefs-brand-radar": { image: "ahrefs-brand-radar", title: "Prominelle vs Ahrefs Brand Radar", label: "Head to head", brands: ["prominelle.com", "ahrefs.com"] },
+  scrunch: { image: "scrunch-monitoring", title: "Prominelle vs Scrunch", label: "Head to head", brands: ["prominelle.com", "scrunch.com"] },
+  ziptie: { image: "ziptie-overview", title: "Prominelle vs ZipTie", label: "Head to head", brands: ["prominelle.com", "ziptie.ai"] },
+  rankscale: { image: "rankscale-dashboard", title: "Prominelle vs Rankscale", label: "Head to head", brands: ["prominelle.com", "rankscale.ai"] },
+  "se-visible": { image: "se-visible-sources", title: "Prominelle vs SE Visible", label: "Head to head", brands: ["prominelle.com", "seranking.com"] },
+  athenahq: { image: "athenahq-competitors", title: "Prominelle vs AthenaHQ", label: "Head to head", brands: ["prominelle.com", "athenahq.ai"] },
+  "hubspot-aeo": { image: "hubspot-aeo", title: "Prominelle vs HubSpot AEO", label: "Head to head", brands: ["prominelle.com", "hubspot.com"] },
+};
+
 /* A post's cover image: a real, coded piece of the product (Peec's blog
    pattern) on a lit dot-grid panel, instead of stock art. `card` scales it
    down into a fixed-height window that fades out at the bottom. */
@@ -16,43 +60,7 @@ export default function Cover({
   size?: "card" | "feature" | "hero";
   className?: string;
 }) {
-  /* Newer posts: the tools' logos and a real screenshot from the article. */
-  const shots: Record<string, { image: string; title: string; label: string; brands?: string[] }> = {
-    "searchable-alternatives": { image: "searchable-dashboard", title: "Searchable alternatives", label: "7 tools compared", brands: ["searchable.com", "prominelle.com", "otterly.ai", "peec.ai"] },
-    "profound-alternatives": { image: "profound-dashboard", title: "Profound alternatives", label: "7 tools with public prices", brands: ["tryprofound.com", "prominelle.com", "peec.ai", "scrunch.com"] },
-    "peec-vs-otterly-vs-profound": { image: "peec-dashboard", title: "Peec vs Otterly vs Profound", label: "Three-way comparison", brands: ["peec.ai", "otterly.ai", "tryprofound.com"] },
-    "affordable-ai-visibility-tools": { image: "chatgpt-budget-tools", title: "AI visibility tools for startups", label: "From $0 to $100 a month" },
-    "ai-visibility-tool-pricing": { image: "otterly-pricing", title: "AI visibility tool prices", label: "18 tools, one table", brands: ["peec.ai", "otterly.ai", "searchable.com", "semrush.com"] },
-    "fix-wrong-chatgpt-facts": { image: "chatgpt-about-prominelle", title: "Fix wrong facts in ChatGPT", label: "Step by step" },
-    "why-chatgpt-is-not-recommending-your-software": { image: "chatgpt-why-not-recommended", title: "Why ChatGPT skips your software", label: "Find the real reason" },
-    "track-brand-mentions-in-ai-search": { image: "prominelle-ranking", title: "Track brand mentions in AI search", label: "By hand or with a tool" },
-    "see-which-websites-chatgpt-cites": { image: "chatgpt-sources-panel", title: "See which websites ChatGPT cites", label: "Four ways to check" },
-    "get-your-saas-recommended-by-chatgpt": { image: "chatgpt-b2b-saas-tools", title: "Get your SaaS recommended by ChatGPT", label: "A 30-day plan" },
-    "check-if-chatgpt-recommends-your-saas": { image: "chatgpt-peec-otterly-profound", title: "Does ChatGPT recommend your SaaS?", label: "A repeatable check" },
-    "how-ai-picks-brands": { image: "prominelle-who-gets-named", title: "How AI picks brands", label: "Who gets named, and why" },
-    "mentions-vs-citations": { image: "openai-search-ranking", title: "Mentions and citations", label: "Understand your visibility" },
-    "get-on-the-pages-ai-cites": { image: "prominelle-sources", title: "Get on the pages AI cites", label: "Find your next opportunity" },
-    peec: { image: "peec-dashboard", title: "Prominelle vs Peec AI", label: "Head to head", brands: ["prominelle.com", "peec.ai"] },
-    otterly: { image: "otterly-dashboard", title: "Prominelle vs OtterlyAI", label: "Head to head", brands: ["prominelle.com", "otterly.ai"] },
-    "ai-visibility-tools-for-small-businesses": { image: "prominelle-dashboard", title: "AI visibility tools for small businesses", label: "6 tools, one hour a week" },
-    "ai-visibility-tools-that-give-fixes": { image: "prominelle-fixes", title: "Tools that tell you what to fix", label: "7 fix lists compared" },
-    "track-gemini-and-perplexity-mentions": { image: "gemini-sources-help", title: "Track mentions in Gemini and Perplexity", label: "A free weekly method", brands: ["gemini.google.com", "perplexity.ai"] },
-    "semrush-ai-toolkit-alternatives": { image: "semrush-visibility", title: "Semrush AI Toolkit alternatives", label: "7 tools compared", brands: ["semrush.com", "prominelle.com", "ahrefs.com", "peec.ai"] },
-    "ahrefs-brand-radar-alternatives": { image: "ahrefs-brand-radar", title: "Ahrefs Brand Radar alternatives", label: "Sorted by reason", brands: ["ahrefs.com", "prominelle.com", "ziptie.ai", "semrush.com"] },
-    "scrunch-alternatives": { image: "scrunch-monitoring", title: "Scrunch alternatives", label: "7 tools compared", brands: ["scrunch.com", "prominelle.com", "peec.ai", "rankscale.ai"] },
-    "otterly-ai-alternatives": { image: "otterly-dashboard", title: "OtterlyAI alternatives", label: "8 tools compared", brands: ["otterly.ai", "prominelle.com", "peec.ai", "ziptie.ai"] },
-    "peec-alternatives": { image: "peec-dashboard", title: "Peec AI alternatives", label: "8 tools compared", brands: ["peec.ai", "prominelle.com", "otterly.ai", "rankscale.ai"] },
-    searchable: { image: "searchable-dashboard", title: "Prominelle vs Searchable", label: "Head to head", brands: ["prominelle.com", "searchable.com"] },
-    semrush: { image: "semrush-competitors", title: "Prominelle vs Semrush", label: "Head to head", brands: ["prominelle.com", "semrush.com"] },
-    "ahrefs-brand-radar": { image: "ahrefs-brand-radar", title: "Prominelle vs Ahrefs Brand Radar", label: "Head to head", brands: ["prominelle.com", "ahrefs.com"] },
-    scrunch: { image: "scrunch-monitoring", title: "Prominelle vs Scrunch", label: "Head to head", brands: ["prominelle.com", "scrunch.com"] },
-    ziptie: { image: "ziptie-overview", title: "Prominelle vs ZipTie", label: "Head to head", brands: ["prominelle.com", "ziptie.ai"] },
-    rankscale: { image: "rankscale-dashboard", title: "Prominelle vs Rankscale", label: "Head to head", brands: ["prominelle.com", "rankscale.ai"] },
-    "se-visible": { image: "se-visible-sources", title: "Prominelle vs SE Visible", label: "Head to head", brands: ["prominelle.com", "seranking.com"] },
-    athenahq: { image: "athenahq-competitors", title: "Prominelle vs AthenaHQ", label: "Head to head", brands: ["prominelle.com", "athenahq.ai"] },
-    "hubspot-aeo": { image: "hubspot-aeo", title: "Prominelle vs HubSpot AEO", label: "Head to head", brands: ["prominelle.com", "hubspot.com"] },
-  };
-  const s = slug ? shots[slug] : undefined;
+  const s = slug ? COVER_SHOTS[slug] : undefined;
   /* On a card the post title sits right below, so the picture gets the room. */
   if (s && size === "card")
     return (

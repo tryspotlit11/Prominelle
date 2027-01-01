@@ -8,15 +8,18 @@ import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, EmptyState, FOCUS, LINK, formatD
 import { goalOf, type BrandFacts, type FactCheck, type Move } from "@/lib/moves/types";
 import type { TrackingState } from "@/lib/tracking";
 import TabPanels from "@/components/app/report/TabPanels";
-import GoalMoves from "./GoalMoves";
+import GoalMoves, { type StartedPages } from "./GoalMoves";
 import TalkPanel from "./TalkPanel";
 import TrackingNote from "./TrackingNote";
+import WaitingForYou from "./WaitingForYou";
+import type { WaitingItem } from "@/lib/moves/waiting";
 
 /* Improve · Recommendations: four tabs, one ranked list each (23 Dec, the
    founder: the "three big moves" hero and this week's picks went; one list
    is easier to use). Each row opens one task with a finished draft.
    What you shipped and what it did is on Results.
-   Drafts only: Prominelle never sends, publishes or posts. */
+   On top, what AI finished and waits for a yes (31 Dec). Nothing is sent,
+   published or posted without one. */
 
 export interface MovesViewProps {
   brand: string;
@@ -29,6 +32,12 @@ export interface MovesViewProps {
   tracking?: TrackingState | null;
   /** Open this thread in Join conversations. */
   thread?: string | null;
+  /** Finished work that needs the founder's yes. */
+  waiting?: WaitingItem[];
+  /** Pages already started, by move. */
+  started?: StartedPages;
+  /** New pages left this month (null = no limit). */
+  pagesLeft?: number | null;
 }
 
 export default function MovesView(p: MovesViewProps) {
@@ -46,6 +55,7 @@ export default function MovesView(p: MovesViewProps) {
     <div className="flex flex-col gap-6">
       <TrackingNote t={p.tracking ?? null} live={false} />
       {!p.factsSaved && <FactsNudge />}
+      <WaitingForYou items={p.waiting ?? []} />
       <Everything p={p} />
       {measuring + done.length > 0 && (
         <Link href="/app/record" className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-white/[0.07] px-5 py-3.5 text-body-13 text-ink-secondary transition-colors hover:border-white/[0.14] hover:text-ink ${FOCUS}`}>
@@ -98,10 +108,12 @@ function Everything({ p }: { p: MovesViewProps }) {
           content: (
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-body-13 text-ink-secondary">Pages to write or improve, so AI names {brand}. Best first.</p>
+                <p className="text-body-13 text-ink-secondary">Pages to write or improve, so AI names {brand}. Best first.
+                  {typeof p.pagesLeft === "number" && <span className="text-ink-muted"> {p.pagesLeft} new {p.pagesLeft === 1 ? "page" : "pages"} left this month.</span>}
+                </p>
                 <Link href="/app/content/new" className={`text-body-13 ${LINK}`}>Write something else</Link>
               </div>
-              <GoalMoves moves={own} empty="No page to write right now. The next scan looks again." />
+              <GoalMoves moves={own} started={p.started} empty="No page to write right now. The next scan looks again." />
             </div>
           ),
           listed: (
@@ -114,7 +126,7 @@ function Everything({ p }: { p: MovesViewProps }) {
           facts: (
             <div className="flex flex-col gap-5">
               <FactsCheckCard domain={domain} brand={brand} check={p.facts.check ?? null} job={p.facts.checkJob ?? null} moves={moves} />
-              {otherFacts.length > 0 && <GoalMoves moves={otherFacts} empty="" />}
+              {otherFacts.length > 0 && <GoalMoves moves={otherFacts} started={p.started} empty="" />}
               <FactsCard domain={domain} initial={p.facts} saved={p.factsSaved} />
             </div>
           ),
@@ -404,7 +416,7 @@ export function HowPicked() {
           <span className="text-ink">Measuring.</span> When you mark one done, we check it&apos;s really live (verified, live but unreadable, or not live yet) and freeze the bet: its questions, the named rate before, and a window (14 days for robots.txt and fact fixes, 28 for your own pages, 42 for other sites and reviews; a pitch's clock starts when their page lists you). &ldquo;Earned&rdquo; needs the named rate up at least 25% and 15 points, with ChatGPT naming you in 2 different scans; one lucky answer never counts, and a company with a similar name is never counted as you. A wrong fact is earned when ChatGPT gets it right. Each question also shows its stage: Missing → Named → Top 3 → Cited.
         </p>
         <p>
-          What we never do: send, publish or post for you, reply on Reddit or LinkedIn in your name, swap or buy links, write fake reviews, or sell llms.txt and schema as fixes (no evidence they help). Details in the <Link href="/docs" className={LINK}>docs</Link>.
+          What we never do: send, publish or post anything without your click, reply on Reddit or LinkedIn in your name, swap or buy links, write fake reviews, or sell llms.txt and schema as fixes (no evidence they help). Details in the <Link href="/docs" className={LINK}>docs</Link>.
         </p>
       </div>
     </details>

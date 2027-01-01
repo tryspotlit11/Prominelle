@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Favicon from "@/components/home/Favicon";
 import { STAGE_STEPS } from "@/lib/content/types";
 
@@ -54,7 +55,7 @@ export default function Progress({ stage, startedAt, auto = false }: { stage: "r
         <span className="absolute -bottom-1 -right-1 h-4 w-4 animate-spin rounded-full border-2 border-white/15 border-t-spot" aria-hidden />
       </div>
       <h2 className="mt-5 text-[20px] font-[600] text-ink">{c.title}</h2>
-      {auto && <p className="mt-1 text-[12px] text-ink-muted">Step {["researching", "outlining", "writing"].indexOf(stage) + 1} of 3 · you don&apos;t need to do anything</p>}
+      {auto && <p className="mt-1 text-[12px] text-ink-muted">Step {["researching", "outlining", "writing"].indexOf(stage) + 1} of 3 · you can leave, it will be in <Link href="/app/moves#waiting" className="text-ink-secondary underline underline-offset-2 hover:text-ink">Waiting for you</Link></p>}
       <p className="mx-auto mt-2 max-w-[24rem] text-body-13 leading-relaxed text-ink-muted">
         {c.sub}{" "}
         <span className="inline-flex translate-y-[3px] items-center gap-1 text-ink-secondary">

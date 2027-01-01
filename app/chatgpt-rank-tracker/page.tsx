@@ -6,19 +6,21 @@ import Section, { SectionHeader } from "@/components/site/Section";
 import Faq, { type FaqItem } from "@/components/marketing/Faq";
 import ScanForm from "@/components/sections/ScanForm";
 import { GhostButton } from "@/components/site/pages/existing/kit";
-import { HeroStage } from "@/components/site/pages/product/ProductTemplate";
-import { VisibilityBoard } from "@/components/site/pages/product/minis";
-import { RankFragment } from "@/components/site/fragments";
+import Shot, { ShotNote } from "@/components/site/Shot";
 import { PLAN_PRICING, getPlan } from "@/lib/plans";
 import { study } from "@/lib/shortlists/study";
+import { EngineTable } from "@/components/research/EngineParts";
+import { OtherTrackers } from "@/components/site/pages/trackers/EngineTracker";
+import { ENGINE_STUDY, ENGINE_STUDY_PATH, engineData } from "@/lib/engine-study";
 
 const PRO = getPlan("pro");
 const GROWTH = getPlan("growth");
 const s = study();
+const e = engineData("chatgpt");
 const PATH = "/chatgpt-rank-tracker";
 
 export const metadata: Metadata = {
-  title: "ChatGPT Rank Tracker: Free First Check, Then Weekly",
+  title: "ChatGPT Rank and Visibility Tracker: First Check Free",
   description: `See where ChatGPT ranks your product and who it names instead. The first check of up to ${getPlan("free").questions} questions is free, no card. Weekly tracking from $${PLAN_PRICING.pro.monthly} a month.`,
   alternates: { canonical: PATH },
 };
@@ -84,10 +86,10 @@ export default function RankTrackerPage() {
   return (
     <PageShell
       eyebrow="First check free"
-      title="ChatGPT rank tracker"
+      title="ChatGPT rank and visibility tracker"
       subtitle={`Pick the questions your buyers ask. Prominelle asks them in the real ChatGPT app, shows if you are named and where, and on Pro checks again every week. The first scan is free.`}
       actions={<div className="w-full max-w-[480px] text-left"><ScanForm inputId="domain-tracker" /></div>}
-      visual={<HeroStage main={<VisibilityBoard />} side={<RankFragment />} />}
+      visual={<><Shot name="prompts" priority fade /><ShotNote className="mt-2 text-center" /></>}
       wide
       closingTitle="See where ChatGPT ranks you."
       closingId="domain-rank-tracker"
@@ -125,7 +127,16 @@ export default function RankTrackerPage() {
         <div className="mt-8"><GhostButton href="/research/chatgpt-software-picks">Read the study</GhostButton></div>
       </Section>
 
-      <Section index="04" label="Questions to track">
+      <Section index="04" label="How ChatGPT chooses" note={`${ENGINE_STUDY.answers} saved answers`}>
+        <SectionHeader
+          title="ChatGPT looks at your own website more."
+          sub={`We asked ChatGPT, Google AI Mode and Gemini the same ${ENGINE_STUDY.questions} questions. ChatGPT linked to about ${Math.round(e.sites)} sites in an answer, and the five it used most were the websites of the tools themselves. The two Google apps leaned on lists and Reddit.`}
+        />
+        <div className="mt-10"><EngineTable own="chatgpt" /></div>
+        <div className="mt-8"><GhostButton href={ENGINE_STUDY_PATH}>Compare the three apps</GhostButton></div>
+      </Section>
+
+      <Section index="05" label="Questions to track">
         <SectionHeader title="Track what buyers ask before they know you." sub="Leave your own brand name out. We suggest questions from your website, and you can change them." />
         <dl className="mt-10 max-w-3xl">
           {PICK.map(([k, v]) => (
@@ -137,7 +148,7 @@ export default function RankTrackerPage() {
         </dl>
       </Section>
 
-      <Section index="05" label="Plans">
+      <Section index="06" label="Plans">
         <SectionHeader title="Weekly or daily." />
         <div className="mt-10 overflow-x-auto rounded-2xl border border-white/[0.08]">
           <table className="w-full text-left text-[13px] sm:text-body-15">
@@ -180,7 +191,12 @@ export default function RankTrackerPage() {
         </p>
       </Section>
 
-      <Section index="06" label="Questions">
+      <Section index="07" label="The other apps">
+        <SectionHeader title="Track Google’s AI too." />
+        <div className="mt-10"><OtherTrackers current="chatgpt" /></div>
+      </Section>
+
+      <Section index="08" label="Questions">
         <SectionHeader title="Before you start." />
         <div className="mt-10 max-w-3xl"><Faq items={FAQ} schema /></div>
       </Section>

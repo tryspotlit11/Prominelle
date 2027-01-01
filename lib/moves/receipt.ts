@@ -90,6 +90,14 @@ export function makeBet(type: MoveType, targets: MoveTarget[], history: Dashboar
   };
 }
 
+/** The same bar, in plain words, before the work starts. A goal, never a promise. */
+export function goalLine(bet: Pick<MoveBet, "before" | "bar" | "windowDays">): string {
+  const { named, runs } = bet.before;
+  if (!runs) return `Goal: AI names you in at least 1 of 3 answers within ${bet.windowDays} days.`;
+  if (named === runs) return `AI already names you in ${runs} of ${runs} answers here. Goal: keep it that way.`;
+  return `Today AI names you in ${named} of ${runs} answers. Goal: at least ${Math.min(runs, Math.max(named + 1, Math.ceil(bet.bar * runs - 1e-6)))} of ${runs} within ${bet.windowDays} days.`;
+}
+
 export interface Judgement {
   result: MoveResult;
   /** null = still measuring */

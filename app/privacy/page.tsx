@@ -34,7 +34,11 @@ function Mailto({ children }: { children: React.ReactNode }) {
 const COLLECTED: [string, React.ReactNode][] = [
   [
     "account data",
-    "Email address and name, when you sign in with Google or create an account. Stored in Supabase. Needed to run a scan, so the report is saved to your account. The free tools work without one.",
+    "Email address and name, when you sign in with Google or create an account. Stored in Supabase. Needed to run a scan, so the report is saved to your account. If you answer “How did you hear about us?” when you sign up, we save that too. The free tools work without one.",
+  ],
+  [
+    "free tools",
+    "What you type into a free tool, only for as long as it takes to answer. To look something up, we send the website, address or word you entered to the public service that knows it, such as a domain registry, Google or Bing search suggestions, Wikipedia, Wikidata, Hacker News, Tranco, the Internet Archive or Common Crawl. We do not send who you are, and we do not save the result.",
   ],
   [
     "scan data",
@@ -50,7 +54,7 @@ const COLLECTED: [string, React.ReactNode][] = [
   ],
   [
     "how the website is used",
-    "Google Analytics counts visits and key steps, such as starting a scan or a checkout. Microsoft Clarity shows how public pages are used: clicks, scrolling and replays of visits. It runs without cookies, hides what you type, and is not loaded on sign-in, scan, report or dashboard pages. If you move from a public page into a scan, report or dashboard, the text there is hidden from Clarity.",
+    "Google Analytics counts visits and key steps, such as starting a scan or a checkout. Microsoft Clarity shows how public pages are used: clicks, scrolling and replays of visits. It runs without cookies, hides what you type, and is not loaded on sign-in, scan, report or dashboard pages. If you move from a public page into a scan, report or dashboard, Clarity stops recording, and the text there is hidden from it as well.",
   ],
   [
     "cookies",
@@ -64,7 +68,7 @@ const COLLECTED: [string, React.ReactNode][] = [
 
 const SHARED: [string, React.ReactNode][] = [
   ["Supabase", "Stores your account and scan data"],
-  ["Google", "Sign-in via OAuth; Gemini API to read and summarise AI answers; your Search Console and Analytics, only if you connect them; Google Analytics on our own website"],
+  ["Google", "Sign-in via OAuth; Gemini API to read and summarise AI answers, and to write the answer when you use a free writing tool (we do not save what you enter there); your Search Console and Analytics, only if you connect them; Google Analytics on our own website"],
   ["Microsoft Clarity", "Shows us how public pages of our website are used, without cookies"],
   ["Groq · GitHub Models", "Fallback AI providers when Gemini is unavailable"],
   ["Bright Data", "Asks ChatGPT your tracked questions and returns its answers and sources"],

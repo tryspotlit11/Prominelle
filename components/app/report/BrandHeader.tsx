@@ -102,9 +102,9 @@ export default function BrandHeader({
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1">
               <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${freshness.tracking ? "bg-[#4fd1a5]" : "bg-ink-faint"}`} />
-              Checked {ago(freshness.lastChecked)}
-              <span aria-hidden className="text-ink-faint">·</span>
-              {freshness.tracking ? (
+              {freshness.note ?? <>Checked {ago(freshness.lastChecked)}</>}
+              {!freshness.note && <span aria-hidden className="text-ink-faint">·</span>}
+              {freshness.note ? null : freshness.tracking ? (
                 freshness.nextCheck ? (
                   <>next check {shortDate(freshness.nextCheck)}</>
                 ) : (

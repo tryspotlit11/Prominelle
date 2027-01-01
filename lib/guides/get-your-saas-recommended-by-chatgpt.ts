@@ -34,7 +34,7 @@ export const guide: Guide = {
           { value: "131 of 152", label: "cited pages had “best” or “top” in the title" },
           { value: "42%", label: "of the cited sites we could date were registered in 2026" },
         ] },
-        { t: "p", text: "In short: the shortlist is fairly stable, it leans on lists, and new sites do get in. The numbers are from [our study](/research/chatgpt-software-picks)." },
+        { t: "p", text: "In short: the shortlist is fairly stable, it leans on lists, and new sites do get in. The numbers are from [our study](/research/chatgpt-software-picks). Studies by others are in our [AI visibility statistics](/research/ai-visibility-statistics)." },
       ],
     },
     {
@@ -59,7 +59,7 @@ export const guide: Guide = {
       blocks: [
         { t: "h3", text: "Say what you are in two sentences" },
         { t: "copy", title: "Put this on your home page, in plain text", text: "[Product] is [category] for [customer].\nIt [main job] so that [result]. Plans start at $[X] a month." },
-        { t: "p", text: "Use the same words on your site, LinkedIn, Product Hunt, G2 and in every guest post. If ten places describe you ten ways, a reader cannot tell what you are, and neither can a model." },
+        { t: "p", text: "Use the same words on your site, LinkedIn, Product Hunt, G2 and in every guest post. If ten places describe you ten ways, a reader cannot tell what you are, and neither can a model. Put the facts on one page, like our own [facts page](/ai-facts)." },
         { t: "h3", text: "Write one page for your best question" },
         { t: "p", text: "One page, not twenty. Put the question in the title. Answer it in the first lines. Then give the reader something they cannot get elsewhere: your own numbers, a real test, real prices with dates, screenshots, or a clear “do not choose us if”." },
         { t: "table", head: ["Skip", "Do instead"], rows: [
@@ -105,7 +105,7 @@ export const guide: Guide = {
           ["Named, with wrong facts", "A source is out of date", "[Fix the wrong fact](/blog/fix-wrong-chatgpt-facts)"],
         ] },
         { t: "callout", tone: "note", title: "Do not over-read a small change", text: "Going from 0 to 2 of 15 can be luck. Going from 0 to 2, then 4, then 6 over three months is not." },
-        shot("prominelle-who-gets-named", "Prominelle view showing which brands AI names for tracked buyer questions", "The same before-and-after check in Prominelle. Sample data for a fictional brand."),
+        shot("prominelle-who-gets-named", "Prominelle view showing which brands AI names for tracked buyer questions", "Prominelle: each buyer question, and who was named. A real scan of Tally, a public brand that is not our customer."),
       ],
     },
     {

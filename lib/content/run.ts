@@ -13,15 +13,17 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import type { BrandReport } from "@/lib/brand-report";
-import { getFacts } from "@/lib/moves/store";
+import { getFacts, getMove } from "@/lib/moves/store";
 import type { PromptStat } from "@/lib/report-metrics";
 import type { SetupBrand } from "@/lib/scan-setup";
-import { planOutline, writeArticle } from "./ai";
+import { brandRow, planOutline, writeArticle } from "./ai";
 import { analyzeSelected } from "./analysis";
 import { extractFaq, slugify } from "./markdown";
+import { addBrandRow, dropMethodClaims, keepSubject, mentions, subjectPhrase, tableWithoutBrand } from "./honest";
+import { readOfficial } from "./official";
 import { researchPrompt } from "./research";
 import { updatePiece } from "./store";
-import { defaultSettings, type ContentPiece, type Outline, type Research } from "./types";
+import { defaultSettings, type ContentPiece, type Outline, type PageSubject, type Research } from "./types";
 
 /* questions are already written in the brand's market language */
 export const LANGUAGE = "the same language as the QUESTION";
@@ -48,6 +50,16 @@ async function withFacts(piece: ContentPiece, research: Research): Promise<Resea
   return { ...research, brand: { ...research.brand, facts: lines.join("\n") } };
 }
 
+/* "Us vs Peec" is about Peec, whatever question it was started from. */
+async function subjectOf(piece: ContentPiece): Promise<PageSubject | undefined> {
+  if (piece.mode !== "write" || !piece.settings.moveId) return undefined;
+  const e = (await getMove(piece.settings.moveId, piece.ownerId).catch(() => null))?.evidence;
+  const kind = e?.kind === "compare" && piece.format === "comparison" ? "compare" : e?.kind === "alternatives" && piece.format === "alternatives" ? "alternatives" : null;
+  return kind && e?.rival ? { kind, rival: e.rival, domain: e.rivals[0]?.domain ?? null } : undefined;
+}
+
+const LISTY = ["comparison", "alternatives", "listicle"];
+
 /* Step 1 → 2: read everything, then let the person pick the pages. */
 export async function runResearch(input: {
   piece: ContentPiece;
@@ -58,7 +70,9 @@ export async function runResearch(input: {
 }): Promise<void> {
   const { piece } = input;
   try {
+    const subject = await subjectOf(piece);
     const { research, keyword, format: found } = await researchPrompt({
+      keyword: piece.keyword || (subject && subjectPhrase(subject, input.brand?.brandName || input.report.model.you.name)),
       report: input.report,
       prompt: input.prompt,
       brand: input.brand,
@@ -96,18 +110,29 @@ export async function runOutline(piece: ContentPiece, opts: { reanalyse: boolean
       research = { ...research, ...analysis };
       await updatePiece(piece.id, piece.ownerId, { research });
     }
-    const outline = await planOutline({
+    /* the rival it is about, and prices from the tools' own pages */
+    const subject = await subjectOf(piece);
+    const brand = research.brand.name;
+    /* ours first: the page must quote our own plans right too */
+    const tools = [{ name: brand, domain: research.brand.domain }, ...(subject ? [{ name: subject.rival, domain: subject.domain }] : []), ...research.rivalsNamed.filter((t) => !mentions(t.name, brand))];
+    const official = piece.mode === "write" && LISTY.includes(piece.format) ? await readOfficial(tools) : undefined;
+    research = { ...research, subject, official };
+    /* a keyword we picked ourselves follows the subject; a typed one is kept */
+    const keyword = subject && piece.settings.auto && !mentions(piece.keyword, subject.rival) ? subjectPhrase(subject, brand) : piece.keyword;
+    const planned = await planOutline({
       prompt: piece.prompt,
-      keyword: piece.keyword,
+      keyword,
       format: piece.format,
       settings: piece.settings,
       research: await withFacts(piece, research),
       language: LANGUAGE,
       mode: piece.mode,
     });
+    const outline = keepSubject(planned, subject, brand, slugify);
     /* the first plan is kept for "Reset outline" */
     const saved = await updatePiece(piece.id, piece.ownerId, {
       outline,
+      keyword,
       title: outline.title,
       stage: opts.write ? "writing" : "outline",
       error: null,
@@ -128,16 +153,26 @@ export async function runOutline(piece: ContentPiece, opts: { reanalyse: boolean
 export async function runWrite(piece: ContentPiece, outline: Outline): Promise<void> {
   try {
     if (!piece.research) throw new Error("Research is missing. Start a new piece.");
-    const body = await writeArticle({
+    const research = await withFacts(piece, piece.research);
+    let body = await writeArticle({
       prompt: piece.prompt,
       keyword: piece.keyword,
       format: piece.format,
       settings: piece.settings,
-      research: await withFacts(piece, piece.research),
+      research,
       language: LANGUAGE,
       outline,
       mode: piece.mode,
     });
+    body = dropMethodClaims(body, piece.format);
+    /* a comparison that forgets the brand it is for: add its row, last */
+    const table = piece.mode === "write" && LISTY.includes(piece.format) ? tableWithoutBrand(body, research.brand.name) : null;
+    if (table) {
+      const own = research.official?.find((o) => o.name === research.brand.name)?.text ?? "";
+      const support = `${research.brand.facts ?? ""} ${research.brand.summary} ${own}`;
+      const cells = await brandRow({ brand: { ...research.brand, facts: `${research.brand.facts ?? ""}\n${own && `Pricing page: ${own}`}` }, header: table.header, example: table.rows[0] }).catch(() => null);
+      if (cells) body = addBrandRow(body, table, cells, research.brand.name, support);
+    }
     if (body.split(/\s+/).length < 150) throw new Error("The article came back too short. Try again.");
     await updatePiece(
       piece.id,

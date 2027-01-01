@@ -25,7 +25,7 @@ export default function OpengraphImage() {
           Get AI to recommend your online business.
         </div>
         <div style={{ display: "flex", fontSize: 32, color: "#9a9a9a", marginTop: 36 }}>
-          ChatGPT, Google AI Mode and Gemini. First scan free.
+          Made for SaaS, online businesses and online brands.
         </div>
       </div>
     ),

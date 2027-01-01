@@ -46,7 +46,7 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
         <Reveal load className="flex justify-center">
           <span className="mb-[var(--hero-s1)] inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pl-2.5 pr-3.5 text-body-13 text-ink-secondary backdrop-blur-sm">
             <AiLogoStack size={16} />
-            For SaaS, online brands &amp; marketers
+            SaaS, online brands &amp; marketing teams
           </span>
         </Reveal>
 
@@ -54,7 +54,7 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
 
         <Reveal load delay={140} className="mt-[var(--hero-s2)]">
           <p className="mx-auto max-w-[52ch] text-body-17 leading-[var(--hero-lh)] text-ink-secondary">
-            Prominelle (prominelle.com) shows what ChatGPT, Google AI Mode and Gemini tell your buyers, writes the fixes, and checks if they worked.
+            Prominelle (prominelle.com) shows founders and marketers what ChatGPT, Google AI Mode and Gemini tell their buyers, drafts the fixes, and checks if they worked.
           </p>
         </Reveal>
 
@@ -83,13 +83,15 @@ export default function HomeHero({ stats }: { stats: LedgerStats | null }) {
       {/* horizon + product. The globe canvas starts above the window so its
           horizon (and the signal arcs) sit in the gap under the input. */}
       <div className="relative mt-[var(--hero-gap)] lg:mt-0">
-        <div className="pointer-events-none absolute inset-x-0 -top-[420px] h-[1320px]">
+        {/* lg+: the horizon is tied to the text block's bottom padding, so its
+            bright line never runs through the words above it */}
+        <div className="pointer-events-none absolute inset-x-0 -top-[420px] h-[1320px] lg:top-[calc(-312px-var(--hero-pb))]">
           <HeroGlobe gl horizon={320} arcLift={6} className="fade-edges" />
         </div>
         <Reveal className="cv-auto relative z-10 mx-auto max-w-6xl px-3 sm:px-6">
           <AppDemo />
           <p className="mt-5 text-center text-body-13 text-ink-faint">
-            The real Prominelle dashboard · sample data for a fictional brand.
+            The real Prominelle app, with a real scan of Tally, a public brand. Not a customer.
           </p>
         </Reveal>
       </div>

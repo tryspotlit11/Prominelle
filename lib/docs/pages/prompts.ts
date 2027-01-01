@@ -54,7 +54,7 @@ export const page: DocPage = {
             "**Searches**: the web search the engine ran, plus **Predicted fan-out searches**. See [AI searches](/docs/fan-outs).",
           ],
         },
-        { t: "figure", fragment: "rank", caption: "Sample only: brands ranked in answers for the fictional brand Acme Email, with change since the last scan." },
+        { t: "figure", fragment: "rank", caption: "A real scan of Tally: the brands ChatGPT ranked, and the change since the last scan." },
       ],
     },
     {

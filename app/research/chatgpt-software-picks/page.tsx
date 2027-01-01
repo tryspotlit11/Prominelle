@@ -15,7 +15,7 @@ import { siteOrigin } from "@/lib/site-url";
    shortlists use. We say what we saw, never why ChatGPT did it. */
 
 const s = study();
-const TITLE = `Which Sites Does ChatGPT Use to Recommend Software? ${s.answers} Answers Checked`;
+const TITLE = `Which Sites ChatGPT Uses to Pick Software: ${s.answers} Answers`;
 const DESCRIPTION = `We saved ${s.answers} ChatGPT software answers. ${s.fresh} of ${s.dated} source sites we could date were registered in 2026. Reddit, G2 and Capterra: 0. Free data.`;
 
 export const metadata: Metadata = {

@@ -39,7 +39,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <SettingsCard id="publishing" title="Publishing" description="Send finished articles from Content to your site as drafts, in one click. You read them there and press Publish.">
+      <SettingsCard id="publishing" title="Publishing" description="Send finished articles from Content to your site as drafts, in one click. On WordPress you can also publish from here, once you turn it on.">
         <SettingsRow title="Your site" description="Pick where your blog lives. It takes about a minute.">
           <Publishing initial={publishing} kinds={publishKinds()} note={pubNote} choose={choose} />
         </SettingsRow>

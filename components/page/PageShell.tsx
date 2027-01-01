@@ -18,6 +18,7 @@ export default async function PageShell({
   actions,
   planet = true,
   visual,
+  crumbs,
   closing = true,
   closingTitle,
   closingSub,
@@ -32,8 +33,10 @@ export default async function PageShell({
   actions?: ReactNode;
   /** The horizon under the hero. Off for long reading pages (legal). */
   planet?: boolean;
-  /** A coded product fragment shown right under the hero. */
+  /** The product shown right under the hero: a real screen (Shot) or a fragment. */
   visual?: ReactNode;
+  /** A breadcrumb trail shown in place of the eyebrow label. */
+  crumbs?: ReactNode;
   /** The closing scan band. Off where the page already is the scan. */
   closing?: boolean;
   closingTitle?: ReactNode;
@@ -73,9 +76,11 @@ export default async function PageShell({
           )}
 
           <Reveal load className="relative z-10 mx-auto max-w-3xl">
-            <p className="index-label">
-              <b>[{label}]</b>
-            </p>
+            {crumbs ?? (
+              <p className="index-label">
+                <b>[{label}]</b>
+              </p>
+            )}
             <h1 className="head-fade mx-auto mt-5 max-w-[20ch] text-display-64">{title}</h1>
             {subtitle && <p className="mx-auto mt-6 max-w-[56ch] text-body-17 text-ink-secondary">{subtitle}</p>}
             {actions && <div className="mt-9 flex flex-wrap items-center justify-center gap-3">{actions}</div>}
@@ -89,7 +94,7 @@ export default async function PageShell({
                 <HeroGlobe horizon={150} scale={0.7} arcLift={20} className="fade-edges" />
               </div>
             )}
-            <Reveal load delay={250} className="relative z-10 mx-auto max-w-5xl">
+            <Reveal load delay={250} className={`relative z-10 mx-auto ${wide ? "max-w-6xl" : "max-w-5xl"}`}>
               {visual}
             </Reveal>
           </div>

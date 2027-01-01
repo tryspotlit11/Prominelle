@@ -17,6 +17,7 @@
 
 import { ungroundedQuery } from "@/lib/gemini";
 import { SHOP_FACT, contentWords, targetWords } from "./checks";
+import { focusSubject, subjectPhrase, usableFacts } from "./honest";
 import { slugify } from "./markdown";
 import {
   FORMAT_LABEL,
@@ -94,10 +95,15 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s
 
 /* The evidence every call shares. */
 function brief(input: { prompt: string; keyword: string; format: ContentFormat; settings: ContentSettings; research: Research; language: string }): string {
-  const { research: r, settings } = input;
+  const { settings } = input;
+  const r = focusSubject(input.research);
   const year = new Date().getFullYear();
   const lines: string[] = [];
-  lines.push(`QUESTION THE PAGE MUST WIN (asked to ChatGPT): "${input.prompt}"`);
+  if (r.subject) {
+    const { kind, rival } = r.subject;
+    lines.push(`THIS PAGE IS ABOUT: "${subjectPhrase(r.subject, r.brand.name)}". ${kind === "compare" ? `It compares ${r.brand.name} with ${rival}, only these two, and says plainly where ${rival} is the better choice.` : `It is for people who know ${rival} and want other options: why some look further, then real alternatives and how each differs from ${rival}. ${r.brand.name} is one of them. ${rival} itself is not listed as an alternative.`} The title, the first answer and every section stay on this subject.`);
+    lines.push(`RELATED QUESTION it should also help win (asked to ChatGPT; never let it replace the subject): "${input.prompt}"`);
+  } else lines.push(`QUESTION THE PAGE MUST WIN (asked to ChatGPT): "${input.prompt}"`);
   lines.push(`Main search phrase: "${input.keyword}"`);
   lines.push(`Page type: ${FORMAT_LABEL[input.format]} — ${FORMAT_BRIEF[input.format]}.`);
   lines.push(`Language: ${input.language}. Current year: ${year}.`);
@@ -140,17 +146,25 @@ function brief(input: { prompt: string; keyword: string; format: ContentFormat; 
     lines.push(`SEARCHES CHATGPT RUNS FOR THIS QUESTION (the page should cover each):`);
     for (const s of r.searches) lines.push(`- ${s}`);
   }
-  if (r.questions.length) {
+  /* Google also suggests "is AI self aware?": keep what shares a real word */
+  const about = new Set(contentWords([input.prompt, input.keyword, r.brand.sells, ...r.searches].join(" ")));
+  const questions = r.questions.filter((q) => contentWords(q).some((w) => about.has(w)));
+  if (questions.length) {
     lines.push("");
     lines.push(`QUESTIONS PEOPLE ASK AROUND IT (Google suggestions):`);
-    for (const q of r.questions) lines.push(`- ${q}`);
+    for (const q of questions) lines.push(`- ${q}`);
   }
   lines.push("");
   lines.push(`FACTS (the only statistics allowed; when you use one, link its source as a markdown link: ([${"site name"}](URL)) right after the claim):`);
   /* "we read 189 sites" is that site's study, not ours: never hand it over */
-  const facts = r.facts.filter((f) => !SHOP_FACT.test(f.text) && !FIRST_PERSON.test(f.text));
+  const facts = usableFacts(r.facts, r.official, r.subject, r.brand.name).filter((f) => !SHOP_FACT.test(f.text) && !FIRST_PERSON.test(f.text));
   if (facts.length) facts.forEach((f) => lines.push(`- ${f.text} — URL: ${f.url}`));
   else lines.push(`- (none found — use no statistics)`);
+  if (r.official?.length) {
+    lines.push("");
+    lines.push(`TOOLS' OWN PRICING PAGES (text as read today; the only source for these tools' prices, link the page. If a price, its billing period or its plan is not clear here, write "see pricing" with the link instead of a number):`);
+    for (const o of r.official) lines.push(`- ${o.name} — URL: ${o.url}\n  ${o.text}`);
+  }
   if (r.brandPages.length) {
     lines.push("");
     lines.push(`BRAND PAGES (for 2–3 natural internal links):`);
@@ -167,7 +181,7 @@ function brief(input: { prompt: string; keyword: string; format: ContentFormat; 
 const FIRST_PERSON = /\b(We|we|Our|our|us|I)\b/;
 
 const HONESTY = `Honesty rules (never break them):
-- Never invent statistics, studies, quotes, reviews, awards, prices or features. Numbers only from FACTS, each with its source link.
+- Never invent statistics, studies, quotes, reviews, awards, prices or features. Numbers only from FACTS or TOOLS' OWN PRICING PAGES, each with its source link.
 - Say about the brand only what BRAND supports. Describe rivals fairly and in general terms when unsure.
 - No fake first-hand claims ("we tested") unless the page type is a review and the notes say the brand did.
 - FACTS come from other people's sites. Never repeat their "we" or "our" as the brand's own; never copy their marketing lines.
@@ -175,7 +189,11 @@ const HONESTY = `Honesty rules (never break them):
 - State the brand's own price and free plan from its saved facts. Never say it covers an engine or feature BRAND doesn't list.
 - No code blocks.
 - Say what a rival does or charges only when a FACT supports it; leave a table column out rather than guess.
-- When the page compares the brand with others, say once that it is the brand's own product.`;
+- Never say how prices or facts were gathered ("every price was checked", "read from each vendor's page", "we tested"). Just link the source.
+- A rival's pros and cons also need a FACT or its own page. Nothing to support a con? Say who it suits instead; never invent a weakness.
+- A table row or bullet needs a real, checkable detail for every option it covers (a number, a limit, a named feature). If you don't have it for one side, leave that row or bullet out. Never fill a gap with vague words like "tailored setup" or "high limits"; in a table cell write "—".
+- Don't give one tool's feature to another, and don't guess how a feature works. A shorter true page beats a longer padded one.
+- When the page compares the brand with others, include the brand in the comparison table too (label it "our product"), and say once that it is the brand's own product.`;
 
 /* ── Outline ──────────────────────────────────────────────────────── */
 
@@ -229,9 +247,9 @@ ${
 Plan the page. Rules:
 - Title (H1): natural, contains the main search phrase${listy ? ` and the year ${new Date().getFullYear()}` : ""}, under 65 characters, no clickbait.
 - Shape for this page type: ${FORMAT_SHAPE[input.format]}.
-- The first section answers the question directly in 2–3 sentences (its heading can be the question itself).
+- The first section answers directly in 2–3 sentences (its heading ${r.subject ? "is about the subject, never the RELATED QUESTION; no heading repeats that question" : "can be the question itself"}).
 - Across the sections, cover every search in SEARCHES and what the cited pages miss. 5–9 H2 sections in total, H3s as the shape says.
-${listy ? `- One H3 per option. Include ${r.brand.name} where it genuinely fits${input.settings.notes ? " (respect the notes on placement)" : ""}, and cover the main brands ChatGPT names fairly: a balanced page is the kind AI cites.\n` : ""}${input.settings.table ? "- Include one section built around a comparison table.\n" : ""}${input.settings.prosCons ? "- Give options pros and cons.\n" : ""}${input.settings.faq ? "- End with an H2 \"Frequently asked questions\" with 4–5 H3 questions taken from QUESTIONS PEOPLE ASK or SEARCHES.\n" : ""}- Each section gets 2–4 short, specific points saying what it will cover.
+${listy ? `- One H3 per option. Include ${r.brand.name} where it genuinely fits${input.settings.notes ? " (respect the notes on placement)" : ""}, ${r.subject?.kind === "compare" ? `and no other tool: every section compares ${r.brand.name} with ${r.subject.rival}` : "and cover the main brands ChatGPT names fairly: a balanced page is the kind AI cites"}.\n` : ""}${input.settings.table ? "- Include one section built around a comparison table.\n" : ""}${input.settings.prosCons ? "- Give options pros and cons.\n" : ""}${input.settings.faq ? "- End with an H2 \"Frequently asked questions\" with 4–5 H3 questions taken from QUESTIONS PEOPLE ASK or SEARCHES, or what a buyer would ask about this exact subject. Skip any that is not about this page.\n" : ""}- Each section gets 2–4 short, specific points saying what it will cover.
 - Each section says why it is there: "why" items with type one of ${REASONS.join("|")} and a short text. Use "search" with the exact search from SEARCHES it covers, "question" with the exact question from QUESTIONS PEOPLE ASK, "fact" when it will use a FACT (text = what the fact is about), "entity" with the ENTITIES it names (comma separated), "gap" for what the pages miss. Most sections get 1–3 tags.
 - Levels: 2 = H2, 3 = H3 under the H2 above it, 4 = H4 under an H3 (rarely needed).
 - Meta description: 140–158 characters, says what the reader gets.
@@ -361,6 +379,28 @@ Output ONLY the markdown body.`;
 
   const raw = await ask(prompt, 8192, 0.6);
   return cleanMarkdown(raw, input.outline.title);
+}
+
+/** One table row for the brand, in the table's own columns. */
+export async function brandRow(input: { brand: Research["brand"]; header: string[]; example: string[] }): Promise<string[] | null> {
+  const raw = await ask(
+    `Fill one row for ${input.brand.name} in this comparison table. Use only the BRAND text; write "—" for anything it does not say. Short cells, same style as the example. No links.
+
+COLUMNS: ${JSON.stringify(input.header)}
+EXAMPLE ROW: ${JSON.stringify(input.example)}
+
+BRAND
+${input.brand.name}: ${input.brand.sells}. For: ${input.brand.audience}
+${input.brand.facts ?? ""}
+${clip(input.brand.summary, 2400)}
+
+Respond with ONLY JSON: {"cells":["..."]} with exactly ${input.header.length} strings.`,
+    500,
+    0.1,
+  );
+  const json = raw.match(/\{[\s\S]*\}/);
+  const cells = json ? (JSON.parse(json[0]) as { cells?: unknown }).cells : null;
+  return Array.isArray(cells) && cells.every((c) => typeof c === "string") ? cells : null;
 }
 
 /* A model sometimes copies the brief's "source: URL" instead of writing a

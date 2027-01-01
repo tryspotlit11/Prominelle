@@ -37,7 +37,7 @@ export default function FilterBar({
   kinds: QuestionKind[];
   /** every answer in view came from the real ChatGPT app */
   live: boolean;
-  /** the /demo report: a fictional brand with made-up answers */
+  /** the /demo report: saved real answers about a public brand */
   sample: boolean;
   summary: ReactNode;
   /** which AI and country the report shows (absent: ChatGPT only) */
@@ -125,12 +125,12 @@ export default function FilterBar({
           <span className="absolute inset-0 rounded-full bg-accent/60 motion-safe:animate-ping" />
           <span className="relative h-2 w-2 rounded-full bg-accent" />
         </span>
-        {sample ? "Sample data · fictional brand" : live ? "ChatGPT · real answers" : "Includes older simulated answers"}
+        {sample ? "Example · real answers" : live ? "ChatGPT · real answers" : "Includes older simulated answers"}
         <Hint
           label="About the engine"
           text={
             sample
-              ? "This sample uses a made-up brand and made-up answers, to show what a report looks like. Your own scans show real ChatGPT answers."
+              ? "A real scan of Tally, a public brand that is not our customer. Your own scans look the same, with your questions."
               : live
               ? "Every answer here was collected from the real ChatGPT app at scan time, logged out, from the market you chose — the answer a buyer sees."
               : "Scans saved before 11 Oct were answered by Prominelle's own model from a live web search, not by ChatGPT. Newer scans are real ChatGPT answers."

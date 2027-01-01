@@ -7,68 +7,66 @@ import InView from "@/components/site/InView";
 import { SampleTag } from "@/components/site/Section";
 import { DEMO_SCAN } from "@/lib/demo-data";
 
-/* Bookend. Trakkr's closing band sells the output, not the button: the
-   domain box on the left, and on the right the report you get back in a few
-   minutes (score, rank, your first three fixes), built from the same
-   labelled sample as every other visual. The planet the page opened on
-   rises behind it. */
-const FIXES: [string, string][] = [
-  ["g2.com", "Claim your G2 profile"],
-  ["pcmag.com", "Pitch PCMag's best-of list"],
-  ["zapier.com", "Get into Zapier's best-of list"],
+/* Bookend: the domain box on the left, and on the right what the report
+   looks like, from the same real scan as every other picture on the site.
+   The planet the page opened on rises behind it. */
+const NEXT: [string, string, string][] = [
+  ["jotform.com", "Write an honest “Tally vs Jotform” page", "45 min"],
+  ["jotform.com", "Write “Jotform alternatives” with Tally in it", "45 min"],
+  ["heyflow.com", "Get listed on heyflow.com", "15 min"],
 ];
 
 function FirstReport() {
-  const rows = [DEMO_SCAN.score, ...Object.values(DEMO_SCAN.competitorScores)].sort((a, b) => b - a);
-  const rank = rows.indexOf(DEMO_SCAN.score) + 1;
+  const [rival, rivalRate] = Object.entries(DEMO_SCAN.competitorScores)[0];
   const i = (n: number) => ({ "--i": n }) as CSSProperties;
   return (
     <InView className="w-full">
       <div className="window p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <span className="flex min-w-0 items-center gap-2 text-body-13 text-ink-secondary">
-            <Favicon domain={DEMO_SCAN.domain} letter tone="accent" size={18} />
-            <span className="truncate">{DEMO_SCAN.domain} · your first report</span>
+            <Favicon domain={DEMO_SCAN.domain} size={18} />
+            <span className="truncate">{DEMO_SCAN.domain}</span>
           </span>
           <SampleTag />
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-4">
           <div className="fx-rise" style={i(0)}>
-            <p className="text-[12px] text-ink-muted">Visibility score</p>
+            <p className="text-body-13 text-ink-muted">Named in</p>
             <p className="mt-1 flex items-baseline gap-1.5">
-              <span className="numeric text-display-64 leading-none text-ink">{DEMO_SCAN.score}</span>
-              <span className="text-body-13 text-ink-faint">/ 100</span>
+              <span className="numeric text-display-64 leading-none text-ink">{DEMO_SCAN.score}%</span>
             </p>
+            <p className="mt-1.5 text-body-13 text-ink-muted">of ChatGPT answers</p>
           </div>
           <div className="fx-rise text-right" style={i(1)}>
-            <p className="text-[12px] text-ink-muted">Rank in {DEMO_SCAN.category}</p>
+            <p className="text-body-13 text-ink-muted">Place</p>
             <p className="mt-1 flex items-baseline justify-end gap-1.5">
-              <span className="numeric text-display-64 leading-none text-ink">#{rank}</span>
-              <span className="text-body-13 text-ink-faint">of {rows.length}</span>
+              <span className="numeric text-display-64 leading-none text-ink">#{DEMO_SCAN.rank}</span>
             </p>
+            <p className="mt-1.5 text-body-13 text-ink-muted">of {DEMO_SCAN.totalInCategory} brands</p>
           </div>
         </div>
 
-        {/* score bar: you in gold against the leader */}
-        <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+        {/* score bar: you in gold, the closest rival as a mark on it */}
+        <div className="relative mt-5 h-1.5 rounded-full bg-white/[0.06]">
           <span className="fx-grow-x block h-full rounded-full bg-spot" style={{ width: `${DEMO_SCAN.score}%`, ...i(2) }} />
+          <span aria-hidden className="absolute -top-1 h-3.5 w-0.5 rounded bg-white" style={{ left: `${rivalRate}%` }} />
         </div>
-        <p className="mt-2 text-[12px] text-ink-muted">
-          {rows[0] - DEMO_SCAN.score} points behind the leader. Here is how to close the gap.
+        <p className="mt-2.5 text-body-13 text-ink-muted">
+          {rival} is {DEMO_SCAN.score - rivalRate} points behind.
         </p>
 
-        <p className="mt-6 text-[12px] font-[500] text-ink-secondary">Your first three fixes</p>
+        <p className="mt-6 text-body-13 font-[500] text-ink">Do this next</p>
         <ol className="mt-2.5 space-y-1.5">
-          {FIXES.map(([d, t], k) => (
+          {NEXT.map(([d, t, min], k) => (
             <li
-              key={d}
+              key={t}
               className="fx-rise flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5"
               style={i(k + 3)}
             >
-              <span className="numeric w-4 text-[12px] text-ink-faint">{k + 1}</span>
               <Favicon domain={d} size={18} />
-              <span className="min-w-0 flex-1 truncate text-body-13 text-ink">{t}</span>
+              <span className="min-w-0 flex-1 text-body-13 text-ink">{t}</span>
+              <span className="numeric shrink-0 text-[12px] text-ink-muted">{min}</span>
             </li>
           ))}
         </ol>
@@ -88,8 +86,7 @@ export default function ClosingCTA() {
         <Reveal className="text-center lg:text-left">
           <h2 className="head-fade text-display-64">Does AI recommend your business?</h2>
           <p className="mx-auto mt-5 max-w-[40ch] text-body-17 text-ink-secondary lg:mx-0">
-            Find out in a few minutes. Free, no card. See the rivals it names, the pages it trusts and your
-            first fixes.
+            Find out in a few minutes. Free, no card. See who it names, what it reads and what to do next.
           </p>
           <div className="mx-auto mt-9 max-w-[480px] text-left lg:mx-0">
             <ScanForm inputId="domain-closing" align="start" />

@@ -45,7 +45,8 @@ export default function Verdict({
         <span className="numeric text-[17px] leading-none font-[600] tracking-[-0.02em]">{badge}</span>
         {badgeSub && <span className="numeric mt-0.5 text-[9px] font-[550] text-ink-muted">{badgeSub}</span>}
       </span>
-      <div className="min-w-0 flex-1">
+      {/* phones: the words take the whole row beside the badge, a button goes under them */}
+      <div className="min-w-0 flex-[1_1_calc(100%-4.5rem)] sm:flex-1">
         <p className="text-[16px] leading-7 font-[550] tracking-[-0.012em] text-ink sm:text-[18px]">{headline}</p>
         {sub && <p className="mt-0.5 text-body-13 text-ink-secondary">{sub}</p>}
       </div>

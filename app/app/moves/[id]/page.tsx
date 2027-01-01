@@ -8,7 +8,9 @@ import { outreachPage } from "@/lib/moves/contact";
 import { ladderFor } from "@/lib/moves/ladder";
 import { outreachSender } from "@/lib/moves/outreach";
 import { getPageClicks, gscEnabled } from "@/lib/gsc";
-import { getMove } from "@/lib/moves/store";
+import { getMove, listMoves } from "@/lib/moves/store";
+import { betFor } from "@/lib/moves/actions";
+import { goalLine } from "@/lib/moves/receipt";
 import { loadBrandContext } from "@/lib/moves/sync";
 import { isTalk } from "@/lib/moves/types";
 import { trackingState } from "@/lib/tracking";
@@ -30,10 +32,12 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   if (isTalk(move) && (move.status === "new" || move.status === "in_progress")) redirect(`/app/moves?tab=talk&thread=${id}`);
   const target = move.evidence.targets[0]?.key;
   const legacyKey = target && move.key === "page:" + target ? target : undefined;
-  const [client, contentId] = await Promise.all([
+  const [client, contentId, others] = await Promise.all([
     findClient(user.id, move.domain).catch(() => null),
     move.type === "answer_page" ? findMovePiece(user.id, move.domain, id, legacyKey) : undefined,
+    listMoves(user.id, move.domain).catch(() => []),
   ]);
+  const after = others.filter((m) => m.id !== id && !isTalk(m) && (m.status === "new" || m.status === "in_progress")).sort((a, b) => b.score - a.score)[0];
   const brand = client?.brand?.brandName || client?.brandName || client?.displayName || move.domain;
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
   const ladder = ctx ? ladderFor(move, ctx.model) : [];
@@ -44,7 +48,10 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   const tracking = client && move.status === "measuring"
     ? await trackingState(client, move.bet?.targets ?? move.evidence.targets, move.evidence.kind === "wrong_fact" ? "Your brand" : undefined).catch(() => null)
     : null;
-  return <MoveFocus key={id} initial={move} brand={brand} ladder={ladder} contentId={contentId} external={external} sender={external ? outreachSender(user) : null} tracker={tracker} clicks={clicks} tracking={tracking} gscOn={gscEnabled()} />;
+  /* what counts as a win, shown before the work starts */
+  const open = move.status === "new" || move.status === "in_progress";
+  const goal = open && move.evidence.targets.length > 0 && move.evidence.kind !== "wrong_fact" ? await betFor(move).then(goalLine).catch(() => null) : null;
+  return <MoveFocus key={id} goal={goal} initial={move} brand={brand} ladder={ladder} contentId={contentId} external={external} sender={external ? outreachSender(user) : null} tracker={tracker} clicks={clicks} tracking={tracking} gscOn={gscEnabled()} next={after ? { id: after.id, title: after.title } : null} />;
 }
 
 /* Page tracker (Promptwatch, 18 Dec): after a move's page goes live,

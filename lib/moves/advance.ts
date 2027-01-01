@@ -22,7 +22,9 @@ import { siteOrigin } from "@/lib/site-url";
 import { applyCheck, prewriteDrafts } from "./actions";
 import { runFactsCheck } from "./facts-check";
 import { isoWeek, loadBrandContext, syncMoves } from "./sync";
-import { getFacts, listOpenMoves, saveFacts, setEmailWeek } from "./store";
+import { listPieces } from "@/lib/content/store";
+import { waitingCount, waitingItems } from "./waiting";
+import { getFacts, listMoves, listOpenMoves, saveFacts, setEmailWeek } from "./store";
 import { QUICK_MIN, TYPE_LABEL, VERDICT_LABEL, awaitingListing, type Move } from "./types";
 import type { ReportModel } from "@/lib/report-metrics";
 
@@ -40,7 +42,7 @@ function esc(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 }
 
-export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], url: string): string {
+export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], url: string, waiting = 0): string {
   const row = (m: Move) =>
     `<li style="margin:0 0 14px"><span style="color:#888;font-size:11px">${esc(TYPE_LABEL[m.type])} · ~${m.effortMin} min</span><br><span style="color:#fff;font-size:15px">${esc(m.title)}</span><br><span style="color:#999;font-size:13px">${esc(m.why)}</span></li>`;
   const rec = (m: Move) =>
@@ -50,10 +52,11 @@ export function buildMovesEmail(brand: string, picks: Move[], receipts: Move[], 
 <div style="background:#111;border:1px solid #222;border-radius:12px;padding:32px">
 <p style="color:#888;font-size:11px;letter-spacing:0.08em;margin:0 0 12px">PROMINELLE · WHAT TO DO NEXT</p>
 <h1 style="font-size:20px;margin:0 0 20px;color:#fff">What to do next to get ${esc(brand)} named by AI</h1>
+${waiting > 0 ? `<p style="color:#ecd08c;font-size:14px;margin:0 0 18px">${waiting} ${waiting === 1 ? "thing is" : "things are"} finished and waiting for you. <a href="${url}#waiting" style="color:#ecd08c">Review</a></p>` : ""}
 <ul style="padding:0;list-style:none;margin:0">${picks.map(row).join("")}</ul>
 ${receipts.length ? `<h2 style="font-size:14px;color:#fff;margin:24px 0 10px">Receipts</h2><ul style="padding-left:18px;margin:0">${receipts.map(rec).join("")}</ul>` : ""}
 <a href="${url}" style="display:inline-block;margin-top:24px;background:#fff;color:#000;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600">Open Recommendations</a>
-<p style="color:#555;font-size:12px;margin:22px 0 0">Each one comes with a ready draft. You send or publish it; we never post for you. "Earned" means ChatGPT named you clearly more often for those questions; we record what changed, we don't claim the change caused it.</p>
+<p style="color:#555;font-size:12px;margin:22px 0 0">Each one comes with a ready draft. Nothing is sent or published until you approve it. "Earned" means ChatGPT named you clearly more often for those questions; we record what changed, we don't claim the change caused it.</p>
 </div></body></html>`;
 }
 
@@ -211,13 +214,16 @@ export async function advanceMoves(now = Date.now()): Promise<{ synced: number; 
         ({ type: r.type, status: r.status, bet: r.bet, title: r.title, why: r.why, effortMin: r.effort_min, verdict: r.verdict, result: r.result }) as unknown as Move;
       const receipts = all.filter((r) => r.status === "measuring" || (r.status === "done" && r.measured_at && now - Date.parse(String(r.measured_at)) < 8 * DAY));
       const brand = (c.brand_name as string) || (c.display_name as string) || (c.domain as string);
+      const waiting = await Promise.all([listMoves(c.owner_id as string, c.domain as string), listPieces(c.owner_id as string, c.domain as string)])
+        .then(([m, p]) => waitingCount(waitingItems(m, p, now)))
+        .catch(() => 0);
       try {
         resend ??= new Resend(process.env.RESEND_API_KEY);
         await resend.emails.send({
           from: "Prominelle <hello@prominelle.com>",
           to,
-          subject: `${brand}: what to do next`,
-          html: buildMovesEmail(brand, picks.map(asMove), receipts.slice(0, 5).map(asMove), `${siteOrigin()}/app/moves`),
+          subject: waiting > 0 ? `${brand}: ${waiting} ${waiting === 1 ? "thing" : "things"} waiting for you` : `${brand}: what to do next`,
+          html: buildMovesEmail(brand, picks.map(asMove), receipts.slice(0, 5).map(asMove), `${siteOrigin()}/app/moves`, waiting),
         });
         await setEmailWeek(c.id as string, week);
         emailed += 1;

@@ -28,7 +28,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: "About Prominelle, the AI visibility tool at prominelle.com",
   description:
-    "Prominelle helps SaaS, B2B products, web apps, and online businesses get recommended by AI. See who it names, what it cites, and what to fix.",
+    "Prominelle is made for SaaS, online businesses and online brands that want AI to recommend them. See who it names, what it cites, and what to fix.",
 };
 
 /* Claim boundary (PRODUCT_CONTEXT §6): since 11 Oct every scan answer comes
@@ -64,18 +64,18 @@ const PRINCIPLES = [
 const AUDIENCES = [
   {
     icon: <RocketIcon />,
-    title: "SaaS, B2B products, and web apps",
+    title: "SaaS",
     body: "Track what comes up when buyers ask for the best software in your category or compare you with a rival.",
     lead: true,
   },
   {
     icon: <UsersIcon />,
-    title: "Online businesses",
-    body: "See which brands and pages AI recommends when customers compare products, marketplaces, or online services.",
+    title: "Online businesses and brands",
+    body: "See who AI recommends when customers compare stores, courses, marketplaces or online services.",
   },
   {
     icon: <TargetIcon />,
-    title: "In-house marketers and small teams",
+    title: "Founders, marketers and marketing teams",
     body: "Work from one ranked list of pages to write, sites to get on, and facts to fix. Then show what each fix changed.",
   },
 ];
@@ -106,7 +106,7 @@ export default async function AboutPage() {
   return (
     <PageShell
       eyebrow="about"
-      title="We help online businesses get recommended by AI."
+      title="We help SaaS and online brands get recommended by AI."
       subtitle="Prominelle (prominelle.com) shows who ChatGPT, Google AI Mode and Gemini name when buyers ask what to choose, which pages shape the answer, and what you can fix."
       actions={<HeroActions />}
       visual={<FounderNote />}
@@ -181,8 +181,8 @@ export default async function AboutPage() {
 
       <Section index="04" label="Who it's for" note="in-house teams">
         <SectionHeader
-          title="Built for founders and in-house marketers."
-          aside="Start with the questions your customers ask when deciding what to buy or use."
+          title="Made for people growing their own brand."
+          aside={<>Start with the questions your customers ask when deciding what to buy. <Link href="/for" className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">See who it fits, and who it doesn&apos;t</Link>.</>}
         />
         <Reveal delay={80} className="mt-14 grid gap-4 lg:grid-cols-3">
           {AUDIENCES.map((a) => (

@@ -26,7 +26,7 @@ const BASE = {
       ["Brands", "1 on Pro, 3 on Growth"],
     ],
     link: { href: "/pricing", label: "Prominelle pricing" },
-    image: shotFile("prominelle-fixes", "Prominelle worklist ranked by impact, a drafted outreach email, fixes by status and a before and after result", "Prominelle: the ranked list, the draft and the before-and-after check. Sample data for a fictional brand."),
+    image: shotFile("prominelle-fixes", "Prominelle worklist ranked by impact, a drafted outreach email, fixes by status and a before and after result", "Prominelle: what to do next, best first, with a finished page waiting for approval. A real scan of Tally, a public brand that is not our customer."),
   },
   peec: {
     name: "Peec AI",

@@ -6,7 +6,7 @@ export const guide: Guide = {
   base: "/compare",
   slug: "rankscale",
   title: "Prominelle vs Rankscale: 3 AI apps with fixes, or 20+ engines with data?",
-  seoTitle: "Prominelle vs Rankscale (2026): price, credits, engines",
+  seoTitle: "Prominelle vs Rankscale: price, credits, engines",
   description: "Rankscale starts at $99 with 20+ AI engines and credits. Prominelle starts at $29 with drafted fixes. Compare limits, brands and real screenshots before you choose.",
   excerpt: "Rankscale's $20 days are over: it now starts at $99 a month and packs in every engine you can name. Prominelle covers three and spends the effort on what to do next.",
   category: "Comparison",
@@ -71,7 +71,7 @@ export const guide: Guide = {
       title: "Work: Prominelle goes further",
       blocks: [
         { t: "p", text: "Eight numbers do not tell you what to do on Tuesday. Prominelle starts there." },
-        shot("prominelle-fixes", "Prominelle ranked worklist, drafted outreach email, fix statuses and a before and after bar", "Prominelle's list, draft, status and result. Sample data for a fictional brand."),
+        shot("prominelle-fixes", "Prominelle ranked worklist, drafted outreach email, fix statuses and a before and after bar", "Prominelle: what to do next, best first, with a finished page waiting for approval. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "Say AI keeps citing a list you are not on. Prominelle puts it near the top, writes the pitch and tracks it. When the page changes, it asks the same questions again. You see if it helped." },
         { t: "p", text: "Rankscale has recommendations and 50 page audits a month, which is generous. They are most useful to someone who knows how to turn an audit into a plan. **Better at this: Prominelle** if that is not you." },
       ],

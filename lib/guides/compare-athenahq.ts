@@ -6,7 +6,7 @@ export const guide: Guide = {
   base: "/compare",
   slug: "athenahq",
   title: "Prominelle vs AthenaHQ: the founder's tool or the marketing department's?",
-  seoTitle: "Prominelle vs AthenaHQ (2026): free plan, price, engines",
+  seoTitle: "Prominelle vs AthenaHQ: free plan, price, engines",
   description: "AthenaHQ has a free plan with 300 credits, then jumps to $295 a month. Prominelle has a free scan, then $29. Compare engines, credits, fixes and screenshots.",
   excerpt: "Both let you start for free. The gap is what comes after: $29 a month on one side, $295 on the other. This page shows what the extra $266 buys, and when it is worth it.",
   category: "Comparison",
@@ -74,7 +74,7 @@ export const guide: Guide = {
       blocks: [
         shot("athenahq-actions", "AthenaHQ recommendation card with impact, effort, the reasoning and three suggested actions", "An AthenaHQ recommendation, from its platform page on December 30, 2026."),
         { t: "p", text: "AthenaHQ rates each opportunity by impact and effort, explains the reason and lists steps. Then it can pass the job between content, SEO and PR people. That is what a department needs." },
-        shot("prominelle-fixes", "Prominelle worklist with a drafted email, statuses and a before and after result", "A Prominelle worklist. Sample data for a fictional brand."),
+        shot("prominelle-fixes", "Prominelle worklist with a drafted email, statuses and a before and after result", "Prominelle: what to do next, best first, with a finished page waiting for approval. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "Prominelle does the one-person version. There is no handover because you do all of it. You get a rank, a draft and a check." },
         { t: "p", text: "**Better at this: depends on your team size.** Under five people, simple wins." },
       ],

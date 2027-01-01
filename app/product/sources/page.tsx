@@ -1,102 +1,110 @@
 import type { Metadata } from "next";
-import PageShell from "@/components/page/PageShell";
-import { AnswerFragment, SearchMapFragment, SourcesFragment } from "@/components/site/fragments";
-import { HeroActions, HeroStage, ProductBody } from "@/components/site/pages/product/ProductTemplate";
-import { CitedPagesMini, GapScoreMini, PagesTable, SourceMovesMini, TaggedSitesMini } from "@/components/site/pages/product/minis";
+import FeaturePage from "@/components/site/pages/product/FeaturePage";
 import { FACTS } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "AI citation and source tracking — Prominelle",
+  title: "AI Citation and Source Tracking | Prominelle",
   description:
-    "See every page ChatGPT, Google AI Mode and Gemini cite when buyers ask about your category. Find the sources that mention you or your competitors and the gaps to close first.",
+    "See every page ChatGPT, Google AI Mode and Gemini cite when buyers ask about your category, who each page names, and which gaps to close first.",
+  alternates: { canonical: "/product/sources" },
 };
 
-/* Sources — "what AI read, who's on it, where you're missing". Product
-   template: components/site/pages/product/ProductTemplate.tsx. */
+/* Sources: what AI read, who is on it, where you are missing.
+   Layout: components/site/pages/product/FeaturePage.tsx. */
 export default function SourcesPage() {
   return (
-    <PageShell
-      eyebrow="sources"
-      title="See which pages AI cites"
-      subtitle="Find review pages, roundups, and docs cited in your answers. See which pages mention you and which mention your competitors."
-      actions={<HeroActions />}
-      visual={<HeroStage main={<AnswerFragment q={0} />} side={<SourcesFragment limit={5} />} />}
-      wide
+    <FeaturePage
+      path="/product/sources"
+      name="Sources"
+      title="See the pages AI trusts"
+      subtitle="AI reads other pages before it recommends a brand. Prominelle shows you every one of them, and which ones leave you out."
+      hero="sources"
       closingTitle="See which pages AI trusts in your category."
-    >
-      <ProductBody
-        current="/product/sources"
-        beats="What AI read. Who's on it. Where you're missing."
-        beatsSub="AI builds its shortlist from these pages. This is where your work should go."
-        bento={[
-          {
-            title: "See every cited page",
-            line: "Each page, how often answers cited it, and for which questions.",
-            caption: "Most-cited pages",
-            ui: <CitedPagesMini />,
-          },
-          {
-            title: "Know who's on each site",
-            line: "Tags mark your site, competitor sites and pages that skip you.",
-            caption: "Site tags",
-            ui: <TaggedSitesMini />,
-          },
-          {
-            title: "Rank the gaps",
-            line: "A gap score puts the most-cited pages that skip you first.",
-            caption: "Gaps · ranked",
-            ui: <GapScoreMini />,
-          },
-          {
-            title: "Catch sources that move",
-            line: "See which pages started or stopped being cited after each re-check.",
-            caption: "What moved",
-            ui: <SourceMovesMini />,
-          },
-        ]}
-        rowsTitle="Down to the exact page."
-        rows={[
-          {
-            tag: "pages",
-            title: "Open the exact article",
-            text: "Every cited page with its link, the questions it answered, and whether it mentions you.",
-            visual: <PagesTable />,
-            spec: [
-              ["How we check", "The sources each AI cited and linked in each answer."],
-              ["You get", "Every page, tagged, with no row limit and CSV export."],
-            ],
-          },
-          {
-            tag: "searches",
-            title: "See the searches behind each answer",
-            text: "Answers start with web searches. See them, and whether a page of yours turns up.",
-            visual: <SearchMapFragment />,
-            spec: [
-              ["How we check", "Likely follow-up searches for each question, labelled Predicted."],
-              ["You get", "Which searches have a page of yours, and which don't."],
-            ],
-          },
-        ]}
-        faq={[
-          {
-            q: "Where do the sources come from?",
-            a: `From the answers of ${FACTS.engine}. Every page an answer cites is listed with its link. ${FACTS.notMeasured}`,
-          },
-          {
-            q: "What counts as a gap?",
-            a: "A cited page that doesn't mention you. The gap score (0–100) ranks gaps by how often AI cited the page and across how many of your questions.",
-          },
-          {
-            q: "Is the source list limited?",
-            a: "No. You see every cited site and page, and you can export them to CSV.",
-          },
-          {
-            q: "If I get on these pages, will AI name me?",
-            a: "No one can promise that. Cited pages are where AI looks first, and your re-checks show whether the work moved anything.",
-            link: { href: "/product/fix", label: "See Improve" },
-          },
-        ]}
-      />
-    </PageShell>
+      what={{
+        title: "What is an AI citation?",
+        text: [
+          "An AI citation is a page an AI app shows as a source for its answer. These pages shape which brands it names.",
+          "They are often not your own site. In our scan of Tally, a form builder, ChatGPT cited 124 pages on 64 sites. Half of the citations went to rival sites, and 17% to lists and comparisons.",
+        ],
+        facts: [
+          ["Found in", "ChatGPT, Google AI Mode and Gemini answers"],
+          ["You see", "Every page, with its link. No row limit"],
+          ["Sorted by", "Your site, rivals, lists, reviews, community"],
+          ["A gap is", "A cited page that does not mention you"],
+        ],
+      }}
+      featuresTitle="From every source to your next step"
+      features={[
+        {
+          id: "pages",
+          nav: "Every page",
+          size: "full",
+          shot: "card-sources",
+          title: "Every site and page AI read",
+          text: "How often each one is cited, for which questions, and whether it mentions you.",
+          points: ["Open the exact article", "Filter by your site, rivals or gaps", "Export the list as CSV"],
+        },
+        {
+          id: "types",
+          nav: "Kinds of sites",
+          size: "half",
+          shot: "card-reads",
+          title: "Know what kind of sites win",
+          text: "See if AI trusts lists, reviews or rival sites in your market, and what to do about each.",
+        },
+        {
+          id: "answers",
+          nav: "Real answers",
+          size: "half",
+          shot: "answer",
+          title: "See the page inside the answer",
+          text: "Open an answer to see which pages it used and who it ranked because of them.",
+        },
+        {
+          id: "gaps",
+          nav: "Gaps",
+          size: "full",
+          shot: "card-listed",
+          title: "Turn a gap into an email",
+          text: "Pages that name your rivals but not you go straight to your to-do list, with the email ready to write.",
+          points: ["The most useful pages come first", "See who the page names today", "You send it from your own inbox"],
+          link: { href: "/product/fix#get-listed", label: "See Get listed" },
+        },
+        {
+          id: "searches",
+          nav: "AI searches",
+          size: "full",
+          shot: "card-searches",
+          title: "The searches behind an answer",
+          text: "AI often searches the web before it answers. We predict those searches and check if one of your pages fits.",
+          points: ["Always marked as predicted", "See which ones have no page yet", "Start writing the missing page"],
+          link: { href: "/product/content", label: "See Content" },
+        },
+      ]}
+      also={[
+        ["Your citation rank", "Your site's place among all the sites AI cites."],
+        ["Most-read sites over time", "See which sites AI uses more or less after each check."],
+        ["All three AIs", "Each AI reads different pages. Switch with one click."],
+      ]}
+      faq={[
+        {
+          q: "Where do the sources come from?",
+          a: `From the answers of ${FACTS.engine}. Every page an answer cites is listed with its link. ${FACTS.notMeasured}`,
+        },
+        {
+          q: "What is a gap?",
+          a: "A page that AI cites and that does not mention you. Prominelle puts the ones cited most, across the most questions, first.",
+        },
+        {
+          q: "If I get on these pages, will AI name me?",
+          a: "No one can promise that. These are the pages AI already reads, so it is a good place to start. Your next checks show if anything changed.",
+          link: { href: "/product/fix", label: "See Improve" },
+        },
+        {
+          q: "Are the AI searches real searches?",
+          a: "They are predictions, and the app marks them that way. Prominelle works out what an AI would likely search for your question, then checks your pages against it.",
+        },
+      ]}
+    />
   );
 }

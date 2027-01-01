@@ -176,14 +176,14 @@ export default function FanOutView({ groups }: { groups: FanOutGroup[] }) {
                     {list.length === 0 ? (
                       <p className="py-2 pl-7 text-body-13 text-ink-muted">Every search here has a page on your site.</p>
                     ) : (
-                      <ol className="flex flex-col gap-1.5 pl-7">
+                      <ol className="flex flex-col gap-1.5 sm:pl-7">
                         {list.map((q) => (
                           <li key={q.query} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-white/[0.06] bg-white/[0.015] px-3 py-2">
                             <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden className="shrink-0 text-ink-muted">
                               <circle cx="11" cy="11" r="7" />
                               <path d="m20 20-3.5-3.5" />
                             </svg>
-                            <span className="min-w-0 flex-1 text-body-13 text-ink">{q.query}</span>
+                            <span className="min-w-0 flex-[1_1_calc(100%-2rem)] text-body-13 text-ink sm:flex-1">{q.query}</span>
                             <span className="rounded-full border border-white/[0.08] px-1.5 py-px text-[10px] text-ink-muted">{INTENT_LABEL[q.intent] ?? "Research"}</span>
                             {q.isGap || !q.matchedUrl ? (
                               <span className="inline-flex items-center gap-1 rounded-full bg-danger/[0.1] px-2 py-0.5 text-[11px] font-[600] text-danger">No page yet</span>

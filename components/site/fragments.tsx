@@ -2,23 +2,16 @@ import type { CSSProperties, ReactNode } from "react";
 import InView from "@/components/site/InView";
 import Favicon from "@/components/home/Favicon";
 import { SampleTag } from "@/components/site/Section";
-import { DEMO_SCAN } from "@/lib/demo-data";
+import { DEMO_SCAN, RIVAL_NAMES, VISIBILITY_CHANGE, brandDomain } from "@/lib/demo-data";
 
-/* Coded product fragments — the site's main visual language (all five
-   competitors show their product as HTML, never screenshots). Every one is
-   built from the same labelled fictional dataset (lib/demo-data.ts, "Acme
-   Email") so the whole site tells one story, and every one plays once when
-   it scrolls into view (.fx-* classes, globals.css §8). */
+/* Small drawings of the product, for places where a full app picture
+   (components/site/Shot.tsx) would be too much. All from one real scan
+   (lib/demo-data.ts); the two that show a situation Tally is not in (a
+   blocked crawler, a fix with a result) are tagged "Example". Each one plays
+   once when it scrolls into view (.fx-* classes, globals.css §8). */
 
 const BRAND = DEMO_SCAN.brandName;
-const RIVAL_DOMAINS: Record<string, string> = {
-  Mailchimp: "mailchimp.com",
-  Klaviyo: "klaviyo.com",
-  ConvertKit: "kit.com",
-  ActiveCampaign: "activecampaign.com",
-  Brevo: "brevo.com",
-};
-const RIVALS = [...DEMO_SCAN.competitors, "Brevo"];
+const RIVALS = RIVAL_NAMES;
 const NAME_RE = new RegExp(`(${[BRAND, ...RIVALS].join("|")})`, "g");
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
@@ -27,13 +20,14 @@ const i = (n: number) => ({ "--i": n }) as CSSProperties;
 export function Window({
   title,
   children,
-  tag = true,
+  tag = "real",
   className = "",
   bodyClassName = "p-4 sm:p-5",
 }: {
   title?: ReactNode;
   children: ReactNode;
-  tag?: boolean;
+  /** which label the window carries; false = none */
+  tag?: "real" | "example" | false;
   className?: string;
   bodyClassName?: string;
 }) {
@@ -48,7 +42,7 @@ export function Window({
           </span>
           {title && <span className="truncate text-[12px] font-[500] text-ink-secondary">{title}</span>}
         </div>
-        {tag && <SampleTag />}
+        {tag && <SampleTag example={tag === "example"} />}
       </div>
       <div className={bodyClassName}>{children}</div>
     </div>
@@ -56,8 +50,7 @@ export function Window({
 }
 
 function BrandMark({ name, size = 18 }: { name: string; size?: number }) {
-  if (name === BRAND) return <Favicon domain={DEMO_SCAN.domain} letter tone="accent" size={size} />;
-  return <Favicon domain={RIVAL_DOMAINS[name] ?? `${name.toLowerCase()}.com`} size={size} />;
+  return <Favicon domain={brandDomain(name)} size={size} />;
 }
 
 function Highlighted({ text }: { text: string }) {
@@ -87,7 +80,7 @@ export function AnswerFragment({ q = 0, className = "" }: { q?: number; classNam
   const named = RIVALS.filter((r) => item.text.includes(r));
   return (
     <InView className={`relative ${className}`}>
-      <Window title="AI answer">
+      <Window title="ChatGPT answer, shortened">
         <div className="fx-rise flex justify-end" style={i(0)}>
           <p className="max-w-[85%] rounded-2xl rounded-br-md bg-white/[0.08] px-4 py-2.5 text-body-15 text-ink">{item.question}</p>
         </div>
@@ -147,8 +140,6 @@ export function AnswerFragment({ q = 0, className = "" }: { q?: number; classNam
 
 /* ── 2 · competitor ranking with change since last scan ──────────── */
 
-const DELTAS: Record<string, number> = { Mailchimp: 2, ActiveCampaign: -1, Klaviyo: 3, [BRAND]: 6, ConvertKit: -2 };
-
 export function RankFragment({ className = "", verdict = false }: { className?: string; verdict?: boolean }) {
   const rows = [{ name: BRAND, score: DEMO_SCAN.score }, ...Object.entries(DEMO_SCAN.competitorScores).map(([name, score]) => ({ name, score }))].sort(
     (a, b) => b.score - a.score,
@@ -156,23 +147,23 @@ export function RankFragment({ className = "", verdict = false }: { className?: 
   const at = rows.findIndex((r) => r.name === BRAND);
   return (
     <InView className={className}>
-      <Window title="Competitors · visibility score">
+      <Window title="Who AI names · visibility">
         {/* the one-line verdict above the data (Trakkr: "You're #3, 4.2
             behind PUMA"), computed from the same rows */}
         {verdict && (
           <div className="fx-rise mb-4 px-1">
             <p className="text-body-15 font-[500] text-ink">
-              You&apos;re #{at + 1} of {rows.length} for {DEMO_SCAN.category}.
+              You&apos;re #{at + 1} of {DEMO_SCAN.totalInCategory} brands.
             </p>
             <p className="mt-0.5 text-[12px] text-ink-muted">
-              {rows[0].name} leads by {rows[0].score - rows[at].score} points. You gained {DELTAS[BRAND]} since the last scan.
+              {rows[1].name} is {rows[0].score - rows[1].score} points behind and gained more since the last scan.
             </p>
           </div>
         )}
         <ol className="space-y-1">
           {rows.map((r, k) => {
             const you = r.name === BRAND;
-            const d = DELTAS[r.name] ?? 0;
+            const d = VISIBILITY_CHANGE[r.name] ?? 0;
             return (
               <li
                 key={r.name}
@@ -191,11 +182,11 @@ export function RankFragment({ className = "", verdict = false }: { className?: 
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="numeric text-body-13 text-ink">{r.score}</span>
-                  <span className={`numeric w-10 text-right text-[11px] ${d >= 0 ? "text-[#7fd1a6]" : "text-[#f0a3a3]"}`}>
-                    <span aria-hidden>{d >= 0 ? "▲" : "▼"}</span>
+                  <span className="numeric text-body-13 text-ink">{r.score}%</span>
+                  <span className={`numeric w-10 text-right text-[11px] ${d > 0 ? "text-[#7fd1a6]" : d < 0 ? "text-[#f0a3a3]" : "text-ink-faint"}`}>
+                    <span aria-hidden>{d > 0 ? "▲" : d < 0 ? "▼" : "±"}</span>
                     {Math.abs(d)}
-                    <span className="sr-only">{d >= 0 ? " up" : " down"} since last scan</span>
+                    <span className="sr-only">{d > 0 ? " up" : d < 0 ? " down" : " no change"} since last scan</span>
                   </span>
                 </span>
               </li>
@@ -220,23 +211,22 @@ export function SourcesFragment({
 }) {
   const rows = DEMO_SCAN.sourceList.slice(0, limit);
   const max = Math.max(...rows.map((r) => r.citationCount));
-  const top = DEMO_SCAN.sourceList.slice(0, 8);
-  const missing = top.filter((r) => !r.brandPresent).length;
+  const gaps = new Set(DEMO_SCAN.gaps.map((g) => g.domain));
   return (
     <InView className={className}>
       <Window title="Sources AI cited">
         {verdict && (
           <div className="fx-rise mb-4 px-1">
             <p className="text-body-15 font-[500] text-ink">
-              {missing} of the top {top.length} sources don&apos;t mention you.
+              ChatGPT read 64 sites. Yours comes first.
             </p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">These are the pages AI reads before it answers.</p>
+            <p className="mt-0.5 text-[12px] text-ink-muted">The biggest gap: zapier.com, cited 15 times without you.</p>
           </div>
         )}
         <ul className="space-y-1.5">
           {rows.map((r, k) => (
             <li key={r.domain} className="fx-rise flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2" style={i(k)}>
-              <Favicon domain={r.domain} size={18} letter={r.brandPresent} tone={r.brandPresent ? "accent" : "neutral"} />
+              <Favicon domain={r.domain} size={18} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-body-13 font-[500] text-ink">{r.domain}</span>
                 <span className="mt-1 block h-1 w-full max-w-[9rem] overflow-hidden rounded-full bg-white/[0.06]">
@@ -245,7 +235,7 @@ export function SourcesFragment({
               </span>
               <span className="numeric text-[12px] text-ink-muted">{r.citationCount}×</span>
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-[500] ${r.brandPresent ? "bg-spot/15 text-spot" : "bg-white/[0.05] text-ink-muted"}`}>
-                {r.brandPresent ? "Yours" : "Missing"}
+                {r.brandPresent ? "Your site" : gaps.has(r.domain) ? "Gap" : "Rival"}
               </span>
             </li>
           ))}
@@ -257,40 +247,30 @@ export function SourcesFragment({
 
 /* ── 4 · the worklist, ranked ────────────────────────────────────── */
 
-const FIX_ACTIONS: Record<string, string> = {
-  "g2.com": "Claim and complete your G2 profile",
-  "pcmag.com": "Pitch PCMag's best-of roundup",
-  "hubspot.com": "Get into HubSpot's tools list",
-  "zapier.com": "Ask to join Zapier's app roundup",
-};
+/* the first three recommendations the app gave for this scan */
+const NEXT_STEPS = [
+  { domain: "jotform.com", title: "Write an honest “Tally vs Jotform” page", why: "AI names Jotform in 5 questions you lose", effort: "45 min" },
+  { domain: "jotform.com", title: "Write “Jotform alternatives” with Tally in it", why: "Buyers ask for alternatives to Jotform", effort: "45 min" },
+  { domain: "heyflow.com", title: "Get listed on heyflow.com", why: "Gemini read this page. It names Typeform and Jotform", effort: "15 min" },
+];
 
 export function FixFragment({ className = "" }: { className?: string }) {
-  const items = DEMO_SCAN.gaps.slice(0, 3);
-  /* the app's real fix statuses: suggested · todo · done */
-  const status = ["To do", "Suggested", "Suggested"];
   return (
     <InView className={className}>
-      <Window title="Your worklist · ranked by impact">
+      <Window title="Do this next · best first">
         <ol className="space-y-2">
-          {items.map((g, k) => (
+          {NEXT_STEPS.map((s, k) => (
             <li
-              key={g.domain}
-              className={`fx-rise rounded-xl border px-3.5 py-3 ${k === 0 ? "border-accent/35 bg-accent/[0.07]" : "border-white/[0.07] bg-white/[0.02]"}`}
+              key={s.title}
+              className={`fx-rise rounded-xl border px-3.5 py-3 ${k === 0 ? "border-white/20 bg-white/[0.06]" : "border-white/[0.07] bg-white/[0.02]"}`}
               style={i(k)}
             >
               <div className="flex items-center gap-3">
-                <span className={`numeric flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-[550] ${k === 0 ? "bg-accent text-accent-ink" : "bg-white/[0.07] text-ink-secondary"}`}>
-                  {k + 1}
-                </span>
-                <Favicon domain={g.domain} size={18} />
-                <span className="min-w-0 flex-1 truncate text-body-13 font-[500] text-ink">{FIX_ACTIONS[g.domain] ?? `Get listed on ${g.domain}`}</span>
-                <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] sm:inline ${k === 0 ? "bg-accent/15 text-accent" : "bg-white/[0.05] text-ink-muted"}`}>
-                  {status[k]}
-                </span>
+                <Favicon domain={s.domain} size={18} />
+                <span className="min-w-0 flex-1 text-body-13 font-[500] text-ink">{s.title}</span>
+                <span className="numeric hidden shrink-0 text-[11px] text-ink-muted sm:inline">~{s.effort}</span>
               </div>
-              <p className="mt-1.5 pl-9 text-[12px] text-ink-muted">
-                Cited {g.citationCount}× in your answers · {g.titles[0]}
-              </p>
+              <p className="mt-1 pl-[30px] text-[12px] text-ink-muted">{s.why}</p>
             </li>
           ))}
         </ol>
@@ -302,7 +282,7 @@ export function FixFragment({ className = "" }: { className?: string }) {
 /* ── 5 · before / after a fix (Scan → Fix → Prove) ───────────────── */
 
 export function ProveFragment({ className = "" }: { className?: string }) {
-  // sample series: share of answers naming the brand, 8 weekly re-scans
+  // an example, not a customer result: share of answers naming the brand, 8 weekly re-scans
   const pts = [12, 13, 12, 14, 21, 26, 29, 33];
   const W = 420;
   const H = 150;
@@ -312,7 +292,7 @@ export function ProveFragment({ className = "" }: { className?: string }) {
   const area = `${d} L${x(pts.length - 1)},${H - 20} L${x(0)},${H - 20} Z`;
   return (
     <InView className={className}>
-      <Window title="Results · before and after a fix">
+      <Window title="Results · before and after a fix" tag="example">
         <div className="flex flex-wrap items-center gap-2 text-[12px]">
           <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-ink-muted">
             Before <b className="numeric font-[550] text-ink">12%</b>
@@ -323,7 +303,7 @@ export function ProveFragment({ className = "" }: { className?: string }) {
           </span>
           <span className="text-ink-faint">of answers name the brand</span>
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" role="img" aria-label="Sample chart: answers naming the brand rose from 12% to 33% after the G2 profile was completed in week 4">
+        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" role="img" aria-label="Example chart: answers naming the brand rose from 12% to 33% after the G2 profile was completed in week 4">
           <defs>
             <linearGradient id="prove-fill" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="rgb(214 227 255)" stopOpacity="0.12" />
@@ -353,41 +333,6 @@ export function ProveFragment({ className = "" }: { className?: string }) {
   );
 }
 
-/* ── 6 · visibility over time, you vs the leader ─────────────────── */
-
-export function TrendFragment({ className = "" }: { className?: string }) {
-  const you = [31, 34, 33, 38, 41, 44, 46, 48];
-  const lead = [60, 61, 63, 62, 62, 64, 63, 63];
-  const W = 420;
-  const H = 150;
-  const x = (k: number) => 20 + (k * (W - 40)) / (you.length - 1);
-  const y = (v: number) => H - 22 - ((v - 20) / 55) * (H - 44);
-  const line = (s: number[]) => s.map((v, k) => `${k ? "L" : "M"}${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  return (
-    <InView className={className}>
-      <Window title="Visibility over time">
-        <div className="flex flex-wrap items-center gap-4 text-[12px]">
-          <span className="flex items-center gap-1.5 text-ink-secondary">
-            <span className="h-0.5 w-4 rounded bg-spot" aria-hidden />
-            {BRAND} <b className="numeric font-[550] text-ink">48</b>
-          </span>
-          <span className="flex items-center gap-1.5 text-ink-secondary">
-            <span className="h-0.5 w-4 rounded bg-white/40" aria-hidden />
-            Mailchimp <b className="numeric font-[550] text-ink">63</b>
-          </span>
-        </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" role="img" aria-label="Sample chart: Acme Email's visibility score rose from 31 to 48 over eight weekly scans while Mailchimp stayed near 63">
-          {[30, 45, 60].map((v) => (
-            <line key={v} x1="20" x2={W - 20} y1={y(v)} y2={y(v)} stroke="rgb(255 255 255 / 0.06)" />
-          ))}
-          <path className="fx-draw" d={line(lead)} fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth="1.8" strokeDasharray="0" style={{ "--len": 700 } as CSSProperties} />
-          <path className="fx-draw" d={line(you)} fill="none" stroke="rgb(236 208 140)" strokeWidth="2.2" strokeLinecap="round" style={{ "--len": 700, "--d": "200ms" } as CSSProperties} />
-        </svg>
-      </Window>
-    </InView>
-  );
-}
-
 /* ── 7 · can AI crawlers reach the site ──────────────────────────── */
 
 /* the same six crawlers the free check tests (lib/tools.ts AI_BOTS) */
@@ -402,7 +347,7 @@ const BOTS = [
 export function CrawlerFragment({ className = "" }: { className?: string }) {
   return (
     <InView className={className}>
-      <Window title="AI crawler check · acmeemail.com">
+      <Window title="AI crawler check · yoursite.com" tag="example">
         <ul className="divide-y divide-white/[0.06]">
           {BOTS.map((b, k) => (
             <li key={b.name} className="fx-rise flex items-center justify-between gap-3 py-2.5" style={i(k)}>
@@ -428,17 +373,18 @@ export function CrawlerFragment({ className = "" }: { className?: string }) {
 /* ── 8 · the searches behind one question ────────────────────────── */
 
 export function SearchMapFragment({ className = "" }: { className?: string }) {
-  const q = DEMO_SCAN.questions[1];
+  /* real predicted searches for a real tracked question */
+  const question = "What are the best form builders right now that do not require coding?";
   const searches = [
-    { q: DEMO_SCAN.questions[0].searchQuery ?? "", yours: false },
-    { q: q.searchQuery ?? "", yours: false },
-    { q: DEMO_SCAN.questions[2].searchQuery ?? "", yours: true },
+    { q: "best form builders no code 2027", yours: false },
+    { q: "top drag and drop form builders reviews", yours: false },
+    { q: "Typeform vs Jotform vs Tally no code comparison", yours: false },
   ];
   return (
     <InView className={className}>
-      <Window title="Search map">
+      <Window title="AI searches · predicted">
         <p className="fx-rise rounded-xl bg-white/[0.06] px-3.5 py-2.5 text-body-13 text-ink" style={i(0)}>
-          {q.question}
+          {question}
         </p>
         <ul className="relative mt-3 space-y-2 pl-6">
           <span aria-hidden className="fx-grow-y absolute bottom-4 left-2 top-1 w-px bg-gradient-to-b from-accent/60 to-white/10" style={i(1)} />
@@ -447,7 +393,7 @@ export function SearchMapFragment({ className = "" }: { className?: string }) {
               <span aria-hidden className="absolute -left-4 top-1/2 h-px w-4 bg-white/15" />
               <span className="truncate text-[12px] text-ink-secondary">{s.q}</span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-[500] ${s.yours ? "bg-spot/15 text-spot" : "bg-white/[0.05] text-ink-muted"}`}>
-                {s.yours ? "Your page ranks" : "No page of yours"}
+                {s.yours ? "Has a page" : "No page yet"}
               </span>
             </li>
           ))}

@@ -9,7 +9,7 @@ export const guide: Guide = {
   slug: "aiclicks",
   title: "Prominelle vs AIclicks: finished fixes or daily tracking with articles?",
   seoTitle: "Prominelle vs AIclicks: $29 or $59? (checked Dec 2026)",
-  description: "AIclicks starts at $59 with 30 daily prompts, 3 AI apps and 5 articles. Prominelle starts at $29 with 25 weekly questions and drafted fixes. Prices and limits compared.",
+  description: "AIclicks starts at $59 with 30 daily prompts, 3 AI apps and 5 articles. Prominelle starts at $29 with 25 weekly questions and drafted fixes. Both compared.",
   excerpt: "Both tools track AI answers and both write something for you. AIclicks gives you daily data and articles from $59. Prominelle gives you a ranked list of fixes from $29. Here is where each one wins.",
   category: "Comparison",
   cover: "fix",
@@ -61,7 +61,7 @@ export const guide: Guide = {
       id: "work",
       title: "What happens after the chart",
       blocks: [
-        shot("prominelle-fixes", "Prominelle worklist with drafts, statuses and a before and after comparison", "Prominelle: the fix list and what happened after. Sample data for a fictional brand."),
+        shot("prominelle-fixes", "Prominelle worklist with drafts, statuses and a before and after comparison", "Prominelle: what to do next, best first, with a finished page waiting for approval. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "AIclicks answers with content. Every plan has articles, and an agent called Clicky. If your plan is to publish often, that is a real strength." },
         { t: "p", text: "Prominelle starts one step earlier: what kind of work would help? Sometimes it is an article. Often it is an email to a list that names three rivals and not you, or a wrong price on your own profile. You get the draft for that job, and the same questions are asked again after it is live." },
         { t: "p", text: "**Better at this:** AIclicks for article volume, Prominelle for choosing the job and checking the result." },

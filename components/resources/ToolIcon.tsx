@@ -61,13 +61,6 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M7 16.5v-3M12 16.5v-7M17 16.5V5" strokeWidth="2.4" />
     </>
   ),
-  /* a payment card */
-  "fee-calculator": (
-    <>
-      <rect x="3" y="5.5" width="18" height="13" rx="2.75" />
-      <path d="M3 10h18M6.75 14.75h3.5" />
-    </>
-  ),
   /* a lens over an answer */
   "visibility-checker": (
     <>

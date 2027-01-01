@@ -20,7 +20,7 @@ export const page: DocPage = {
       blocks: [
         { t: "p", text: "Before an AI assistant answers, it often runs several short web searches of its own. This is called query fan-out. Those searches decide which pages it reads, so they hint at the pages your site should have." },
         { t: "p", text: "In the sidebar this page is called **AI searches**." },
-        { t: "figure", fragment: "searchmap", caption: "Sample only: the searches behind one buyer question for the fictional brand Acme Email." },
+        { t: "figure", fragment: "searchmap", caption: "Predicted searches behind one real buyer question, from our scan of Tally." },
       ],
     },
     {

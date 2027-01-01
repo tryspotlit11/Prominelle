@@ -32,9 +32,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const TITLE = "Prominelle — AI Visibility for SaaS and Online Businesses";
+const TITLE = "Prominelle — AI Visibility Tool for SaaS & Online Businesses";
 const DESCRIPTION =
-  "Get AI to recommend your SaaS, web app or online business. See what ChatGPT, Google AI Mode and Gemini say, fix it, and check if it worked. First scan free.";
+  "Made for SaaS, online businesses and online brands. See who ChatGPT, Google AI Mode and Gemini recommend, fix what is missing and check if it worked.";
 
 /* metadataBase makes every relative canonical / social image absolute.
    The share image comes from app/opengraph-image.tsx. */

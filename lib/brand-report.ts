@@ -28,6 +28,8 @@ export interface Freshness {
   tracking: boolean;
   /** ISO date of the next weekly check, null when tracking is off or due now. */
   nextCheck: string | null;
+  /** Says this instead of "Checked … ago" (the public /demo, whose scans are fixed). */
+  note?: string;
 }
 
 export interface BrandReport {

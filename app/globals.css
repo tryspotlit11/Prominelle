@@ -1566,3 +1566,9 @@ h2[tabindex="-1"]:focus-visible {
 a:hover .bento-visual > * {
   transform: translate3d(0, -6px, 0);
 }
+
+/* ── real app pictures (components/site/Shot.tsx) ─────────────────── */
+.shot-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+}

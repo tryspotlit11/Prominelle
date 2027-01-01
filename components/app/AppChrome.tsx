@@ -14,6 +14,7 @@ import Wordmark from "@/components/chrome/Wordmark";
 import Favicon from "@/components/home/Favicon";
 import type { ClientOption } from "@/components/app/ClientSwitcher";
 import Sidebar from "@/components/app/shell/Sidebar";
+import AskPanel from "@/components/app/agent/AskPanel";
 import { Icon } from "@/components/app/shell/icons";
 import { focusRing } from "@/components/app/shell/styles";
 
@@ -223,12 +224,15 @@ export default function AppChrome({
             id="main"
             ref={mainRef}
             tabIndex={-1}
-            className="min-w-0 px-4 pb-16 pt-6 outline-none focus:shadow-none! sm:px-6 lg:px-10 lg:pt-10"
+            className="min-w-0 px-4 pb-24 pt-6 outline-none focus:shadow-none! sm:px-6 lg:px-10 lg:pt-10"
           >
             <div className="mx-auto w-full max-w-[1180px]">{children}</div>
           </main>
         </div>
       </div>
+
+      {/* the signed-in app only: the public sample passes activePath */}
+      {!activePath && brandList.length > 0 && <AskPanel brandKey={activeClientId ?? null} />}
 
       {/* ── Mobile drawer ────────────────────────────────────────────── */}
       {drawerOpen && (

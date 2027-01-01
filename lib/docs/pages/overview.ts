@@ -55,7 +55,7 @@ export const page: DocPage = {
             "**Where AI gets its answers**: the most-cited sites, by type. **All sources** opens [Sources](/docs/sources).",
           ],
         },
-        { t: "figure", fragment: "trend", caption: "Sample only: visibility over time for the fictional brand Acme Email against the category leader." },
+        { t: "figure", fragment: "trend", caption: "Visibility over time in a real scan: Tally and five other form builders." },
       ],
     },
     {

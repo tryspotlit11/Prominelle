@@ -75,6 +75,8 @@ export interface MoveEvidence {
     title: string;
     domain: string;
     cited: number;
+    /** The AIs that read it (2 Jan 2027). Older moves have none. */
+    readers?: AnswerAi[];
     kind: string;
     /** cited_page: who wrote the list, when it features their own product (null = looked, neutral). */
     vendor?: string | null;
@@ -135,7 +137,7 @@ export interface MoveDraft {
 
 /** Raise this when the draft writer gets better: drafts nobody has worked
     on are then written again, so the best move never ships an old draft. */
-export const DRAFT_VERSION = 6;
+export const DRAFT_VERSION = 7;
 
 /** What a draft states about the brand. A new price or plan changes it. */
 export function factsKey(f: BrandFacts): string {

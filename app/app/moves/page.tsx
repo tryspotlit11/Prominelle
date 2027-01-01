@@ -8,6 +8,9 @@ import { listMoves } from "@/lib/moves/store";
 import { loadBrandContext, syncMoves } from "@/lib/moves/sync";
 import { defaultFacts } from "@/lib/moves/store";
 import { trackingState } from "@/lib/tracking";
+import { listPieces } from "@/lib/content/store";
+import { getEntitlements } from "@/lib/entitlements";
+import { startedPages, waitingItems } from "@/lib/moves/waiting";
 
 export const metadata: Metadata = { title: "Recommendations" };
 export const maxDuration = 60;
@@ -24,18 +27,20 @@ export default async function MovesPage({ searchParams }: { searchParams: Promis
   const header = (
     <PageHeader
       title="Recommendations"
-      description="Start at the top. AI writes the draft, you send or publish it, and we check if it worked."
+      description="Start at the top. AI does the work, you approve it, and we check if it worked."
     />
   );
 
   const client = focus?.client ?? null;
   const ctx = client ? await loadBrandContext(user.id, client).catch(() => null) : null;
-  const [moves, tracking] = await Promise.all([
+  const [moves, tracking, pieces, ent] = await Promise.all([
     client && ctx ? syncMoves(user.id, client, ctx).catch((err) => {
       console.error("[moves] sync failed:", err);
       return listMoves(user.id, client.domain).catch(() => []);
     }) : Promise.resolve([]),
     client ? trackingState(client).catch(() => null) : null,
+    client ? listPieces(user.id, client.domain).catch(() => []) : [],
+    getEntitlements(user.id).catch(() => null),
   ]);
   const brand = client?.brand?.brandName || client?.brandName || client?.displayName || focus?.domain || "your brand";
 
@@ -50,6 +55,9 @@ export default async function MovesPage({ searchParams }: { searchParams: Promis
         factsSaved={ctx?.factsSaved ?? false}
         hasScan={Boolean(ctx)}
         tracking={tracking}
+        waiting={waitingItems(moves, pieces)}
+        started={startedPages(pieces)}
+        pagesLeft={ent?.content.remaining ?? null}
         thread={typeof thread === "string" ? thread : null}
       />
     </div>

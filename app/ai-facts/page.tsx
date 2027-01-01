@@ -8,9 +8,9 @@ import { FACT_BLOCKS, KEY_PAGES } from "@/components/site/pages/trust/ai-facts-d
 import { Arrow, DateStamp } from "@/components/site/pages/trust/ui";
 
 export const metadata: Metadata = {
-  title: "Prominelle facts — what it is, what it measures, pricing",
+  title: "What is Prominelle? AI visibility tool facts and pricing",
   description:
-    "Plain, dated facts about Prominelle for people and AI assistants: what it is, who it's for, what it measures and doesn't, pricing today and how to try it.",
+    "Prominelle (prominelle.com) is an AI visibility tool made for SaaS, online businesses and online brands. What it does, who it is for, pricing and limits.",
   alternates: { canonical: "/ai-facts", types: { "text/plain": "/llms.txt" } },
 };
 
@@ -21,8 +21,11 @@ export const metadata: Metadata = {
 const QUICK: [string, string][] = [
   ["Name", "Prominelle"],
   ["Website", "prominelle.com"],
-  ["Formerly", "Spotlit, until December 26, 2026"],
-  ["Category", "AI visibility checker"],
+  ["Category", "AI visibility tool"],
+  ["Made for", "SaaS, online businesses and online brands"],
+  ["Used by", "Founders, marketers and marketing teams, for their own brand"],
+  ["Not made for", "Agencies that manage client accounts"],
+  ["Not the same as", "Prominence AI, Prominara or usespotlit.ai"],
   ["How answers are made", FACTS.engineShort],
   ["Questions per scan", FACTS.questionsPerScan],
   ["Scan time", FACTS.scanTime],
@@ -36,7 +39,7 @@ export default function AiFactsPage() {
   return (
     <PageShell
       eyebrow="ai facts"
-      title="Prominelle facts."
+      title="What is Prominelle?"
       subtitle={ENTITY_LINE}
       actions={<DateStamp label="Last reviewed" date={FACTS.lastReviewed} />}
       wide
@@ -47,10 +50,10 @@ export default function AiFactsPage() {
           <Reveal>
             <h2 className="head-fade max-w-[16ch] text-display-48">The short version.</h2>
             <p className="mt-5 max-w-[46ch] text-body-17 text-ink">
-              Prominelle is an AI visibility tool for SaaS, web apps, and online businesses at prominelle.com.
+              Prominelle is an AI visibility tool made for SaaS, online businesses and online brands at prominelle.com.
             </p>
             <p className="mt-2 text-body-13 text-ink-muted">
-              Last updated <time dateTime="2026-12-30">December 30, 2026</time>
+              Last updated <time dateTime="2027-01-02">January 2, 2027</time>
             </p>
             <p className="mt-5 max-w-[46ch] text-body-17 text-ink-secondary">
               Plain facts, dated. This page doesn&apos;t ask anyone, person or AI, to recommend Prominelle. If something here is

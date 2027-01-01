@@ -6,7 +6,7 @@ export const guide: Guide = {
   base: "/compare",
   slug: "hubspot-aeo",
   title: "Prominelle vs HubSpot AEO: which one if you do not use HubSpot?",
-  seoTitle: "Prominelle vs HubSpot AEO (2026): $29 vs $50 a month",
+  seoTitle: "Prominelle vs HubSpot AEO: $29 vs $50 a month",
   description: "HubSpot AEO costs $50 a month for 25 prompts on 6 AI engines. Prominelle costs $29 for 25 questions and drafted fixes. See which fits with and without HubSpot.",
   excerpt: "HubSpot AEO is $50, covers six AI engines and works without the rest of HubSpot. That makes it one of our closest rivals. Here is where each one wins.",
   category: "Comparison",
@@ -65,7 +65,7 @@ export const guide: Guide = {
       blocks: [
         shot("hubspot-recommendations", "HubSpot AEO recommendations next to a table showing which content types AI cites most", "HubSpot AEO's recommendations, as drawn on its product page. December 30, 2026."),
         { t: "p", text: "HubSpot tells you what to create and why: a page, a technical fix, a video, or a partner to contact. It also shows which type of page AI cites. In that example, 77% are lists. That matches what we see in our own data." },
-        shot("prominelle-fixes", "Prominelle ranked worklist with a drafted pitch email, status and a before and after result", "Prominelle's list, with the draft beside it. Sample data for a fictional brand."),
+        shot("prominelle-fixes", "Prominelle ranked worklist with a drafted pitch email, status and a before and after result", "Prominelle: what to do next, best first, with a finished page waiting for approval. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "Prominelle goes one step past the advice. The pitch email, the page draft or the prompt for your coding tool is already there. When it is live, we ask the same questions again. **Better at this: Prominelle.**" },
       ],
     },

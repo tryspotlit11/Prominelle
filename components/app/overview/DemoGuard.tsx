@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/* The sample dashboard is the real app with fixture data, so every control
+/* The homepage's example dashboard is the real app with two saved scans, so every control
    is live. What it must not do is leave the sample: links into /app would
    bounce to sign-in, forms would call real actions, and menu choices would
    write the brand cookie. This catches those before React sees them (window,
@@ -56,7 +56,7 @@ export default function DemoGuard({ shared = false }: { shared?: boolean }) {
           data-demo-allow
           className="pointer-events-auto flex items-center gap-3 rounded-[14px] border border-white/[0.1] bg-surface-raised py-2 pl-4 pr-2 text-body-13 text-ink-secondary shadow-float"
         >
-          {shared ? "This is a read-only report. Scan your brand to open your own." : "This is a sample report. Scan your brand to open your own."}
+          {shared ? "This is a read-only report. Scan your brand to open your own." : "This is an example report. Scan your brand to open your own."}
           <a
             href={shared ? "/scan?ref=share" : "/scan"}
             target="_top"

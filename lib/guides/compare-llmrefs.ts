@@ -32,7 +32,7 @@ export const guide: Guide = {
         { t: "p", text: "LLMrefs says it plainly on its homepage: you track keywords, not prompts. You type a keyword such as “expense software”, and it writes a set of prompts and adds the results together. For someone who thinks in keywords, that is quick." },
         shot("llmrefs-dashboard", "LLMrefs keyword report with brand rankings, share of voice, position and citations", "LLMrefs: one keyword, many prompts, one ranking. From its website, December 30, 2026."),
         { t: "p", text: "Prominelle works on single questions. You see the exact question, the full answer, every brand in it and every page behind it. You can edit the list. It is slower to scale and easier to explain to a colleague." },
-        shot("prominelle-who-gets-named", "Prominelle report showing which brands AI names for each buyer question", "Prominelle: one row per buyer question. Sample data for a fictional brand."),
+        shot("prominelle-who-gets-named", "Prominelle report showing which brands AI names for each buyer question", "Prominelle: each buyer question, and who was named. A real scan of Tally, a public brand that is not our customer."),
       ],
     },
     {
@@ -70,7 +70,7 @@ export const guide: Guide = {
       blocks: [
         { t: "p", text: "LLMrefs shows the pages AI cites and the content gaps, and it adds small free tools such as a crawlability checker and a Reddit thread finder. You plan the work." },
         { t: "p", text: "Prominelle ranks the work and writes the first version: a page, an email to a site that leaves you out, or a correction. When it is live, the same questions are asked again." },
-        shot("prominelle-fixes", "Prominelle worklist with drafts, statuses and a before and after comparison", "Prominelle: fixes, drafts and results. Sample data for a fictional brand."),
+        shot("prominelle-fixes", "Prominelle worklist with drafts, statuses and a before and after comparison", "Prominelle: what to do next, best first, with a finished page waiting for approval. A real scan of Tally, a public brand that is not our customer."),
         { t: "p", text: "**Better at this: Prominelle** for doing the work, **LLMrefs** for research across many topics." },
       ],
     },

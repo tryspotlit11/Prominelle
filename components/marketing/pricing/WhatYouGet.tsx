@@ -4,7 +4,7 @@ import { SampleTag } from "@/components/site/Section";
 
 /* What the money buys, as the week a customer has: see the gap, ship the
    fix, check the answer again. Each step is a small piece of the product
-   with sample data, marked as sample. */
+   with example data, marked as an example. */
 
 export default function WhatYouGet() {
   return (
@@ -53,7 +53,7 @@ export default function WhatYouGet() {
         </Step>
       </ol>
       <p className="mt-4 text-right">
-        <SampleTag />
+        <SampleTag example />
       </p>
     </div>
   );

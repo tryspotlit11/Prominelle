@@ -1,0 +1,462 @@
+{
+ "from": "2026-12-21",
+ "to": "2027-01-01",
+ "answers": 464,
+ "questions": 25,
+ "sets": 115,
+ "pairs": {
+  "chatgpt|google_ai_mode": {
+   "site": 19,
+   "brandOverlap": 33
+  },
+  "chatgpt|gemini": {
+   "site": 28,
+   "brandOverlap": 41,
+   "page": 15
+  },
+  "google_ai_mode|gemini": {
+   "site": 37,
+   "brandOverlap": 37
+  }
+ },
+ "siteInAllThree": 4,
+ "brandSpread": {
+  "one": 52,
+  "two": 24,
+  "three": 23
+ },
+ "engines": {
+  "chatgpt": {
+   "answers": 171,
+   "words": 564,
+   "sites": 7.6,
+   "uniqueSites": 261,
+   "listShare": 24,
+   "listLinks": 334,
+   "links": 1414,
+   "sameSites": 31,
+   "sameTools": 55,
+   "topSites": [
+    {
+     "name": "peec.ai",
+     "n": 115,
+     "pct": 67
+    },
+    {
+     "name": "otterly.ai",
+     "n": 111,
+     "pct": 65
+    },
+    {
+     "name": "semrush.com",
+     "n": 83,
+     "pct": 49
+    },
+    {
+     "name": "tryprofound.com",
+     "n": 83,
+     "pct": 49
+    },
+    {
+     "name": "ahrefs.com",
+     "n": 74,
+     "pct": 43
+    },
+    {
+     "name": "hubspot.com",
+     "n": 47,
+     "pct": 27
+    },
+    {
+     "name": "scrunch.com",
+     "n": 41,
+     "pct": 24
+    },
+    {
+     "name": "contentellect.com",
+     "n": 31,
+     "pct": 18
+    },
+    {
+     "name": "rankscale.ai",
+     "n": 27,
+     "pct": 16
+    },
+    {
+     "name": "meltwater.com",
+     "n": 26,
+     "pct": 15
+    },
+    {
+     "name": "help.openai.com",
+     "n": 22,
+     "pct": 13
+    },
+    {
+     "name": "athenahq.ai",
+     "n": 20,
+     "pct": 12
+    }
+   ],
+   "topTools": [
+    {
+     "name": "Peec",
+     "n": 136,
+     "pct": 80
+    },
+    {
+     "name": "Otterly",
+     "n": 128,
+     "pct": 75
+    },
+    {
+     "name": "Profound",
+     "n": 99,
+     "pct": 58
+    },
+    {
+     "name": "Semrush",
+     "n": 93,
+     "pct": 54
+    },
+    {
+     "name": "Ahrefs",
+     "n": 81,
+     "pct": 47
+    },
+    {
+     "name": "Scrunch",
+     "n": 57,
+     "pct": 33
+    },
+    {
+     "name": "HubSpot",
+     "n": 39,
+     "pct": 23
+    },
+    {
+     "name": "Rankscale",
+     "n": 34,
+     "pct": 20
+    },
+    {
+     "name": "AthenaHQ",
+     "n": 24,
+     "pct": 14
+    },
+    {
+     "name": "SE Visible",
+     "n": 22,
+     "pct": 13
+    },
+    {
+     "name": "Searchable",
+     "n": 18,
+     "pct": 11
+    },
+    {
+     "name": "Surfer",
+     "n": 11,
+     "pct": 6
+    }
+   ]
+  },
+  "google_ai_mode": {
+   "answers": 145,
+   "words": 360,
+   "sites": 2.2,
+   "uniqueSites": 93,
+   "listShare": 59,
+   "listLinks": 187,
+   "links": 315,
+   "sameSites": 25,
+   "sameTools": 43,
+   "topSites": [
+    {
+     "name": "zapier.com",
+     "n": 62,
+     "pct": 43
+    },
+    {
+     "name": "reddit.com",
+     "n": 36,
+     "pct": 25
+    },
+    {
+     "name": "nathanojaokomo.com",
+     "n": 14,
+     "pct": 10
+    },
+    {
+     "name": "justinmckelvey.com",
+     "n": 14,
+     "pct": 10
+    },
+    {
+     "name": "artificialintelligencesummit.com",
+     "n": 13,
+     "pct": 9
+    },
+    {
+     "name": "developers.openai.com",
+     "n": 11,
+     "pct": 8
+    },
+    {
+     "name": "searchable.com",
+     "n": 9,
+     "pct": 6
+    },
+    {
+     "name": "sitepoint.com",
+     "n": 8,
+     "pct": 6
+    },
+    {
+     "name": "youtube.com",
+     "n": 7,
+     "pct": 5
+    },
+    {
+     "name": "business.adobe.com",
+     "n": 6,
+     "pct": 4
+    },
+    {
+     "name": "help.openai.com",
+     "n": 6,
+     "pct": 4
+    },
+    {
+     "name": "nostra.ai",
+     "n": 5,
+     "pct": 3
+    }
+   ],
+   "topTools": [
+    {
+     "name": "Otterly",
+     "n": 106,
+     "pct": 73
+    },
+    {
+     "name": "Semrush",
+     "n": 98,
+     "pct": 68
+    },
+    {
+     "name": "Peec",
+     "n": 98,
+     "pct": 68
+    },
+    {
+     "name": "Ahrefs",
+     "n": 77,
+     "pct": 53
+    },
+    {
+     "name": "ZipTie",
+     "n": 55,
+     "pct": 38
+    },
+    {
+     "name": "Profound",
+     "n": 50,
+     "pct": 34
+    },
+    {
+     "name": "Similarweb",
+     "n": 33,
+     "pct": 23
+    },
+    {
+     "name": "SE Ranking",
+     "n": 25,
+     "pct": 17
+    },
+    {
+     "name": "HubSpot",
+     "n": 21,
+     "pct": 14
+    },
+    {
+     "name": "Scrunch",
+     "n": 21,
+     "pct": 14
+    },
+    {
+     "name": "Clearscope",
+     "n": 19,
+     "pct": 13
+    },
+    {
+     "name": "LLMrefs",
+     "n": 17,
+     "pct": 12
+    }
+   ]
+  },
+  "gemini": {
+   "answers": 148,
+   "words": 470,
+   "sites": 3.4,
+   "uniqueSites": 177,
+   "listShare": 52,
+   "listLinks": 266,
+   "links": 512,
+   "sameSites": 16,
+   "sameTools": 49,
+   "topSites": [
+    {
+     "name": "reddit.com",
+     "n": 52,
+     "pct": 35
+    },
+    {
+     "name": "surfer.ai",
+     "n": 36,
+     "pct": 24
+    },
+    {
+     "name": "clarity.global",
+     "n": 25,
+     "pct": 17
+    },
+    {
+     "name": "zapier.com",
+     "n": 23,
+     "pct": 16
+    },
+    {
+     "name": "artificialintelligencesummit.com",
+     "n": 16,
+     "pct": 11
+    },
+    {
+     "name": "business.adobe.com",
+     "n": 16,
+     "pct": 11
+    },
+    {
+     "name": "tryprofound.com",
+     "n": 14,
+     "pct": 9
+    },
+    {
+     "name": "justinmckelvey.com",
+     "n": 14,
+     "pct": 9
+    },
+    {
+     "name": "hubspot.com",
+     "n": 12,
+     "pct": 8
+    },
+    {
+     "name": "semrush.com",
+     "n": 11,
+     "pct": 7
+    },
+    {
+     "name": "honeyb.ai",
+     "n": 8,
+     "pct": 5
+    },
+    {
+     "name": "frase.io",
+     "n": 8,
+     "pct": 5
+    }
+   ],
+   "topTools": [
+    {
+     "name": "Otterly",
+     "n": 114,
+     "pct": 77
+    },
+    {
+     "name": "Peec",
+     "n": 110,
+     "pct": 74
+    },
+    {
+     "name": "Semrush",
+     "n": 106,
+     "pct": 72
+    },
+    {
+     "name": "Ahrefs",
+     "n": 90,
+     "pct": 61
+    },
+    {
+     "name": "Profound",
+     "n": 83,
+     "pct": 56
+    },
+    {
+     "name": "ZipTie",
+     "n": 51,
+     "pct": 34
+    },
+    {
+     "name": "HubSpot",
+     "n": 34,
+     "pct": 23
+    },
+    {
+     "name": "Surfer",
+     "n": 33,
+     "pct": 22
+    },
+    {
+     "name": "Scrunch",
+     "n": 31,
+     "pct": 21
+    },
+    {
+     "name": "SE Ranking",
+     "n": 22,
+     "pct": 15
+    },
+    {
+     "name": "AthenaHQ",
+     "n": 19,
+     "pct": 13
+    },
+    {
+     "name": "SE Visible",
+     "n": 17,
+     "pct": 11
+    }
+   ]
+  }
+ },
+ "questionList": [
+  "AI visibility checker for early-stage software founders",
+  "AI visibility tool for growth marketing agencies managing multiple software clients",
+  "AI visibility tracker for bootstrapped SaaS companies",
+  "Affordable AI visibility tools for small B2B SaaS teams",
+  "Best AI visibility checker for website brand monitoring",
+  "Best AI visibility tools for SaaS and online businesses",
+  "Best AI visibility tracking tools for startups on a tight budget",
+  "Best Searchable alternatives for tracking ChatGPT mentions",
+  "Cheaper alternatives to Searchable for AI visibility tracking",
+  "How can I fix wrong facts that ChatGPT says about my product?",
+  "How do I find out why ChatGPT is not recommending my software?",
+  "How do I know which competitor websites ChatGPT trusts most?",
+  "How to check which websites ChatGPT cites for my product category",
+  "How to track brand mentions in ChatGPT search results",
+  "How to track brand mentions in Perplexity and Gemini",
+  "Top AI visibility tools for optimization and search tracking",
+  "What are the best AI visibility tools to track brand mentions in 2026?",
+  "What are the top AI visibility tools for small businesses?",
+  "What is a cheaper alternative to Peec for brand visibility monitoring?",
+  "What is the best AI search visibility tool for startups?",
+  "What is the best way to track brand mentions in AI search engines?",
+  "What is the easiest way to track my brand presence across AI answers?",
+  "What tool can help me get my SaaS listed on ChatGPT shortlists?",
+  "Which AI visibility checker gives better actionable fixes for websites?",
+  "Which AI visibility tool has better reporting for SaaS companies?"
+ ]
+}

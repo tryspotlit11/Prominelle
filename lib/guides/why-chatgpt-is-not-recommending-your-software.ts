@@ -45,7 +45,7 @@ export const guide: Guide = {
       time: "3 minutes",
       blocks: [
         { t: "copy", title: "Ask in a logged-out chat", text: "What is [product] ([yourdomain.com]), who is it for, and how much does it cost?" },
-        { t: "p", text: "Compare the answer with your site. If it gets your category wrong, it will never think of you for the right question. If it mixes you up with another company, fix that before anything else. The steps are in [how to fix wrong facts](/blog/fix-wrong-chatgpt-facts)." },
+        { t: "p", text: "Compare the answer with your site. If it gets your category wrong, it will never think of you for the right question. If it mixes you up with another company, fix that before anything else. The steps are in [how to fix wrong facts](/blog/fix-wrong-chatgpt-facts). You can also [claim your business on ChatGPT](/blog/claim-your-business-on-chatgpt)." },
       ],
     },
     {
@@ -102,7 +102,7 @@ export const guide: Guide = {
       title: "Check 7. Did you just have bad luck?",
       time: "5 minutes",
       blocks: [
-        { t: "p", text: "Answers vary. In our study, about 80% of the tools stayed the same when we asked again, but only 31% of the cited pages did. Never judge from one answer. Ask three times on different days and count." },
+        { t: "p", text: "Answers vary. In our study, about 80% of the tools stayed the same when we asked again, but only 31% of the cited pages did. Never judge from one answer. Ask three times on different days and count. A [ChatGPT rank tracker](/chatgpt-rank-tracker) can do the counting." },
         { t: "p", text: "Also use a logged-out window. ChatGPT can use your memory and past chats, so your own account may flatter you." },
       ],
     },
@@ -120,7 +120,7 @@ export const guide: Guide = {
           ["7. It varies", "Keep tracking weekly", "4 weeks"],
         ] },
         { t: "p", text: "The time ranges are our working estimates, not promises. For a full month of work in order, follow [the 30-day plan](/blog/get-your-saas-recommended-by-chatgpt)." },
-        shot("prominelle-fixes", "Prominelle worklist ranking the next fixes for a brand with a draft attached", "Prominelle does checks 4 to 7 every week and drafts the fix. Sample data."),
+        shot("prominelle-fixes", "Prominelle worklist ranking the next fixes for a brand with a draft attached", "Prominelle does checks 4 to 7 every week and drafts the fix. A real scan of Tally, a public brand that is not our customer."),
         { t: "callout", tone: "tip", title: "Run the checks in a few minutes", text: "[Start a free scan](/scan). It asks 25 buyer questions in ChatGPT, Google AI Mode and Gemini and shows who is named, which pages were used, and what to fix first." },
       ],
     },

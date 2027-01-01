@@ -34,7 +34,7 @@ export default function SourceWall({ stats }: { stats: LedgerStats | null }) {
           {cells.map((d, k) => (
             <li
               key={d.domain}
-              className={`group flex items-center gap-3 bg-bg px-4 py-4 transition-colors duration-300 hover:bg-white/[0.025] sm:px-5 sm:py-5 ${
+              className={`group flex items-center gap-2 bg-bg px-3 py-4 transition-colors duration-300 hover:bg-white/[0.025] sm:gap-3 sm:px-5 sm:py-5 ${
                 k >= 8 ? "hidden sm:flex" : "flex"
               }`}
             >
@@ -46,7 +46,7 @@ export default function SourceWall({ stats }: { stats: LedgerStats | null }) {
               <span className="min-w-0 flex-1 truncate text-body-13 font-[500] text-ink-secondary transition-colors group-hover:text-ink">
                 {d.domain}
               </span>
-              <span className="numeric shrink-0 text-[12px] text-ink-faint">{d.citationCount}×</span>
+              <span className="numeric hidden shrink-0 text-[12px] text-ink-faint sm:inline">{d.citationCount}×</span>
             </li>
           ))}
         </ul>

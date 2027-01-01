@@ -2,18 +2,15 @@ import type { CSSProperties } from "react";
 import type { ToolId } from "@/lib/tools";
 import type { FreeToolId } from "@/components/resources/tools";
 import { compare, money } from "@/lib/calc/visibility";
-import { feeRows } from "@/lib/calc/fees";
 import { instantTopics } from "@/lib/shortlists/instant";
 import InView from "@/components/site/InView";
 import { Window } from "@/components/site/fragments";
-import { DEMO_SCAN } from "@/lib/demo-data";
 
-/* Static pictures of what each tool hands back. Illustrative only — the
-   site's one fictional brand (lib/demo-data.ts) — and always labelled, so a
-   preview is never read as someone's real result. */
+/* Static pictures of what each tool hands back. Examples only, and
+   labelled, so a preview is never read as someone's real result. */
 
-const D = DEMO_SCAN.domain;
-const NAME = DEMO_SCAN.brandName;
+const D = "yoursite.com";
+const NAME = "Your Brand";
 
 type Kind = "c" | "k" | "j" | "h" | "a" | "q" | "l" | "";
 
@@ -96,7 +93,7 @@ const ROWS: Partial<Record<FreeToolId, { title: string; tag: string; rows: [stri
   },
   "question-finder": {
     title: D,
-    tag: "Sample · fictional brand",
+    tag: "Example",
     rows: [
       ["Best email tool for small teams", "Best"],
       ["Cheapest email tool that is good", "Price"],
@@ -121,13 +118,6 @@ const ROWS: Partial<Record<FreeToolId, { title: string; tag: string; rows: [stri
       .fits.slice(0, 4)
       .map((f) => [f.tool.name, money(f.price)]),
   },
-  "fee-calculator": {
-    title: "$10,000 a month",
-    tag: "Real fees",
-    rows: feeRows({ volume: 10000, average: 50, foreign: 0 })
-      .slice(0, 4)
-      .map((r) => [r.name, `$${Math.round(r.month)}`]),
-  },
 };
 
 /* Small card preview for the tools index. */
@@ -142,7 +132,7 @@ export default function ToolPreview({ id }: { id: FreeToolId }) {
     >
       <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2">
         <span className="font-mono text-[11.5px] text-ink-muted">{simple ? simple.title : code ? code.file : D}</span>
-        <span className="text-[11px] text-ink-muted">{simple ? simple.tag : "Sample · fictional brand"}</span>
+        <span className="text-[11px] text-ink-muted">{simple ? simple.tag : "Example"}</span>
       </div>
 
       {simple ? (
@@ -195,7 +185,7 @@ export function CodeSample({ id, className = "" }: { id: ToolId; className?: str
   if (!code) return null;
   return (
     <InView className={className}>
-      <Window title={code.file} bodyClassName="py-4">
+      <Window title={code.file} bodyClassName="py-4" tag="example">
         <pre className="overflow-x-auto font-mono text-[12.5px] leading-[1.8]">
           <code className="block min-w-fit">
             {code.lines.map(([k, t], n) => (
@@ -235,7 +225,7 @@ export function CrawlerSample({ className = "" }: { className?: string }) {
   const blocked = SAMPLE_BOTS.filter((b) => !b.ok).length;
   return (
     <InView className={className}>
-      <Window title={`AI crawler check · ${D}`} bodyClassName="p-0">
+      <Window title={`AI crawler check · ${D}`} bodyClassName="p-0" tag="example">
         <div className="flex items-start justify-between gap-4 p-4 sm:p-5">
           <div className="fx-rise" style={{ "--i": 0 } as CSSProperties}>
             <p className="text-body-15 font-[500] text-ink">

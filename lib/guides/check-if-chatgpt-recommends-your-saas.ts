@@ -3,6 +3,14 @@ import type { Guide } from "@/lib/docs/types";
 export const guide: Guide = {
   slug: "check-if-chatgpt-recommends-your-saas",
   title: "How to check if ChatGPT recommends your SaaS",
+  seoTitle: "How to Check if ChatGPT Recommends Your SaaS (Free)",
+  description: "Ask ChatGPT your buyers' questions in fresh chats, more than once, and write down who it names. Four steps, a table to read the result, and our own test.",
+  verdict: [
+    { label: "Do this", text: "Ask 8 to 25 buyer questions in fresh, logged-out chats, without your brand name." },
+    { label: "Repeat it", text: "Ask each one at least three times. One answer is not your position." },
+    { label: "Write down", text: "If you were named, who was named instead, and which pages it used." },
+    { label: "Cost", text: "Free by hand, about an hour." },
+  ],
   excerpt: "A simple, repeatable way to see whether ChatGPT names your SaaS when buyers ask for a tool, who it names instead, and which pages it uses. With our own test as the example.",
   category: "How-to",
   cover: "answer",
@@ -89,11 +97,11 @@ export const guide: Guide = {
         { t: "qa", items: [
           { q: "Why does ChatGPT give a different answer every time?", a: "Answers are generated fresh, and ChatGPT may search the web differently each time. That is why you ask each question several times and look at the pattern. Read [how AI picks brands](/blog/how-ai-picks-brands)." },
           { q: "Does asking about my own brand count?", a: "It shows what ChatGPT knows about you, but buyers who don't know you will never ask it. Track category, alternative and comparison questions instead." },
-          { q: "How often should I check?", a: "Weekly is enough for most SaaS teams. Use the same questions and setup each time so the results can be compared." },
+          { q: "How often should I check?", a: "Weekly is enough for most SaaS teams. Use the same questions and setup each time so the results can be compared. A [ChatGPT rank tracker](/chatgpt-rank-tracker) keeps the setup the same for you." },
           { q: "Can I do this for free?", a: "Yes, by hand in ChatGPT. Prominelle's first scan is also free with no card: it asks the real ChatGPT app your buyer questions and shows every named brand and cited page. [Try the free checker](/tools/chatgpt-visibility-checker)." },
         ] },
       ],
     },
   ],
-  related: ["mentions-vs-citations", "get-on-the-pages-ai-cites"],
+  related: ["why-chatgpt-is-not-recommending-your-software", "track-brand-mentions-in-ai-search", "claim-your-business-on-chatgpt"],
 };

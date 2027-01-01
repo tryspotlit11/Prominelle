@@ -52,7 +52,7 @@ export const page: DocPage = {
             "**Prompt by prompt**: the latest answer to each prompt and the place it gave each brand. A dash means not named. **Named** means mentioned outside the ranked list. **Missing** marks where you're absent.",
           ],
         },
-        { t: "figure", fragment: "rank", caption: "Sample only: a competitor ranking for the fictional brand Acme Email, with change since the last scan." },
+        { t: "figure", fragment: "rank", caption: "A real scan of Tally, a form builder: who ChatGPT names, and the change since the last scan." },
       ],
     },
     {

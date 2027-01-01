@@ -1,207 +1,109 @@
 import type { ScanData } from "./store";
 
-/* Kept in lib/ rather than colocated with the demo route so both the demo
-   page and the landing page's sample panel can read the same fixture.
+/* The one example behind every small drawing on the site: Tally (tally.so), a
+   public form builder we scanned twice with Prominelle on 1 Jan 2027 (UTC).
+   Real questions, real ChatGPT answers (shortened, never reworded), real pages
+   and counts, the same numbers as the app pictures in lib/shots.ts and the
+   homepage dashboard (lib/demo-report.ts). Tally is not a customer.
 
-   Every field here must be reproducible by the real pipeline:
+   Until 2 Jan 2027 this was a made-up brand, "Acme Email". Do not put made-up
+   numbers back in here: anything invented belongs under an "Example" label. */
+const DOMAINS: Record<string, string> = {
+  Tally: "tally.so",
+  Jotform: "jotform.com",
+  Fillout: "fillout.com",
+  "Google Forms": "forms.google.com",
+  Typeform: "typeform.com",
+  "Cognito Forms": "cognitoforms.com",
+  Formstack: "formstack.com",
+  Paperform: "paperform.co",
+  HeyForm: "heyform.net",
+  Formester: "formester.com",
+};
+export const brandDomain = (name: string) => DOMAINS[name] ?? `${name.toLowerCase().replace(/\s+/g, "")}.com`;
+/** Every rival an example answer names. */
+export const RIVAL_NAMES = Object.keys(DOMAINS).filter((n) => n !== "Tally");
+/** Points of visibility since the scan before. */
+export const VISIBILITY_CHANGE: Record<string, number> = { Tally: 6, Jotform: 15, Fillout: -5, "Google Forms": 0, Typeform: 9 };
 
-   · four questions — three unbranded, one branded — matching what
-     lib/prompts.ts now generates, including the wording.
-   · `score` is computed from the three UNBRANDED answers only, the same
-     rule app/api/scan/route.ts applies. Acme is named in one of them, at
-     position 4, which is why it lands mid-band rather than at zero — a
-     small brand surfacing on a feature query but missing the broad ones is
-     the most representative shape this report has to explain.
-   · `brandPresent` is true only for the brand's own domain (see
-     buildSourceList in lib/citations.ts) — an earlier version of this
-     fixture marked trustpilot.com as present, which production can never
-     produce. */
+const src = (domain: string, citationCount: number, title: string, brandPresent = false) => ({
+  domain,
+  urls: [`https://${domain}`],
+  titles: [title],
+  citationCount,
+  brandPresent,
+});
+
 export const DEMO_SCAN: ScanData & { id: string } = {
-  id: "demo",
-  domain: "acmeemail.com",
-  brandName: "Acme Email",
-  category: "email marketing",
-  competitors: ["Mailchimp", "Klaviyo", "ConvertKit", "ActiveCampaign"],
-  score: 48,
-  broadScore: 12,
-  categoryScore: 54,
-  promptSetFrozen: true,
-  overallConfidence: 67,
-  competitorScores: {
-    Mailchimp: 63,
-    ActiveCampaign: 63,
-    Klaviyo: 61,
-    ConvertKit: 37,
-  },
-  rank: 4,
-  totalInCategory: 5,
+  id: "tally",
+  domain: "tally.so",
+  brandName: "Tally",
+  category: "online form builder",
+  competitors: ["Jotform", "Fillout", "Google Forms", "Typeform"],
+  /* visibility rate over both scans: share of ChatGPT answers naming it */
+  score: 76,
+  competitorScores: { Jotform: 72, Fillout: 61, "Google Forms": 50, Typeform: 41 },
+  rank: 1,
+  totalInCategory: 16,
+  /* times cited across both scans */
   sourceList: [
-    { domain: "g2.com", urls: ["https://g2.com/categories/email-marketing"], titles: ["Best Email Marketing Software in 2026"], citationCount: 6, brandPresent: false },
-    { domain: "pcmag.com", urls: ["https://pcmag.com/picks/best-email-marketing"], titles: ["The Best Email Marketing Services"], citationCount: 5, brandPresent: false },
-    { domain: "hubspot.com", urls: ["https://hubspot.com/blog/email-marketing-tools"], titles: ["Top Email Marketing Tools"], citationCount: 4, brandPresent: false },
-    { domain: "mailchimp.com", urls: ["https://mailchimp.com"], titles: ["Mailchimp — Marketing Platform"], citationCount: 4, brandPresent: false },
-    { domain: "zapier.com", urls: ["https://zapier.com/blog/best-email-marketing"], titles: ["The 8 Best Email Marketing Apps"], citationCount: 3, brandPresent: false },
-    { domain: "techradar.com", urls: ["https://techradar.com/best/email-marketing"], titles: ["Best Email Marketing Software"], citationCount: 3, brandPresent: false },
-    { domain: "capterra.com", urls: ["https://capterra.com/email-marketing"], titles: ["Email Marketing Software Reviews"], citationCount: 2, brandPresent: false },
-    { domain: "reddit.com", urls: ["https://reddit.com/r/emailmarketing"], titles: ["r/emailmarketing"], citationCount: 2, brandPresent: false },
-    { domain: "trustpilot.com", urls: ["https://trustpilot.com/categories/email"], titles: ["Email Marketing Reviews"], citationCount: 2, brandPresent: false },
-    { domain: "getresponse.com", urls: ["https://getresponse.com"], titles: ["GetResponse"], citationCount: 1, brandPresent: false },
-    { domain: "convertkit.com", urls: ["https://convertkit.com"], titles: ["Kit (formerly ConvertKit)"], citationCount: 1, brandPresent: false },
-    { domain: "acmeemail.com", urls: ["https://acmeemail.com"], titles: ["Acme Email"], citationCount: 1, brandPresent: true },
+    src("tally.so", 73, "Tally", true),
+    src("jotform.com", 39, "Jotform"),
+    src("fillout.com", 28, "Fillout"),
+    src("typeform.com", 23, "Typeform"),
+    src("forms.google.com", 22, "Google Forms"),
+    src("zapier.com", 15, "The 11 best online form builder apps in 2026"),
+    src("paperform.co", 8, "Paperform"),
+    src("hackceleration.com", 4, "hackceleration.com"),
   ],
-  gaps: [
-    { domain: "g2.com", urls: ["https://g2.com/categories/email-marketing"], titles: ["Best Email Marketing Software in 2026"], citationCount: 6, brandPresent: false },
-    { domain: "pcmag.com", urls: ["https://pcmag.com/picks/best-email-marketing"], titles: ["The Best Email Marketing Services"], citationCount: 5, brandPresent: false },
-    { domain: "hubspot.com", urls: ["https://hubspot.com/blog/email-marketing-tools"], titles: ["Top Email Marketing Tools"], citationCount: 4, brandPresent: false },
-    { domain: "zapier.com", urls: ["https://zapier.com/blog/best-email-marketing"], titles: ["The 8 Best Email Marketing Apps"], citationCount: 3, brandPresent: false },
-    { domain: "techradar.com", urls: ["https://techradar.com/best/email-marketing"], titles: ["Best Email Marketing Software"], citationCount: 3, brandPresent: false },
-    { domain: "capterra.com", urls: ["https://capterra.com/email-marketing"], titles: ["Email Marketing Software Reviews"], citationCount: 2, brandPresent: false },
-    { domain: "reddit.com", urls: ["https://reddit.com/r/emailmarketing"], titles: ["r/emailmarketing"], citationCount: 2, brandPresent: false },
-    { domain: "trustpilot.com", urls: ["https://trustpilot.com/categories/email"], titles: ["Email Marketing Reviews"], citationCount: 2, brandPresent: false },
-  ],
-  fanOutQueries: [
-    "Best email marketing tools 2026",
-    "What is the best email marketing tool for small businesses?",
-    "Which email marketing tools are best for email automation?",
-    "What do you know about Acme Email? Who would you recommend it to for email marketing, and what are the alternatives?",
-  ],
+  gaps: [src("zapier.com", 15, "The 11 best online form builder apps in 2026"), src("hackceleration.com", 4, "hackceleration.com")],
+  fanOutQueries: [],
   questions: [
     {
-      /* 1 · broad — keyword-shaped, and the answer the competitor set is
-         harvested from */
-      question: "Best email marketing tools 2026",
+      question: "What is the best free online form builder with unlimited submissions?",
       type: "category",
       slot: "discovery",
-      searchQuery: "best email marketing tools 2026 comparison",
-      text: "The best email marketing tools in 2026 include Mailchimp (best overall), Klaviyo (best for e-commerce), ConvertKit (best for creators), ActiveCampaign (best automation), and Brevo (best value).",
+      text: "My recommendation is Tally.\n\nBest free form builders compared\n1. Tally: best overall\n2. Google Forms: simple surveys\n3. Fillout: business forms\n4. HeyForm: alternative to Tally\n5. Jotform: templates and complex forms",
       citations: [
-        { url: "https://g2.com/categories/email-marketing", title: "Best Email Marketing Software in 2026", domain: "g2.com" },
-        { url: "https://pcmag.com/picks/best-email-marketing", title: "The Best Email Marketing Services", domain: "pcmag.com" },
-        { url: "https://zapier.com/blog/best-email-marketing", title: "The 8 Best Email Marketing Apps", domain: "zapier.com" },
+        { url: "https://tally.so/", title: "Create free forms with Tally", domain: "tally.so" },
+        { url: "https://www.serpastra.com/blog/best-free-form-builder", title: "8 Best Free Form Builders in 2027, Compared", domain: "serpastra.com" },
+        { url: "https://forms.google.com/", title: "Try Google Forms", domain: "forms.google.com" },
+        { url: "https://www.fillout.com/", title: "Try Fillout", domain: "fillout.com" },
+      ],
+      mentioned: true,
+      position: 1,
+      latencyMs: 0,
+    },
+    {
+      question: "What is the best online form builder with signature support?",
+      type: "category",
+      slot: "g_6",
+      text: "My top recommendation is Jotform.\n\n1. Jotform: best overall\n2. Cognito Forms: best for business paperwork\n3. Fillout: best affordable alternative\n4. Formstack: best for larger organizations\n5. Paperform: client-facing forms",
+      citations: [
+        { url: "https://www.jotform.com/", title: "Visit Jotform", domain: "jotform.com" },
+        { url: "https://www.cognitoforms.com/", title: "Visit Cognito Forms", domain: "cognitoforms.com" },
+        { url: "https://www.fillout.com/", title: "Visit Fillout", domain: "fillout.com" },
+        { url: "https://www.formstack.com/", title: "Visit Formstack", domain: "formstack.com" },
+        { url: "https://paperform.co/", title: "Visit Paperform", domain: "paperform.co" },
       ],
       mentioned: false,
       position: null,
-      latencyMs: 3200,
+      latencyMs: 0,
     },
     {
-      /* 2 · use-case — the audience modifier, read off the brand's own site */
-      question: "What is the best email marketing tool for small businesses?",
+      question: "What online form creator integrates seamlessly with Google Sheets and Airtable?",
       type: "category",
-      slot: "usecase_a",
-      searchQuery: "email marketing platform for small business owners",
-      text: "For small businesses, Mailchimp remains the top choice thanks to its free tier and short learning curve. Brevo offers the best pricing at scale, and ConvertKit suits content-led teams.",
+      slot: "g_16",
+      text: "Fillout is my top recommendation if you want an online form creator that integrates seamlessly with both Google Sheets and Airtable.\n\nTop 4 options\n1. Fillout: best overall integration\n2. Tally: simple, affordable forms\n3. Jotform: advanced forms\n4. Formester: spreadsheet workflows",
       citations: [
-        { url: "https://hubspot.com/blog/email-marketing-tools", title: "Top Email Marketing Tools", domain: "hubspot.com" },
-        { url: "https://techradar.com/best/email-marketing", title: "Best Email Marketing Software", domain: "techradar.com" },
-      ],
-      mentioned: false,
-      position: null,
-      latencyMs: 2800,
-    },
-    {
-      /* 3 · feature — the product's own capability wording, and the one
-         query where a smaller brand actually surfaces */
-      question: "Which email marketing tools are best for email automation?",
-      type: "category",
-      slot: "feature_a",
-      searchQuery: "best email automation tools for drip campaigns",
-      text: "For automation depth, the usual shortlist is:\n1. ActiveCampaign\n2. Klaviyo\n3. Mailchimp\n4. Acme Email\n5. Brevo\nActiveCampaign leads on branching logic, while Acme Email covers the basics at a lower price point.",
-      citations: [
-        { url: "https://g2.com/categories/email-marketing", title: "Best Email Marketing Software in 2026", domain: "g2.com" },
-        { url: "https://capterra.com/email-marketing", title: "Email Marketing Software Reviews", domain: "capterra.com" },
-        { url: "https://reddit.com/r/emailmarketing", title: "r/emailmarketing", domain: "reddit.com" },
+        { url: "https://www.fillout.com/", title: "Fillout", domain: "fillout.com" },
+        { url: "https://tally.so/", title: "Tally", domain: "tally.so" },
+        { url: "https://www.jotform.com/", title: "Jotform", domain: "jotform.com" },
+        { url: "https://www.involve.me/blog/best-online-form-builders", title: "Best Online Form Builders in 2026 (Tested and Compared)", domain: "involve.me" },
       ],
       mentioned: true,
-      position: 4,
-      latencyMs: 2900,
-    },
-    {
-      /* 4 · branded — evidence, not measurement: the brand name is in the
-         question, so a mention here proves recall rather than visibility */
-      question: "What do you know about Acme Email? Who would you recommend it to for email marketing, and what are the alternatives?",
-      type: "brand",
-      slot: "branded",
-      searchQuery: "Acme Email email marketing reviews alternatives",
-      text: "Acme Email is a budget-focused email marketing platform. It covers campaign sending, list management and basic automation, and suits small teams watching cost. It trails on integrations and deliverability tooling — the usual alternatives are Mailchimp, ConvertKit and Klaviyo.",
-      citations: [
-        { url: "https://trustpilot.com/review/acmeemail.com", title: "Acme Email Reviews", domain: "trustpilot.com" },
-        { url: "https://g2.com/compare/mailchimp-vs-convertkit", title: "Mailchimp vs ConvertKit", domain: "g2.com" },
-        { url: "https://acmeemail.com", title: "Acme Email", domain: "acmeemail.com" },
-      ],
-      mentioned: true,
-      position: null,
-      latencyMs: 3400,
+      position: 2,
+      latencyMs: 0,
     },
   ],
-  repeatStats: {
-    discovery: {
-      runCount: 3,
-      mentionRate: 0,
-      positionSpread: [null, null],
-      confidence: 100,
-      positions: [null, null, null],
-    },
-    usecase_a: {
-      runCount: 3,
-      mentionRate: 33,
-      positionSpread: [null, 5],
-      confidence: 67,
-      positions: [null, 5, null],
-    },
-    feature_a: {
-      runCount: 3,
-      mentionRate: 67,
-      positionSpread: [3, 4],
-      confidence: 33,
-      positions: [4, null, 3],
-    },
-  },
-  diagnostics: {
-    checks: [
-      {
-        id: "schema",
-        label: "Structured data",
-        status: "warn",
-        hypothesis: "Your pages lack Organization or Product schema — AI may not understand what you sell.",
-        evidence: "No JSON-LD Organization or Product markup found on the homepage.",
-      },
-      {
-        id: "meta",
-        label: "Meta descriptions",
-        status: "pass",
-        hypothesis: "Missing meta descriptions make it harder for AI to summarize your pages.",
-        evidence: "Found meta descriptions on 4 of 4 sampled pages.",
-      },
-      {
-        id: "citation_gap",
-        label: "Citation gap",
-        status: "fail",
-        hypothesis: "You are missing from the pages AI cites most in your category.",
-        evidence: "Not mentioned on 8 of the 12 source pages AI cited.",
-      },
-    ],
-    citationGapSummary: "AI cited 12 unique sources when answering email marketing questions. Your brand appears on 1 of them. The 8 highest-citation pages you're missing from are your priority gap list.",
-    botCrawlResults: [
-      { name: "GPTBot", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
-      { name: "Google-Extended", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
-      { name: "ClaudeBot", httpStatus: 200, httpBlocked: false, robotsBlocked: true },
-      { name: "Bytespider", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
-      { name: "PerplexityBot", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
-      { name: "CCBot", httpStatus: 403, httpBlocked: true, robotsBlocked: false },
-      { name: "Applebot-Extended", httpStatus: 200, httpBlocked: false, robotsBlocked: false },
-    ],
-    jsRenderGap: {
-      rawTextLength: 1200,
-      visibleTextLength: 4800,
-      gapPercent: 75,
-      severity: "fail" as const,
-    },
-  },
-  coldKnowledge: {
-    known: true,
-    available: true,
-    recognition: "match" as const,
-    summary: "AI recognizes Acme Email as a budget email marketing tool for small teams. It correctly describes core features (campaign builder, list management, basic automation) but does not know pricing or recent product updates.",
-    rawResponse: "Acme Email is an email marketing platform aimed at small businesses and startups. It offers campaign sending, list management, and basic automation features. It competes with tools like Mailchimp and ConvertKit, positioning itself as a lower-cost alternative. I don't have detailed information about its current pricing or recent feature updates.",
-  },
 };

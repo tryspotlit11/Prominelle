@@ -216,7 +216,7 @@ export async function startMove(
 }
 
 /** The frozen bet: this move's questions and how often you're named today. */
-async function betFor(m: Move) {
+export async function betFor(m: Move) {
   return makeBet(m.type, m.evidence.targets.map((t) => ({ key: t.key, question: t.question })), await listBrandScans(m.ownerId, m.domain), Date.now(), m.evidence.ais);
 }
 

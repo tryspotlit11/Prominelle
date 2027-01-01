@@ -6,7 +6,7 @@ import { FACTS } from "@/lib/site-data";
 
 /* Pieces for /method. The scan log and the step list describe the real
    pipeline in lib/scan-engine.ts; the numbers in the log come from the same
-   labelled fictional dataset as every other site visual (lib/demo-data.ts). */
+   real scan as every other site visual (lib/demo-data.ts). */
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
@@ -52,13 +52,14 @@ export const STEPS: Step[] = [
 
 export function ScanLog() {
   const d = DEMO_SCAN;
+  /* the second Tally scan, 1 Jan 2027 */
   const rows: [string, string][] = [
     ["Read site", `${d.brandName} · ${d.category}`],
-    ["Buying questions", `${d.questions.length} questions · Global · English`],
-    ["Asked 3 AI apps", `${d.questions.length} questions each · live`],
-    ["Answers written", `${d.questions.length} answers, ${d.sourceList.length} sites cited`],
-    ["Brands and pages", `${d.competitors.length + 1} brands · ${d.gaps.length} gaps`],
-    ["Next re-check", "in 7 days, same questions"],
+    ["Buying questions", "25 questions · Global · English"],
+    ["Asked 3 AI apps", "ChatGPT, Google AI Mode and Gemini · live"],
+    ["Answers saved", "52 sites cited by ChatGPT"],
+    ["Brands found", `${d.totalInCategory} brands named`],
+    ["Next re-check", "same questions, on your schedule"],
   ];
   return (
     <InView>
@@ -99,7 +100,7 @@ export function ScanLog() {
             <span className="hidden text-body-13 text-ink-muted sm:block">
               #{d.rank} of {d.totalInCategory} brands on the same answers
             </span>
-            <span className="numeric text-title-24 text-accent">{d.score}</span>
+            <span className="numeric text-title-24 text-accent">88</span>
           </li>
         </ol>
         <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] px-4 py-2.5 text-[11px] text-ink-faint sm:px-5">

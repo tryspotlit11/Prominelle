@@ -8,7 +8,8 @@ import { ArrowRightIcon, CheckIcon, CopyIcon, ExternalIcon, RefreshIcon, SparkIc
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, FOCUS, LINK, PANEL, formatDate } from "@/components/app/features/ui";
 import type { PageClicks } from "@/lib/gsc";
 import type { LadderRow } from "@/lib/moves/ladder";
-import { contentHref, isPageEdit } from "@/lib/moves/links";
+import { contentHref, isPageEdit, missedAnswers } from "@/lib/moves/links";
+import WriteButton from "@/components/app/content/WriteButton";
 import { aiNames, DISMISS_REASONS, WINDOW_DAYS, GOAL_LABEL, KIND_NAME, TYPE_NAME, awaitingListing, draftStale, goalOf, howMeasured, needsContactLookup, pitchedAt, type Move } from "@/lib/moves/types";
 import { BeforeAfter, KindTag, LiveBadge, MoveStatus, StageTrack, daysLeft, verdictLabel } from "./parts";
 import TrackingNote from "./TrackingNote";
@@ -53,8 +54,8 @@ export interface PageTracker {
   lastSeen: string | null;
 }
 
-export default function MoveFocus({ initial, brand, ladder = [], contentId, external = false, sender = null, tracker = null, clicks = null, tracking = null, gscOn = false }: {
-  initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string; external?: boolean; sender?: string | null; tracker?: PageTracker | null; clicks?: PageClicks | null; tracking?: TrackingState | null; gscOn?: boolean;
+export default function MoveFocus({ initial, brand, ladder = [], contentId, external = false, sender = null, tracker = null, clicks = null, tracking = null, gscOn = false, next = null, goal = null }: {
+  initial: Move; brand: string; ladder?: LadderRow[]; contentId?: string; external?: boolean; sender?: string | null; tracker?: PageTracker | null; clicks?: PageClicks | null; tracking?: TrackingState | null; gscOn?: boolean; /** what counts as a win, before it starts */ goal?: string | null; /** the best open one after this */ next?: { id: string; title: string } | null;
 }) {
   const router = useRouter();
   const [m, setM] = useState(initial);
@@ -274,6 +275,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
             <p className="max-w-[72ch] text-[12px] leading-5 text-ink-muted">
               {m.type === "cited_page" ? "Then we check their page every day, and tell you when it names you." : "Then we check it's live, and every scan shows if AI names you more."}
             </p>
+            {goal && <p className="text-[12px] text-ink-secondary">{goal}</p>}
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -300,7 +302,7 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
         <p className="max-w-[68ch] text-body-15 text-ink-secondary">{m.why}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-ink-muted">
           <KindTag m={m} />
-          {started ? <MoveStatus m={m} /> : <span>About {m.effortMin} min</span>}
+          {started ? <MoveStatus m={m} /> : <span>About {m.effortMin} min{missedAnswers(m) > 0 && ` · AI left you out of ${missedAnswers(m)} ${missedAnswers(m) === 1 ? "answer" : "answers"}`}</span>}
           {m.status === "new" && (
             <button type="button" onClick={() => act("accept")} disabled={!!busy} className={`${BTN_QUIET} min-h-8 px-2`}>
               {busy === "accept" ? "Adding…" : "+ Add to my to-do"}
@@ -328,6 +330,14 @@ export default function MoveFocus({ initial, brand, ladder = [], contentId, exte
             </div>
           </div>
         )}
+
+      {(started || m.status === "dismissed") && next && (
+        <Link href={`/app/moves/${next.id}`} className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-white/[0.09] bg-white/[0.03] px-5 py-3.5 text-body-13 hover:border-white/[0.16] ${FOCUS}`}>
+          <span className="text-ink-muted">Next up</span>
+          <span className="min-w-0 flex-1 text-ink sm:truncate">{next.title}</span>
+          <ArrowRightIcon size={13} />
+        </Link>
+      )}
 
       {started ? (
         <>
@@ -489,12 +499,16 @@ function Draft({ m, brand, contentId, sender, external, active, busy, onFind, on
       {href && !(d.edits && d.edits.length > 0) && (
         <div className="flex flex-wrap items-center gap-3 rounded-[12px] border border-white/[0.07] bg-white/[0.02] px-4 py-3">
           <span className="min-w-0 flex-1 text-body-13 text-ink-secondary">
-            {contentId ? "Your page is started. Finish it, publish it, then paste its link below." : isPageEdit(m) ? "AI improves the page for you. You check it and publish." : "AI writes the whole page for you. You check it and publish."}
+            {contentId ? "Your page is started. Read it and publish it from there." : isPageEdit(m) ? "One click: AI improves the page, about 3 minutes. You check it before anything changes." : "One click: AI writes the whole page, about 3 minutes. You check it before it goes out. Uses 1 page from your plan."}
           </span>
-          <Link href={href} className={`${BTN_PRIMARY} min-h-9`}>
-            {contentId ? "Open my page" : isPageEdit(m) ? "Improve the page" : "Write the page"}
-            <ArrowRightIcon size={13} />
-          </Link>
+          {contentId ? (
+            <Link href={href} className={`${BTN_PRIMARY} min-h-9`}>
+              Open my page
+              <ArrowRightIcon size={13} />
+            </Link>
+          ) : (
+            <WriteButton href={href} label={isPageEdit(m) ? "Improve the page" : "Write the page"} />
+          )}
         </div>
       )}
 
@@ -603,12 +617,12 @@ function Edits({ m, active, busy, onEdit }: { m: Move; active: boolean; busy: st
         <p className="text-[12px] font-[500] text-ink-muted">
           Suggested edits to {m.evidence.page ? <a href={m.evidence.page.url} target="_blank" rel="noopener noreferrer" className={LINK}>your page</a> : "your page"}
           <span className="ml-2 inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full bg-[#6aa8ff]" />ready</span>
-          <span className="ml-2 inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full bg-[#e5b567]" />needs a fact</span>
+          <span className="ml-2 inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full bg-[#e5b567]" />only you know this</span>
         </p>
         {active && open > 0 && (
           <button type="button" onClick={() => onEdit({ all: true })} disabled={!!busy} className={`${BTN_SECONDARY} min-h-8 px-3`}>
             <CheckIcon size={12} />
-            Accept all {open} ready
+            Keep all {open}
           </button>
         )}
       </div>
@@ -619,15 +633,15 @@ function Edits({ m, active, busy, onEdit }: { m: Move; active: boolean; busy: st
             <li key={e.id} className={`rounded-[12px] border px-4 py-3 ${blue ? "border-[#6aa8ff]/25 bg-[#6aa8ff]/[0.04]" : "border-[#e5b567]/25 bg-[#e5b567]/[0.04]"}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={`text-[11px] font-[600] tracking-[0.05em] uppercase ${blue ? "text-[#6aa8ff]" : "text-[#e5b567]"}`}>{e.where}</span>
-                {e.accepted && <span className="inline-flex items-center gap-1 text-[12px] text-[#4fd1a5]"><CheckIcon size={11} />Accepted</span>}
+                {e.accepted && <span className="inline-flex items-center gap-1 text-[12px] text-[#4fd1a5]"><CheckIcon size={11} />Kept</span>}
               </div>
-              {e.now && <p className="mt-1.5 text-[12.5px] text-ink-muted line-through decoration-white/25">{e.now}</p>}
-              <p className="mt-1 whitespace-pre-line text-body-13 text-ink">{e.kind === "needs_fact" && e.answer ? e.text.replace(/\[[^\]]+\]/, e.answer) : e.text}</p>
+              {e.now && <p className="mt-1.5 text-[12.5px] text-ink-muted"><span className="font-[550]">Today: </span><span className="line-through decoration-white/25">{e.now}</span></p>}
+              <p className="mt-1 whitespace-pre-line text-body-13 text-ink">{e.now && <span className="font-[550] text-ink-secondary">New: </span>}{e.kind === "needs_fact" && e.answer ? e.text.replace(/\[[^\]]+\]/, e.answer) : e.text}</p>
               {e.why && <p className="mt-1 text-[12px] text-ink-muted">{e.why}</p>}
               {active && blue && (
                 <div className="mt-2">
                   <button type="button" disabled={!!busy} onClick={() => onEdit({ editId: e.id, accepted: !e.accepted })} className={`${e.accepted ? BTN_QUIET : BTN_SECONDARY} min-h-8 px-3`}>
-                    {e.accepted ? "Undo" : "Accept"}
+                    {e.accepted ? "Undo" : "Keep"}
                   </button>
                 </div>
               )}
@@ -653,7 +667,7 @@ function Edits({ m, active, busy, onEdit }: { m: Move; active: boolean; busy: st
           );
         })}
       </ul>
-      <p className="text-[12px] text-ink-muted">The fix prompt below holds the edits you accept (all ready ones until you pick).</p>
+      <p className="text-[12px] text-ink-muted">The fix prompt below holds the edits you keep (all ready ones until you pick).</p>
     </div>
   );
 }

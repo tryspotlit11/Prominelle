@@ -1,3 +1,5 @@
+import { SHOTS } from "@/lib/shots";
+
 /* Real screenshots used in guides and comparisons (public/images/guides).
    Taken by us from public pages and from ChatGPT, logged out, on December 30,
    2026, unless a caption says otherwise. Width and height keep the page from
@@ -6,6 +8,8 @@ const SIZE = {
   "ahrefs-brand-radar": [1800, 1000],
   "ahrefs-custom-prompts": [1800, 955],
   "ahrefs-sentiment": [1280, 520],
+  "aisellerlab-crawlers": [1170, 564],
+  "aisellerlab-readiness": [1170, 450],
   "aiclicks-pricing": [1800, 620],
   "athenahq-actions": [1686, 701],
   "athenahq-competitors": [1800, 961],
@@ -46,13 +50,13 @@ const SIZE = {
   "profound-factcheck": [1800, 789],
   "profound-pricing": [625, 655],
   "prominelle-crawler-check": [1384, 1130],
-  "prominelle-dashboard": [1800, 1545],
-  "prominelle-fixes": [1800, 1293],
+  "prominelle-dashboard": [2000, 1250],
+  "prominelle-fixes": [2000, 1250],
   "prominelle-pricing": [1800, 1707],
-  "prominelle-ranking": [1800, 1060],
+  "prominelle-ranking": [2000, 1250],
   "prominelle-source-study": [1800, 1487],
-  "prominelle-sources": [1800, 1445],
-  "prominelle-who-gets-named": [1800, 1414],
+  "prominelle-sources": [2000, 1250],
+  "prominelle-who-gets-named": [2000, 1250],
   "promptmonitor-pricing": [1800, 765],
   "rankscale-dashboard": [1800, 1039],
   "rankscale-pricing": [1800, 1092],
@@ -68,7 +72,31 @@ const SIZE = {
   "ziptie-actions": [1180, 402],
   "ziptie-overview": [1185, 642],
   "ziptie-price": [1402, 946],
+  /* January 2, 2027: our own charts and drawings, and Google help pages */
+  "ai-mode-top-sites": [1800, 946],
+  "chatgpt-shortlist-drop": [1800, 795],
+  "ga4-ai-assistant": [1160, 500],
+  "gemini-top-sites": [1800, 946],
+  "geo-how-ai-answers": [1800, 775],
+  "geo-seo-aeo": [1800, 1034],
+  "google-ai-control": [1250, 1400],
+  "google-on-geo": [1320, 222],
+  "google-on-llms-txt": [1290, 660],
+  "measure-two-ways": [1800, 799],
+  "query-fan-out": [1800, 963],
+  "same-question-again": [1800, 1126],
+  "three-apps-lists": [1800, 643],
 } as const;
+
+/* Our own screens: copies of the app pictures in lib/shots.ts (one real scan
+   of Tally), so the description is taken from there and always matches. */
+const OWN: Partial<Record<ShotName, string>> = {
+  "prominelle-dashboard": SHOTS.overview.alt,
+  "prominelle-ranking": SHOTS.competitors.alt,
+  "prominelle-sources": SHOTS.sources.alt,
+  "prominelle-who-gets-named": SHOTS.prompts.alt,
+  "prominelle-fixes": SHOTS.improve.alt,
+};
 
 export type ShotName = keyof typeof SIZE;
 
@@ -76,7 +104,7 @@ export const shotFile = (name: ShotName, alt: string, caption: string) => ({
   src: `/images/guides/${name}.webp`,
   w: SIZE[name][0],
   h: SIZE[name][1],
-  alt,
+  alt: OWN[name] ?? alt,
   caption,
 });
 

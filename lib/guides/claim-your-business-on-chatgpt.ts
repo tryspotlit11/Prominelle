@@ -30,7 +30,7 @@ export const guide: Guide = {
       blocks: [
         shot("openai-business-hub", "OpenAI's page inviting owners to claim their business in ChatGPT", `OpenAI's Business Hub page, ${READ}.`),
         { t: "p", text: "Yes, for almost every business that is allowed in. Your profile is what ChatGPT can show about you, and somebody should make sure it is right. It is also the only place that shows numbers from OpenAI itself." },
-        { t: "p", text: "Just do not expect it to make ChatGPT recommend you. That still depends on [how AI picks brands](/blog/how-ai-picks-brands)." },
+        { t: "p", text: "Just do not expect it to make ChatGPT recommend you. That still depends on [how AI picks brands](/blog/how-ai-picks-brands). Not sure if the hub is enough? We compared [Business Hub with an AI visibility tool](/compare/chatgpt-business-hub)." },
       ],
     },
     {

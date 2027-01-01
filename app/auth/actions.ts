@@ -18,6 +18,7 @@ import {
 import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
 import { setActiveClientId } from "@/lib/active-client";
 import { requestOrigin } from "@/lib/request-origin";
+import { HEARD_FROM } from "@/lib/heard-from";
 
 /* Come back to the address the person started on: the sign-in cookie lives there.
    tryspotlit.com still serves the app next to prominelle.com. Supabase only
@@ -72,6 +73,8 @@ export async function signUpAction(
   const email = asText(formData, "email").toLowerCase();
   const password = asText(formData, "password");
   const next = readNext(formData);
+  /* only a listed answer is kept; anything else counts as not answered */
+  const heardFrom = HEARD_FROM.find((x) => x === asText(formData, "heardFrom"));
 
   if (!validateName(firstName)) {
     return errorState("Enter your name.");
@@ -98,6 +101,7 @@ export async function signUpAction(
         first_name: firstName,
         last_name: lastName,
         full_name: `${firstName} ${lastName}`.trim(),
+        ...(heardFrom ? { heard_from: heardFrom } : {}),
       },
       emailRedirectTo: buildAuthCallbackUrl(next, await hereOrigin()),
     },

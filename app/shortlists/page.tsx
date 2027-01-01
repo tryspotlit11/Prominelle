@@ -10,8 +10,7 @@ import { SHORTLISTS, longDate, shortlistStats, vsId } from "@/lib/shortlists";
 import { siteOrigin } from "@/lib/site-url";
 
 const stats = shortlistStats();
-const year = stats.latest.slice(0, 4);
-const TITLE = `Best SaaS and AI Tools (${year}), According to ChatGPT`;
+const TITLE = "Best SaaS and AI Tools, According to ChatGPT";
 const DESCRIPTION = `Which software does ChatGPT recommend? See its picks for ${stats.topics} categories, from CRM to AI tools, based on ${stats.answers} real answers. Free, no signup.`;
 
 export const metadata: Metadata = {

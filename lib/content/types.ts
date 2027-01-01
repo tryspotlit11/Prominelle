@@ -49,7 +49,10 @@ export interface ContentSettings {
   /** "Write it for me": sources, outline and article run without stops */
   auto?: boolean;
   /** last time it was sent to the founder's CMS as a draft (18 Dec) */
-  sentTo?: { label: string; kind: string; editUrl: string | null; at: string };
+  sentTo?: { label: string; kind: string; editUrl: string | null; at: string; connectionId?: string; postId?: string; modified?: string };
+  /** published on their site from here, after they approved it (31 Dec);
+      kept so it can be checked again and undone */
+  live?: { connectionId: string; postId: string; label: string; url: string; at: string };
 }
 
 /** Defaults per format: the elements AI answers lift most for that shape. */
@@ -100,7 +103,25 @@ export interface Term {
   max: number;
 }
 
+/** The rival a page is about, from its recommendation (31 Dec). */
+export interface PageSubject {
+  kind: "compare" | "alternatives";
+  rival: string;
+  domain?: string | null;
+}
+
+/** A tool's own pricing page, read the day the page was planned. */
+export interface OfficialPage {
+  name: string;
+  url: string;
+  text: string;
+  readAt: string;
+}
+
 export interface Research {
+  /** set when the recommendation asked for "us vs X" or "X alternatives" */
+  subject?: PageSubject;
+  official?: OfficialPage[];
   /** answers to this question we read, and how many named the brand */
   answers: number;
   named: number;

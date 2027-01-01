@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ToolPage from "@/components/tools/ToolPage";
 import ToolRunner from "@/components/tools/ToolRunner";
 import { SCAN_CTA_BODY } from "@/components/resources/copy";
@@ -30,8 +31,8 @@ export default function Page() {
         },
       ]}
       whyTitle="Access comes before everything else."
-      why="AI answers built from live web search can only use pages their crawlers can fetch. A blocked crawler quietly cancels out your content, PR and link work, and it takes seconds to rule out."
-      honesty="This checks whether AI crawlers are excluded, not whether you're cited. Being allowed is a precondition for being cited, not a cause of it. A HEAD request can also differ from how a bot actually crawls, and some sites block by IP rather than user-agent — we can't see that from here."
+      why={<>AI answers built from live web search can only use pages their crawlers can fetch. A blocked crawler quietly cancels out your content, PR and link work, and it takes seconds to rule out. Inside a Prominelle account, <Link href="/docs/site-checks" className="text-accent underline underline-offset-4">site checks</Link> run on their own.</>}
+      honesty="This checks whether AI crawlers are excluded, not whether you're cited. Being allowed is a precondition for being cited, not a cause of it. Some sites block by IP rather than user-agent — we can't see that from here."
       copyStep={{
         title: "Copy the fix, if you need one",
         body: "Any crawler that is blocked comes with the robots.txt lines to add. Then run the check again.",

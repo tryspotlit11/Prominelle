@@ -14,6 +14,7 @@ import { siteOrigin } from "@/lib/site-url";
 import { findClient } from "@/lib/clients";
 import { listMoves } from "@/lib/moves/store";
 import { isoWeek, syncMoves } from "@/lib/moves/sync";
+import { waitingCount, waitingItems } from "@/lib/moves/waiting";
 import { TYPE_LABEL, type Move } from "@/lib/moves/types";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -78,6 +79,7 @@ export default async function OverviewPage({
       nextPage={next}
       blockedBy={productNames(site?.bots ?? [])}
       moves={weekMoves}
+      waiting={waitingCount(waitingItems(moves, pieces))}
       moveMarkers={moveMarkers}
       headerActions={user ? <ShareReport key={report.latestId} scanId={report.latestId} initialUrl={shareUrl} /> : null}
     />

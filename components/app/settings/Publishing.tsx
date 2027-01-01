@@ -141,6 +141,19 @@ export default function Publishing({ initial, kinds, note, choose }: { initial: 
     else setMsg({ ok: false, text: "Couldn't remove it. Try again." });
   }
 
+  /* publish from here: their switch, per WordPress site, off by default */
+  const [switching, setSwitching] = useState<string | null>(null);
+  async function toggle(c: PublishConnection) {
+    setSwitching(c.id);
+    setMsg(null);
+    const on = !c.config.allowPublish;
+    const res = await fetch("/api/publish", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: c.id, allowPublish: on }) }).catch(() => null);
+    const d = (res ? await res.json().catch(() => ({})) : {}) as Reply;
+    setSwitching(null);
+    if (!res?.ok || !d.connection) return setMsg({ ok: false, text: d.error ?? "Couldn't save that. Try again." });
+    setList((l) => l.map((x) => (x.id === c.id ? d.connection! : x)));
+  }
+
   /* links with {site} need the address first */
   const site = form.siteUrl.trim().replace(/^https?:\/\//i, "").replace(/\/(ghost|wp-admin)(\/.*)?$/i, "").replace(/\/+$/, "");
   const openUrl = k?.open ? (k.open.url.includes("{site}") ? (/^[\w-]+(\.[\w-]+)+(\/[\w./-]*)?$/.test(site) ? k.open.url.replace("{site}", `https://${site}`) : null) : k.open.url) : null;
@@ -156,17 +169,38 @@ export default function Publishing({ initial, kinds, note, choose }: { initial: 
       {list.length > 0 && (
         <ul className="flex flex-col divide-y divide-white/[0.06] rounded-[12px] border border-white/[0.07]">
           {list.map((c) => (
-            <li key={c.id} className="flex items-center gap-3 px-4 py-3">
+            <li key={c.id} className="px-4 py-3">
+              <div className="flex items-center gap-3">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#4fd1a5]/15 text-[#4fd1a5]">
                 <CheckIcon size={10} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-body-13 text-ink">{c.label}</span>
-                <span className="block truncate text-[12px] text-ink-muted">{c.lastUsedAt ? `Last draft sent ${new Date(c.lastUsedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "Ready. Articles arrive as drafts."}</span>
+                <span className="block truncate text-[12px] text-ink-muted">{c.lastUsedAt ? `Last draft sent ${new Date(c.lastUsedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : c.config.allowPublish ? "Ready. You can send drafts or publish." : "Ready. Articles arrive as drafts."}</span>
               </span>
               <button type="button" onClick={() => remove(c.id)} aria-label={`Remove ${c.label}`} className={`${BTN_QUIET} min-h-8 px-2.5`}>
                 Remove
               </button>
+              </div>
+              {c.kind === "wordpress" && (
+                <div className="mt-2.5 flex items-start justify-between gap-4 border-t border-white/[0.06] pt-2.5 pl-8">
+                  <span id={`pub-${c.id}`} className="text-[12px] leading-5 text-ink-secondary">
+                    Let me publish from Prominelle
+                    <span className="block text-ink-muted">Only when you press Publish on a page. Undo for 30 days.</span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(c.config.allowPublish)}
+                    aria-labelledby={`pub-${c.id}`}
+                    disabled={switching === c.id}
+                    onClick={() => void toggle(c)}
+                    className={`relative mt-0.5 h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors disabled:opacity-50 ${c.config.allowPublish ? "bg-[#4fd1a5]" : "bg-white/[0.16]"} ${FOCUS}`}
+                  >
+                    <span aria-hidden className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-[left] ${c.config.allowPublish ? "left-[18px]" : "left-0.5"}`} />
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -293,7 +327,7 @@ export default function Publishing({ initial, kinds, note, choose }: { initial: 
               </button>
             )}
           </div>
-          <p className="text-[12px] text-ink-muted">Stored encrypted. Prominelle only creates drafts. It never publishes or deletes.</p>
+          <p className="text-[12px] text-ink-muted">Stored encrypted. Articles arrive as drafts. Nothing is published unless you turn it on and press Publish.</p>
         </form>
       )}
     </div>
